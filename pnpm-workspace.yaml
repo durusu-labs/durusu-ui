@@ -17,7 +17,7 @@ overrides:
 
 # Default catalog, referenced as "catalog:"
 catalog:
-  '@types/node': ^24.0.0
+  '@types/node': ^26.6.12
   jsdom: ^31.0.1
   prettier: ^3.8.1
   rolldown: ^1.2.0
