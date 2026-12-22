@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in a Durusu package does not work as documented.
+labels: ['type: bug', 'status: needs triage']
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - '@durusu/ui'
+        - '@durusu/base'
+        - '@durusu/theming'
+        - Documentation site
+    validations:
+      required: true
+  - type: input
+    id: entry
+    attributes:
+      label: Entry point
+      description: The import path, for example @durusu/ui/select or @durusu/base/overlay.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Durusu package version and Angular version.
+      placeholder: '@durusu/ui 22.2.0, Angular 22.2.1'
+    validations:
+      required: true
+  - type: input
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: 'A StackBlitz or a minimal repository. Issues without one are labelled "status: needs repro".'
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected and actual result
+      placeholder: |
+        1. Open the select
+        2. Press ArrowDown
+        Expected: the first option is active
+        Actual: nothing happens
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and OS
+      placeholder: Chrome 143 on Windows 11

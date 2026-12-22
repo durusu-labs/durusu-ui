@@ -1,0 +1,20 @@
+dist
+coverage
+pnpm-lock.yaml
+.nx
+
+# Written by the theming `codegen` target
+packages/theming/css
+packages/theming/tailwind
+packages/theming/tokens/*.json
+packages/theming/tokens/tokens.ts
+packages/theming/scss/_base.scss
+packages/theming/scss/_classes.scss
+packages/theming/scss/_palette-names.scss
+packages/theming/scss/_palettes.scss
+packages/theming/scss/_presets.scss
+packages/theming/scss/_registry.scss
+
+# Written by tools/scripts/component-tokens.mjs and tools/scripts/host-aria.mjs
+**/TOKENS.md
+tools/eslint-plugin/host-aria.mjs

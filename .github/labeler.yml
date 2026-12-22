@@ -1,0 +1,23 @@
+# Package labels added to pull requests by the files they touch (.github/workflows/pr.yml).
+'pkg: theming':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/theming/**'
+'pkg: base':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/base/**'
+'pkg: ui':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/ui/**'
+'pkg: tooling':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tools/**'
+          - 'nx.json'
+          - 'package.json'
+          - 'pnpm-workspace.yaml'
+          - 'eslint.config.mjs'
+          - 'vitest.config.mts'
+          - 'tsconfig*.json'
+'pkg: ci':
+  - changed-files:
+      - any-glob-to-any-file: '.github/**'

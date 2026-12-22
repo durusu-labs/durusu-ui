@@ -1,0 +1,10 @@
+{
+  "//": "For editors only. Builds, tests and typecheck use each project's own tsconfig.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["packages/**/*.ts", "tools/testing/**/*.ts"],
+  "exclude": ["**/node_modules", "**/dist", "packages/theming/**", "packages/ui/schematics/**"]
+}

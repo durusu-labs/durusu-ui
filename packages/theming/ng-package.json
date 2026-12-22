@@ -1,0 +1,16 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/theming",
+  "lib": {
+    "entryFile": "index.ts"
+  },
+  "allowedNonPeerDependencies": [],
+  "assets": [
+    {
+      "glob": "**/*.md",
+      "input": ".",
+      "output": ".",
+      "ignore": ["node_modules/**"]
+    }
+  ]
+}

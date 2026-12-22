@@ -1,0 +1,22 @@
+{
+  "//": "The build reads the other Durusu packages as built, from dist.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/ui",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": [],
+    "paths": {
+      "@durusu/theming": ["../../dist/theming"],
+      "@durusu/theming/*": ["../../dist/theming/*"],
+      "@durusu/base/*": ["../../dist/base/*"]
+    },
+    "customConditions": []
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial"
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["schematics/**", "**/*.spec.ts"]
+}

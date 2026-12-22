@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/theming",
+    "lib": ["ES2022"],
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": ["node"]
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial"
+  },
+  "include": ["index.ts", "src/**/*.ts", "tokens/**/*.ts"],
+  "exclude": ["**/*.spec.ts", "src/build.ts"]
+}

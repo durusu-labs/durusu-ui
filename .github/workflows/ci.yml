@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, '*.x']
+
+permissions:
+  contents: read
+  # nrwl/nx-set-shas reads past workflow runs to find the last green commit.
+  actions: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      # Every entry point needs its own path in tsconfig.base.json.
+      - run: pnpm paths:check
+      - run: pnpm host-aria:check
+      # The workspace's own scripts belong to no package, so no Nx target lints them.
+      - run: pnpm lint:tools
+      # Sets NX_BASE and NX_HEAD to compare against the last green commit.
+      - uses: nrwl/nx-set-shas@v4
+      - run: pnpm exec nx affected -t lint typecheck test build --parallel=3
+
+  # The Angular packages are tested on Windows too.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: nrwl/nx-set-shas@v4
+      - run: pnpm exec nx affected -t test --exclude=@durusu/theming,@durusu/eslint-plugin

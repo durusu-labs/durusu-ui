@@ -1,0 +1,87 @@
+packages:
+  - 'packages/*'
+  - 'tools/*'
+
+# Dependencies allowed to run install and postinstall scripts
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+  nx: true
+
+# Pin emnapi to a version @napi-rs/wasm-runtime accepts as a peer
+overrides:
+  '@emnapi/core': 2.0.0-beta.3
+  '@emnapi/runtime': 2.0.0-beta.3
+
+# Default catalog, referenced as "catalog:"
+catalog:
+  '@types/node': ^24.0.0
+  jsdom: ^31.0.1
+  prettier: ^3.8.1
+  rolldown: ^1.2.0
+  tslib: ^2.3.0
+  typescript: 6.0.3
+  vite: 8.3.5
+
+catalogs:
+  # Referenced as "catalog:angular": the exact versions the workspace builds with
+  angular:
+    '@angular-devkit/core': ~22.2.0
+    '@angular-devkit/schematics': ~22.2.0
+    '@angular/build': ~22.2.0
+    '@angular/common': ~22.2.0
+    '@angular/compiler': ~22.2.0
+    '@angular/compiler-cli': ~22.2.0
+    '@angular/core': ~22.2.0
+    '@angular/forms': ~22.2.0
+    '@angular/platform-browser': ~22.2.0
+    '@angular/platform-server': ~22.2.0
+    '@angular/router': ~22.2.0
+    '@schematics/angular': ~22.2.0
+    ng-packagr: ~22.2.0
+    rxjs: ~7.8.0
+
+  # Referenced as "catalog:angular-peers": the ranges the published packages accept
+  angular-peers:
+    '@angular/common': ^22.2.0
+    '@angular/core': ^22.2.0
+    '@angular/forms': ^22.2.0
+    '@angular/platform-browser': ^22.2.0
+    rxjs: ^7.8.0
+
+  # Referenced as "catalog:peers": the other ranges the published packages accept
+  peers:
+    sass: ^1.93.0
+
+  # Referenced as "catalog:nx"
+  nx:
+    '@nx/devkit': 24.1.0
+    '@nx/eslint-plugin': 24.1.0
+    '@nx/js': 24.1.0
+    nx: 24.1.0
+
+  # Referenced as "catalog:analog": the Angular plugin for Vitest
+  analog:
+    '@analogjs/vite-plugin-angular': 2.7.5
+    '@analogjs/vitest-angular': 2.7.5
+
+  # Referenced as "catalog:eslint"
+  eslint:
+    '@eslint/js': ^10.0.1
+    '@typescript-eslint/utils': ^8.74.0
+    angular-eslint: 22.6.0
+    eslint: ^10.9.1
+    eslint-config-prettier: ^10.0.0
+    globals: ^17.15.0
+    typescript-eslint: ^8.74.0
+
+  # Referenced as "catalog:vitest"
+  vitest:
+    vitest: ^5.1.0
+
+  # Referenced as "catalog:css": the style pipeline of ng-packagr
+  css:
+    autoprefixer: ^10.4.0
+    postcss: ^8.4.5

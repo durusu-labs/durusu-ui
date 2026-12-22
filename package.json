@@ -1,0 +1,81 @@
+{
+  "name": "durusu-ui",
+  "description": "Durusu UI for Angular: the theming engine, the base and the components, built and released as @durusu/theming, @durusu/base and @durusu/ui from one Nx workspace.",
+  "homepage": "https://durusu-ng.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/durusu-labs/durusu-ui.git"
+  },
+  "license": "MIT",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "scripts": {
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
+    "typecheck": "nx run-many -t typecheck",
+    "lint": "nx run-many -t lint && pnpm lint:tools",
+    "lint:tools": "eslint tools/scripts tools/testing",
+    "codegen": "nx run-many -t codegen",
+    "check": "nx run-many -t lint typecheck test build",
+    "affected": "nx affected -t lint typecheck test build",
+    "format:check": "prettier --check .",
+    "format:write": "prettier --write .",
+    "paths": "node tools/scripts/entry-paths.mjs",
+    "paths:check": "node tools/scripts/entry-paths.mjs --check",
+    "host-aria": "node tools/scripts/host-aria.mjs",
+    "host-aria:check": "node tools/scripts/host-aria.mjs --check",
+    "tokens": "node tools/scripts/component-tokens.mjs",
+    "tokens:check": "node tools/scripts/component-tokens.mjs --check"
+  },
+  "dependencies": {
+    "@angular/common": "catalog:angular",
+    "@angular/compiler": "catalog:angular",
+    "@angular/core": "catalog:angular",
+    "@angular/forms": "catalog:angular",
+    "@angular/platform-browser": "catalog:angular",
+    "@angular/platform-server": "catalog:angular",
+    "@angular/router": "catalog:angular",
+    "rxjs": "catalog:angular",
+    "tslib": "catalog:"
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "catalog:analog",
+    "@analogjs/vitest-angular": "catalog:analog",
+    "@angular-devkit/core": "catalog:angular",
+    "@angular-devkit/schematics": "catalog:angular",
+    "@angular/build": "catalog:angular",
+    "@angular/compiler-cli": "catalog:angular",
+    "@durusu/eslint-plugin": "workspace:*",
+    "@durusu/base": "workspace:*",
+    "@durusu/theming": "workspace:*",
+    "@durusu/ui": "workspace:*",
+    "@eslint/js": "catalog:eslint",
+    "@nx/devkit": "catalog:nx",
+    "@nx/eslint-plugin": "catalog:nx",
+    "@nx/js": "catalog:nx",
+    "@schematics/angular": "catalog:angular",
+    "@types/node": "catalog:",
+    "@typescript-eslint/utils": "catalog:eslint",
+    "angular-eslint": "catalog:eslint",
+    "autoprefixer": "catalog:css",
+    "eslint": "catalog:eslint",
+    "eslint-config-prettier": "catalog:eslint",
+    "globals": "catalog:eslint",
+    "jsdom": "catalog:",
+    "ng-packagr": "catalog:angular",
+    "nx": "catalog:nx",
+    "postcss": "catalog:css",
+    "prettier": "catalog:",
+    "rolldown": "catalog:",
+    "sass": "catalog:peers",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:eslint",
+    "vite": "catalog:",
+    "vitest": "catalog:vitest"
+  },
+  "nx": {
+    "includedScripts": []
+  }
+}

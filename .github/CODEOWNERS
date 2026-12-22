@@ -1,0 +1,19 @@
+# Who reviews what. The last matching pattern wins, so broad rules go first.
+
+*                       @kelvinotundoKE
+
+# Published packages
+/packages/theming/      @kelvinotundoKE
+/packages/base/   @kelvinotundoKE
+/packages/ui/           @kelvinotundoKE
+
+# Tooling and release machinery: a change here affects every package
+/tools/                 @kelvinotundoKE
+/.github/               @kelvinotundoKE
+/nx.json                @kelvinotundoKE
+/package.json           @kelvinotundoKE
+/pnpm-workspace.yaml    @kelvinotundoKE
+/pnpm-lock.yaml         @kelvinotundoKE
+/tsconfig.base.json     @kelvinotundoKE
+/eslint.config.mjs      @kelvinotundoKE
+/vitest.config.mts      @kelvinotundoKE

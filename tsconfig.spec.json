@@ -1,0 +1,10 @@
+{
+  "//": "The Vitest Angular plugin emits through this file, so it must not set noEmit.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vitest/globals", "node"],
+    "outDir": "./dist/out-tsc/spec"
+  },
+  "include": ["packages/base/**/*.ts", "packages/ui/**/*.ts", "tools/testing/*.ts"],
+  "exclude": ["**/node_modules", "**/dist", "**/*.browser.spec.ts", "packages/ui/schematics/**"]
+}

@@ -1,0 +1,27 @@
+name: Feature request
+description: Propose a new component, input or behaviour.
+labels: ['type: feature', 'status: needs triage']
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - '@durusu/ui'
+        - '@durusu/base'
+        - '@durusu/theming'
+        - Documentation site
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to build, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The API or behaviour you have in mind. Links to other libraries are welcome.

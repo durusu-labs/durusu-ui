@@ -1,0 +1,25 @@
+{
+  "name": "@durusu/eslint-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The naming and accessibility lint rules of the Durusu UI packages (docs/NAMING.md).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "nx": {
+    "tags": [
+      "layer:tool"
+    ],
+    "targets": {
+      "lint": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "eslint .",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
+  }
+}

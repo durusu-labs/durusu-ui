@@ -1,0 +1,22 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/ui",
+  "lib": {
+    "entryFile": "index.ts"
+  },
+  "allowedNonPeerDependencies": [],
+  "assets": [
+    {
+      "glob": "**/_*.scss",
+      "input": ".",
+      "output": ".",
+      "ignore": ["node_modules/**"]
+    },
+    {
+      "glob": "**/*.md",
+      "input": ".",
+      "output": ".",
+      "ignore": ["node_modules/**"]
+    }
+  ]
+}
