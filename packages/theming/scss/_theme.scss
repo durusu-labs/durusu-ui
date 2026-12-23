@@ -1,0 +1,397 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
+@use './base';
+@use './palettes';
+@use './look';
+@use './registry';
+@use './token-utils';
+
+/// The roles in the order the engine emits them.
+$_roles: registry.$color-roles;
+
+/// The feedback roles, whose containers take their own tone.
+$_feedback-roles: map.keys(palettes.$feedback-palettes);
+
+/// The keys of `color` that take a palette: the roles and the surface. `data` takes a list of them.
+$_color-keys: list.append($_roles, surface);
+
+/// Every key a theme can set.
+$_keys: (theme-mode, color, font, elevation);
+
+/// Returns a palette name as a quoted string.
+@function _palette-name($value) {
+    @return '#{$value}';
+}
+
+/// The keys every palette map has, the engine's own and one `ng generate @durusu/ui:theme` writes.
+$_palette-keys: ('light', 'dark', 'tertiary-candidates', 'status-fills', 'data-index');
+
+/// Whether a value is a palette map, such as the one `ng generate @durusu/ui:theme` writes for a
+/// brand colour.
+@function _is-palette-map($value) {
+    @if meta.type-of($value) != map {
+        @return false;
+    }
+    @each $key in $_palette-keys {
+        @if not map.has-key($value, $key) {
+            @return false;
+        }
+    }
+    @return true;
+}
+
+/// Whether a value is a palette: a palette variable such as `$orange`, its name as a string, or a
+/// palette map. A colour never is, not even `orange`, which Sass reads as the CSS colour.
+@function _is-palette($value) {
+    @return _is-palette-map($value) or
+        (meta.type-of($value) == string and map.has-key(palettes.$palettes, _palette-name($value)));
+}
+
+/// Returns a palette's precomputed colours, from its name or as the map itself.
+@function _palette($value) {
+    @if _is-palette-map($value) {
+        @return $value;
+    }
+    @return map.get(palettes.$palettes, _palette-name($value));
+}
+
+/// Fails the build on a colour key that is not a palette, pointing to the generator for any other
+/// colour.
+@function _check-palette($value, $key) {
+    @if meta.type-of($value) == color and map.has-key(palettes.$palettes, meta.inspect($value)) {
+        @error '[theme] `#{meta.inspect($value)}` for `#{$key}` is read as the CSS colour, not the palette. Name the palette with its variable, `$#{meta.inspect($value)}` from @durusu/theming, as in `color: (#{$key}: durusu.$#{meta.inspect($value)})`.';
+    }
+    @if not _is-palette($value) {
+        @error '[theme] "#{meta.inspect($value)}" for `#{$key}` is not a palette. Sass `theme()` takes one of #{map.keys(palettes.$palettes)}, or a palette map. For any other colour, write its palette map with `ng generate @durusu/ui:theme --#{$key}=<colour>` and pass that.';
+    }
+    @return true;
+}
+
+/// Returns a role's four tokens from a set of palette colours.
+@function _role-tokens($role, $set) {
+    @return (
+        '#{$role}': map.get($set, 'base'),
+        'on-#{$role}': map.get($set, 'on'),
+        '#{$role}-container': map.get($set, 'container'),
+        'on-#{$role}-container': map.get($set, 'on-container')
+    );
+}
+
+/// Returns the tertiary primary derives: 
+/// the first turn that keeps clear of every status colour the theme uses, 
+/// or the one that keeps furthest from them, as the engine picks it.
+@function _tertiary-palette($primary, $config) {
+    $statuses: ();
+    @each $role in $_feedback-roles {
+        $statuses: list.append(
+            $statuses,
+            map.get(
+                _palette(
+                    map.get($config, $role) or map.get(palettes.$feedback-palettes, '#{$role}')
+                ),
+                'status-fills'
+            ),
+            comma
+        );
+    }
+    $best: null;
+    $best-clearance: -1;
+    @each $option in map.get($primary, 'tertiary-candidates') {
+        $clearance: null;
+        @each $fills in $statuses {
+            @for $index from 1 through 2 {
+                $distance: _oklab-distance(
+                    list.nth(map.get($option, fills), $index),
+                    list.nth($fills, $index)
+                );
+                @if $clearance == null or $distance < $clearance {
+                    $clearance: $distance;
+                }
+            }
+        }
+        @if $clearance >= palettes.$tertiary-status-clearance {
+            @return $option;
+        }
+        @if $clearance > $best-clearance {
+            $best: $option;
+            $best-clearance: $clearance;
+        }
+    }
+    @return $best;
+}
+
+/// Returns the distance between two OKLab colours.
+@function _oklab-distance($first, $second) {
+    $sum: 0;
+    @for $index from 1 through 3 {
+        $sum: $sum + math.pow(list.nth($first, $index) - list.nth($second, $index), 2);
+    }
+    @return math.sqrt($sum);
+}
+
+/// Returns the palettes of the data colours: the ones a theme gives, then the engine's order from
+/// primary's place. Each palette given takes the place of the one nearest its hue.
+@function _data-palettes($given, $primary) {
+    $palettes: ();
+    @each $value in $given {
+        $palettes: list.append($palettes, _palette($value), comma);
+    }
+    @if not $primary {
+        @return $palettes;
+    }
+    $order: ();
+    @each $name in palettes.$data-palettes {
+        $order: list.append($order, _palette($name), comma);
+    }
+    $slot: map.get($primary, 'data-index');
+    $order: list.set-nth($order, $slot, $primary);
+    @each $palette in $palettes {
+        $order: list.set-nth($order, map.get($palette, 'data-index'), null);
+    }
+    $count: list.length($order);
+    @for $turn from 0 to $count {
+        $palette: list.nth($order, ($slot - 1 + $turn) % $count + 1);
+        @if $palette != null {
+            $palettes: list.append($palettes, $palette, comma);
+        }
+    }
+    @return $palettes;
+}
+
+/// Returns the data colour tokens in one mode. 
+/// Primary's own place is the primary colour itself.
+@function _data-colors($config, $mode, $primary) {
+    $tokens: ();
+    $index: 1;
+    $given: map.get($config, data) or ();
+    @if meta.type-of($given) == string or _is-palette-map($given) {
+        $given: ($given,);
+    }
+    @each $palette in _data-palettes($given, $primary) {
+        @if $index <= palettes.$data-colors {
+            $value: map.get($palette, $mode, 'data');
+            @if $palette == $primary {
+                $value: map.get($primary, $mode, 'given', 'base');
+            }
+            $tokens: map.set($tokens, 'data-#{$index}', $value);
+        }
+        $index: $index + 1;
+    }
+    @return $tokens;
+}
+
+/// Returns the colour tokens of a config in one mode: every role on the root, 
+/// and in a scope only the roles the config names and the ones derived from them.
+@function _color-tokens($config, $mode, $root) {
+    $primary-name: map.get($config, primary);
+    @if not $primary-name and $root {
+        $primary-name: palettes.$default-palette;
+    }
+    $primary: null;
+    @if $primary-name {
+        $primary: _palette($primary-name);
+    }
+    $tokens: ();
+    @each $role in $_roles {
+        $set: null;
+        @if map.has-key($config, $role) and list.index($_feedback-roles, $role) {
+            $set: map.get(_palette(map.get($config, $role)), $mode, 'feedback');
+        } @else if map.has-key($config, $role) {
+            $set: map.get(_palette(map.get($config, $role)), $mode, 'given');
+            @if $role == secondary or $role == tertiary {
+                $set: map.set($set, 'container', map.get($set, 'given-#{$role}-container'));
+            }
+        } @else if $role == primary and $primary {
+            $set: map.get($primary, $mode, 'given');
+        } @else if $role == secondary and $primary {
+            $set: map.get($primary, $mode, 'secondary');
+        } @else if $role == tertiary and $primary {
+            $set: map.get(_tertiary-palette($primary, $config), $mode);
+        } @else if $root and list.index($_feedback-roles, $role) {
+            $set: map.get(
+                _palette(map.get(palettes.$feedback-palettes, '#{$role}')),
+                $mode,
+                'feedback'
+            );
+        }
+
+        @if $set {
+            $tokens: map.merge($tokens, _role-tokens($role, $set));
+        }
+    }
+    $neutral: $primary;
+    @if map.has-key($config, surface) {
+        $neutral: _palette(map.get($config, surface));
+    }
+    @if $neutral {
+        $tokens: map.merge($tokens, map.get($neutral, $mode, 'neutral'));
+    }
+    @return map.merge($tokens, _data-colors($config, $mode, $primary));
+}
+
+/// Returns the colour tokens in a mode, or both modes joined with `light-dark()` where they differ.
+@function _color-tokens-in-mode($config, $mode, $root) {
+    @if $mode != system {
+        @return _color-tokens($config, '#{$mode}', $root);
+    }
+    $light: _color-tokens($config, 'light', $root);
+    $dark: _color-tokens($config, 'dark', $root);
+    $tokens: ();
+    @each $name, $value in $light {
+        $dark-value: map.get($dark, $name);
+        @if '#{$value}' == '#{$dark-value}' {
+            $tokens: map.set($tokens, $name, $value);
+        } @else {
+            $tokens: map.set(
+                $tokens,
+                $name,
+                string.unquote('light-dark(#{$value}, #{$dark-value})')
+            );
+        }
+    }
+    @return $tokens;
+}
+
+/// Returns a map without the keys set to `null`, which count as left out, 
+/// in the maps inside it too.
+@function _without-nulls($map) {
+    @if meta.type-of($map) != map {
+        @return $map;
+    }
+    $kept: ();
+    @each $key, $value in $map {
+        @if $value != null {
+            $kept: map.set($kept, $key, _without-nulls($value));
+        }
+    }
+    @return $kept;
+}
+
+/// Checks a config's keys and values, failing the build on anything the engine would refuse.
+@function _validate($config) {
+    @if $config == () {
+        @return true;
+    }
+    @if meta.type-of($config) != map {
+        @error '[theme] A theme is a map, such as `(color: (primary: durusu.$violet))`, not #{meta.inspect($config)}.';
+    }
+    @each $key, $value in $config {
+        @if not list.index($_keys, $key) {
+            @error '[theme] The theme config has an unknown key, "#{$key}". Use one of #{$_keys}.';
+        }
+    }
+    $color: map.get($config, color) or ();
+    @if $color != () and meta.type-of($color) != map {
+        @error '[theme] `color` is a map of roles, such as `(primary: durusu.$violet)`.';
+    }
+    @each $key, $value in $color {
+        @if $key == data {
+            // A bare palette, by name or as a palette map, is a list of one.
+            @if meta.type-of($value) == string or _is-palette-map($value) {
+                $value: ($value,);
+            }
+            @if meta.type-of($value) != list or
+                list.length($value) == 0 or
+                list.length($value) > palettes.$data-colors
+            {
+                @error '[theme] `data` is a list of 1 to #{palettes.$data-colors} palettes, from `data-1` on, such as `(durusu.$violet, durusu.$amber)`.';
+            }
+            @each $palette in $value {
+                $_: _check-palette($palette, data);
+            }
+        } @else {
+            @if not list.index($_color-keys, $key) {
+                @error '[theme] "#{$key}" is not a colour role. Use one of #{list.append($_color-keys, data)}.';
+            }
+            $_: _check-palette($value, $key);
+        }
+    }
+    $theme-mode: map.get($config, theme-mode);
+    @if $theme-mode != null and not list.index((system, light, dark), $theme-mode) {
+        @error '[theme] A theme mode of "#{$theme-mode}" is not one the engine knows. Use system, light or dark.';
+    }
+    @return true;
+}
+
+/// Writes the tokens, the component tokens and, for a fixed mode, the colour scheme.
+@mixin _declarations($tokens, $mode) {
+    @if $mode != system {
+        color-scheme: $mode;
+    }
+    @each $name, $value in $tokens {
+        #{token-utils.system-token-property($name)}: #{$value};
+    }
+}
+
+/// Builds a theme from palettes, named or generated, 
+/// the whole token set on the root or only what the config names in a scope.
+@mixin theme($config: (), $selector: ':root') {
+    $theme: _without-nulls($config);
+    $_: _validate($theme);
+    @if not & and ($selector == null or string.length('#{$selector}') == 0) {
+        @error '[theme] The selector must be a CSS selector, such as `.brand` or `[data-brand="acme"]`.';
+    }
+    $colors: map.get($theme, color) or ();
+    // A type in quotes is the same type, and prints without them.
+    $mode: string.unquote('#{map.get($theme, theme-mode) or system}');
+    $root: not & and list.index((':root', 'html'), string.to-lower-case('#{$selector}')) != null;
+    $tokens: ();
+    @if $root or $colors != () {
+        $tokens: _color-tokens-in-mode($colors, $mode, $root);
+    }
+    // Colours, then type, then elevation, as compileTheme() orders them.
+    $tokens: map.merge($tokens, look.font-tokens($theme));
+    $tokens: map.merge($tokens, look.elevation-tokens($theme));
+    @if not $root {
+        $tokens: token-utils.with-dependent-composites($tokens);
+    }
+
+    @if & {
+        @include _declarations($tokens, $mode);
+    } @else if $root {
+        // The layer order comes first, so no layer is declared before it. 
+        // The root's colour scheme comes ahead of the switches in base, so they win.
+        @layer #{token-utils.$layer-order};
+        @layer durusu.tokens {
+            #{$selector} {
+                @if $mode == system {
+                    color-scheme: light dark;
+                } @else {
+                    color-scheme: $mode;
+                }
+            }
+        }
+        @include base.base;
+        @if $mode == system {
+            @include base.color-scheme-switches;
+        }
+        @layer durusu.tokens {
+            #{$selector} {
+                @include _declarations($tokens, system);
+            }
+        }
+    } @else {
+        @layer durusu.themes {
+            #{$selector} {
+                @include _declarations($tokens, $mode);
+            }
+        }
+    }
+}
+
+/// Overrides system tokens by name in the rule it is included in, 
+/// unlayered so it wins over the theme. 
+/// Each name is checked, and every token built from one it changes is declared again, 
+/// so the elevation shadows follow `shadow-color` in a scope.
+/// @param {Map} $overrides System tokens by name, such as `(radius-md: 0.25rem)`.
+@mixin theme-overrides($overrides) {
+    @if not & {
+        @error '[theme] Include `theme-overrides()` in a rule, such as `html { @include durusu.theme-overrides((radius-md: 0.25rem)); }`.';
+    }
+    @each $name, $value in token-utils.with-dependent-composites(look.override-tokens($overrides)) {
+        #{token-utils.system-token-property($name)}: #{$value};
+    }
+}

@@ -1,0 +1,7 @@
+// The engine's Sass API for app stylesheets, loaded as `@use '@durusu/theming' as durusu`:
+// build a theme, read its tokens, and print the utility classes for apps without Tailwind.
+@forward './scss/theme' show theme, theme-overrides;
+// Every palette as a variable, such as `$orange`, to pass to `theme()`.
+@forward './scss/palette-names';
+@forward './scss/tokens' show token, font;
+@forward './scss/classes' show utility-classes, type-hierarchy;

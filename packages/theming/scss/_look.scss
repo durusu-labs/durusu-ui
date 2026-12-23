@@ -1,0 +1,181 @@
+// Resolves a theme's font and elevation into the system tokens they declare, 
+// and checks system token overrides, as `elevationTokens()` and `overrideTokens()` do in TypeScript.
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
+@use './registry';
+@use './token-utils';
+
+/// Fails the build with a theme error.
+@function _theme-error($message) {
+    @error '[theme] #{$message}';
+}
+
+/// Returns a map after checking that every key is one of `$allowed`, 
+/// or any key when it is `null`.
+@function _allowed-entries($value, $allowed, $subject) {
+    @if $value == () {
+        @return ();
+    }
+    @if meta.type-of($value) != map {
+        $_: _theme-error('The #{$subject} must be a map, such as `(key: value)`.');
+    }
+    @if $allowed {
+        @each $key, $_ in $value {
+            @if not list.index($allowed, '#{$key}') {
+                $_: _theme-error(
+                    'The #{$subject} has an unknown key, "#{$key}". Use one of #{$allowed}.'
+                );
+            }
+        }
+    }
+    @return $value;
+}
+
+/// Whether a value is a number without a unit.
+@function _is-plain-number($value) {
+    @return meta.type-of($value) == number and math.is-unitless($value);
+}
+
+/// Throws unless a value is a CSS value: text, a number, a colour or a list of them.
+@function _require-css-value($value, $subject) {
+    $type: meta.type-of($value);
+    @if $value == null or
+        $type == map or
+        $type == bool or
+        ($type == list and list.length($value) == 0) or
+        ($type == string and string.length($value) == 0)
+    {
+        $_: _theme-error('#{$subject} is #{meta.inspect($value)}, which is not a CSS value.');
+    }
+    @return $value;
+}
+
+/// The elevation levels, as a config names them.
+$_elevation-levels: ('1', '2', '3', '4', '5');
+
+/// Returns the level an elevation value names, or `null` for a box shadow. 
+/// A level always casts a shadow, so `0`, `none` and any other bare number fail.
+@function _referenced-level($value, $level) {
+    @if meta.type-of($value) == list or meta.type-of($value) == map {
+        @return null;
+    }
+    @if list.index($_elevation-levels, '#{$value}') {
+        @return '#{$value}';
+    }
+    @if _is-plain-number($value) or string.to-lower-case('#{$value}') == 'none' {
+        $_: _theme-error(
+            '`elevation.#{$level}` is #{meta.inspect($value)}. Give a level from 1 to 5 or a box shadow: a level always casts a shadow.'
+        );
+    }
+    @return null;
+}
+
+/// The font weight names a theme can set.
+$_weight-names: ('light', 'normal', 'medium', 'semibold', 'bold');
+
+/// A font name CSS reads without quotes is one plain word, so a name with a space takes quotes. 
+/// A stack written as one string with commas is taken as it is.
+@function _family-name($name) {
+    @if meta.type-of($name) != string or string.length($name) == 0 {
+        $_: _theme-error(
+            '`font.family` is one font stack: a name or a list of names, such as `(Inter, sans-serif)`.'
+        );
+    }
+    @if string.index($name, ' ') and not string.index($name, ',') {
+        @return '"#{$name}"';
+    }
+    @return '#{$name}';
+}
+
+/// Returns a font stack as CSS, after checking it is a name or a list of names.
+@function _font-family($family) {
+    $names: ();
+    @if meta.type-of($family) != list {
+        $family: ($family,);
+    }
+    @if list.length($family) == 0 {
+        $_: _family-name(null);
+    }
+    @each $name in $family {
+        $names: list.append($names, string.unquote(_family-name($name)), comma);
+    }
+    @return $names;
+}
+
+/// Returns a theme's type as tokens: the font stack and the weights.
+@function font-tokens($theme) {
+    $font: _allowed-entries(map.get($theme, font) or (), (family, weight), 'font config');
+    $tokens: ();
+    @if map.has-key($font, family) {
+        $tokens: map.set($tokens, font-family, _font-family(map.get($font, family)));
+    }
+    @each $name,
+        $weight in _allowed-entries(map.get($font, weight) or (), $_weight-names, 'font.weight')
+    {
+        @if not _is-plain-number($weight) or $weight < 1 or $weight > 1000 {
+            $_: _theme-error(
+                'Font weight "#{$name}" is #{meta.inspect($weight)}. Give a number from 1 to 1000, such as `600`.'
+            );
+        }
+        $tokens: map.set($tokens, 'font-weight-#{$name}', $weight);
+    }
+    @return $tokens;
+}
+
+/// Returns the system tokens a theme's `elevation` declares.
+@function elevation-tokens($theme) {
+    $tokens: ();
+    $named: ();
+    @each $level,
+        $value in _allowed-entries(map.get($theme, elevation) or (), $_elevation-levels, elevation)
+    {
+        $other: _referenced-level($value, $level);
+        @if $other {
+            $named: map.set($named, '#{$level}', $other);
+            $tokens: map.set(
+                $tokens,
+                'elevation-#{$level}',
+                token-utils.system-token-reference('elevation-#{$other}')
+            );
+        } @else {
+            $shadow: _require-css-value($value, 'elevation.#{$level}');
+            $tokens: map.set($tokens, 'elevation-#{$level}', string.unquote('#{$shadow}'));
+        }
+    }
+    // A level that names itself, straight or through other levels, would have no shadow at all.
+    @each $level, $_ in $named {
+        $next: map.get($named, $level);
+        @for $step from 1 through list.length($_elevation-levels) {
+            @if $next == $level {
+                $_: _theme-error(
+                    "`elevation.#{$level}` comes back to level #{$level} itself. Give a level whose own shadow is a box shadow or the engine's."
+                );
+            }
+            @if $next {
+                $next: map.get($named, $next);
+            }
+        }
+    }
+    @return $tokens;
+}
+
+/// Returns system token overrides after checking every name, 
+/// so a typo fails rather than giving the default look.
+@function override-tokens($overrides) {
+    $tokens: ();
+    @each $name, $value in _allowed-entries($overrides, null, 'token overrides') {
+        @if not map.has-key(registry.$token-references, '#{$name}') {
+            $_: _theme-error(
+                '"#{$name}" is not a system token. #{token-utils.unknown-token-hint(registry.$token-references, $name)}'
+            );
+        }
+        // A token set to `null` is left out.
+        @if $value != null {
+            $tokens: map.set($tokens, '#{$name}', _require-css-value($value, 'Token "#{$name}"'));
+        }
+    }
+    @return $tokens;
+}
