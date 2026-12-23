@@ -1,0 +1,9 @@
+// The only `z-index` levels a component gives its own host. 
+// A component whose pieces stack itself, and floating panels open in the top layer, 
+// so neither takes a level.
+
+/// Level of a host over the page's flow, such as a sticky toolbar or a slider showing its value.
+$raised: 1;
+
+/// Level of a host over a raised one, such as a sidebar rail opened over the page.
+$above-raised: 2;

@@ -1,0 +1,5 @@
+/// Covers the nearest positioned ancestor.
+@mixin fill-container() {
+    position: absolute;
+    inset: 0;
+}

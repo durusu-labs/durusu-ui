@@ -1,0 +1,21 @@
+// A component has one corner at every size, chosen by its role: a mark takes `radius-sm`,
+// a part `radius-md`, a control `radius-lg`, a surface `radius-xl` and a pill `radius-full`.
+
+/// Returns the radius that keeps an element inset by `$inset` concentric with a `$radius` corner.
+/// It never falls below `radius-sm` inside a rounded frame.
+@function inner-radius($radius, $inset) {
+    @return max(min($radius, var(--durusu-sys-radius-sm)), calc($radius - $inset));
+}
+
+/// Returns the corner of a `$height` piece centred in a field, concentric with the field's box.
+/// @param {Length} $height The piece's height.
+/// @param {Length} $fallback The field's corner outside a field.
+@function field-inner-radius($height, $fallback) {
+    $radius: var(--duc-field-box-radius, $fallback);
+    @return inner-radius($radius, calc((var(--duc-field-box-height, $height) - $height) / 2));
+}
+
+/// Returns `$radius`, never more than `$limit`.
+@function capped-radius($radius, $limit) {
+    @return min($radius, $limit);
+}

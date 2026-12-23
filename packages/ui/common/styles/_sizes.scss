@@ -1,0 +1,90 @@
+// The size scale every component reads, so that controls placed side by side line up.
+// Heights and icons are in rem and follow the reader's text size; gaps and padding are in px.
+@use 'sass:map';
+
+/// Height of a chip: 28px.
+$height-chip: 1.75rem;
+/// Height of a small control: 32px.
+$height-small: 2rem;
+/// Height of a medium control and of a row in a panel: 36px.
+$height-medium: 2.25rem;
+/// Height of a large control and of a row standing on its own: 40px.
+$height-large: 2.5rem;
+
+/// Space between a control's icon, label and chevron.
+$control-gap: 8px;
+
+/// Smallest area a pointer can hit, as WCAG 2.5.8 asks.
+$target-min: 1.5rem;
+/// Smallest area a finger can hit on a touch screen, as WCAG 2.5.5 asks.
+$target-min-coarse: 2.75rem;
+
+/// Type role of a control's label at every size.
+$control-type-role: label-medium;
+
+/// The three control steps. A size moves the box, the inline padding and the icon together.
+/// `icon` is the icon beside a label; `icon-only` is the larger icon of a control with no label.
+$control-steps: (
+    small: (
+        height: $height-small,
+        padding-inline: 12px,
+        icon: 1rem,
+        icon-only: 1.25rem
+    ),
+    medium: (
+        height: $height-medium,
+        padding-inline: 16px,
+        icon: 1.25rem,
+        icon-only: 1.5rem
+    ),
+    large: (
+        height: $height-large,
+        padding-inline: 20px,
+        icon: 1.5rem,
+        icon-only: 1.75rem
+    )
+);
+
+/// Returns one value of a control step.
+/// @param {String} $size `small`, `medium` or `large`.
+/// @param {String} $prop `height`, `padding-inline`, `icon` or `icon-only`.
+@function control($size, $prop) {
+    @if not map.has-key($control-steps, $size) {
+        @error '[sizes] "#{$size}" is not a size. Use small, medium or large.';
+    }
+    $step: map.get($control-steps, $size);
+    @if not map.has-key($step, $prop) {
+        @error '[sizes] "#{$prop}" is not a control value. Use height, padding-inline, icon or icon-only.';
+    }
+    @return map.get($step, $prop);
+}
+
+/// Wraps its content in the query for a screen that can be touched.
+@mixin coarse-pointer {
+    @media (any-pointer: coarse) {
+        @content;
+    }
+}
+
+/// Grows a positioned element's hit area on a touch screen without growing what is drawn.
+/// @param {Length} $inline-size Width of the hit area.
+/// @param {Length} $block-size Height of the hit area.
+/// @param {String} $pseudo Pseudo-element that holds the hit area, `after` or `before`.
+@mixin touch-target(
+    $inline-size: $target-min-coarse,
+    $block-size: $target-min-coarse,
+    $pseudo: after
+) {
+    @include coarse-pointer {
+        &::#{$pseudo} {
+            content: '';
+            position: absolute;
+            inset: auto;
+            top: 50%;
+            left: 50%;
+            translate: -50% -50%;
+            inline-size: max(100%, $inline-size);
+            block-size: max(100%, $block-size);
+        }
+    }
+}
