@@ -23,7 +23,7 @@ catalog:
   rolldown: ^1.2.0
   tslib: ^2.3.0
   typescript: 6.0.3
-  vite: 8.3.5
+  vite: 8.4.4
 
 catalogs:
   # Referenced as "catalog:angular": the exact versions the workspace builds with
@@ -53,7 +53,7 @@ catalogs:
 
   # Referenced as "catalog:peers": the other ranges the published packages accept
   peers:
-    sass: ^1.93.0
+    sass: ^2.2.0
 
   # Referenced as "catalog:nx"
   nx:
