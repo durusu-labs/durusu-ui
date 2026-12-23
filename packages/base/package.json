@@ -22,6 +22,11 @@
     "directory": "packages/base"
   },
   "sideEffects": false,
+  "exports": {
+    ".": {
+      "sass": "./_index.scss"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
