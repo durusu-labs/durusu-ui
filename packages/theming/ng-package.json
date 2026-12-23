@@ -7,10 +7,30 @@
   "allowedNonPeerDependencies": [],
   "assets": [
     {
-      "glob": "**/*.md",
+      "glob": "**/_*.scss",
       "input": ".",
       "output": ".",
       "ignore": ["node_modules/**"]
+    },
+    {
+      "glob": "css/**/*.css",
+      "input": ".",
+      "output": "."
+    },
+    {
+      "glob": "tailwind/*",
+      "input": ".",
+      "output": "."
+    },
+    {
+      "glob": "tokens/*.tokens.json",
+      "input": ".",
+      "output": "."
+    },
+    {
+      "glob": "*.md",
+      "input": ".",
+      "output": "."
     }
   ]
 }

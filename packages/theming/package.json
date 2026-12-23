@@ -22,6 +22,19 @@
   "sideEffects": [
     "*.css"
   ],
+  "exports": {
+    ".": {
+      "sass": "./_index.scss",
+      "durusu-source": "./index.ts"
+    },
+    "./component": {
+      "sass": "./_component.scss"
+    },
+    "./css/*": "./css/*",
+    "./tailwind.css": "./tailwind/theme.css",
+    "./tailwind-strict.css": "./tailwind/theme-strict.css",
+    "./tokens/*.json": "./tokens/*.json"
+  },
   "publishConfig": {
     "access": "public"
   },
@@ -41,6 +54,30 @@
       "layer:theming"
     ],
     "targets": {
+      "codegen": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/build.ts",
+          "cwd": "{projectRoot}"
+        },
+        "cache": true,
+        "inputs": [
+          "{projectRoot}/src/**/*.ts",
+          "!{projectRoot}/src/**/*.spec.ts"
+        ],
+        "outputs": [
+          "{projectRoot}/css",
+          "{projectRoot}/tailwind",
+          "{projectRoot}/tokens/tokens.ts",
+          "{projectRoot}/tokens/*.tokens.json",
+          "{projectRoot}/scss/_base.scss",
+          "{projectRoot}/scss/_classes.scss",
+          "{projectRoot}/scss/_palette-names.scss",
+          "{projectRoot}/scss/_palettes.scss",
+          "{projectRoot}/scss/_registry.scss",
+          "{projectRoot}/TOKENS.md"
+        ]
+      },
       "build": {
         "executor": "nx:run-commands",
         "options": {
@@ -49,6 +86,10 @@
         },
         "outputs": [
           "{workspaceRoot}/dist/theming"
+        ],
+        "dependsOn": [
+          "^build",
+          "codegen"
         ]
       },
       "typecheck": {
@@ -56,14 +97,20 @@
         "options": {
           "command": "tsc -p tsconfig.json",
           "cwd": "{projectRoot}"
-        }
+        },
+        "dependsOn": [
+          "codegen"
+        ]
       },
       "test": {
         "executor": "nx:run-commands",
         "options": {
           "command": "vitest run --project theming",
           "cwd": "{workspaceRoot}"
-        }
+        },
+        "dependsOn": [
+          "codegen"
+        ]
       },
       "lint": {
         "executor": "nx:run-commands",
