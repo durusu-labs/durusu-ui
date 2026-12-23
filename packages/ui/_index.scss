@@ -1,0 +1,5 @@
+// The @durusu/ui Sass entry point, loaded as `@use '@durusu/ui' as ui`: 
+// the `overrides()` mixins of the shared tokens and of each component.
+@forward './common/panel-tokens' as panel-* show panel-overrides;
+@forward './common/focus-ring-tokens' as focus-ring-* show focus-ring-overrides;
+@forward './common/scrollbar-tokens' as scrollbar-* show scrollbar-overrides;

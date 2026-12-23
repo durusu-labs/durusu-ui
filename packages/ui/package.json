@@ -20,6 +20,11 @@
     "directory": "packages/ui"
   },
   "sideEffects": false,
+  "exports": {
+    ".": {
+      "sass": "./_index.scss"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
