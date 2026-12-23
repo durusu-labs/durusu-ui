@@ -1,0 +1,8 @@
+<div #contentWrapper class="dub-virtual-scroll-content-wrapper">
+    <ng-content />
+</div>
+<div
+    class="dub-virtual-scroll-spacer"
+    [style.width]="_totalContentWidth()"
+    [style.height]="_totalContentHeight()"
+></div>

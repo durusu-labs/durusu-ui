@@ -1,0 +1,95 @@
+@use '../utils/layer';
+
+/// Removes the spacing a list's container adds along the scrolling axis.
+///
+/// Repeated `<li>` or `<tr>` elements bring their container into the viewport,
+/// and its padding, margin and border would throw off the scroll measurements.
+/// @param {String} $direction `horizontal` or `vertical`.
+@mixin _clear-container-space($direction) {
+    $start: 'top';
+    $end: 'bottom';
+    @if $direction == horizontal {
+        $start: 'left';
+        $end: 'right';
+    }
+
+    & > dl:not([durusuVirtualFor]),
+    & > ol:not([durusuVirtualFor]),
+    & > table:not([durusuVirtualFor]),
+    & > ul:not([durusuVirtualFor]) {
+        padding: {
+            #{$start}: 0;
+            #{$end}: 0;
+        }
+        margin: {
+            #{$start}: 0;
+            #{$end}: 0;
+        }
+        border: {
+            #{$start}-width: 0;
+            #{$end}-width: 0;
+        }
+        outline: none;
+    }
+}
+
+@include layer.base {
+    durusu-virtual-scroll-viewport {
+        display: block;
+        position: relative;
+        transform: translateZ(0);
+    }
+
+    // The scrolling container: the viewport, or an ancestor marked
+    // `durusuVirtualScrollingElement`.
+    // Scroll anchoring and smooth scrolling are turned off,
+    // so that the browser's own adjustments do
+    // not throw off the scroll measurements.
+    .dub-virtual-scrollable {
+        overflow: auto;
+        will-change: scroll-position;
+        contain: strict;
+        overflow-anchor: none;
+        scroll-behavior: auto;
+    }
+
+    // The wrapper is moved with a transform to where the rendered items belong.
+    // It has no `will-change: transform`, which stops Safari updating `scrollHeight`
+    // when the spacer changes.
+    .dub-virtual-scroll-content-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        contain: content;
+
+        [dir='rtl'] &,
+        &:dir(rtl) {
+            right: 0;
+            left: auto;
+        }
+    }
+
+    .dub-virtual-scroll-orientation-horizontal .dub-virtual-scroll-content-wrapper {
+        min-height: 100%;
+        @include _clear-container-space(horizontal);
+    }
+
+    .dub-virtual-scroll-orientation-vertical .dub-virtual-scroll-content-wrapper {
+        min-width: 100%;
+        @include _clear-container-space(vertical);
+    }
+
+    // The spacer's width or height is the size of every item,
+    // so that the scroll range is right.
+    // It does not shrink when the viewport is a flex container.
+    .dub-virtual-scroll-spacer {
+        height: 1px;
+        transform-origin: 0 0;
+        flex: 0 0 auto;
+
+        [dir='rtl'] &,
+        &:dir(rtl) {
+            transform-origin: 100% 0;
+        }
+    }
+}
