@@ -1,0 +1,36 @@
+@use '@durusu/theming/component';
+
+/// Returns the tokens every pop-up panel shares, in sections.
+/// A component's own `panel-*` token wins over these for that component.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        base: (
+            border-radius: component.system-token($system, radius-xl, radius),
+            elevation-shadow: component.system-token($system, elevation-2, elevation),
+            offset: 2px
+        ),
+        color: (
+            background-color: component.system-token($system, surface-overlay, color),
+            border-color: component.system-token($system, outline-subtle, color)
+        )
+    );
+}
+
+/// Returns the CSS value of a shared panel token: its custom property over the default.
+/// @param {String} $name Name of the token.
+@function token($name) {
+    @return component.slot($name, all-tokens(), panel);
+}
+
+/// Emits overrides of the shared panel tokens for everything under the current selector.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        all-tokens(),
+        panel,
+        $wrap-in-component: false
+    );
+}

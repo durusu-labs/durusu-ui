@@ -1,0 +1,44 @@
+@use '@durusu/theming/component';
+
+/// Returns the tokens of the styled native scrollbar, in sections.
+/// The thumb's colour steps from rest to hover over the area to active under the pointer.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        base: (
+            thumb-size: 6px,
+            inset: 4px
+        ),
+        color: (
+            thumb-color: color-mix(
+                    in oklch,
+                    component.system-token($system, on-surface, color) 18%,
+                    transparent
+                ),
+            hover-thumb-color: color-mix(
+                    in oklch,
+                    component.system-token($system, on-surface, color) 40%,
+                    transparent
+                ),
+            active-thumb-color: component.system-token($system, on-surface-muted, color)
+        )
+    );
+}
+
+/// Returns the CSS value of a shared scrollbar token: its custom property over the default.
+/// @param {String} $name Name of the token.
+@function token($name) {
+    @return component.slot($name, all-tokens(), scrollbar);
+}
+
+/// Emits overrides of the shared scrollbar tokens for everything under the current selector.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        all-tokens(),
+        scrollbar,
+        $wrap-in-component: false
+    );
+}

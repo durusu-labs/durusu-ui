@@ -1,0 +1,34 @@
+@use '@durusu/theming/component';
+
+/// Returns the tokens of the focus ring components draw outside themselves, in sections.
+/// A component's own `focus-ring-*` token wins over these for that component.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        base: (
+            width: 2px,
+            offset: 2px
+        ),
+        color: (
+            color: component.system-token($system, primary, color)
+        )
+    );
+}
+
+/// Returns the CSS value of a shared focus ring token: its custom property over the default.
+/// @param {String} $name Name of the token.
+@function token($name) {
+    @return component.slot($name, all-tokens(), focus-ring);
+}
+
+/// Emits overrides of the shared focus ring tokens for everything under the current selector.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        all-tokens(),
+        focus-ring,
+        $wrap-in-component: false
+    );
+}
