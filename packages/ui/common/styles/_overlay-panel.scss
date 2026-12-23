@@ -1,0 +1,219 @@
+@use 'sass:map';
+@use 'sass:meta';
+@use '@durusu/base' as base;
+@use '@durusu/theming/component';
+@use './vendor-prefixes' as vendor;
+@use '../panel-tokens';
+@use '../scrollbar-tokens' as scrollbar;
+@use './shape';
+
+/// Returns a reference to the inner radius the panel publishes, or `$fallback` outside a panel.
+@function inner-radius-reference($fallback) {
+    @return var(--duc-panel-inner-radius, $fallback);
+}
+
+/// Returns a reference to the row gap the panel publishes, or `$fallback` outside a panel.
+@function row-gap-reference($fallback: 0px) {
+    @return var(--duc-panel-row-gap, $fallback);
+}
+
+/// Returns a value of the look every pop-up panel shares, from the shared `panel` tokens.
+/// @param {Map} $system The system tokens.
+/// @param {String} $prop One of the shared properties.
+@function surface-token($system, $prop) {
+    $props: (
+        border-radius: border-radius,
+        border-color: border-color,
+        box-shadow: elevation-shadow,
+        background-color: background-color,
+        offset: offset
+    );
+    @if not map.has-key($props, $prop) {
+        @error '[overlay-panel] "#{$prop}" is not a panel surface token. Use border-radius, border-color, box-shadow, background-color or offset.';
+    }
+    @return panel-tokens.token(map.get($props, $prop));
+}
+
+/// Styles the panel's surface: its corner, hairline, background and shadow.
+@mixin surface($radius, $border-color, $shadow, $background) {
+    box-sizing: border-box;
+    border-radius: $radius;
+    border: 1px solid $border-color;
+    background-color: $background;
+    box-shadow: $shadow;
+    outline: none;
+}
+
+/// Sets the rows' inset and publishes their inner radius.
+@mixin inset($inset, $radius) {
+    padding: $inset;
+    --duc-panel-inner-radius: #{shape.inner-radius($radius, $inset)};
+}
+
+/// Lays out the rows in a column and publishes the gap between them.
+@mixin list($gap) {
+    display: flex;
+    flex-direction: column;
+    gap: $gap;
+    --duc-panel-row-gap: #{$gap};
+}
+
+/// Styles a panel row, such as a menu item or option, rounded to clear the panel's corners.
+@mixin row(
+    $min-height,
+    $padding-inline,
+    $gap,
+    $radius: inner-radius-reference(0px),
+    $padding-block: 0
+) {
+    display: flex;
+    align-items: center;
+    gap: $gap;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: $min-height;
+    padding: $padding-block $padding-inline;
+    border-radius: $radius;
+    cursor: pointer;
+    @include vendor.prefix('user-select', none);
+    // The row tints itself for a press, so the browser's own flash on a tap is off.
+    @include vendor.prefix('tap-highlight-color', transparent);
+    outline: none;
+    text-align: start;
+}
+
+/// Returns a panel row's background in one state: a state layer painted over the row's own.
+/// @param {Color} $state-color Colour of the state layer.
+/// @param {Number} $opacity Strength of the state layer, from 0 to 1.
+/// @param {Color} $background The row's own background, such as a chosen row's tint.
+@function row-tint($state-color, $opacity, $background: transparent) {
+    @return color-mix(in srgb, $state-color calc($opacity * 100%), $background);
+}
+
+/// Styles the pop-up option panel of a select-like component: its `__panel`, `__surface` and
+/// `__list` elements. The panel fades in with a short rise.
+/// @param {String} $block The component's block class, such as `.duc-select`.
+/// @param {Map} $slots The token slots, as `option-panel-slots()` returns them.
+@mixin option-panel($block, $slots) {
+    $offset: map.get($slots, offset);
+    $enter-distance: map.get($slots, enter-distance);
+    $enter-timing: map.get($slots, enter-duration) map.get($slots, enter-easing);
+    $exit-timing: map.get($slots, exit-duration) map.get($slots, exit-easing);
+
+    #{$block}__panel {
+        display: flex;
+        flex-direction: column;
+        inline-size: 100%;
+        padding-block: $offset;
+        box-sizing: border-box;
+        pointer-events: none;
+        line-height: normal;
+        opacity: 0;
+        transition: opacity $exit-timing;
+
+        // The open style applies from `opening`, so the entry has a transition to run.
+        &--open {
+            opacity: 1;
+            transition: opacity $enter-timing;
+        }
+    }
+
+    // The surface rises into place from just below its trigger, or falls from just above it.
+    #{$block}__surface {
+        @include surface(
+            map.get($slots, border-radius),
+            map.get($slots, border-color),
+            map.get($slots, box-shadow),
+            map.get($slots, background-color)
+        );
+        display: flex;
+        flex-direction: column;
+        max-block-size: min(
+            map.get($slots, max-height),
+            calc(var(--dub-overlay-available-height, 100vh) - 2 * $offset)
+        );
+        overflow: hidden;
+        font-family: map.get($slots, font-family);
+        translate: 0px calc(-1 * $enter-distance);
+        pointer-events: none;
+        @include vendor.font-smoothing();
+
+        // Reduced motion keeps the fade and drops the rise.
+        @include base.motion-reduced {
+            translate: none;
+        }
+    }
+
+    #{$block}__panel--above #{$block}__surface {
+        translate: 0px $enter-distance;
+
+        @include base.motion-reduced {
+            translate: none;
+        }
+    }
+
+    // A leaving panel lets the pointer through.
+    #{$block}__panel--open #{$block}__surface {
+        pointer-events: auto;
+        transition: translate $enter-timing;
+    }
+
+    #{$block}__panel--open #{$block}__surface,
+    #{$block}__panel--leaving #{$block}__surface {
+        translate: 0px 0px;
+    }
+
+    #{$block}__list {
+        @include list(map.get($slots, gap));
+        @include inset(map.get($slots, padding), map.get($slots, border-radius));
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        min-block-size: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        outline: none;
+
+        // A long list scrolls rather than squeezing its rows.
+        > * {
+            flex: none;
+        }
+    }
+}
+
+/// Returns the slots `option-panel()` takes, read from a component's `panel-*` tokens.
+/// @param {Function} $slot-function The component's slot function, from `meta.get-function()`.
+/// @param {String} $motion-prefix Prefix of the motion tokens' names, such as `panel-`.
+@function option-panel-slots($slot-function, $motion-prefix: '') {
+    @return (
+        offset: meta.call($slot-function, panel-offset),
+        border-radius: meta.call($slot-function, panel-border-radius),
+        border-color: meta.call($slot-function, panel-border-color),
+        box-shadow: meta.call($slot-function, panel-elevation-shadow),
+        background-color: meta.call($slot-function, panel-background-color),
+        max-height: meta.call($slot-function, panel-max-height),
+        font-family: meta.call($slot-function, panel-font-family),
+        padding: meta.call($slot-function, panel-padding),
+        gap: meta.call($slot-function, panel-gap),
+        enter-distance: meta.call($slot-function, $motion-prefix + 'enter-distance'),
+        enter-duration: meta.call($slot-function, $motion-prefix + 'enter-duration'),
+        enter-easing: meta.call($slot-function, $motion-prefix + 'enter-easing'),
+        exit-duration: meta.call($slot-function, $motion-prefix + 'exit-duration'),
+        exit-easing: meta.call($slot-function, $motion-prefix + 'exit-easing')
+    );
+}
+
+/// Styles the muted status line a panel shows while loading or when nothing matches.
+@mixin status($padding-block, $padding-inline, $color, $font, $letter-spacing) {
+    flex: none;
+    padding-block: $padding-block;
+    padding-inline: $padding-inline;
+    color: $color;
+    font: $font;
+    letter-spacing: $letter-spacing;
+    overflow-wrap: anywhere;
+}
