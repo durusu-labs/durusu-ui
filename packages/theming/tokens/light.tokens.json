@@ -1,0 +1,684 @@
+{
+  "color": {
+    "primary": {
+      "$type": "color",
+      "$value": "oklch(55.92% 0.103 221.72)",
+      "$description": "The primary colour, for fills, text and edges that carry the primary role."
+    },
+    "on-primary": {
+      "$type": "color",
+      "$value": "white",
+      "$description": "Text and icons on the primary colour."
+    },
+    "primary-container": {
+      "$type": "color",
+      "$value": "oklch(90.51% 0.081 205.54)",
+      "$description": "A quieter primary fill, for chips, selected rows and tonal controls."
+    },
+    "on-primary-container": {
+      "$type": "color",
+      "$value": "oklch(22.11% 0.04 221.72)",
+      "$description": "Text and icons on the primary container."
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "oklch(56.46% 0.029 221.72)",
+      "$description": "The secondary colour, for fills, text and edges that carry the secondary role."
+    },
+    "on-secondary": {
+      "$type": "color",
+      "$value": "white",
+      "$description": "Text and icons on the secondary colour."
+    },
+    "secondary-container": {
+      "$type": "color",
+      "$value": "oklch(91.07% 0.029 205.54)",
+      "$description": "A quieter secondary fill, for chips, selected rows and tonal controls."
+    },
+    "on-secondary-container": {
+      "$type": "color",
+      "$value": "oklch(22.16% 0.032 221.72)",
+      "$description": "Text and icons on the secondary container."
+    },
+    "tertiary": {
+      "$type": "color",
+      "$value": "oklch(57.12% 0.077 281.72)",
+      "$description": "The tertiary colour, for fills, text and edges that carry the tertiary role."
+    },
+    "on-tertiary": {
+      "$type": "color",
+      "$value": "white",
+      "$description": "Text and icons on the tertiary colour."
+    },
+    "tertiary-container": {
+      "$type": "color",
+      "$value": "oklch(91.41% 0.041 265.54)",
+      "$description": "A quieter tertiary fill, for chips, selected rows and tonal controls."
+    },
+    "on-tertiary-container": {
+      "$type": "color",
+      "$value": "oklch(23.14% 0.083 281.72)",
+      "$description": "Text and icons on the tertiary container."
+    },
+    "success": {
+      "$type": "color",
+      "$value": "oklch(55.25% 0.119 163.23)",
+      "$description": "The success colour, for fills, text and edges that carry the success role."
+    },
+    "on-success": {
+      "$type": "color",
+      "$value": "white",
+      "$description": "Text and icons on the success colour."
+    },
+    "success-container": {
+      "$type": "color",
+      "$value": "oklch(96.14% 0.033 164.15)",
+      "$description": "A quieter success fill, for chips, selected rows and tonal controls."
+    },
+    "on-success-container": {
+      "$type": "color",
+      "$value": "oklch(47.04% 0.101 163.23)",
+      "$description": "Text and icons on the success container."
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "oklch(57.74% 0.137 58.32)",
+      "$description": "The warning colour, for fills, text and edges that carry the warning role."
+    },
+    "on-warning": {
+      "$type": "color",
+      "$value": "white",
+      "$description": "Text and icons on the warning colour."
+    },
+    "warning-container": {
+      "$type": "color",
+      "$value": "oklch(96.45% 0.052 95.59)",
+      "$description": "A quieter warning fill, for chips, selected rows and tonal controls."
+    },
+    "on-warning-container": {
+      "$type": "color",
+      "$value": "oklch(49.17% 0.117 58.32)",
+      "$description": "Text and icons on the warning container."
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "oklch(56.07% 0.228 26.5)",
+      "$description": "The danger colour, for fills, text and edges that carry the danger role."
+    },
+    "on-danger": {
+      "$type": "color",
+      "$value": "white",
+      "$description": "Text and icons on the danger colour."
+    },
+    "danger-container": {
+      "$type": "color",
+      "$value": "oklch(96.74% 0.016 17.42)",
+      "$description": "A quieter danger fill, for chips, selected rows and tonal controls."
+    },
+    "on-danger-container": {
+      "$type": "color",
+      "$value": "oklch(50.8% 0.206 26.5)",
+      "$description": "Text and icons on the danger container."
+    },
+    "info": {
+      "$type": "color",
+      "$value": "oklch(54% 0.23 262)",
+      "$description": "The info colour, for fills, text and edges that carry the info role."
+    },
+    "on-info": {
+      "$type": "color",
+      "$value": "white",
+      "$description": "Text and icons on the info colour."
+    },
+    "info-container": {
+      "$type": "color",
+      "$value": "oklch(96.52% 0.016 254.72)",
+      "$description": "A quieter info fill, for chips, selected rows and tonal controls."
+    },
+    "on-info-container": {
+      "$type": "color",
+      "$value": "oklch(49.68% 0.229 262)",
+      "$description": "Text and icons on the info container."
+    },
+    "background": {
+      "$type": "color",
+      "$value": "oklch(98.16% 0.01 201.21)",
+      "$description": "The page behind every surface."
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "white",
+      "$description": "Fields, panels, cards and every other surface, flat or raised. A shadow lifts it."
+    },
+    "surface-overlay": {
+      "$type": "color",
+      "$value": "white",
+      "$description": "Menus, popovers, toasts, drawers and dialogs: the surface in light mode, a lighter tint in dark mode, where a shadow barely shows."
+    },
+    "on-surface": {
+      "$type": "color",
+      "$value": "oklch(22.33% 0.01 221.72)",
+      "$description": "Text and icons on any surface."
+    },
+    "surface-inverse": {
+      "$type": "color",
+      "$value": "oklch(30.95% 0.01 221.72)",
+      "$description": "A surface in the opposite mode, for tooltips and toasts."
+    },
+    "on-surface-inverse": {
+      "$type": "color",
+      "$value": "oklch(95.58% 0.01 203.58)",
+      "$description": "Text and icons on the inverse surface."
+    },
+    "on-surface-muted": {
+      "$type": "color",
+      "$value": "oklch(39.49% 0.02 221.72)",
+      "$description": "Secondary text, hints and placeholder text."
+    },
+    "outline": {
+      "$type": "color",
+      "$value": "oklch(22.33% 0.01 221.72 / 0.5)",
+      "$description": "Edges of controls that must stand out, such as an input or an outlined button: translucent `on-surface` at 3:1 on every ground."
+    },
+    "outline-subtle": {
+      "$type": "color",
+      "$value": "oklch(22.33% 0.01 221.72 / 0.1)",
+      "$description": "Hairlines and dividers that only group content: a faint translucent `on-surface`."
+    },
+    "surface-subtle": {
+      "$type": "color",
+      "$value": "oklch(22.33% 0.01 221.72 / 0.05)",
+      "$description": "A translucent wash for hovered rows and quiet fills, the same over any ground."
+    },
+    "surface-strong": {
+      "$type": "color",
+      "$value": "oklch(22.33% 0.01 221.72 / 0.12)",
+      "$description": "A stronger translucent wash for pressed rows and tracks."
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "oklch(0% 0 0 / 0.45)",
+      "$description": "The dimming layer behind modal surfaces."
+    },
+    "shadow-color": {
+      "$type": "color",
+      "$value": "oklch(0% 0 0 / 0.6667)",
+      "$description": "The colour every shadow is cast in."
+    },
+    "data-1": {
+      "$type": "color",
+      "$value": "oklch(55.92% 0.103 221.72)",
+      "$description": "The first data colour, for a chart or meter with one part: primary in light mode, and primary's hue in dark mode."
+    },
+    "data-2": {
+      "$type": "color",
+      "$value": "oklch(66.03% 0.138 75.83)",
+      "$description": "Data colour 2, for part 2 of a chart or a meter group, at 3:1 on every ground."
+    },
+    "data-3": {
+      "$type": "color",
+      "$value": "oklch(54% 0.23 262)",
+      "$description": "Data colour 3, for part 3 of a chart or a meter group, at 3:1 on every ground."
+    },
+    "data-4": {
+      "$type": "color",
+      "$value": "oklch(56.16% 0.227 0.58)",
+      "$description": "Data colour 4, for part 4 of a chart or a meter group, at 3:1 on every ground."
+    },
+    "data-5": {
+      "$type": "color",
+      "$value": "oklch(64.11% 0.177 131.68)",
+      "$description": "Data colour 5, for part 5 of a chart or a meter group, at 3:1 on every ground."
+    },
+    "data-6": {
+      "$type": "color",
+      "$value": "oklch(58.79% 0.126 163.23)",
+      "$description": "Data colour 6, for part 6 of a chart or a meter group, at 3:1 on every ground."
+    },
+    "data-7": {
+      "$type": "color",
+      "$value": "oklch(51% 0.26 293.01)",
+      "$description": "Data colour 7, for part 7 of a chart or a meter group, at 3:1 on every ground."
+    },
+    "data-8": {
+      "$type": "color",
+      "$value": "oklch(61.82% 0.189 41.12)",
+      "$description": "Data colour 8, for part 8 of a chart or a meter group, at 3:1 on every ground."
+    }
+  },
+  "typography": {
+    "font-family": {
+      "$type": "typography",
+      "$value": "Figtree, sans-serif",
+      "$description": "The font stack every style of the type scale is set in."
+    },
+    "font-weight-light": {
+      "$type": "typography",
+      "$value": "300",
+      "$description": "The light font weight."
+    },
+    "font-weight-normal": {
+      "$type": "typography",
+      "$value": "400",
+      "$description": "The normal font weight."
+    },
+    "font-weight-medium": {
+      "$type": "typography",
+      "$value": "500",
+      "$description": "The medium font weight."
+    },
+    "font-weight-semibold": {
+      "$type": "typography",
+      "$value": "600",
+      "$description": "The semibold font weight."
+    },
+    "font-weight-bold": {
+      "$type": "typography",
+      "$value": "700",
+      "$description": "The bold font weight."
+    },
+    "display-large-font-size": {
+      "$type": "typography",
+      "$value": "4.5rem",
+      "$description": "Font size of the display-large style."
+    },
+    "display-large-line-height": {
+      "$type": "typography",
+      "$value": "5rem",
+      "$description": "Line height of the display-large style."
+    },
+    "display-large-letter-spacing": {
+      "$type": "typography",
+      "$value": "-0.02em",
+      "$description": "Letter spacing of the display-large style."
+    },
+    "display-medium-font-size": {
+      "$type": "typography",
+      "$value": "3.75rem",
+      "$description": "Font size of the display-medium style."
+    },
+    "display-medium-line-height": {
+      "$type": "typography",
+      "$value": "4.25rem",
+      "$description": "Line height of the display-medium style."
+    },
+    "display-medium-letter-spacing": {
+      "$type": "typography",
+      "$value": "-0.015em",
+      "$description": "Letter spacing of the display-medium style."
+    },
+    "display-small-font-size": {
+      "$type": "typography",
+      "$value": "3rem",
+      "$description": "Font size of the display-small style."
+    },
+    "display-small-line-height": {
+      "$type": "typography",
+      "$value": "3.5rem",
+      "$description": "Line height of the display-small style."
+    },
+    "display-small-letter-spacing": {
+      "$type": "typography",
+      "$value": "-0.01em",
+      "$description": "Letter spacing of the display-small style."
+    },
+    "headline-large-font-size": {
+      "$type": "typography",
+      "$value": "2.25rem",
+      "$description": "Font size of the headline-large style."
+    },
+    "headline-large-line-height": {
+      "$type": "typography",
+      "$value": "2.75rem",
+      "$description": "Line height of the headline-large style."
+    },
+    "headline-large-letter-spacing": {
+      "$type": "typography",
+      "$value": "-0.01em",
+      "$description": "Letter spacing of the headline-large style."
+    },
+    "headline-medium-font-size": {
+      "$type": "typography",
+      "$value": "1.875rem",
+      "$description": "Font size of the headline-medium style."
+    },
+    "headline-medium-line-height": {
+      "$type": "typography",
+      "$value": "2.375rem",
+      "$description": "Line height of the headline-medium style."
+    },
+    "headline-medium-letter-spacing": {
+      "$type": "typography",
+      "$value": "-0.005em",
+      "$description": "Letter spacing of the headline-medium style."
+    },
+    "headline-small-font-size": {
+      "$type": "typography",
+      "$value": "1.5rem",
+      "$description": "Font size of the headline-small style."
+    },
+    "headline-small-line-height": {
+      "$type": "typography",
+      "$value": "2rem",
+      "$description": "Line height of the headline-small style."
+    },
+    "headline-small-letter-spacing": {
+      "$type": "typography",
+      "$value": "0em",
+      "$description": "Letter spacing of the headline-small style."
+    },
+    "title-large-font-size": {
+      "$type": "typography",
+      "$value": "1.25rem",
+      "$description": "Font size of the title-large style."
+    },
+    "title-large-line-height": {
+      "$type": "typography",
+      "$value": "1.75rem",
+      "$description": "Line height of the title-large style."
+    },
+    "title-large-letter-spacing": {
+      "$type": "typography",
+      "$value": "0em",
+      "$description": "Letter spacing of the title-large style."
+    },
+    "title-medium-font-size": {
+      "$type": "typography",
+      "$value": "1.125rem",
+      "$description": "Font size of the title-medium style."
+    },
+    "title-medium-line-height": {
+      "$type": "typography",
+      "$value": "1.625rem",
+      "$description": "Line height of the title-medium style."
+    },
+    "title-medium-letter-spacing": {
+      "$type": "typography",
+      "$value": "0em",
+      "$description": "Letter spacing of the title-medium style."
+    },
+    "title-small-font-size": {
+      "$type": "typography",
+      "$value": "1rem",
+      "$description": "Font size of the title-small style."
+    },
+    "title-small-line-height": {
+      "$type": "typography",
+      "$value": "1.5rem",
+      "$description": "Line height of the title-small style."
+    },
+    "title-small-letter-spacing": {
+      "$type": "typography",
+      "$value": "0em",
+      "$description": "Letter spacing of the title-small style."
+    },
+    "body-large-font-size": {
+      "$type": "typography",
+      "$value": "1.125rem",
+      "$description": "Font size of the body-large style."
+    },
+    "body-large-line-height": {
+      "$type": "typography",
+      "$value": "1.75rem",
+      "$description": "Line height of the body-large style."
+    },
+    "body-large-letter-spacing": {
+      "$type": "typography",
+      "$value": "0.01em",
+      "$description": "Letter spacing of the body-large style."
+    },
+    "body-medium-font-size": {
+      "$type": "typography",
+      "$value": "1rem",
+      "$description": "Font size of the body-medium style."
+    },
+    "body-medium-line-height": {
+      "$type": "typography",
+      "$value": "1.5rem",
+      "$description": "Line height of the body-medium style."
+    },
+    "body-medium-letter-spacing": {
+      "$type": "typography",
+      "$value": "0.015em",
+      "$description": "Letter spacing of the body-medium style."
+    },
+    "body-small-font-size": {
+      "$type": "typography",
+      "$value": "0.875rem",
+      "$description": "Font size of the body-small style."
+    },
+    "body-small-line-height": {
+      "$type": "typography",
+      "$value": "1.25rem",
+      "$description": "Line height of the body-small style."
+    },
+    "body-small-letter-spacing": {
+      "$type": "typography",
+      "$value": "0.02em",
+      "$description": "Letter spacing of the body-small style."
+    },
+    "label-large-font-size": {
+      "$type": "typography",
+      "$value": "1.125rem",
+      "$description": "Font size of the label-large style."
+    },
+    "label-large-line-height": {
+      "$type": "typography",
+      "$value": "1.75rem",
+      "$description": "Line height of the label-large style."
+    },
+    "label-large-letter-spacing": {
+      "$type": "typography",
+      "$value": "0.005em",
+      "$description": "Letter spacing of the label-large style."
+    },
+    "label-medium-font-size": {
+      "$type": "typography",
+      "$value": "1rem",
+      "$description": "Font size of the label-medium style."
+    },
+    "label-medium-line-height": {
+      "$type": "typography",
+      "$value": "1.5rem",
+      "$description": "Line height of the label-medium style."
+    },
+    "label-medium-letter-spacing": {
+      "$type": "typography",
+      "$value": "0.01em",
+      "$description": "Letter spacing of the label-medium style."
+    },
+    "label-small-font-size": {
+      "$type": "typography",
+      "$value": "0.875rem",
+      "$description": "Font size of the label-small style."
+    },
+    "label-small-line-height": {
+      "$type": "typography",
+      "$value": "1.25rem",
+      "$description": "Line height of the label-small style."
+    },
+    "label-small-letter-spacing": {
+      "$type": "typography",
+      "$value": "0.015em",
+      "$description": "Letter spacing of the label-small style."
+    }
+  },
+  "radius": {
+    "radius-xs": {
+      "$type": "dimension",
+      "$value": "0.125rem",
+      "$description": "Corner radius xs."
+    },
+    "radius-sm": {
+      "$type": "dimension",
+      "$value": "0.25rem",
+      "$description": "Corner radius sm."
+    },
+    "radius-md": {
+      "$type": "dimension",
+      "$value": "0.375rem",
+      "$description": "Corner radius md."
+    },
+    "radius-lg": {
+      "$type": "dimension",
+      "$value": "0.5rem",
+      "$description": "Corner radius lg."
+    },
+    "radius-xl": {
+      "$type": "dimension",
+      "$value": "0.75rem",
+      "$description": "Corner radius xl."
+    },
+    "radius-2xl": {
+      "$type": "dimension",
+      "$value": "1rem",
+      "$description": "Corner radius 2xl."
+    },
+    "radius-3xl": {
+      "$type": "dimension",
+      "$value": "1.5rem",
+      "$description": "Corner radius 3xl."
+    },
+    "radius-4xl": {
+      "$type": "dimension",
+      "$value": "2rem",
+      "$description": "Corner radius 4xl."
+    },
+    "radius-full": {
+      "$type": "dimension",
+      "$value": "calc(infinity * 1px)",
+      "$description": "Corner radius full."
+    }
+  },
+  "elevation": {
+    "elevation-1": {
+      "$type": "shadow",
+      "$value": "0 1px 2px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 4.5%, transparent), 0 4px 14px -2px color-mix(in oklch, var(--durusu-sys-shadow-color) 10.5%, transparent)",
+      "$description": "The shadow of elevation level 1."
+    },
+    "elevation-2": {
+      "$type": "shadow",
+      "$value": "0 1px 2px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 6%, transparent), 0 6px 16px -6px color-mix(in oklch, var(--durusu-sys-shadow-color) 15%, transparent)",
+      "$description": "The shadow of elevation level 2."
+    },
+    "elevation-3": {
+      "$type": "shadow",
+      "$value": "0 2px 6px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 6%, transparent), 0 12px 32px -8px color-mix(in oklch, var(--durusu-sys-shadow-color) 18%, transparent)",
+      "$description": "The shadow of elevation level 3."
+    },
+    "elevation-4": {
+      "$type": "shadow",
+      "$value": "0 4px 10px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 6%, transparent), 0 16px 48px -12px color-mix(in oklch, var(--durusu-sys-shadow-color) 27%, transparent)",
+      "$description": "The shadow of elevation level 4."
+    },
+    "elevation-5": {
+      "$type": "shadow",
+      "$value": "0 6px 16px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 9%, transparent), 0 24px 64px -16px color-mix(in oklch, var(--durusu-sys-shadow-color) 36%, transparent)",
+      "$description": "The shadow of elevation level 5."
+    }
+  },
+  "motion": {
+    "duration-80": {
+      "$type": "duration",
+      "$value": "min(80ms, var(--durusu-sys-duration-cap, 80ms))",
+      "$description": "A duration of 80ms at full motion, capped under reduced motion."
+    },
+    "duration-150": {
+      "$type": "duration",
+      "$value": "min(150ms, var(--durusu-sys-duration-cap, 150ms))",
+      "$description": "A duration of 150ms at full motion, capped under reduced motion."
+    },
+    "duration-200": {
+      "$type": "duration",
+      "$value": "min(200ms, var(--durusu-sys-duration-cap, 200ms))",
+      "$description": "A duration of 200ms at full motion, capped under reduced motion."
+    },
+    "duration-250": {
+      "$type": "duration",
+      "$value": "min(250ms, var(--durusu-sys-duration-cap, 250ms))",
+      "$description": "A duration of 250ms at full motion, capped under reduced motion."
+    },
+    "duration-400": {
+      "$type": "duration",
+      "$value": "min(400ms, var(--durusu-sys-duration-cap, 400ms))",
+      "$description": "A duration of 400ms at full motion, capped under reduced motion."
+    },
+    "duration-500": {
+      "$type": "duration",
+      "$value": "min(500ms, var(--durusu-sys-duration-cap, 500ms))",
+      "$description": "A duration of 500ms at full motion, capped under reduced motion."
+    },
+    "duration-600": {
+      "$type": "duration",
+      "$value": "min(600ms, var(--durusu-sys-duration-cap, 600ms))",
+      "$description": "A duration of 600ms at full motion, capped under reduced motion."
+    },
+    "duration-800": {
+      "$type": "duration",
+      "$value": "min(800ms, var(--durusu-sys-duration-cap, 800ms))",
+      "$description": "A duration of 800ms at full motion, capped under reduced motion."
+    },
+    "duration-1000": {
+      "$type": "duration",
+      "$value": "min(1000ms, var(--durusu-sys-duration-cap, 1000ms))",
+      "$description": "A duration of 1000ms at full motion, capped under reduced motion."
+    },
+    "easing-linear": {
+      "$type": "cubicBezier",
+      "$value": "linear",
+      "$description": "The linear easing curve."
+    },
+    "easing-move": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.2, 0, 0, 1)",
+      "$description": "The move easing curve."
+    },
+    "easing-enter": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0, 0, 0, 1)",
+      "$description": "The enter easing curve."
+    },
+    "easing-exit": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.3, 0, 1, 1)",
+      "$description": "The exit easing curve."
+    },
+    "easing-enter-emphasized": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.05, 0.7, 0.1, 1)",
+      "$description": "The enter-emphasized easing curve."
+    },
+    "easing-overshoot": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "$description": "The overshoot easing curve."
+    }
+  },
+  "state": {
+    "opacity-hover": {
+      "$type": "number",
+      "$value": "0.08",
+      "$description": "Opacity of the hover and focus state layer, and of a selected row or day."
+    },
+    "opacity-press": {
+      "$type": "number",
+      "$value": "0.12",
+      "$description": "Opacity of the press state layer, and of a current item or selected text."
+    },
+    "opacity-drag": {
+      "$type": "number",
+      "$value": "0.16",
+      "$description": "Opacity of the drag state layer."
+    },
+    "opacity-disabled-container": {
+      "$type": "number",
+      "$value": "0.12",
+      "$description": "Opacity of a disabled control's container: its fill, track or edge."
+    },
+    "opacity-disabled-content": {
+      "$type": "number",
+      "$value": "0.38",
+      "$description": "Opacity of a disabled control's content: its text and icons."
+    }
+  }
+}
