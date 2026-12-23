@@ -28,19 +28,19 @@ catalog:
 catalogs:
   # Referenced as "catalog:angular": the exact versions the workspace builds with
   angular:
-    '@angular-devkit/core': ~22.2.0
-    '@angular-devkit/schematics': ~22.2.0
-    '@angular/build': ~22.2.0
-    '@angular/common': ~22.2.0
-    '@angular/compiler': ~22.2.0
-    '@angular/compiler-cli': ~22.2.0
-    '@angular/core': ~22.2.0
-    '@angular/forms': ~22.2.0
-    '@angular/platform-browser': ~22.2.0
-    '@angular/platform-server': ~22.2.0
-    '@angular/router': ~22.2.0
-    '@schematics/angular': ~22.2.0
-    ng-packagr: ~22.2.0
+    '@angular-devkit/core': ~22.3.2
+    '@angular-devkit/schematics': ~22.3.2
+    '@angular/build': ~22.3.2
+    '@angular/common': ~22.3.4
+    '@angular/compiler': ~22.3.4
+    '@angular/compiler-cli': ~22.3.4
+    '@angular/core': ~22.3.4
+    '@angular/forms': ~22.3.4
+    '@angular/platform-browser': ~22.3.4
+    '@angular/platform-server': ~22.3.4
+    '@angular/router': ~22.3.4
+    '@schematics/angular': ~22.3.2
+    ng-packagr: ~22.3.0
     rxjs: ~7.8.0
 
   # Referenced as "catalog:angular-peers": the ranges the published packages accept
@@ -64,14 +64,14 @@ catalogs:
 
   # Referenced as "catalog:analog": the Angular plugin for Vitest
   analog:
-    '@analogjs/vite-plugin-angular': 2.7.5
-    '@analogjs/vitest-angular': 2.7.5
+    '@analogjs/vite-plugin-angular': 3.2.0
+    '@analogjs/vitest-angular': 3.2.0
 
   # Referenced as "catalog:eslint"
   eslint:
     '@eslint/js': ^10.0.1
     '@typescript-eslint/utils': ^8.74.0
-    angular-eslint: 22.6.0
+    angular-eslint: 22.8.0
     eslint: ^10.9.1
     eslint-config-prettier: ^10.0.0
     globals: ^17.15.0
