@@ -1,0 +1,28 @@
+/// Applies its content to `&` while motion is reduced or off: by the root's `data-durusu-motion`
+/// mark, or by the user's setting before the page is marked.
+/// @param {Boolean} $disabled Whether motion that is off counts too.
+@mixin reduced($disabled: true) {
+    @if $disabled {
+        :root[data-durusu-motion='reduced'] &,
+        :root[data-durusu-motion='disabled'] & {
+            @content;
+        }
+    } @else {
+        :root[data-durusu-motion='reduced'] & {
+            @content;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :root:not([data-durusu-motion]) & {
+            @content;
+        }
+    }
+}
+
+/// Applies its content to `&` while motion is off by the root's `data-durusu-motion` mark.
+@mixin disabled() {
+    :root[data-durusu-motion='disabled'] & {
+        @content;
+    }
+}
