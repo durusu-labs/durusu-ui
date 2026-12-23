@@ -1,0 +1,30 @@
+@use 'sass:map';
+@use 'sass:string';
+@use './registry';
+@use './token-utils';
+
+/// Returns a reference to a system token, failing the build on an unknown name.
+@function token($name) {
+    @if not map.has-key(registry.$token-references, '#{$name}') {
+        @error '[token] "#{$name}" is not a system token. #{token-utils.unknown-token-hint(registry.$token-references, $name)}';
+    }
+    @return map.get(registry.$token-references, '#{$name}');
+}
+
+/// Returns every system token name mapped to its `var()` reference.
+@function system-tokens() {
+    @return registry.$token-references;
+}
+
+/// Returns a CSS `font` value of a type role and a weight, for a component's `<slot>-font` token:
+/// `font(title-medium, semibold)` is the weight, the role's size and line height, and the family.
+/// @param {String} $role A type role, such as `title-medium` or `body-small`.
+/// @param {String} $weight A name of the weight scale.
+/// @param {String|List} $family A font family in place of the theme's.
+@function font($role, $weight: normal, $family: null) {
+    $font-weight: token('font-weight-' + $weight);
+    $size: token($role + '-font-size');
+    $line-height: token($role + '-line-height');
+    $family: $family or token(font-family);
+    @return string.unquote('#{$font-weight} #{$size}/#{$line-height} #{$family}');
+}

@@ -1,0 +1,277 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
+@use './registry';
+@use './sass-utils' as utils;
+
+/// Prefix of every system token.
+$system-prefix: 'durusu-sys';
+
+/// Prefix of every component token and class.
+$component-prefix: 'duc';
+
+/// Whether component token mixins wrap their declarations in `.duc-<component>` by default.
+$wrap-in-component-by-default: true !default;
+
+/// Emits its content onto the current rule, or into a `$root` rule at the top level.
+@mixin at-current-or-root($root: ':root') {
+    @if & {
+        @content;
+    } @else {
+        #{$root} {
+            @content;
+        }
+    }
+}
+
+/// Wraps its content in the component's class, `.duc-<component>`.
+@mixin within-component($component) {
+    .#{$component-prefix}-#{$component} {
+        @content;
+    }
+}
+
+/// Returns a component token's custom property name, `--duc-<component>-<name>`.
+@function component-token-property($component, $name) {
+    @return --#{$component-prefix}-#{$component}-#{utils.replace-dots-with-dashes($name)};
+}
+
+/// Returns a system token's custom property name, `--durusu-sys-<name>`.
+@function system-token-property($name) {
+    @return --#{$system-prefix}-#{utils.replace-dots-with-dashes($name)};
+}
+
+/// Returns a `var()` reference to a system token without a fallback, 
+/// because the theme always emits it.
+@function system-token-reference($name) {
+    @return string.unquote('var(#{system-token-property($name)})');
+}
+
+/// Writes each component token as a `--duc-<component>-<name>` declaration.
+@mixin _write-token-properties($tokens, $component) {
+    @if meta.type-of($tokens) == map {
+        @each $token-name, $token-value in $tokens {
+            @if $token-value != null {
+                #{component-token-property($component, $token-name)}: #{$token-value};
+            }
+        }
+    } @else {
+        @warn '[durusu-#{$component}] The component tokens are a #{meta.type-of($tokens)}, so nothing was emitted. Pass a map of token names to values.';
+    }
+}
+
+/// Writes a component's tokens as declarations without checking their names, 
+/// for the engine's own use.
+@mixin emit-component-tokens(
+    $tokens,
+    $component,
+    $wrap-in-component: $wrap-in-component-by-default
+) {
+    @include at-current-or-root {
+        @if $wrap-in-component {
+            @include within-component($component) {
+                @include _write-token-properties($tokens, $component);
+            }
+        } @else {
+            @include _write-token-properties($tokens, $component);
+        }
+    }
+}
+
+/// Splits a token name into its segments.
+@function _name-segments($name) {
+    $segments: ();
+    $remaining: '#{$name}';
+    $hyphen-at: string.index($remaining, '-');
+    @while $hyphen-at {
+        $segments: list.append($segments, string.slice($remaining, 1, $hyphen-at - 1));
+        $remaining: string.slice($remaining, $hyphen-at + 1);
+        $hyphen-at: string.index($remaining, '-');
+    }
+    @return list.append($segments, $remaining);
+}
+
+/// Returns the fewest single character edits that turn one string into another.
+@function _edit-distance($from, $to) {
+    $from-length: string.length($from);
+    $to-length: string.length($to);
+    $previous-row: ();
+    @for $to-index from 0 through $to-length {
+        $previous-row: list.append($previous-row, $to-index);
+    }
+    @for $from-index from 1 through $from-length {
+        $current-row: ($from-index);
+        @for $to-index from 1 through $to-length {
+            $cost: 1;
+            @if string.slice($from, $from-index, $from-index) ==
+                string.slice($to, $to-index, $to-index)
+            {
+                $cost: 0;
+            }
+            $current-row: list.append(
+                $current-row,
+                math.min(
+                    list.nth($previous-row, $to-index + 1) + 1,
+                    list.nth($current-row, $to-index) + 1,
+                    list.nth($previous-row, $to-index) + $cost
+                )
+            );
+        }
+        $previous-row: $current-row;
+    }
+    @return list.nth($previous-row, $to-length + 1);
+}
+
+/// Returns up to five names in a registry that an unknown name was likely meant to be.
+@function similar-token-names($registry, $unknown-name) {
+    $unknown-name: '#{$unknown-name}';
+    $max-distance: math.max(2, math.floor(math.div(string.length($unknown-name), 3)));
+    $by-spelling: ();
+    @for $distance from 1 through $max-distance {
+        @each $candidate, $_ in $registry {
+            @if list.length($by-spelling) < 5 and
+                _edit-distance($unknown-name, '#{$candidate}') == $distance
+            {
+                $by-spelling: list.append($by-spelling, $candidate, comma);
+            }
+        }
+    }
+    @if list.length($by-spelling) > 0 {
+        @return $by-spelling;
+    }
+    $segments: _name-segments($unknown-name);
+    $first: list.nth($segments, 1);
+    $last: list.nth($segments, list.length($segments));
+    $by-segment: ();
+    @each $candidate, $_ in $registry {
+        @if list.length($by-segment) < 5 {
+            $candidate-segments: _name-segments($candidate);
+            @if list.index($candidate-segments, $first) or list.index($candidate-segments, $last) {
+                $by-segment: list.append($by-segment, $candidate, comma);
+            }
+        }
+    }
+    @return $by-segment;
+}
+
+/// Returns the sentence an unknown token message ends with.
+/// @param {String} $listing Where the full list is, or `null` to print every name.
+@function unknown-token-hint($registry, $name, $listing: 'TOKENS.md') {
+    $similar: similar-token-names($registry, $name);
+    @if list.length($similar) > 0 {
+        @return 'Did you mean one of these: #{$similar}?';
+    }
+    @if $listing == null {
+        @return 'No token has a similar name. The tokens are #{meta.inspect(map.keys($registry))}.';
+    }
+    @return 'No token has a similar name. There are #{list.length(map.keys($registry))} tokens, listed in #{$listing}.';
+}
+
+/// Reads a token's value from a registry, failing the build on an unknown name.
+@function system-token($registry, $name, $group: null) {
+    $token-value: map.get($registry, $name);
+    @if $token-value == null {
+        $hint: '';
+        @if $group {
+            $hint: ' in the #{$group} group';
+        }
+        @error '[system-token] "#{$name}" is not a system token#{$hint}. #{unknown-token-hint($registry, $name)}';
+    }
+    @return $token-value;
+}
+
+/// Flattens a map of token sections into one map, a later section winning over an earlier one.
+@function flatten-sections($tokens) {
+    $flat: ();
+    @each $name, $entry in $tokens {
+        @if meta.type-of($entry) == map {
+            $flat: map.merge($flat, $entry);
+        } @else if $entry != () {
+            $flat: map.set($flat, $name, $entry);
+        }
+    }
+    @return $flat;
+}
+
+/// Emits component token overrides after checking each name against the component's tokens.
+@mixin validated-overrides(
+    $overrides,
+    $known-tokens,
+    $component,
+    $wrap-in-component: $wrap-in-component-by-default
+) {
+    $known-flat: flatten-sections($known-tokens);
+    @each $override-name, $_ in $overrides {
+        @if not map.has-key($known-flat, $override-name) {
+            @error '[durusu-#{$component}] "#{$override-name}" is not one of the component\'s tokens. Use one of #{map.keys($known-flat)}.';
+        }
+    }
+    @include emit-component-tokens($overrides, $component, $wrap-in-component);
+}
+
+/// Returns a component token's slot, 
+/// failing the build on a name the component does not declare. 
+/// A `null` default gives no fallback.
+@function slot($token, $tokens, $component) {
+    $flat: flatten-sections($tokens);
+    @if not map.has-key($flat, $token) {
+        @error '[durusu-#{$component}] "#{$token}" is not one of the component\'s tokens. #{unknown-token-hint($flat, $token, null)}';
+    }
+    // The component token reference tool defines this function to learn which tokens each
+    // stylesheet reads. In any other build it does not exist, and the slot costs nothing more.
+    @if meta.function-exists('durusu-trace-slot') {
+        $_: durusu-trace-slot($component, $token);
+    }
+    $property: component-token-property($component, $token);
+    $default: map.get($flat, $token);
+    @if $default == null {
+        @return var($property);
+    }
+    @if utils.is-css-var($default) {
+        $default: var($default);
+    }
+    @return var($property, #{$default});
+}
+
+/// Returns the tokens with every composite that reads one of them added at its default value, 
+/// so a scope that changes a part also declares again the composites built from it.
+@function with-dependent-composites($tokens) {
+    $queue: map.keys($tokens);
+    $position: 1;
+    @while $position <= list.length($queue) {
+        @each $reader
+            in map.get(registry.$composites-by-source, '#{list.nth($queue, $position)}') or
+            ()
+        {
+            @if not map.has-key($tokens, $reader) {
+                $tokens: map.set($tokens, $reader, map.get(registry.$composite-defaults, $reader));
+                $queue: list.append($queue, $reader);
+            }
+        }
+        $position: $position + 1;
+    }
+    @return $tokens;
+}
+
+/// The order of the engine's layers: tokens, scoped themes, the base's structural styles,
+/// components, then the utility classes, which restyle a component they are put on.
+$layer-order: 'durusu.tokens, durusu.themes, durusu.base, durusu.components, durusu.utilities';
+
+/// The cascade layer component rules go in, after the base's and before the app's own styles.
+$component-layer: 'durusu.components';
+
+/// Wraps component rules in the components layer, 
+/// so that app styles and utilities win without `!important`. 
+/// It states the layer order first.
+@mixin layer {
+    // At the root of the stylesheet, where a layer statement is valid, even when included in a rule.
+    @at-root {
+        @layer #{$layer-order};
+    }
+
+    @layer #{$component-layer} {
+        @content;
+    }
+}

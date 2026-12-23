@@ -1,0 +1,6 @@
+// The entry point for component stylesheets, which read system tokens and declare component tokens.
+@forward './scss/tokens' show token, system-tokens;
+@forward './scss/variants' show color-variants;
+@forward './scss/token-utils' show slot, system-token, validated-overrides, layer;
+@forward './scss/color-utils' show color-with-opacity, state-layer;
+@forward './scss/type-tokens' show font-tokens, type-property;

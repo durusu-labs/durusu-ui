@@ -1,0 +1,87 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:string';
+@use './registry';
+
+// A component describes the text of each slot by the five properties of a type role, keyed
+// `<slot>-font-family` and so on. These functions turn that into one `<slot>-font` token per slot.
+
+$_properties: (font-family, font-size, font-weight, line-height, letter-spacing);
+
+/// Splits a type property key into its slot prefix and property, or returns null.
+@function _split-key($key) {
+    @each $property in $_properties {
+        $length: string.length($property);
+        @if string.length($key) >= $length and string.slice($key, -$length) == $property {
+            @return (string.slice($key, 1, string.length($key) - $length), $property);
+        }
+    }
+    @return null;
+}
+
+/// Returns the slots of a type description, each the map of its properties, keyed by prefix.
+@function _slots($typography) {
+    $slots: ();
+    @each $key, $value in $typography {
+        $split: _split-key('#{$key}');
+        @if $split {
+            $prefix: list.nth($split, 1);
+            $properties: map.get($slots, $prefix) or ();
+            $slots: map.set($slots, $prefix, map.set($properties, list.nth($split, 2), $value));
+        }
+    }
+    @return $slots;
+}
+
+/// Whether a part sets a whole font: a size and a line height at least.
+@function _is-font($properties) {
+    @return map.has-key($properties, font-size) and map.has-key($properties, line-height);
+}
+
+/// Returns a component's typography tokens.
+/// @param {Map} $typography The type description, keyed `<slot>-<property>`.
+/// @param {List} $keep-split The parts that keep a token per property, by prefix, such as `value-`.
+@function font-tokens($typography, $keep-split: ()) {
+    $tokens: ();
+    $slots: _slots($typography);
+    @each $key, $value in $typography {
+        $split: _split-key('#{$key}');
+        @if not $split {
+            $tokens: map.set($tokens, $key, $value);
+        } @else {
+            $prefix: list.nth($split, 1);
+            $properties: map.get($slots, $prefix);
+            @if not _is-font($properties) or list.index($keep-split, $prefix) {
+                $tokens: map.set($tokens, $key, $value);
+            } @else if not map.has-key($tokens, '#{$prefix}font') {
+                $weight: map.get($properties, font-weight) or
+                    map.get(registry.$token-references, font-weight-normal);
+                $family: map.get($properties, font-family) or
+                    map.get(registry.$token-references, font-family);
+                $size: map.get($properties, font-size);
+                $line-height: map.get($properties, line-height);
+                $tokens: map.set(
+                    $tokens,
+                    '#{$prefix}font',
+                    string.unquote('#{$weight} #{$size}/#{$line-height} #{$family}')
+                );
+            }
+        }
+    }
+    @return $tokens;
+}
+
+/// Returns one property of the text a `<slot>-font` token sets, as the type description gives it, or null when the part sets none. I
+/// ts letter spacing follows the part's type role and is not a token. 
+/// Any other property is the role's, whatever the font token is set to, so geometry does not read it: 
+/// an element that sets the font measures its own line with `1lh`, and a part whose line lays out other elements, such as an alert's title beside its icon, stays in `$keep-split`.
+/// @param {Map} $typography The type description `font-tokens()` was given.
+/// @param {String} $font-token The part's font token, such as `title-font` or `font`.
+/// @param {String} $property `letter-spacing`, `line-height`, `font-size`, `font-weight` or `font-family`.
+@function type-property($typography, $font-token, $property) {
+    $prefix: string.slice('#{$font-token}', 1, string.length('#{$font-token}') - 4);
+    @if not map.has-key($typography, $prefix + 'font-size') {
+        @error '"#{$font-token}" is not one of the component\'s font tokens.';
+    }
+    @return map.get($typography, $prefix + $property);
+}

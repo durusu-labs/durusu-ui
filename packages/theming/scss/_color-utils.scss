@@ -1,0 +1,84 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:color';
+@use 'sass:meta';
+@use './sass-utils' as utils;
+
+/// Returns a role's four token names, the role, its on colour, 
+/// its container and the on colour of its container.
+@function role-token-names($role) {
+    @return ('#{$role}', 'on-#{$role}', '#{$role}-container', 'on-#{$role}-container');
+}
+
+/// Points one role's four tokens at another role's, 
+/// so a component built on the first takes the second's colours.
+@function replace-colors-with-variant($tokens, $target, $source) {
+    $target-names: role-token-names($target);
+    $source-names: role-token-names($source);
+    @for $index from 1 through list.length($target-names) {
+        $source-name: list.nth($source-names, $index);
+        @if map.has-key($tokens, $source-name) {
+            $tokens: map.set(
+                $tokens,
+                list.nth($target-names, $index),
+                map.get($tokens, $source-name)
+            );
+        }
+    }
+    @return $tokens;
+}
+
+/// Returns a colour at an opacity, laid over another colour or over `transparent` by default.
+@function color-with-opacity($color, $opacity, $over: transparent) {
+    $is-fraction: meta.type-of($opacity) == number and math.is-unitless($opacity);
+    @if $is-fraction and ($opacity < 0 or $opacity > 1) {
+        @error '[color-with-opacity] An opacity of #{$opacity} is out of range. Give a fraction from 0 to 1, such as `0.12`.';
+    }
+    @if $over == transparent and meta.type-of($color) == color and $is-fraction {
+        @return color.change($color, $alpha: $opacity);
+    }
+    $var-color: $color;
+    @if utils.is-css-var($color) {
+        $var-color: var(#{$color});
+    }
+    @return color-mix(in oklch, #{$var-color} #{_to-opacity-percent($opacity)}, #{$over});
+}
+
+/// Returns a fill with a state layer in the ink colour laid over it, 
+/// mixed in OKLab so every hue moves by the same amount.
+@function state-layer($ink, $opacity, $fill: transparent) {
+    $ink-color: $ink;
+    @if utils.is-css-var($ink) {
+        $ink-color: var(#{$ink});
+    }
+    @return color-mix(in oklab, #{$ink-color} #{_to-opacity-percent($opacity)}, #{$fill});
+}
+
+/// Turns an opacity of any accepted form into the percentage `color-mix()` needs.
+@function _to-opacity-percent($opacity) {
+    @if utils.is-css-var($opacity) {
+        @return calc(var(#{$opacity}) * 100%);
+    }
+    @if utils.is-css-var-ref($opacity) {
+        @return calc(#{$opacity} * 100%);
+    }
+    @if meta.type-of($opacity) == number and math.is-unitless($opacity) {
+        @if $opacity < 0 or $opacity > 1 {
+            @error '[color-with-opacity] An opacity of #{$opacity} is out of range. Give a fraction from 0 to 1, such as `0.12`.';
+        }
+        @return math.percentage($opacity);
+    }
+    @if meta.type-of($opacity) == number and math.unit($opacity) == '%' {
+        $percent: utils.strip-unit($opacity);
+        @if $percent < 0 or $percent > 100 {
+            @error '[color-with-opacity] An opacity of #{$opacity} is out of range. Give a percentage from 0% to 100%.';
+        }
+        @return $opacity;
+    }
+    // Anything else must be CSS that computes to a percentage, such as `calc()`.
+    @if $opacity == null or meta.type-of($opacity) == number {
+        @error '[color-with-opacity] An opacity of #{meta.inspect($opacity)} is not one. Give a fraction from 0 to 1, a percentage or a token.';
+    }
+    @return $opacity;
+}

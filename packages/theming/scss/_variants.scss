@@ -1,0 +1,35 @@
+@use 'sass:list';
+@use 'sass:meta';
+@use './color-utils';
+@use './registry';
+@use './token-utils';
+
+/// Emits a `.duc-<component>--<role>` modifier for each colour role a component can take,
+/// pointing its colour tokens at that role.
+@mixin color-variants(
+    $component,
+    $color-function,
+    $palettes: registry.$color-roles,
+    $base: primary
+) {
+    $base-class: '.#{token-utils.$component-prefix}-#{$component}';
+    @each $variant in $palettes {
+        @if $variant != $base {
+            @if not list.index(registry.$color-roles, $variant) {
+                @error '[durusu-#{$component}] "#{$variant}" is not a colour role a component can take. Use one of #{registry.$color-roles}.';
+            }
+            $tokens: color-utils.replace-colors-with-variant(
+                registry.$token-references,
+                primary,
+                $variant
+            );
+            #{$base-class}#{$base-class}--#{$variant} {
+                @include token-utils.emit-component-tokens(
+                    meta.call($color-function, $tokens),
+                    $component,
+                    $wrap-in-component: false
+                );
+            }
+        }
+    }
+}

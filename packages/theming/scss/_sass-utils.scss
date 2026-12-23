@@ -1,0 +1,33 @@
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
+
+/// Whether a value is a custom property name such as `--x`.
+@function is-css-var($value) {
+    @return string.index('#{$value}', '--') == 1;
+}
+
+/// Whether a value is a `var()` reference.
+@function is-css-var-ref($value) {
+    @return string.index('#{$value}', 'var(') == 1;
+}
+
+/// Replaces each dot in a name with a dash, as in `0.5` to `0-5`,
+/// because a dot is not valid in a custom property name.
+@function replace-dots-with-dashes($name) {
+    $text: '#{$name}';
+    @while string.index($text, '.') {
+        $dot-at: string.index($text, '.');
+        $text: string.slice($text, 1, $dot-at - 1) + '-' + string.slice($text, $dot-at + 1);
+    }
+    @return $text;
+}
+
+/// Returns a number without its unit, as in `50%` to `50`. 
+/// Any other value is returned as it is.
+@function strip-unit($value) {
+    @if meta.type-of($value) == number and not math.is-unitless($value) {
+        @return math.div($value, $value * 0 + 1);
+    }
+    @return $value;
+}
