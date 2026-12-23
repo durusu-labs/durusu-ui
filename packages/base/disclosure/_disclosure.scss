@@ -1,0 +1,66 @@
+/// Makes a region that opens to its content's height by animating its grid row from `0fr` to
+/// `1fr`. Put `region()` on the moving element and `body()` on its one child.
+/// @param {String} $duration Opening duration, a system `duration-*` token.
+/// @param {String} $easing Easing, a system `easing-*` token.
+/// @param {String} $open Selector, relative to the region, that marks it open.
+/// @param {String} $static Selector, relative to the region, that turns the transition off.
+/// @param {String} $collapse-duration Closing duration when it differs from `$duration`.
+@mixin region(
+    $duration,
+    $easing,
+    $open: '&.dub-disclosure--open',
+    $static: '&.dub-disclosure--static',
+    $collapse-duration: null
+) {
+    $closing-duration: $duration;
+
+    @if $collapse-duration {
+        $closing-duration: $collapse-duration;
+    }
+
+    display: grid;
+    grid-template-rows: 0fr;
+    // A transition takes the duration of the state it goes to.
+    transition: grid-template-rows $closing-duration $easing;
+
+    #{$open} {
+        grid-template-rows: 1fr;
+
+        @if $collapse-duration {
+            transition-duration: $duration;
+        }
+    }
+
+    #{$static} {
+        transition: none;
+    }
+}
+
+/// Styles the region's one child, which clips its content while the row grows.
+@mixin body() {
+    min-block-size: 0;
+    overflow: hidden;
+}
+
+/// Fades a region's body in while it opens and out while it closes. Put it beside `body()`.
+/// @param {String} $duration Fade duration, shorter than the region's.
+/// @param {String} $easing Fade easing.
+/// @param {String} $open Selector, relative to the body, that marks its region open.
+/// @param {String} $static Selector, relative to the body, that turns the fade off.
+@mixin fade(
+    $duration,
+    $easing,
+    $open: '.dub-disclosure--open > &',
+    $static: '.dub-disclosure--static > &'
+) {
+    opacity: 0;
+    transition: opacity $duration $easing;
+
+    #{$open} {
+        opacity: 1;
+    }
+
+    #{$static} {
+        transition: none;
+    }
+}
