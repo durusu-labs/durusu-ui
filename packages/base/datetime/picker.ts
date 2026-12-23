@@ -7,7 +7,7 @@ export type PickerPosition = 'bottom' | 'top';
 export type PickerAlign = 'start' | 'end';
 
 /**
- * Gets the positions a picker's panel tries against its input: the side asked for, 
+ * Gets the positions a picker's panel tries against its input: the side asked for,
  * then the other one.
  * @docs-private
  */

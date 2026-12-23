@@ -14,7 +14,7 @@ import { devWarning } from '@durusu/base/utils';
 const TEXT_NODE = 3;
 
 /**
- * Returns whether an element has a name for assistive technology, 
+ * Returns whether an element has a name for assistive technology,
  * from its attributes or its visible text.
  */
 export function hasAccessibleName(element: Element): boolean {
@@ -59,7 +59,7 @@ export class Pressable {
             event.preventDefault();
             event.stopImmediatePropagation();
         };
-        // `auxclick` is handled too, since a middle click would otherwise 
+        // `auxclick` is handled too, since a middle click would otherwise
         // open a blocked link in a new tab.
         for (const type of ['click', 'auxclick']) {
             this._host.addEventListener(type, swallow, { capture: true });
@@ -87,13 +87,15 @@ export class Pressable {
         if (!hasAccessibleName(host)) {
             devWarning(
                 '[pressable] This control has no name for assistive technology. Give it ' +
-                    'text, or aria-label when it is icon-only.', host
+                    'text, or aria-label when it is icon-only.',
+                host
             );
         }
         if (host.tagName === 'A' && host.hasAttribute('disabled')) {
             devWarning(
                 '[pressable] A link has no disabled state. Remove its href to disable it, ' +
-                    'or set aria-disabled="true" to keep it focusable.', host
+                    'or set aria-disabled="true" to keep it focusable.',
+                host
             );
         }
     }

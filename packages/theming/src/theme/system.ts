@@ -72,7 +72,7 @@ export interface BuildOptions {
 }
 
 /**
- * Returns an object without the keys set to `undefined`, 
+ * Returns an object without the keys set to `undefined`,
  * which count as left out and so never hide a default.
  */
 function withoutUndefined<T extends object>(map: T): T {
@@ -105,7 +105,7 @@ export function resolveKeyColor(input: KeyColorInput, role: string): KeyColor {
 }
 
 /**
- * Returns the colour a palette fills a role with in each mode, light then dark, 
+ * Returns the colour a palette fills a role with in each mode, light then dark,
  * as the role solves it, which the tertiary's clearance compares.
  */
 export function roleFills(palette: TonalPalette, role: ColorRole): readonly [Oklch, Oklch] {
@@ -119,7 +119,7 @@ export function roleFills(palette: TonalPalette, role: ColorRole): readonly [Okl
 }
 
 /**
- * Returns the tertiaries a primary may derive, in the order they are tried, 
+ * Returns the tertiaries a primary may derive, in the order they are tried,
  * each turned another way.
  */
 export function tertiaryCandidates(seed: KeyColor): readonly TonalPalette[] {
@@ -130,7 +130,7 @@ export function tertiaryCandidates(seed: KeyColor): readonly TonalPalette[] {
 }
 
 /**
- * Returns the first tertiary that stays clear of every status colour the theme uses, 
+ * Returns the first tertiary that stays clear of every status colour the theme uses,
  * or the one that keeps furthest from them.
  */
 function chooseTertiary(seed: KeyColor, statuses: readonly TonalPalette[]): TonalPalette {
@@ -154,14 +154,14 @@ function chooseTertiary(seed: KeyColor, statuses: readonly TonalPalette[]): Tona
 }
 
 /**
- * Which colour tokens a theme declares: `root` every token, 
- * `derived` the roles the config gives and the ones derived from them, 
+ * Which colour tokens a theme declares: `root` every token,
+ * `derived` the roles the config gives and the ones derived from them,
  * `named` only the roles the config gives.
  */
 type ColorCoverage = 'root' | 'derived' | 'named';
 
 /**
- * Returns a role's tonal palette: from its own colour, 
+ * Returns a role's tonal palette: from its own colour,
  * or from primary's for secondary and tertiary where the coverage derives them.
  */
 function rolePalette(
@@ -187,7 +187,7 @@ function rolePalette(
 }
 
 /**
- * Returns the palette the neutrals are toned from, the surface colour's or primary's, 
+ * Returns the palette the neutrals are toned from, the surface colour's or primary's,
  * or `null` when the coverage gives neither.
  */
 function neutralPalette(
@@ -199,7 +199,7 @@ function neutralPalette(
 }
 
 /**
- * Room the solver leaves above each contrast minimum, 
+ * Room the solver leaves above each contrast minimum,
  * so rounding a colour to print it never takes it below.
  */
 const CONTRAST_MARGIN = 0.02;
@@ -225,8 +225,8 @@ function targetTokens(
 }
 
 /**
- * Returns one slot of a role at the tone its rule prefers or, 
- * where that falls short of a contrast target, at the nearest tone that meets it, 
+ * Returns one slot of a role at the tone its rule prefers or,
+ * where that falls short of a contrast target, at the nearest tone that meets it,
  * searched toward black and toward white.
  */
 function solveSlot(
@@ -276,7 +276,7 @@ function withAlpha(color: Oklch, alpha: number): Oklch {
 }
 
 /**
- * Opacity of the shadow colour in each mode, 
+ * Opacity of the shadow colour in each mode,
  * since the shadow scale is written at dark mode strength.
  */
 const SHADOW_ALPHA: Readonly<Record<Mode, number>> = {
@@ -329,7 +329,7 @@ function contrastPairings(): ReadonlyArray<readonly [string, string, number]> {
 export const CONTRAST_PAIRINGS = contrastPairings();
 
 /**
- * Solves every slot of a role from its palette in one mode. 
+ * Solves every slot of a role from its palette in one mode.
  * The grounds it must read on are greys at their tones, so a role solves the same in any theme or scope.
  */
 export function solveRole(palette: TonalPalette, role: ColorRole, mode: Mode): TokenMap {
@@ -379,8 +379,8 @@ export function dataPaletteIndex(keyColor: KeyColor): number {
 }
 
 /**
- * Returns the key colours of the data colours: the ones a theme gives, 
- * then the engine's order from primary's place. 
+ * Returns the key colours of the data colours: the ones a theme gives,
+ * then the engine's order from primary's place.
  * Each colour given takes the place of the palette nearest its hue.
  */
 function dataKeyColors(primary: KeyColor | null, given: readonly KeyColor[]): KeyColor[] {
@@ -418,7 +418,7 @@ export function solveData(palette: TonalPalette, mode: Mode): Oklch {
 }
 
 /**
- * Builds the colour tokens of a colour config in one mode, 
+ * Builds the colour tokens of a colour config in one mode,
  * as far as its coverage reaches, after checking their contrast.
  */
 export function buildColorTokens(
@@ -459,7 +459,7 @@ export function buildColorTokens(
         (data ?? []).map((value, index) => resolveKeyColor(value, `data-${index + 1}`))
     );
     dataColors.forEach((key, index) => {
-        // Primary's own place is the primary colour itself. 
+        // Primary's own place is the primary colour itself.
         // A data colour written as the same colour as primary is primary too, as it is in Sass.
         const primaryColor =
             keyColors.primary && sameKeyColor(key, keyColors.primary)
@@ -520,7 +520,7 @@ export function buildColorTokens(
 const BARE_FONT_NAME = /^-?[a-z_][\w-]*$/i;
 
 /**
- * Serializes a font family or stack, quoting each name that is not one plain word. 
+ * Serializes a font family or stack, quoting each name that is not one plain word.
  * A name already in quotes, and a stack written as one string with commas, are taken as they are.
  */
 function formatFontFamily(family: string | readonly string[]): string {

@@ -7,7 +7,7 @@ function throwThemeError(message: string): never {
 }
 
 /**
- * Returns an object's entries after checking it is a plain object whose keys are all allowed. 
+ * Returns an object's entries after checking it is a plain object whose keys are all allowed.
  * A key set to `undefined` counts as left out.
  */
 function allowedEntries(
@@ -41,7 +41,7 @@ const ELEVATION_LEVELS = ['1', '2', '3', '4', '5'];
 const BARE_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)$/;
 
 /**
- * Returns the level an elevation value names, or `null` for a box shadow. 
+ * Returns the level an elevation value names, or `null` for a box shadow.
  * A level always casts a shadow, so `0`, `none` and any other bare number fail.
  */
 function referencedLevel(value: unknown, subject: string): string | null {
@@ -91,7 +91,7 @@ export function elevationTokens(theme: ThemeConfig): Map<string, string> {
 }
 
 /**
- * Checks system token overrides by name and value, 
+ * Checks system token overrides by name and value,
  * so a typo fails rather than giving the default look.
  */
 export function overrideTokens(overrides: TokenOverrides): Map<string, string> {

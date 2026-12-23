@@ -68,12 +68,7 @@ class InScroller {
 }
 
 @Component({
-    imports: [
-        VirtualScrollViewport, 
-        FixedSizeVirtualScroll, 
-        VirtualFor, 
-        VirtualScrollableWindow
-    ],
+    imports: [VirtualScrollViewport, FixedSizeVirtualScroll, VirtualFor, VirtualScrollableWindow],
     template: `
         <durusu-virtual-scroll-viewport scrollWindow itemSize="50" minBufferPx="0" maxBufferPx="0">
             <div class="row" *durusuVirtualFor="let item of items">{{ item }}</div>
@@ -199,7 +194,7 @@ describe('VirtualScrollViewport', () => {
             expect(element.scrollTop).toBe(1500);
         });
 
-        // In a right-to-left layout, the rendered items are anchored at the right, 
+        // In a right-to-left layout, the rendered items are anchored at the right,
         // so they move leftward, and the sign flips with the direction.
         it('mirrors the horizontal offset under RTL', async () => {
             TestBed.configureTestingModule({
@@ -273,9 +268,9 @@ describe('VirtualScrollViewport', () => {
                 expect(texts(element)).toHaveLength(8);
             });
 
-            // The strategy only grows a range, so after a shrink, 
-            // the rows stay sized for the larger viewport. 
-            // The next growth works out the range for the current size again, 
+            // The strategy only grows a range, so after a shrink,
+            // the rows stay sized for the larger viewport.
+            // The next growth works out the range for the current size again,
             // so it is bounded by the tallest viewport seen, and is no leak.
             it('keeps the range through a shrink until the next expansion trims it', async () => {
                 const { fixture, element } = await create(Basic, { clientHeight: 400 });
@@ -320,7 +315,7 @@ describe('VirtualScrollViewport', () => {
             expect(viewport.classList.contains('dub-virtual-scrollable')).toBe(false);
 
             // This is what a browser reports for a viewport 300px down the scroller's content:
-            // it moves up as the scroller scrolls. 
+            // it moves up as the scroller scrolls.
             // Scrolling 1300px puts 1000px of the viewport's own content above the fold.
             viewport.getBoundingClientRect = () => {
                 const top = 300 - scroller.scrollTop;
@@ -331,7 +326,7 @@ describe('VirtualScrollViewport', () => {
             expect(texts(viewport)).toEqual(['item 20', 'item 21', 'item 22', 'item 23']);
         });
 
-        // With a header above the list in the same scroller, item 0 is under it, 
+        // With a header above the list in the same scroller, item 0 is under it,
         // not at the very top of the scroller.
         it('scrolls an ancestor to an index from where the viewport starts in it', async () => {
             const { fixture } = await create(InScroller);
@@ -682,7 +677,7 @@ describe('virtual scrolling under pressure', () => {
         const before = wrapperTransform(stage);
         expect(before).toMatch(/translateX\(\d/);
 
-        // The browser keeps the same distance from the start, 
+        // The browser keeps the same distance from the start,
         // which reads as negative in a right to left layout.
         await setDirection(stage, 'rtl');
         await scrollBy(stage, -20 * ITEM_SIZE, true);
@@ -706,7 +701,7 @@ describe('virtual scrolling under pressure', () => {
         stage.fixture.destroy();
     });
 
-    // Only the horizontal axis flips: 
+    // Only the horizontal axis flips:
     // a vertical list still runs downward on a right-to-left page.
     it('leaves a vertical viewport alone in a right-to-left layout', async () => {
         const stage = await build();
@@ -775,7 +770,7 @@ describe('virtual scrolling under pressure', () => {
             stage.host.itemSize.set(25);
             await settle(stage.fixture as ComponentFixture<unknown>);
 
-            // The offset in pixels is the same, so the first row is the one now there: 
+            // The offset in pixels is the same, so the first row is the one now there:
             // 5000px at 25px a row.
             const rendered = rows(stage);
             expect(rendered[0]).toBeLessThanOrEqual(200);
@@ -862,7 +857,7 @@ describe('virtual scrolling under pressure', () => {
                 await scrollBy(stage, 100 * ITEM_SIZE);
 
                 const rendered = rows(stage);
-                // The rows on screen are there, every index is real, 
+                // The rows on screen are there, every index is real,
                 // and the rendered set has not run away.
                 expect(rendered[0], `${name}: window start`).toBeLessThanOrEqual(100);
                 expect(rendered.slice(-1)[0], `${name}: window end`).toBeGreaterThanOrEqual(103);

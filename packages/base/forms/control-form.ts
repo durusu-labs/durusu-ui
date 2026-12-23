@@ -31,7 +31,7 @@ export interface ControlForm {
 }
 
 /**
- * Creates a value control's form state, whichever form is bound. 
+ * Creates a value control's form state, whichever form is bound.
  * Call it in an injection context.
  * @param onChange Called at each event of a reactive or template-driven form.
  * @docs-private

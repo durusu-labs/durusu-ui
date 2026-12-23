@@ -16,7 +16,7 @@ export interface MeterRange {
 }
 
 /**
- * How a meter writes its numbers: 
+ * How a meter writes its numbers:
  * `Intl.NumberFormat` options in the app's locale, or a function.
  * With `style: 'percent'` the value is written as its share of the range.
  */

@@ -22,7 +22,7 @@ export function arrowPath(width: number, height: number): ArrowPath {
     const center = width / 2;
     // The outline's centre line sits half its width inside the surface's edge.
     const line = height - OUTLINE_WIDTH / 2;
-    // The tip's curve peaks half its rounding below its control point, 
+    // The tip's curve peaks half its rounding below its control point,
     // and the stroke's outer edge, half its width above that, meets the top of the box.
     const control = OUTLINE_WIDTH / 2 - TIP_ROUNDING / 2;
     const reach = line - control;

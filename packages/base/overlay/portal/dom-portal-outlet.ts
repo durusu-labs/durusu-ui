@@ -118,7 +118,7 @@ export class DomPortalOutlet implements PortalOutlet {
             portal.context,
             portal.injector ? { injector: portal.injector } : {}
         );
-        // We move the nodes before change detection runs, so that a directive that reads 
+        // We move the nodes before change detection runs, so that a directive that reads
         // the DOM in a lifecycle hook sees where it finally sits.
         for (const node of viewRef.rootNodes) this.outletElement.appendChild(node);
         // As with a component, nodes moved here would outlive the teardown of the view container

@@ -27,7 +27,7 @@ export function roundTo(value: number, places: number): number {
 
 /**
  * Gets the value on the step grid nearest `value`, counted from `min` and held within the range,
- * as a native range input snaps. 
+ * as a native range input snaps.
  * A step of 0 or less is 1, and a value that is not finite is `min`.
  */
 export function snapToStep(value: number, min: number, max: number, step: number): number {

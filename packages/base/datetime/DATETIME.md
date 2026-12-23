@@ -113,7 +113,7 @@ In `fa-IR` a month is a Persian month, in `ar-SA` a Hijri one, and in `th-TH` th
 
 - Any separator works, and so do digits of any script.
 - A four-digit first number is a year. A two-digit year is in this century.
-- Text with a month name, such as `7 Nov 2026`, is read by the locale's names or the      English ones, in any case and with or without accents.
+- Text with a month name, such as `7 Nov 2026`, is read by the locale's names or the English ones, in any case and with or without accents.
 - Dates are read in the locale's calendar, so `1405/8/16` in `fa-IR` is 7 November 2026.
 - A calendar that writes its months as names, such as the Hebrew or the Chinese, reads them by name only.
 

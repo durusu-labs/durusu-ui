@@ -34,7 +34,7 @@ function release(x: number, y: number): void {
 }
 
 /**
- * A week of 7 columns, 100px wide, and 24 rows of 20px from y=0, 
+ * A week of 7 columns, 100px wide, and 24 rows of 20px from y=0,
  * with one event in column 1 from row 2, two rows tall.
  */
 function buildWeek(direction: 'ltr' | 'rtl' = 'ltr') {

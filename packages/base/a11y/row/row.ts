@@ -1,5 +1,5 @@
 /**
- * Possible values of a row's `current` state: whether it is the item the person is on, 
+ * Possible values of a row's `current` state: whether it is the item the person is on,
  * and, as `aria-current` says it, what kind of item that is.
  */
 export type RowCurrent = boolean | 'page' | 'step' | 'location' | 'date' | 'time';
@@ -17,7 +17,7 @@ const CURRENT_KINDS: Readonly<Record<Exclude<RowCurrent, boolean>, true>> = {
 };
 
 /**
- * Transforms a `current` input: an `aria-current` kind is kept, 
+ * Transforms a `current` input: an `aria-current` kind is kept,
  * and anything else is read as a boolean attribute, where empty and `'true'` are on.
  */
 export function rowCurrentAttribute(value: RowCurrentInput): RowCurrent {

@@ -24,7 +24,7 @@ function readNumber(text: string, percentScale: number): number {
 }
 
 /**
- * Splits the inside of a colour function into its channels and alpha, 
+ * Splits the inside of a colour function into its channels and alpha,
  * in the space syntax with `/` or the legacy comma syntax with a fourth value.
  */
 function readFunctionChannels(argumentsText: string): { channels: string[]; alpha: string | null } {
@@ -50,7 +50,7 @@ function hslToSrgb(hue: number, saturation: number, lightness: number): [number,
 }
 
 /**
- * Returns a colour whose channels are all numbers, with lightness, 
+ * Returns a colour whose channels are all numbers, with lightness,
  * chroma and alpha clamped into their range as CSS does, or `null`.
  */
 function clampChannels(color: Oklch): Oklch | null {
@@ -82,7 +82,7 @@ function parseHex(text: string): Oklch | null {
 export function parseColor(input: ColorInput): Oklch | null {
     if (typeof input !== 'string') {
         if (typeof input !== 'object' || input === null) return null;
-        // Channels written in code must already be numbers in range, 
+        // Channels written in code must already be numbers in range,
         // since nothing in them says how to read them otherwise.
         const alpha = input.alpha ?? 1;
         if (
@@ -181,7 +181,7 @@ export function roundOklch(color: Oklch): Oklch {
 }
 
 /**
- * Returns a colour rounded as the engine prints it, 
+ * Returns a colour rounded as the engine prints it,
  * taking chroma off until it stays inside sRGB.
  */
 export function roundInsideSrgb(color: Oklch): Oklch {

@@ -10,7 +10,7 @@ export interface CompileOptions
         Pick<CssOptions, 'layerOrder' | 'banner'> {}
 
 /**
- * Compiles a theme into a stylesheet, on the root of the page or, with a `selector`, as a scope. 
+ * Compiles a theme into a stylesheet, on the root of the page or, with a `selector`, as a scope.
  * It runs in Node and in the browser.
  */
 export function compileTheme(theme: ThemeConfig, options: CompileOptions = {}): string {

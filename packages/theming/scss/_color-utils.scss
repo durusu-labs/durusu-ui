@@ -5,13 +5,13 @@
 @use 'sass:meta';
 @use './sass-utils' as utils;
 
-/// Returns a role's four token names, the role, its on colour, 
+/// Returns a role's four token names, the role, its on colour,
 /// its container and the on colour of its container.
 @function role-token-names($role) {
     @return ('#{$role}', 'on-#{$role}', '#{$role}-container', 'on-#{$role}-container');
 }
 
-/// Points one role's four tokens at another role's, 
+/// Points one role's four tokens at another role's,
 /// so a component built on the first takes the second's colours.
 @function replace-colors-with-variant($tokens, $target, $source) {
     $target-names: role-token-names($target);
@@ -45,7 +45,7 @@
     @return color-mix(in oklch, #{$var-color} #{_to-opacity-percent($opacity)}, #{$over});
 }
 
-/// Returns a fill with a state layer in the ink colour laid over it, 
+/// Returns a fill with a state layer in the ink colour laid over it,
 /// mixed in OKLab so every hue moves by the same amount.
 @function state-layer($ink, $opacity, $fill: transparent) {
     $ink-color: $ink;

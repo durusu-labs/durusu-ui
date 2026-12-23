@@ -77,7 +77,7 @@ export function buildPackage(root: string): string[] {
             })
         );
     }
-    // Each scope keeps only what tells it apart, 
+    // Each scope keeps only what tells it apart,
     // because the root theme already declares what every palette shares.
     const scopes = PALETTE_NAMES.map(name =>
         resolveTheme({ color: { primary: name } }, { selector: `[data-palette='${name}']` })

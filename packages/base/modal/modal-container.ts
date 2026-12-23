@@ -37,7 +37,7 @@ export interface ModalSettings {
 }
 
 /**
- * Injection token that provides the settings a modal opened with, 
+ * Injection token that provides the settings a modal opened with,
  * so that its container can read them as it is created, before its `settings` input is set.
  */
 export const MODAL_SETTINGS = new InjectionToken<ModalSettings>('ModalSettings');
@@ -61,7 +61,7 @@ export abstract class ModalContainer {
     private readonly _checker = inject(InteractivityChecker);
     protected readonly _ref = inject(ModalRef);
     /**
-     * The injector template content resolves the ref and the data through, 
+     * The injector template content resolves the ref and the data through,
      * rather than the one where the template was declared.
      */
     protected readonly _injector = inject(Injector);
@@ -101,8 +101,8 @@ export abstract class ModalContainer {
     protected readonly _modal = computed(() => this.settings().modal !== false);
 
     /**
-     * Gets the role of the surface while it is not modal: 
-     * a region of the page, by default. 
+     * Gets the role of the surface while it is not modal:
+     * a region of the page, by default.
      */
     protected _nonModalRole(): string {
         return 'complementary';
@@ -155,14 +155,14 @@ export abstract class ModalContainer {
     }
 
     /**
-     * Shows that a dismissal was refused, as on a scrim click while `canDismiss` is `false`. 
+     * Shows that a dismissal was refused, as on a scrim click while `canDismiss` is `false`.
      * A surface that shows nothing leaves it as it is.
      * @docs-private
      */
     _refuse(): void {}
 
     /**
-     * Moves focus into the modal, as its entrance starts, 
+     * Moves focus into the modal, as its entrance starts,
      * so that keys typed during the entrance reach it.
      * @docs-private
      */
@@ -172,7 +172,7 @@ export abstract class ModalContainer {
         const options: FocusOptions = { preventScroll: true };
         let target: HTMLElement | undefined;
         if (mode === 'first-tabbable') {
-            // Focus is tried rather than checked, so a marked element that cannot take focus, 
+            // Focus is tried rather than checked, so a marked element that cannot take focus,
             // such as a disabled or hidden one, gives way to the first tabbable element.
             const preferred = this._initialFocus;
             preferred?.focus(options);

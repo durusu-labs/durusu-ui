@@ -3,8 +3,8 @@ import { BLACK, isInSrgb, toSrgbGamut, WHITE, type Oklch } from './space.ts';
 import { atTone, cam16HueAndChroma, isPalette, toneOf, type KeyColor } from './tone.ts';
 
 /**
- * A tonal palette: a hue at each tone and one CAM16 chroma, 
- * so a role looks as colourful in dark mode as in light mode. 
+ * A tonal palette: a hue at each tone and one CAM16 chroma,
+ * so a role looks as colourful in dark mode as in light mode.
  * Above the seed's tone a palette of steps lends the hues of its lighter steps.
  */
 export interface TonalPalette {
@@ -18,7 +18,7 @@ export interface TonalPalette {
      */
     readonly signature: string;
     /**
-     * CAM16 chroma, the most any tone of the palette takes. 
+     * CAM16 chroma, the most any tone of the palette takes.
      * sRGB may hold less at a light or dark tone.
      */
     readonly chroma: number;
@@ -43,7 +43,7 @@ const SEED_STEP = 600;
 const GREY_SEED_CHROMA = 0.0005;
 
 /**
- * Returns the colour a key colour seeds its palette from: a single colour itself, 
+ * Returns the colour a key colour seeds its palette from: a single colour itself,
  * or the palette step nearest the seed step.
  */
 export function seedOf(keyColor: KeyColor): Oklch {
@@ -118,11 +118,11 @@ export function hueAt(palette: TonalPalette, wantedTone: number): number {
 const OKLCH_CHROMA_CEILING = 0.4;
 
 /**
- * Returns the OKLCH chroma that gives a colour a CAM16 chroma at a tone, 
+ * Returns the OKLCH chroma that gives a colour a CAM16 chroma at a tone,
  * or the most sRGB holds there.
  */
 function chromaFor(color: Oklch, wantedTone: number, camChroma: number): number {
-    // A grey already measures a little CAM16 chroma, 
+    // A grey already measures a little CAM16 chroma,
     // so a palette no more colourful than that stays grey.
     if (
         camChroma <= 0 ||
@@ -189,7 +189,7 @@ export function paletteTone(
 }
 
 /**
- * Returns a neutral at a tone: the palette's hue there, 
+ * Returns a neutral at a tone: the palette's hue there,
  * with at most `chromaMax` of OKLCH chroma and never more than the seed has.
  */
 export function neutralTone(palette: TonalPalette, wantedTone: number, chromaMax: number): Oklch {

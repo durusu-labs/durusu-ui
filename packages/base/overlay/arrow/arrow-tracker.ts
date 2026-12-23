@@ -5,7 +5,7 @@ import { OverlaySide } from '../position/position-presets';
 import { arrowPath } from './arrow-path';
 
 /**
- * Keeps a panel's arrow centred on its anchor, 
+ * Keeps a panel's arrow centred on its anchor,
  * and draws the arrow to the size its stylesheet gives it.
  */
 export class ArrowTracker {

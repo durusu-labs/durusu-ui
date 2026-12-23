@@ -21,7 +21,7 @@ import { validateThemeConfig } from './validate.ts';
 /** Options that say where a theme goes, and how it is built. */
 export interface ResolveOptions extends BuildOptions {
     /**
-     * Selector the theme is emitted onto. 
+     * Selector the theme is emitted onto.
      * Defaults to `:root`, and any other selector makes the theme a scope.
      */
     readonly selector?: string;
@@ -144,7 +144,7 @@ export function resolveTheme(
         ...elevationTokens(config)
     ]);
 
-    // A scope resolves `var()` where it is declared, 
+    // A scope resolves `var()` where it is declared,
     // so every composite reading a changed token is declared again.
     const tokens = inEmitOrder(values, !root).map(([name, value]) => ({
         name,
@@ -178,7 +178,7 @@ export function resolveOverrides(overrides: TokenOverrides): Array<readonly [str
 }
 
 /**
- * Sorts tokens into the engine's order, first adding, when asked, 
+ * Sorts tokens into the engine's order, first adding, when asked,
  * every composite that reads one of them.
  */
 function inEmitOrder(

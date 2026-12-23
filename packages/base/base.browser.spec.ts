@@ -57,7 +57,7 @@ const frames = async (count = 3) => {
 };
 
 /**
- * Whether this runs in a real browser, rather than in a simulated DOM 
+ * Whether this runs in a real browser, rather than in a simulated DOM
  * that a default test setup would pick this file up in.
  */
 const realBrowser =

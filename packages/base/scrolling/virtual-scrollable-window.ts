@@ -3,7 +3,7 @@ import { provideVirtualScrollable, VirtualScrollable } from './virtual-scrollabl
 
 /** Directive that makes the window the scrolling container of a viewport. */
 @Directive({
-    // The selector is the `scrollWindow` option consumers write, 
+    // The selector is the `scrollWindow` option consumers write,
     // scoped to the viewport's element.
     // eslint-disable-next-line @angular-eslint/directive-selector, durusu/selector-matches-class
     selector: 'durusu-virtual-scroll-viewport[scrollWindow]',

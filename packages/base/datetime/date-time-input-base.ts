@@ -35,8 +35,8 @@ export interface DateTimeErrorKeys {
 }
 
 /**
- * Base of every `<input>` holding a date or time: it parses, writes, validates and is the value accessor. 
- * `V` is the form's value and `L` the type of its limits. 
+ * Base of every `<input>` holding a date or time: it parses, writes, validates and is the value accessor.
+ * `V` is the form's value and `L` the type of its limits.
  * Unreadable text is kept for correcting while the form gets `null` and a parse error.
  * @docs-private
  */
@@ -109,8 +109,8 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
     private readonly _limits = computed(() => this._constraints());
 
     constructor() {
-        // Revalidates when the limits change, not when they are first read: 
-        // the form validated the first ones itself, and asking again would 
+        // Revalidates when the limits change, not when they are first read:
+        // the form validated the first ones itself, and asking again would
         // emit valueChanges before any input.
         let limitsRead = false;
         effect(() => {

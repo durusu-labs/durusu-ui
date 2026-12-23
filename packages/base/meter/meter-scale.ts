@@ -1,8 +1,8 @@
 import { clamp } from '@durusu/base/utils';
 import { MeterRange, MeterRegion, MeterState } from './meter-types';
 
-/** The numbers a meter is given. 
- * A number that is not finite counts as unset, and an unset value as 0. 
+/** The numbers a meter is given.
+ * A number that is not finite counts as unset, and an unset value as 0.
  */
 export interface MeterScaleInput {
     value: number;
@@ -38,7 +38,7 @@ function middleOf(min: number, max: number): number {
 }
 
 /**
- * Makes a meter's numbers consistent by the HTML `<meter>` rules. 
+ * Makes a meter's numbers consistent by the HTML `<meter>` rules.
  * `low` defaults to `min`, `high` to `max` and `optimum` to the middle.
  */
 export function resolveScale(input: MeterScaleInput): MeterScale {

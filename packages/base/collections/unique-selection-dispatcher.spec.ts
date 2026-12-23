@@ -57,7 +57,7 @@ describe('UniqueSelectionDispatcher', () => {
         expect(heard).toEqual([]);
     });
 
-    // The dispatcher is shared by the whole application, 
+    // The dispatcher is shared by the whole application,
     // so one faulty control must not stop the rest hearing.
     it('keeps broadcasting after a listener throws, and reports the error', () => {
         const heard: string[] = [];
@@ -86,7 +86,7 @@ describe('UniqueSelectionDispatcher', () => {
         expect(heard).toEqual(['a', 'a', 'b']);
     });
 
-    // A radio button may deselect itself, and stop listening, 
+    // A radio button may deselect itself, and stop listening,
     // while a selection is being sent.
     // The rest of the group must still hear it, and a listener already removed must not.
     it('survives a listener that unregisters another mid-broadcast', () => {

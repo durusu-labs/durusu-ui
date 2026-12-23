@@ -46,8 +46,8 @@ export function oneOfAttribute<T extends string>(
 }
 
 /**
- * Transforms an input value to a finite number. 
- * A blank or unreadable value is unset, silently, 
+ * Transforms an input value to a finite number.
+ * A blank or unreadable value is unset, silently,
  * as the transforms built on it warn in their own words.
  */
 export function optionalNumberAttribute(value: number | string | Unset): number | undefined {

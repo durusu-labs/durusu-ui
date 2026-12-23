@@ -1,5 +1,5 @@
 /**
- * Possible causes of focus, which are an interaction, a call in code, 
+ * Possible causes of focus, which are an interaction, a call in code,
  * or `null` when focus has left.
  */
 export type FocusOrigin = 'touch' | 'mouse' | 'keyboard' | 'program' | null;

@@ -17,13 +17,13 @@ export const PANEL_LEAVING_CLASS = `${PANEL_CLASS}--leaving`;
 export const MODELESS_ATTRIBUTE = 'data-dub-modeless';
 
 /**
- * Attribute on a panel or backdrop created while rendering on the server, 
+ * Attribute on a panel or backdrop created while rendering on the server,
  * which the browser removes.
  */
 const SERVER_ATTRIBUTE = 'data-dub-server';
 
 /**
- * Service that says where panels live, 
+ * Service that says where panels live,
  * and makes the page out of reach while one of them is modal.
  */
 @Service()
@@ -100,7 +100,7 @@ export class TopLayer {
     }
 
     /**
-     * Keeps an element above every panel, in the top layer, 
+     * Keeps an element above every panel, in the top layer,
      * and returns the function that lets it go.
      */
     keepOnTop(element: HTMLElement): () => void {
@@ -164,7 +164,7 @@ export class TopLayer {
         const parent = top.parentElement;
         if (!parent) return;
         const children = Array.from(parent.children);
-        // The top panel's own backdrop is the last one before it. 
+        // The top panel's own backdrop is the last one before it.
         // Those under it fade out, so that a stack of modal panels dims the page once.
         const index = children.indexOf(top);
         const own = children

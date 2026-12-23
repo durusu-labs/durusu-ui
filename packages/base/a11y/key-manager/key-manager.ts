@@ -11,7 +11,7 @@ function read<T>(option: T | (() => T)): T {
 }
 
 /**
- * Object that can be used to configure a `KeyManager`. `wrap`, `orientation` 
+ * Object that can be used to configure a `KeyManager`. `wrap`, `orientation`
  * and `homeAndEnd` take a value, or a function such as a signal that is read on each key.
  */
 export interface KeyManagerOptions<T> {
@@ -244,7 +244,7 @@ export class KeyManager<T> {
         if (!label) return false;
         if (hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return false;
         if (event.key.length !== 1) return false;
-        // A Space that starts a search is the key that activates the item, 
+        // A Space that starts a search is the key that activates the item,
         // so we leave it alone because preventing it would stop the click a menu item depends on.
         if (event.key === ' ' && !this._buffer) return false;
 
@@ -255,7 +255,7 @@ export class KeyManager<T> {
             this._buffer = '';
         }, this._options.typeaheadDebounceTime ?? DEFAULT_TYPEAHEAD_DEBOUNCE_TIME);
 
-        // One letter typed again and again steps through the items it starts, 
+        // One letter typed again and again steps through the items it starts,
         // as a native select does.
         const repeated = this._buffer.split('').every(char => char === this._buffer[0]);
         if (!this._search(this._buffer, label) && repeated && this._buffer.length > 1) {

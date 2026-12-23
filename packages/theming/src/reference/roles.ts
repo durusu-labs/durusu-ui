@@ -23,7 +23,7 @@ export const KEY_COLOR_ROLES = [...COLOR_ROLES, 'surface'] as const;
 export type KeyColorRole = (typeof KEY_COLOR_ROLES)[number];
 
 /**
- * The palette each feedback role takes unless a config gives another, 
+ * The palette each feedback role takes unless a config gives another,
  * chosen for the meaning its hue carries.
  */
 export const FEEDBACK_PALETTES = {
@@ -40,7 +40,7 @@ export const DEFAULT_KEY_COLORS = { primary: DEFAULT_PALETTE, ...FEEDBACK_PALETT
 export const ROLE_SLOTS = ['on', 'role', 'container', 'on-container'] as const;
 
 /**
- * Possible slots of a colour role, in the order they are solved: 
+ * Possible slots of a colour role, in the order they are solved:
  * each slot's contrast targets come before it.
  */
 export type RoleSlot = (typeof ROLE_SLOTS)[number];
@@ -58,20 +58,20 @@ export interface ColorRule {
      */
     readonly chroma: 'palette' | 'container' | number;
     /**
-     * The contrast it must keep. Where the tone it prefers falls short, 
+     * The contrast it must keep. Where the tone it prefers falls short,
      * the tone moves away from the targets until it holds.
      */
     readonly contrast?: ReadonlyArray<readonly [ContrastTarget, number]>;
     /**
-     * The tone whose hue it takes, where that is not its own: 
+     * The tone whose hue it takes, where that is not its own:
      * a dark container takes the hue of the light one, so a container is one tint in both modes.
      */
     readonly hueTone?: number;
 }
 
 /**
- * How every colour role is made, slot by slot, in each mode. 
- * The docs, the checks and the Sass all come from this table. 
+ * How every colour role is made, slot by slot, in each mode.
+ * The docs, the checks and the Sass all come from this table.
  * Contrast picks the final tone, so no palette can fail.
  */
 export const COLOR_RULES: Readonly<Record<Mode, Readonly<Record<RoleSlot, ColorRule>>>> = {
@@ -104,7 +104,7 @@ export const COLOR_RULES: Readonly<Record<Mode, Readonly<Record<RoleSlot, ColorR
 };
 
 /**
- * Where a feedback role's slots differ from the table: a quiet tint as the container, 
+ * Where a feedback role's slots differ from the table: a quiet tint as the container,
  * the status colour itself as its text, and tone 70 for the role in dark mode.
  */
 export const FEEDBACK_RULES: Readonly<Record<Mode, Partial<Record<RoleSlot, ColorRule>>>> = {
@@ -204,7 +204,7 @@ export const ROLE_TONES: Readonly<Record<Mode, ModeTones>> = {
 };
 
 /**
- * The most OKLCH chroma the neutrals take, toned from the surface colour or, 
+ * The most OKLCH chroma the neutrals take, toned from the surface colour or,
  * when a theme gives none, from primary's seed.
  */
 export const NEUTRAL_CHROMA = {
@@ -219,8 +219,8 @@ export const NEUTRAL_CHROMA = {
 export const DATA_COLORS = 8;
 
 /**
- * The palettes the data colours take, in order, when a theme names none. 
- * The order keeps neighbours furthest apart, also for colour-blind readers, 
+ * The palettes the data colours take, in order, when a theme names none.
+ * The order keeps neighbours furthest apart, also for colour-blind readers,
  * and starts at the palette nearest primary.
  */
 export const DATA_PALETTES = [
@@ -235,7 +235,7 @@ export const DATA_PALETTES = [
 ] as const satisfies readonly PaletteName[];
 
 /**
- * How a data colour is made in each mode: at its seed's tone in light mode and at tone 70 in dark mode, 
+ * How a data colour is made in each mode: at its seed's tone in light mode and at tone 70 in dark mode,
  * moving only as far as it must to keep 3:1 on every ground.
  */
 export const DATA_RULES: Readonly<Record<Mode, ColorRule>> = {
@@ -260,7 +260,7 @@ export const SURFACE_WASHES: Readonly<
 };
 
 /**
- * The opacity of `on-surface` each edge takes in each mode. 
+ * The opacity of `on-surface` each edge takes in each mode.
  * `outline` edges controls at 3:1 against every ground, and `outline-subtle` groups content, such as dividers.
  */
 export const EDGE_OPACITY: Readonly<Record<Mode, Readonly<Record<EdgeToken, number>>>> = {

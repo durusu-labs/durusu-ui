@@ -1,6 +1,6 @@
-// Writes dates and times in 46 locales and reads them back, 
-// as a user who edits the text an input wrote would. 
-// Covers native digits, invisible direction marks, literal words such as `г.`, 
+// Writes dates and times in 46 locales and reads them back,
+// as a user who edits the text an input wrote would.
+// Covers native digits, invisible direction marks, literal words such as `г.`,
 // the Buddhist era, non-Gregorian calendars, folded names and typed text that is no date.
 
 import { TestBed } from '@angular/core/testing';

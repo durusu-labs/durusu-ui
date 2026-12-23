@@ -5,8 +5,8 @@ const DECIMAL_DIGIT = /\p{Nd}/gu;
 const ONE_DIGIT = /^\p{Nd}$/u;
 
 /**
- * Writes digits of any script as ASCII digits, so `٩:٣٠` reads as `9:30`. 
- * Unicode keeps each script's digits in a run from 0 to 9, so a digit's 
+ * Writes digits of any script as ASCII digits, so `٩:٣٠` reads as `9:30`.
+ * Unicode keeps each script's digits in a run from 0 to 9, so a digit's
  * value is its place in its run.
  * @docs-private
  */
@@ -34,9 +34,9 @@ export function readableText(text: string): string {
 const ACCENTS = /(\p{Script=Latin}|\p{Script=Greek}|\p{Script=Cyrillic})\p{Mn}+/gu;
 
 /**
- * Folds text for matching names typed in any case or without accents, 
+ * Folds text for matching names typed in any case or without accents,
  * so `fevrier`, `KASIM` and `Νοεμβριου` match the locale's names. Marks of other scripts,
- * such as Burmese vowels, are letters and are kept. 
+ * such as Burmese vowels, are letters and are kept.
  * Invisible marks, such as the Persian zero-width non-joiner, are dropped,
  * as `readableText()` drops them.
  * @docs-private

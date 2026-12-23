@@ -51,7 +51,7 @@ const ENGLISH_DAY_PERIOD = /^([ap])\.?\s*(?:m\.?)?$/i;
 const CLOCK_TIME = /^(?:(AM|PM)\s*)?(\d?\d)[:.](\d?\d)(?:[:.](\d?\d))?\s*(AM|PM)?$/;
 
 /**
- * Reads a typed or locale-written time as a plain time, or `null`. 
+ * Reads a typed or locale-written time as a plain time, or `null`.
  * It reads shorthand, digits of any script, the locale's own day periods on either side,
  * and times the locale decorates, such as `00:05 ч.`. With a day period the hour runs from 0 to 12.
  */

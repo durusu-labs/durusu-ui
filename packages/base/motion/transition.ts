@@ -7,7 +7,7 @@ export type TransitionPhase = 'closed' | 'opening' | 'open' | 'closing';
 /** A transition read from an element's computed style. */
 export interface TransitionSample {
     /**
-     * Property whose transition ends last, or `null` when it cannot be told, 
+     * Property whose transition ends last, or `null` when it cannot be told,
      * as for a transition on `all`.
      */
     readonly property: string | null;
@@ -17,13 +17,13 @@ export interface TransitionSample {
 }
 
 /**
- * Time in milliseconds a fallback timer waits past a sampled transition, 
+ * Time in milliseconds a fallback timer waits past a sampled transition,
  * in case its `transitionend` never comes, as in a hidden tab.
  */
 export const TRANSITION_END_GRACE = 100;
 
 /**
- * Converts a CSS time such as 0.2s or 150ms to milliseconds, 
+ * Converts a CSS time such as 0.2s or 150ms to milliseconds,
  * or gives the fallback for anything else.
  */
 export function parseCssTime(value: string | null | undefined, fallback = 0): number {
@@ -35,8 +35,8 @@ export function parseCssTime(value: string | null | undefined, fallback = 0): nu
 }
 
 /**
- * Works a CSS time out against an element, in milliseconds, or gives the fallback: 
- * a token such as `var(--duc-alert-enter-duration, var(--durusu-sys-duration-200))`, 
+ * Works a CSS time out against an element, in milliseconds, or gives the fallback:
+ * a token such as `var(--duc-alert-enter-duration, var(--durusu-sys-duration-200))`,
  * which a script reads where the stylesheet would, without a private property to copy it into.
  */
 export function resolveTime(
@@ -90,7 +90,7 @@ export function sampleTransition(element: Element | null | undefined): Transitio
 }
 
 /**
- * Time in milliseconds a `TransitionEndWatcher` waits when the transition cannot be sampled, 
+ * Time in milliseconds a `TransitionEndWatcher` waits when the transition cannot be sampled,
  * as when rendering on the server.
  */
 export const TRANSITION_END_FALLBACK = 400;
@@ -110,8 +110,8 @@ export interface TransitionEndOptions {
     minimum?: number | undefined;
 
     /**
-     * Whether the fallback is timed again from the transition that starts during the wait. 
-     * For a sample taken before a state change, whose own transition may be 
+     * Whether the fallback is timed again from the transition that starts during the wait.
+     * For a sample taken before a state change, whose own transition may be
      * shorter than the one that runs.
      */
     followRun?: boolean | undefined;

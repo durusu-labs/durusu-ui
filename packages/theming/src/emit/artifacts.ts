@@ -265,8 +265,8 @@ export function emitSassPaletteNames(banner?: string): string {
 }
 
 /**
- * Returns one palette's entry in the Sass palette table: 
- * its colours in each mode as each role, every tertiary it may derive, 
+ * Returns one palette's entry in the Sass palette table:
+ * its colours in each mode as each role, every tertiary it may derive,
  * and its fill as a status colour. `indent` indents the map's keys.
  */
 export function emitSassPalette(input: KeyColorInput, indent = '  '): string {
@@ -301,7 +301,7 @@ export function emitSassPalette(input: KeyColorInput, indent = '  '): string {
         );
         lines.push(`${indent}),`);
     }
-    // A derived tertiary depends on the status colours a theme uses, 
+    // A derived tertiary depends on the status colours a theme uses,
     // so Sass gets every turn it may take and picks one as the engine does.
     const lab = (color: Oklch): string =>
         `(${oklchToOklab(color)
@@ -325,7 +325,7 @@ export function emitSassPalette(input: KeyColorInput, indent = '  '): string {
 }
 
 /**
- * Writes the Sass table of every palette's colours, 
+ * Writes the Sass table of every palette's colours,
  * so `theme()` in Sass gives the same values as the engine without running it.
  */
 export function emitSassPalettes(banner?: string): string {

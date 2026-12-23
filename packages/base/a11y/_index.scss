@@ -29,7 +29,7 @@
 /// applies when focus must show whether or not the browser matches `:focus-visible`.
 ///
 /// The custom properties let a theme restyle the ring, and their fallbacks keep it visible
-/// with no theme installed. The rule is a single class, 
+/// with no theme installed. The rule is a single class,
 /// so that a component with a ring of its own can override it.
 @mixin focus-indicator() {
     .dub-focus-forced {

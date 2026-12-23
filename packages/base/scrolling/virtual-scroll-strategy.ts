@@ -28,7 +28,7 @@ export function getMissingVirtualScrollStrategyError(): Error {
 }
 
 /**
- * Gets the virtual scroll strategy provided for the current element, 
+ * Gets the virtual scroll strategy provided for the current element,
  * and throws when there is none.
  * @docs-private
  */

@@ -65,7 +65,7 @@ describe('scrollableAncestor', () => {
         expect(scrollableAncestor(element, { includeSelf: true })).toBe(element);
     });
 
-    // Browsers compute a `visible` axis as `auto` once the other one scrolls, 
+    // Browsers compute a `visible` axis as `auto` once the other one scrolls,
     // so the block axis is clipped here.
     it('keeps to the axis asked for', () => {
         const outer = document.body.appendChild(document.createElement('div'));

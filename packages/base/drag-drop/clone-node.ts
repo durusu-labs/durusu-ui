@@ -2,7 +2,7 @@
 export function cloneForDrag(element: HTMLElement): HTMLElement {
     const clone = element.cloneNode(true) as HTMLElement;
 
-    // Two elements with the same id break `for`, `aria-labelledby` 
+    // Two elements with the same id break `for`, `aria-labelledby`
     // and anything else that looks an element up by id.
     clone.removeAttribute('id');
     for (const descendant of clone.querySelectorAll('[id]')) descendant.removeAttribute('id');

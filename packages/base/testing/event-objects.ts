@@ -143,7 +143,7 @@ function modifierFlags(modifiers: ModifierKeys): EventModifierInit {
 }
 
 /**
- * Converts a `button` number to the `buttons` bit for that button, 
+ * Converts a `button` number to the `buttons` bit for that button,
  * as the browser reports it while the button is held.
  */
 function buttonsFor(button: number): number {

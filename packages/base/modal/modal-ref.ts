@@ -1,13 +1,13 @@
 import { inject, InjectionToken, Provider, signal, Signal } from '@angular/core';
 
 /**
- * Possible phases of a modal, `opening` until it shows, then `open`, 
+ * Possible phases of a modal, `opening` until it shows, then `open`,
  * `closing`, and `closed` once it has left.
  */
 export type ModalState = 'opening' | 'open' | 'closing' | 'closed';
 
 /**
- * Possible ways of saying whether Escape or a backdrop click may close the modal, 
+ * Possible ways of saying whether Escape or a backdrop click may close the modal,
  * as a value or a function that decides.
  */
 export type ModalCanDismiss = boolean | (() => boolean | Promise<boolean>);
@@ -29,8 +29,8 @@ export function injectModalData<Data = unknown>(): Data {
 }
 
 /**
- * The context a template opened in a modal renders with, 
- * the data as `$implicit` and the open modal under the key its surface names after itself, 
+ * The context a template opened in a modal renders with,
+ * the data as `$implicit` and the open modal under the key its surface names after itself,
  * as `drawerRef` or `dialogRef`.
  */
 export type ModalContext<Data = unknown, Result = unknown, RefKey extends string = string> = {
@@ -89,7 +89,7 @@ export class ModalRef<Result = unknown> {
     dismiss(): void {
         if (this._closing || this._asking) return;
         const answer = typeof this.canDismiss === 'function' ? this.canDismiss() : this.canDismiss;
-        // Anything but `true` or a promise keeps the modal open, 
+        // Anything but `true` or a promise keeps the modal open,
         // as with a guard that forgets to return.
         if (typeof (answer as Partial<PromiseLike<boolean>> | null)?.then !== 'function') {
             if (answer === true) this.close();

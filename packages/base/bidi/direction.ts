@@ -88,7 +88,7 @@ export function getDirection(element: Element | null | undefined): Direction {
                 ? autoDirection(node)
                 : resolveDirection(directionAttribute);
         }
-        // Direction inherits through the flat tree, so slotted content from its slot, 
+        // Direction inherits through the flat tree, so slotted content from its slot,
         // and shadow content from its host.
         node =
             node.assignedSlot ??

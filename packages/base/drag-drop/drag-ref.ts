@@ -43,8 +43,8 @@ export interface DragRefConfig {
     /** Whether the root's own touch gestures are turned off. */
     touchAction?: boolean | undefined;
     /**
-     * Whether a drag outside a container lifts a preview that follows the pointer, 
-     * and leaves the root where it is, rather than moving the root itself. 
+     * Whether a drag outside a container lifts a preview that follows the pointer,
+     * and leaves the root where it is, rather than moving the root itself.
      * A `DropGridRef` reads the drop from the pointer, so its items float.
      */
     floating?: boolean | undefined;

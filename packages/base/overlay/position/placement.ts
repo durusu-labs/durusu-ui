@@ -12,7 +12,7 @@ export interface OverlayPoint {
 export type AnchoredOrigin = Element | OverlayPoint;
 
 /**
- * Object that can be used to configure the sizes of a panel. 
+ * Object that can be used to configure the sizes of a panel.
  * A number is in pixels, and a string any CSS length.
  */
 export interface OverlaySizeConfig {

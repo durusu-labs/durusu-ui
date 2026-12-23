@@ -176,7 +176,7 @@ class CounterHarness extends ComponentHarness {
 | `harnessFor(query)`            | the first matching harness, and fails without one |
 | `harnessForAll(query)`         | every matching harness                            |
 
-A locator looks inside the harness's host element, and at the host itself, so a harness can read state that the component keeps on its host. Create locators as fields: each call of the function  they return looks again, so a harness never holds on to an element that has since been replaced.
+A locator looks inside the harness's host element, and at the host itself, so a harness can read state that the component keeps on its host. Create locators as fields: each call of the function they return looks again, so a harness never holds on to an element that has since been replaced.
 
 ### Filtering
 

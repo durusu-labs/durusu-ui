@@ -22,14 +22,14 @@ export interface CssOptions {
     /** Groups to emit. Defaults to every group the theme resolved. */
     readonly groups?: readonly TokenGroup[];
     /**
-     * Layer the theme's rules go in. 
+     * Layer the theme's rules go in.
      * Defaults to `durusu.tokens` at the root and `durusu.themes` for a scope.
      */
     readonly layer?: string | false;
     /** Whether the file starts with the layer order statement. Defaults to `true`. */
     readonly layerOrder?: boolean;
     /**
-     * Whether a root theme also emits the switches for mode and motion. 
+     * Whether a root theme also emits the switches for mode and motion.
      * Defaults to `true` when no groups are picked.
      */
     readonly switches?: boolean;
@@ -64,7 +64,7 @@ export function durationProperties(): string {
 }
 
 /**
- * Writes the switches that set the colour scheme from `data-color-scheme`, 
+ * Writes the switches that set the colour scheme from `data-color-scheme`,
  * which only a theme of the system mode has.
  */
 export function colorSchemeSwitches(): string[] {

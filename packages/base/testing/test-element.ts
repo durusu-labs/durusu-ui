@@ -62,7 +62,7 @@ export interface TestElement {
 }
 
 /**
- * Gets the text a person would see in an element, 
+ * Gets the text a person would see in an element,
  * trimmed and with runs of whitespace collapsed.
  */
 export function visibleText(element: Element, exclude?: string): string {

@@ -46,7 +46,7 @@ export abstract class ModalContent {
     protected readonly id = `${inject(ModalRef).id}-content`;
 
     /**
-     * Whether the body is a padding free column that does not scroll, 
+     * Whether the body is a padding free column that does not scroll,
      * so that its children lay out and scroll on their own.
      */
     readonly flush = input(false, { transform: booleanAttribute });
@@ -62,8 +62,8 @@ export abstract class ModalContent {
 }
 
 /**
- * A row pinned to the modal's foot, below the content, 
- * for what stays in reach as the content scrolls, 
+ * A row pinned to the modal's foot, below the content,
+ * for what stays in reach as the content scrolls,
  * such as a user card or a summary beside the buttons.
  */
 @Directive({
@@ -74,7 +74,7 @@ export abstract class ModalFooter {
 }
 
 /**
- * Marks the element that takes focus when the modal opens, 
+ * Marks the element that takes focus when the modal opens,
  * in place of its first tabbable element.
  */
 @Directive()
@@ -108,7 +108,7 @@ export abstract class ModalActions {
 }
 
 /**
- * Transforms a close control's result, 
+ * Transforms a close control's result,
  * so that a bare attribute closes with `undefined`, not `''`.
  */
 export function modalCloseResult(value: unknown): unknown {

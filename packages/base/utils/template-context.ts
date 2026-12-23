@@ -1,5 +1,5 @@
 /**
- * Builds a template's context from a trigger's data: `$implicit` is the data whole, 
+ * Builds a template's context from a trigger's data: `$implicit` is the data whole,
  * for `let-row`, and an object's own keys are there too, for `let-name="name"`.
  */
 export function dataContext(data: unknown): Record<string, unknown> {

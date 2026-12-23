@@ -44,7 +44,7 @@ export function containsPierceShadowDom(parent: Node, child: Node | null): boole
 }
 
 /**
- * Gets the root of a node's tree, a document, a shadow root or a detached node, 
+ * Gets the root of a node's tree, a document, a shadow root or a detached node,
  * even where `getRootNode` is missing, as in server DOMs.
  */
 export function rootNodeOf(node: Node): Node {

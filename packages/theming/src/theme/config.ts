@@ -22,7 +22,7 @@ export type KeyColorInput = PaletteName | PaletteInput | ColorInput;
  */
 export interface ColorConfig extends Partial<Record<KeyColorRole, KeyColorInput>> {
     /**
-     * The key colours of the data colours, from `data-1` on, up to 8. 
+     * The key colours of the data colours, from `data-1` on, up to 8.
      * The ones the list leaves out continue the engine's own order.
      */
     readonly data?: readonly KeyColorInput[];
@@ -45,7 +45,7 @@ export type ElevationInput = 1 | 2 | 3 | 4 | 5 | (string & {});
  */
 export interface ThemeConfig {
     /**
-     * Mode of the theme. 
+     * Mode of the theme.
      * Defaults to `'system'`, which follows the page's `data-color-scheme` and then the user's setting.
      */
     readonly themeMode?: ThemeMode;
@@ -65,7 +65,7 @@ export interface ThemeConfig {
 export type TokenOverrides = Partial<Record<SystemTokenName, string | number>>;
 
 /**
- * Returns a theme as given, typed, so that an editor completes every key and value. 
+ * Returns a theme as given, typed, so that an editor completes every key and value.
  * Use it to write a look of your own once, and pass it, or an object spread over it, to `compileTheme()`.
  */
 export function defineTheme<const Config extends ThemeConfig>(theme: Config): Config {

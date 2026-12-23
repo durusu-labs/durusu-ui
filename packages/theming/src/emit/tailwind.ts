@@ -18,7 +18,7 @@ interface TailwindOptions {
 type TailwindMapping = readonly [variable: string, value: string];
 
 /**
- * The radius stops Tailwind has no fixed utility for, 
+ * The radius stops Tailwind has no fixed utility for,
  * since `rounded-none` and `rounded-full` are built in.
  */
 const MAPPED_RADII = (Object.keys(RADIUS) as Array<keyof typeof RADIUS>).filter(
@@ -26,7 +26,7 @@ const MAPPED_RADII = (Object.keys(RADIUS) as Array<keyof typeof RADIUS>).filter(
 );
 
 /**
- * Returns every Tailwind theme variable the adapter maps, 
+ * Returns every Tailwind theme variable the adapter maps,
  * each to a system token and never to a value of its own.
  */
 export function tailwindMappings(): TailwindMapping[] {
@@ -63,9 +63,9 @@ const LIGHT_SCOPE = "[data-color-scheme='light']";
 const STRICT_NAMESPACES = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'ease'];
 
 /**
- * Writes the Tailwind 4 adapter, imported before Tailwind, 
- * which maps every theme variable to a system token, 
- * or the strict file, imported after Tailwind, 
+ * Writes the Tailwind 4 adapter, imported before Tailwind,
+ * which maps every theme variable to a system token,
+ * or the strict file, imported after Tailwind,
  * which clears Tailwind's own values first.
  */
 export function emitTailwindCss(options: TailwindOptions = {}): string {

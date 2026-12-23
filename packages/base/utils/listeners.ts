@@ -31,7 +31,7 @@ export class Listeners<T> {
             return;
         }
 
-        // We call back from a copy, so that a callback added during the emission waits 
+        // We call back from a copy, so that a callback added during the emission waits
         // for the next one.
         for (const callback of [...this._callbacks]) {
             if (this._callbacks.has(callback)) {

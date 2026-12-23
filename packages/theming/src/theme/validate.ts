@@ -98,7 +98,7 @@ function checkDataColors(value: unknown): void {
 }
 
 /**
- * Throws on anything in a theme config the engine would not understand, 
+ * Throws on anything in a theme config the engine would not understand,
  * so a typo never gives the default theme.
  */
 export function validateThemeConfig(config: ThemeConfig): void {

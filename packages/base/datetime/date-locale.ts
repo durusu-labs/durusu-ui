@@ -34,7 +34,7 @@ const MAX_CACHED_FORMATTERS = 64;
 const MAX_CACHED_DAYS = 4096;
 
 /**
- * Calendars whose months and days are the Gregorian ones, 
+ * Calendars whose months and days are the Gregorian ones,
  * which count only the years otherwise, as the Buddhist era does.
  */
 const GREGORIAN_MONTH_CALENDARS = new Set(['gregory', 'iso8601', 'buddhist', 'japanese', 'roc']);
@@ -49,7 +49,7 @@ const CALENDAR_FIELDS: Intl.DateTimeFormatOptions = {
 };
 
 /**
- * The first day searched for a year of the locale's calendar. Before it, 
+ * The first day searched for a year of the locale's calendar. Before it,
  * the Persian and Hijri calendars count years back in another era.
  */
 const FIRST_SEARCHED_DAY = '0700-01-01';
@@ -109,7 +109,7 @@ function validLocale(locale: string): string {
 }
 
 /**
- * Service that writes plain dates and times in the app's locale and gives the locale's names and week. 
+ * Service that writes plain dates and times in the app's locale and gives the locale's names and week.
  * Values are written as UTC wall-clock times, so no zone or clock change moves them.
  */
 @Service()
@@ -123,7 +123,7 @@ export class DateLocale {
     readonly locale: Signal<string> = this._locale.asReadonly();
 
     /**
-     * Changes the locale dates are written in. Defaults to the app's `LOCALE_ID`. 
+     * Changes the locale dates are written in. Defaults to the app's `LOCALE_ID`.
      * A locale that is no language tag is replaced by `en-US`, with a warning in development.
      */
     setLocale(locale: string): void {
@@ -139,9 +139,9 @@ export class DateLocale {
         return date ? this._formatter(options).format(date) : '';
     }
 
-    /** 
-     * Writes a plain value in segments, as `Intl.DateTimeFormat.formatToParts()` does, 
-     * or `[]`. 
+    /**
+     * Writes a plain value in segments, as `Intl.DateTimeFormat.formatToParts()` does,
+     * or `[]`.
      */
     formatToSegments(
         value: PlainDate | PlainTime | PlainDateTime,
@@ -157,9 +157,9 @@ export class DateLocale {
     }
 
     /**
-     * Gets the names of the months of the locale's calendar, its first month first: 
-     * January to December, or Farvardin to Esfand in the Persian calendar. 
-     * A calendar with a leap month gives the months of a leap year, 
+     * Gets the names of the months of the locale's calendar, its first month first:
+     * January to December, or Farvardin to Esfand in the Persian calendar.
+     * A calendar with a leap month gives the months of a leap year,
      * so the Hebrew calendar gives 13.
      */
     monthNames(style: DateNameStyle): string[] {
@@ -185,8 +185,8 @@ export class DateLocale {
     }
 
     /**
-     * Gets the first day of the locale's week from 0 for Sunday. 
-     * Browsers without week info use the CLDR's first day for the locale's region, 
+     * Gets the first day of the locale's week from 0 for Sunday.
+     * Browsers without week info use the CLDR's first day for the locale's region,
      * and a `-u-fw-` keyword wins.
      */
     firstDayOfWeek(): number {
@@ -205,7 +205,7 @@ export class DateLocale {
 
     /**
      * Whether the locale's calendar has the Gregorian months and days, as the Gregorian,
-     * Buddhist, Japanese and Minguo calendars do. The Persian, Hijri, 
+     * Buddhist, Japanese and Minguo calendars do. The Persian, Hijri,
      * Hebrew and Chinese calendars do not.
      */
     hasGregorianMonths(): boolean {
@@ -273,8 +273,8 @@ export class DateLocale {
     }
 
     /**
-     * Gets the day some months later, or earlier for a negative count, 
-     * in the locale's calendar, held to the shorter month's last day. 
+     * Gets the day some months later, or earlier for a negative count,
+     * in the locale's calendar, held to the shorter month's last day.
      * Fractions are dropped and a count that is not finite changes nothing.
      */
     addMonths(day: PlainDate, count: number): PlainDate {
@@ -294,8 +294,8 @@ export class DateLocale {
     }
 
     /**
-     * Gets the day some years later, or earlier, in the locale's calendar: 
-     * the same month, as its name finds it, and day, held to the month's last day. 
+     * Gets the day some years later, or earlier, in the locale's calendar:
+     * the same month, as its name finds it, and day, held to the month's last day.
      * Fractions are dropped and a count that is not finite changes nothing.
      */
     addYears(day: PlainDate, count: number): PlainDate {
@@ -334,7 +334,7 @@ export class DateLocale {
     }
 
     /**
-     * Gets the plain date of a year, a month from 1 and a day in the locale's calendar, 
+     * Gets the plain date of a year, a month from 1 and a day in the locale's calendar,
      * such as 1405, 8 and 16 in the Persian calendar, or `null` when the calendar has no such day.
      */
     fromCalendar(year: number, month: number, day: number): PlainDate | null {
@@ -414,7 +414,7 @@ export class DateLocale {
         const last = plainToUtc(LAST_PLAIN_DAY)?.getTime() ?? 0;
         let low = 0;
         let high = Math.round((last - first) / 86_400_000);
-        // The years only grow from the first day searched on, 
+        // The years only grow from the first day searched on,
         // so the first day of a year is found by halving.
         while (low < high) {
             const middle = Math.floor((low + high) / 2);

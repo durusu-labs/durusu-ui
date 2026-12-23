@@ -39,7 +39,7 @@ export abstract class Portal<T> {
         try {
             return host.attach(this) as T;
         } catch (error) {
-            // A failed attach would otherwise leave the portal reporting 
+            // A failed attach would otherwise leave the portal reporting
             // that it is attached to an outlet that holds nothing.
             this._attachedHost = null;
             throw error;

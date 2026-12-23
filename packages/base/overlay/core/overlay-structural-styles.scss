@@ -48,7 +48,7 @@
         transition: opacity var(--dub-overlay-backdrop-duration, 400ms)
             var(--dub-overlay-backdrop-easing, cubic-bezier(0.25, 0.8, 0.25, 1));
 
-        // A fade is not movement, so it stays under reduced motion, 
+        // A fade is not movement, so it stays under reduced motion,
         // and ends at once only when motion is off.
         @include motion.disabled {
             transition-duration: 1ms;

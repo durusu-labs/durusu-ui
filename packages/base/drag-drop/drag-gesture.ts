@@ -34,7 +34,7 @@ export interface DragGestureConfig extends DragGestureHandlers {
 const DEFAULT_THRESHOLD = 5;
 
 /**
- * Possible phases of a gesture, which are no press, 
+ * Possible phases of a gesture, which are no press,
  * a press that has not passed the threshold, or a drag.
  */
 type Phase = 'idle' | 'pending' | 'dragging';
@@ -98,7 +98,7 @@ export class DragGesture {
     destroy(): void {
         this.cancel();
         this._root.removeEventListener('pointerdown', this._onPointerDown);
-        // Only a touch action this gesture changed is restored, 
+        // Only a touch action this gesture changed is restored,
         // so that one a stylesheet set is not overwritten.
         if (this._previousTouchAction !== undefined) {
             this._root.style.touchAction = this._previousTouchAction;
@@ -108,7 +108,7 @@ export class DragGesture {
     /** Starts following a press that may become a drag. */
     private readonly _onPointerDown = (event: PointerEvent): void => {
         if (this._disabled || this._phase !== 'idle') return;
-        // Only the primary pointer and button start a drag, 
+        // Only the primary pointer and button start a drag,
         // since a right click opens a menu, and a second finger belongs to a pinch.
         if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
         if (!this._startsFromHandle(event)) return;

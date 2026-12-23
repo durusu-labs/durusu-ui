@@ -96,7 +96,7 @@ export function roleTokenNames(
 }
 
 /**
- * Replaces each dot in a scale stop with a dash, 
+ * Replaces each dot in a scale stop with a dash,
  * because a dot is not valid in a custom property name.
  */
 function stopName(stop: string | number): string {

@@ -1,8 +1,8 @@
 // @vitest-environment node
-// Runs the plain date code in a fresh Node process per time zone, 
+// Runs the plain date code in a fresh Node process per time zone,
 // since a test worker cannot change its own zone, and checks that no zone moves a plain value:
 // day arithmetic gives the same answers as in UTC, and a `Date` or instant is read on the day
-// and at the time the page's clock shows, around every clock change, 
+// and at the time the page's clock shows, around every clock change,
 // including midnight changes and a skipped day.
 
 import { execFile } from 'node:child_process';

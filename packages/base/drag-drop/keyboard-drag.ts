@@ -204,7 +204,7 @@ export class KeyboardDrag {
     }
 
     /**
-     * Moves the item to land at an index, 
+     * Moves the item to land at an index,
      * or at the nearest index past it that `canSort` allows.
      */
     private _moveToLanding(landing: number, direction: -1 | 1): boolean {

@@ -35,7 +35,7 @@ export interface DisclosureOptions {
     readonly hidden?: () => DisclosureHidden;
 
     /**
-     * Moves focus out of a body that closes with focus in it, such as to its header, 
+     * Moves focus out of a body that closes with focus in it, such as to its header,
      * so that focus is not lost as the body goes inert.
      */
     readonly focusOnClose?: () => void;
@@ -60,7 +60,7 @@ export interface DisclosureOptions {
 }
 
 /**
- * The state of one region that opens and closes, such as an accordion's item, 
+ * The state of one region that opens and closes, such as an accordion's item,
  * a collapsible, or a vertical stepper's step.
  */
 export class DisclosureState {

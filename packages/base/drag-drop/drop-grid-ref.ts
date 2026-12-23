@@ -70,9 +70,9 @@ export interface DropGridConfig {
     /** Whether an item may land with its start in a cell. */
     canDrop?: ((cell: GridCell, item: DragRef, grid: DropGridRef) => boolean) | undefined;
     /**
-     * How the aimed cell is read. 
-     * `start` places the item's start edge, as it was grabbed, in the nearest cell; 
-     * `pointer` takes the cell under the pointer; 
+     * How the aimed cell is read.
+     * `start` places the item's start edge, as it was grabbed, in the nearest cell;
+     * `pointer` takes the cell under the pointer;
      * `auto`, the default, uses `start` for items inside the grid's element and
      * `pointer` for items dragged in from elsewhere.
      */

@@ -8,11 +8,11 @@ import { inferConnectedSide, OverlaySide } from './position-presets';
 const DEFAULT_MIN_SEPARATION = 1;
 
 /**
- * Gets the centre of an anchor in viewport coordinates, 
+ * Gets the centre of an anchor in viewport coordinates,
  * or `null` for a detached element or a point that is not finite.
  */
 export function anchorCenter(anchor: AnchoredOrigin): OverlayPoint | null {
-    // We check the node type rather than `instanceof Element`, 
+    // We check the node type rather than `instanceof Element`,
     // which fails across realms and on the server.
     if (isElement(anchor)) {
         const element = anchor as Element;

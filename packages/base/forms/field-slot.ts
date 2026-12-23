@@ -3,7 +3,7 @@ import { computed, DestroyRef, inject, signal, Signal, WritableSignal } from '@a
 /** A place for one occupant per field, which the rest of the field finds, as an input finds its picker. */
 export interface FieldSlot<T> {
     /**
-     * Puts an occupant in its field's slot, until the occupant is destroyed. 
+     * Puts an occupant in its field's slot, until the occupant is destroyed.
      * Does nothing outside a field. Must be called in an injection context.
      */
     register(occupant: T): void;
@@ -15,7 +15,7 @@ export interface FieldSlot<T> {
 }
 
 /**
- * Defines a slot that holds one occupant per field, keyed by the field's context. 
+ * Defines a slot that holds one occupant per field, keyed by the field's context.
  * The directives of a field find each other through it, with no registry on the field itself.
  * @param injectField Injects the context of the field that holds the caller, or `null` outside one.
  * @docs-private

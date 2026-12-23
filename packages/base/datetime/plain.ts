@@ -94,8 +94,8 @@ export function isPlainDateTime(value: unknown): value is PlainDateTime {
 }
 
 /**
- * Gets a plain date from a year, a month from 1 and a day. 
- * Fractions are dropped, the year is held between 0 and 9999, 
+ * Gets a plain date from a year, a month from 1 and a day.
+ * Fractions are dropped, the year is held between 0 and 9999,
  * month between 1 and 12 and the day to the month.
  */
 export function plainDate(year: number, month: number, day: number): PlainDate {
@@ -119,7 +119,7 @@ function dateToPlainDate(date: Date): PlainDate | null {
 }
 
 /**
- * Gets the instant a zoned date-time names, or `null`. 
+ * Gets the instant a zoned date-time names, or `null`.
  * It is worked out here rather than by `Date` parsing, which browsers differ on for
  * offsets without a colon and impossible days.
  */
@@ -148,8 +148,8 @@ function zonedInstant(text: string): Date | null {
 }
 
 /**
- * Gets the day of a date-like value, or `null`. 
- * A `Date` or zoned date-time is read in the page's time zone, 
+ * Gets the day of a date-like value, or `null`.
+ * A `Date` or zoned date-time is read in the page's time zone,
  * so a late evening never moves to the next UTC day.
  */
 export function toPlainDate(value: unknown): PlainDate | null {
@@ -182,7 +182,7 @@ export function plainTimeFromSeconds(total: number, withSeconds = false): PlainT
 }
 
 /**
- * Gets the time of day of a time-like value, or `null`. A one-digit hour is padded, 
+ * Gets the time of day of a time-like value, or `null`. A one-digit hour is padded,
  * a date-time gives its time, and a `Date` or zoned date-time is read in the page's time zone.
  */
 export function toPlainTime(value: unknown, withSeconds = false): PlainTime | null {
@@ -216,8 +216,8 @@ export function splitPlainDateTime(value: unknown): { date: PlainDate; time: Pla
 }
 
 /**
- * Gets the day and time of a date-time-like value, or `null`. 
- * Fractions of a second are dropped, a `Date` or zoned value is read in the page's 
+ * Gets the day and time of a date-time-like value, or `null`.
+ * Fractions of a second are dropped, a `Date` or zoned value is read in the page's
  * time zone, and a plain date is taken at midnight.
  */
 export function toPlainDateTime(value: unknown, withSeconds = false): PlainDateTime | null {
@@ -251,8 +251,8 @@ function heldDay(pastLastDay: boolean): PlainDate {
 }
 
 /**
- * Gets the plain date some days later, or earlier for a negative count. 
- * Fractions of a day are dropped, a count that is not finite changes nothing, 
+ * Gets the plain date some days later, or earlier for a negative count.
+ * Fractions of a day are dropped, a count that is not finite changes nothing,
  * and the result stays within years 0 to 9999.
  */
 export function addPlainDays(value: PlainDate, days: number): PlainDate {
@@ -267,7 +267,7 @@ export function addPlainDays(value: PlainDate, days: number): PlainDate {
 
 /**
  * Gets the plain date some months later or earlier, held to the shorter month's last day.
- * Fractions are dropped, a count that is not finite changes nothing, 
+ * Fractions are dropped, a count that is not finite changes nothing,
  * and the result stays within years 0 to 9999.
  */
 export function addPlainMonths(value: PlainDate, months: number): PlainDate {
@@ -292,7 +292,7 @@ export function plainDayOfWeek(value: PlainDate): number {
 
 /**
  * Gets the wall-clock time of a plain value as a UTC `Date`, or `null`, so `Intl` with
- * `timeZone: 'UTC'` writes it back exactly. 
+ * `timeZone: 'UTC'` writes it back exactly.
  * A plain time is placed on a day with no clock change.
  * @docs-private
  */

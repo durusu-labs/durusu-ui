@@ -73,7 +73,7 @@ export class ViewportPlacement implements Placement {
         if (!host?.hasAttached()) return;
         const style = host.element.style;
         const { width, height, maxWidth, maxHeight } = host.size;
-        // A panel the size of the viewport must sit flush, 
+        // A panel the size of the viewport must sit flush,
         // since a margin would push it over the edge.
         const full = (size: unknown, max: unknown, unit: string) =>
             (size === '100%' || size === `100${unit}`) &&
@@ -108,7 +108,7 @@ function flush(pin: AxisPin): AxisPin {
 function writeAxis(style: CSSStyleDeclaration, axis: 'block' | 'inline', pin: AxisPin): void {
     const set = (property: string, value: string) => style.setProperty(property, value);
     if (pin.at === 'center') {
-        // Both insets and auto margins keep the panel centred while the panel fits, 
+        // Both insets and auto margins keep the panel centred while the panel fits,
         // and the leading edge kept in view when it does not.
         set(`inset-${axis}-start`, pin.offset);
         set(`inset-${axis}-end`, pin.offset);

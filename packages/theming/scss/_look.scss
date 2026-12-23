@@ -1,4 +1,4 @@
-// Resolves a theme's font and elevation into the system tokens they declare, 
+// Resolves a theme's font and elevation into the system tokens they declare,
 // and checks system token overrides, as `elevationTokens()` and `overrideTokens()` do in TypeScript.
 @use 'sass:list';
 @use 'sass:map';
@@ -13,7 +13,7 @@
     @error '[theme] #{$message}';
 }
 
-/// Returns a map after checking that every key is one of `$allowed`, 
+/// Returns a map after checking that every key is one of `$allowed`,
 /// or any key when it is `null`.
 @function _allowed-entries($value, $allowed, $subject) {
     @if $value == () {
@@ -56,7 +56,7 @@
 /// The elevation levels, as a config names them.
 $_elevation-levels: ('1', '2', '3', '4', '5');
 
-/// Returns the level an elevation value names, or `null` for a box shadow. 
+/// Returns the level an elevation value names, or `null` for a box shadow.
 /// A level always casts a shadow, so `0`, `none` and any other bare number fail.
 @function _referenced-level($value, $level) {
     @if meta.type-of($value) == list or meta.type-of($value) == map {
@@ -76,7 +76,7 @@ $_elevation-levels: ('1', '2', '3', '4', '5');
 /// The font weight names a theme can set.
 $_weight-names: ('light', 'normal', 'medium', 'semibold', 'bold');
 
-/// A font name CSS reads without quotes is one plain word, so a name with a space takes quotes. 
+/// A font name CSS reads without quotes is one plain word, so a name with a space takes quotes.
 /// A stack written as one string with commas is taken as it is.
 @function _family-name($name) {
     @if meta.type-of($name) != string or string.length($name) == 0 {
@@ -162,7 +162,7 @@ $_weight-names: ('light', 'normal', 'medium', 'semibold', 'bold');
     @return $tokens;
 }
 
-/// Returns system token overrides after checking every name, 
+/// Returns system token overrides after checking every name,
 /// so a typo fails rather than giving the default look.
 @function override-tokens($overrides) {
     $tokens: ();

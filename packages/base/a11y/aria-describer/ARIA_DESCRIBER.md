@@ -8,7 +8,7 @@ import { AriaDescriber } from '@durusu/base/a11y';
 
 ## Describing an element
 
-`describe()` adds a description, and `removeDescription()` takes it away. 
+`describe()` adds a description, and `removeDescription()` takes it away.
 Call them as the description changes, and remove it when the element is done with it:
 
 ```ts

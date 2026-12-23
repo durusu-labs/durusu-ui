@@ -22,7 +22,7 @@ $_turn: (
         height: calc(#{$size} + #{$_outline-width});
         overflow: visible;
         pointer-events: none;
-        // The base's middle sits on whole pixels at the outline's inner edge, 
+        // The base's middle sits on whole pixels at the outline's inner edge,
         // so nothing resamples.
         transform-origin: 50% 100%;
     }

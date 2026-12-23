@@ -12,7 +12,7 @@ export function isPalette(keyColor: KeyColor): keyColor is Palette {
 }
 
 /**
- * Returns a colour's tone, its CIE L* lightness from 0 to 100. 
+ * Returns a colour's tone, its CIE L* lightness from 0 to 100.
  * It comes from luminance, as WCAG contrast does, so two tones contrast alike whatever their hues.
  */
 export function toneOf(color: Oklch): number {
@@ -21,7 +21,7 @@ export function toneOf(color: Oklch): number {
     return 116 * Math.cbrt(luminance) - 16;
 }
 
-// CAM16 hue under the standard viewing conditions, 
+// CAM16 hue under the standard viewing conditions,
 // which follows perceived hue more closely than OKLCH hue.
 const CAM_WHITE: Channels = [95.047, 100, 108.883];
 const CAT16_MATRIX: readonly Channels[] = [

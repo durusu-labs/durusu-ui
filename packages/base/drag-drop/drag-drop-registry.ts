@@ -4,7 +4,7 @@ import { DragRef } from './drag-ref';
 import { DropContainerRef } from './drop-container-ref';
 
 /**
- * Service that knows every container on the page, 
+ * Service that knows every container on the page,
  * and moves a dragged item into the container under the pointer.
  */
 @Service()
@@ -43,7 +43,7 @@ export class DragDropRegistry {
     }
 
     /**
-     * Moves an item into the container under the pointer, if it can go there, 
+     * Moves an item into the container under the pointer, if it can go there,
      * and returns the item's container.
      */
     route(item: DragRef, point: DragPoint): DropContainerRef | null {

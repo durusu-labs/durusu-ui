@@ -68,7 +68,7 @@ export class FixedSizeVirtualScrollStrategy implements VirtualScrollStrategy {
     detach(): void {
         this._viewport = null;
         this._lastScrolledIndex = -1;
-        // The listeners are kept, since the viewport passes them to an output that lasts 
+        // The listeners are kept, since the viewport passes them to an output that lasts
         // as long as the viewport, not as long as one attachment.
     }
 
@@ -145,7 +145,7 @@ export class FixedSizeVirtualScrollStrategy implements VirtualScrollStrategy {
         let firstVisibleIndex = scrollOffset / this._itemSize;
 
         // The data shrank below the rendered range, or the scroll position read is past the
-        // content's end, as it is until the new size renders, 
+        // content's end, as it is until the new size renders,
         // so the first visible index is worked out again against the new length.
         const lastOffset = Math.max(0, dataLength * this._itemSize - viewportSize);
         if (newRange.end > dataLength || scrollOffset > lastOffset) {

@@ -36,7 +36,7 @@ const sweep = parseFloat(
 );
 ```
 
-Pick a property that takes the kind of value and starts nothing by itself: `transition-delay` for a time, `transition-timing-function` for an easing, `flex-grow` for a number of zero or more, `padding-top` for a length. The element's own inline value of that property is put back. It gives `''` where there is no style to read, or the property refuses the value outright. `resolveTime` and `resolveEasing` in `@durusu/base/motion` read times and easings  with it.
+Pick a property that takes the kind of value and starts nothing by itself: `transition-delay` for a time, `transition-timing-function` for an easing, `flex-grow` for a number of zero or more, `padding-top` for a length. The element's own inline value of that property is put back. It gives `''` where there is no style to read, or the property refuses the value outright. `resolveTime` and `resolveEasing` in `@durusu/base/motion` read times and easings with it.
 
 ## Styles registry
 

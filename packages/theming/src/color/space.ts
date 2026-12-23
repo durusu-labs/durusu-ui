@@ -14,7 +14,7 @@ export type Channels = readonly [number, number, number];
 /** The precision the engine compares numbers at: values closer than this are equal. */
 const FUZZY_EPSILON = 1e-11;
 
-// The OKLab conversion matrices of CSS Color 4, the ones browsers use, 
+// The OKLab conversion matrices of CSS Color 4, the ones browsers use,
 // so every tone lands on the same digits as the browser's own conversion.
 const LMS_TO_OKLAB: readonly Channels[] = [
     [0.210454268309314, 0.7936177747023054, -0.0040720430116193],
@@ -157,14 +157,14 @@ function clipToSrgb(rgb: Channels, alpha: number): Oklch {
 }
 
 /**
- * Maps a colour into the sRGB gamut as CSS Color 4 does: 
+ * Maps a colour into the sRGB gamut as CSS Color 4 does:
  * chroma drops at a constant lightness and hue until clipping would move the colour less
  * than a noticeable difference.
  */
 export function toSrgbGamut(color: Oklch): Oklch {
     // Each candidate's sRGB channels are worked out once, for the gamut test and the clip alike.
     const rgb = oklchToSrgb(color);
-    // A colour inside the gamut still makes the round trip through sRGB, 
+    // A colour inside the gamut still makes the round trip through sRGB,
     // so every colour the engine emits is rounded the same way.
     if (channelsInGamut(rgb)) return srgbToOklch(rgb, color.alpha);
     if (color.l >= 1 || fuzzyEquals(color.l, 1)) return { l: 1, c: 0, h: 0, alpha: color.alpha };

@@ -21,7 +21,7 @@ interface NumericDateForm {
 }
 
 /**
- * Gets the order a locale writes a numeric date in, read from how it writes one. 
+ * Gets the order a locale writes a numeric date in, read from how it writes one.
  * Defaults to month, day, year when the options write no numbers.
  * @docs-private
  */
@@ -75,8 +75,8 @@ function exactDate(year: number, month: number, day: number): PlainDate | null {
 }
 
 /**
- * Gets the year of a typed year in a calendar with its own months, 
- * a two-digit one being in this century of the calendar, 
+ * Gets the year of a typed year in a calendar with its own months,
+ * a two-digit one being in this century of the calendar,
  * such as 1400 in the Persian calendar.
  */
 function typedCalendarYear(typed: string, locale: DateLocale): number {
@@ -95,9 +95,9 @@ function typedYear(typed: string, form: NumericDateForm): number {
 }
 
 /**
- * Reads a typed date in the locale's order, or `null`. 
- * Any separators and digits of any scriptvwork, a four-digit first number is a year, 
- * and a two-digit year is this century's. Text with a month name, such as `7 Nov 2026`, 
+ * Reads a typed date in the locale's order, or `null`.
+ * Any separators and digits of any scriptvwork, a four-digit first number is a year,
+ * and a two-digit year is this century's. Text with a month name, such as `7 Nov 2026`,
  * is read by the locale's names or the English ones.
  *
  * Dates are read in the locale's calendar, so `1405/8/16` in `fa-IR` is 7 November 2026. A
@@ -171,8 +171,8 @@ function namedCalendarDate(
 
 /**
  * Reads a date written with a month name and one or two numbers, the day and maybe the year.
- * A number of three or more digits is the year, otherwise the locale's order decides. 
- * Month names are found inside words too, as `2月` or Hebrew `בפברואר` write them, 
+ * A number of three or more digits is the year, otherwise the locale's order decides.
+ * Month names are found inside words too, as `2月` or Hebrew `בפברואר` write them,
  * and weekday names and the locale's own words, such as `de` or `年`, are skipped.
  */
 function namedDate(text: string, locale: DateLocale, form: NumericDateForm): PlainDate | null {
@@ -231,7 +231,7 @@ function namedDate(text: string, locale: DateLocale, form: NumericDateForm): Pla
 }
 
 /**
- * Removes words of scripts without case from a word they are joined to, 
+ * Removes words of scripts without case from a word they are joined to,
  * as Chinese writes `庚辰年` for the year's name and `年`.
  */
 function withoutJoinedWords(word: string, joined: ReadonlySet<string>): string {
@@ -247,8 +247,8 @@ function lettersOf(word: string): string {
 }
 
 /**
- * Gets where a name stands in text, or -1. A name in a script with case must stand 
- * as a whole word, so `mar` is not found in `omar`; a name in another script 
+ * Gets where a name stands in text, or -1. A name in a script with case must stand
+ * as a whole word, so `mar` is not found in `omar`; a name in another script
  * may be joined to a word.
  */
 function wordIndex(text: string, name: string): number {
@@ -275,9 +275,9 @@ interface MonthCandidate {
 }
 
 /**
- * Gets every name a month may be typed as, folded and longest first: 
- * the locale's long and short names, stand-alone and as written in dates, and, 
- * with the Gregorian months, the English names and their first letters. 
+ * Gets every name a month may be typed as, folded and longest first:
+ * the locale's long and short names, stand-alone and as written in dates, and,
+ * with the Gregorian months, the English names and their first letters.
  * A month of the Gregorian months is its number, and one of another calendar its long name,
  * as a leap month moves the numbers of the months after it.
  */
@@ -331,7 +331,7 @@ function monthCandidates(locale: DateLocale): MonthCandidate[] {
 const YEAR_CYCLE = 60;
 
 /**
- * Gets the names the Chinese and Korean calendars give their years in a cycle of 60, 
+ * Gets the names the Chinese and Korean calendars give their years in a cycle of 60,
  * such as `庚辰`, which a long date writes beside the year's number.
  */
 function cyclicYearNames(locale: DateLocale): string[] {
@@ -447,7 +447,7 @@ function calendarNumbers(value: PlainDate, locale: DateLocale): CalendarNumbers 
 }
 
 /**
- * Gets the long and short names of the locale's months for token formats: 
+ * Gets the long and short names of the locale's months for token formats:
  * the 12 Gregorian ones,  or every month of a year with a leap month and of one without,
  * such as both `Adar I` and `Adar`.
  */
@@ -471,8 +471,8 @@ function tokenMonths(locale: DateLocale): { long: string; short: string }[] {
 }
 
 /**
- * Writes a plain date in a token format such as `'mm/dd/yy'`, or `''` for no date. 
- * The numbers and names are the locale's calendar's, so `yyyy` is 2569 in `th-TH` 
+ * Writes a plain date in a token format such as `'mm/dd/yy'`, or `''` for no date.
+ * The numbers and names are the locale's calendar's, so `yyyy` is 2569 in `th-TH`
  * and 1405 in `fa-IR`.
  */
 export function formatDateTokens(value: PlainDate, format: string, locale: DateLocale): string {
@@ -497,7 +497,7 @@ export function formatDateTokens(value: PlainDate, format: string, locale: DateL
 
 /**
  * Reads text written by `formatDateTokens()` as a plain date, or `null` when it does not match.
- * Names match in any case, long or short, and literal text is skipped where present. 
+ * Names match in any case, long or short, and literal text is skipped where present.
  * The numbers and names are the locale's calendar's, as `formatDateTokens()` writes them.
  */
 export function parseDateTokens(
@@ -522,7 +522,7 @@ export function parseDateTokens(
         return Number(match[0]);
     };
     // The longest matching name wins, so `June` is not read as `Jun`.
-    // Names match in any case and without accents, so the typed length can differ from 
+    // Names match in any case and without accents, so the typed length can differ from
     // the name's.
     const readName = (names: readonly string[]): number | null => {
         let bestIndex = -1;

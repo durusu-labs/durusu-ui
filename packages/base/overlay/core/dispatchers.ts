@@ -117,7 +117,7 @@ export class OverlayOutsidePointerDispatcher extends OverlayDispatcher {
             // Mobile Safari fires no click on an element that is not interactive, and a pointer
             // cursor makes the page count as clickable. Only there: a browser flashes its tap
             // highlight over the largest element with a pointer cursor, which would be the whole
-            // page on every tap, so the highlight goes with it. Not on the server, 
+            // page on every tap, so the highlight goes with it. Not on the server,
             // where the style would be written into the page and stay on desktops.
             if (
                 this._platform.isBrowser &&
@@ -157,12 +157,12 @@ export class OverlayOutsidePointerDispatcher extends OverlayDispatcher {
     };
 
     private readonly _onClick = (event: MouseEvent) => {
-        // A right click is reported by its `contextmenu`, 
+        // A right click is reported by its `contextmenu`,
         // and its `auxclick` is the same gesture.
         if (event.type === 'auxclick' && event.button === 2) return;
 
         const target = getEventTarget<Node>(event);
-        // A click is judged by where its press started, not where it was released, 
+        // A click is judged by where its press started, not where it was released,
         // so a drag that starts inside the panel and ends outside it is not an outside click.
         const origin =
             event.type === 'click' && this._pointerDownTarget ? this._pointerDownTarget : target;

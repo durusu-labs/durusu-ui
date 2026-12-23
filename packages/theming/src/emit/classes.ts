@@ -15,7 +15,7 @@ interface UtilityClass {
 }
 
 /**
- * Declarations that set a type style: the font family, then its size, line height and letter spacing. 
+ * Declarations that set a type style: the font family, then its size, line height and letter spacing.
  * A style has no weight of its own, so whatever sets the style also sets the weight.
  */
 function typeStyle(style: string): ReadonlyArray<readonly [string, string]> {
@@ -142,8 +142,8 @@ function writeRule(
 }
 
 /**
- * The layers the classes go in: utilities above the components, 
- * so a class restyles a component, and the type hierarchy below them, 
+ * The layers the classes go in: utilities above the components,
+ * so a class restyles a component, and the type hierarchy below them,
  * so a component's own text wins.
  */
 interface ClassLayers {
@@ -168,7 +168,7 @@ export function emitClassesCss(options: {
 }
 
 /**
- * Writes the Sass mixins `utility-classes()` and `type-hierarchy()`, 
+ * Writes the Sass mixins `utility-classes()` and `type-hierarchy()`,
  * which print the same rules as the CSS file. Each states the layer order first.
  */
 export function emitClassesScss(banner: string, layers: ClassLayers, layerOrder: string): string {

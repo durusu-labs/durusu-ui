@@ -23,7 +23,7 @@
     @return $text;
 }
 
-/// Returns a number without its unit, as in `50%` to `50`. 
+/// Returns a number without its unit, as in `50%` to `50`.
 /// Any other value is returned as it is.
 @function strip-unit($value) {
     @if meta.type-of($value) == number and not math.is-unitless($value) {

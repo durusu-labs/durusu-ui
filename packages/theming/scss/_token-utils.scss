@@ -43,7 +43,7 @@ $wrap-in-component-by-default: true !default;
     @return --#{$system-prefix}-#{utils.replace-dots-with-dashes($name)};
 }
 
-/// Returns a `var()` reference to a system token without a fallback, 
+/// Returns a `var()` reference to a system token without a fallback,
 /// because the theme always emits it.
 @function system-token-reference($name) {
     @return string.unquote('var(#{system-token-property($name)})');
@@ -62,7 +62,7 @@ $wrap-in-component-by-default: true !default;
     }
 }
 
-/// Writes a component's tokens as declarations without checking their names, 
+/// Writes a component's tokens as declarations without checking their names,
 /// for the engine's own use.
 @mixin emit-component-tokens(
     $tokens,
@@ -211,8 +211,8 @@ $wrap-in-component-by-default: true !default;
     @include emit-component-tokens($overrides, $component, $wrap-in-component);
 }
 
-/// Returns a component token's slot, 
-/// failing the build on a name the component does not declare. 
+/// Returns a component token's slot,
+/// failing the build on a name the component does not declare.
 /// A `null` default gives no fallback.
 @function slot($token, $tokens, $component) {
     $flat: flatten-sections($tokens);
@@ -235,7 +235,7 @@ $wrap-in-component-by-default: true !default;
     @return var($property, #{$default});
 }
 
-/// Returns the tokens with every composite that reads one of them added at its default value, 
+/// Returns the tokens with every composite that reads one of them added at its default value,
 /// so a scope that changes a part also declares again the composites built from it.
 @function with-dependent-composites($tokens) {
     $queue: map.keys($tokens);
@@ -262,8 +262,8 @@ $layer-order: 'durusu.tokens, durusu.themes, durusu.base, durusu.components, dur
 /// The cascade layer component rules go in, after the base's and before the app's own styles.
 $component-layer: 'durusu.components';
 
-/// Wraps component rules in the components layer, 
-/// so that app styles and utilities win without `!important`. 
+/// Wraps component rules in the components layer,
+/// so that app styles and utilities win without `!important`.
 /// It states the layer order first.
 @mixin layer {
     // At the root of the stylesheet, where a layer statement is valid, even when included in a rule.

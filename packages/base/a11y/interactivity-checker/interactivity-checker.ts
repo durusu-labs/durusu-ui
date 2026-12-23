@@ -44,11 +44,11 @@ export class InteractivityChecker {
 
         if (_isContentEditable(element)) return !isNegative(tabIndexValue);
 
-        // A frame's contents may well be tabbable, but there is no reliable way to inspect them, 
+        // A frame's contents may well be tabbable, but there is no reliable way to inspect them,
         // so the frame itself never counts.
         if (nodeName === 'iframe' || nodeName === 'object') return false;
 
-        // iOS Safari puts only a few control types in the tab order unless 
+        // iOS Safari puts only a few control types in the tab order unless
         // Full Keyboard Access is switched on, which cannot be detected.
         if (this._platform.isIos && this._platform.isWebKit && !_isPotentiallyTabbableIos(element))
             return false;
@@ -64,7 +64,7 @@ export class InteractivityChecker {
             // `tabIndex` property of a video as -1 even when the attribute says otherwise.
             if (isNegative(tabIndexValue)) return false;
             if (tabIndexValue !== null) return true;
-            // With no `tabindex`, a video is tabbable when it has controls, 
+            // With no `tabindex`, a video is tabbable when it has controls,
             // except in Gecko, which always tabs to a video.
             return this._platform.isGecko || element.hasAttribute('controls');
         }
@@ -88,7 +88,7 @@ export class InteractivityChecker {
         const candidates = Array.from(
             root.querySelectorAll<HTMLElement>(TABBABLE_CANDIDATE_SELECTOR)
         ).sort(inDocumentOrder);
-        // An environment without layout, such as a unit test, renders no boxes, 
+        // An environment without layout, such as a unit test, renders no boxes,
         // so the visibility check would rule out everything.
         const page = root.ownerDocument.documentElement;
         const hasLayout =

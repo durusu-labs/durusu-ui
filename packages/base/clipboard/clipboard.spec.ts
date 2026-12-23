@@ -148,7 +148,7 @@ describe('ClipboardService', () => {
     });
 
     describe('copy', () => {
-        // Waiting for a write that can't happen spends the user's activation, 
+        // Waiting for a write that can't happen spends the user's activation,
         // which the textarea still needs.
         it('copies in the caller task when there is no async clipboard', async () => {
             const { calls } = installExecCommand(true);
@@ -228,7 +228,7 @@ describe('PreparedCopy', () => {
         Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null });
     });
 
-    // iOS Safari ignores `select()` on a read-only textarea, so the range is set as well. 
+    // iOS Safari ignores `select()` on a read-only textarea, so the range is set as well.
     // This environment selects either way, which is why the test spies on it.
     it('selects the whole value before copying', () => {
         installExecCommand(true);
@@ -243,8 +243,8 @@ describe('PreparedCopy', () => {
         expect(textarea.selectionEnd).toBe(CONTENT.length);
     });
 
-    // This checks the call, because selecting the textarea moves focus into it in 
-    // a browser but not in this environment. The restored state alone would look right 
+    // This checks the call, because selecting the textarea moves focus into it in
+    // a browser but not in this environment. The restored state alone would look right
     // even if nothing restored it.
     it('returns focus to the element that had it', () => {
         installExecCommand(true);
@@ -302,7 +302,7 @@ describe('PreparedCopy', () => {
             expect(() => prepared.destroy()).not.toThrow();
         });
 
-        // The directive destroys staged copies on teardown, 
+        // The directive destroys staged copies on teardown,
         // and a late attempt from a retry still under way must not throw.
         it('leaves copy answering false rather than throwing', () => {
             installExecCommand(true);
@@ -314,8 +314,8 @@ describe('PreparedCopy', () => {
     });
 });
 
-// The clipboard against awkward cases: text nobody would type by hand, 
-// and an async clipboard that misbehaves in every way an implementation can. 
+// The clipboard against awkward cases: text nobody would type by hand,
+// and an async clipboard that misbehaves in every way an implementation can.
 // Underneath all of it, no textarea may be left in the document.
 describe('ClipboardService under pressure', () => {
     let clipboard: ClipboardService;
@@ -359,8 +359,8 @@ describe('ClipboardService under pressure', () => {
             });
         }
 
-        // A textarea normalises line endings, as HTML specifies, 
-        // so the textarea can't carry CRLF through. 
+        // A textarea normalises line endings, as HTML specifies,
+        // so the textarea can't carry CRLF through.
         // `navigator.clipboard` can.
         it('normalises CRLF on the legacy path and keeps it on the async one', async () => {
             const windowsText = 'first\r\nsecond';
@@ -448,7 +448,7 @@ describe('ClipboardService under pressure', () => {
 
         it('treats a clipboard object with no writeText as absent', async () => {
             Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {} });
-            // The refusal is reported in development builds, 
+            // The refusal is reported in development builds,
             // and the test is not the place to print it.
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 

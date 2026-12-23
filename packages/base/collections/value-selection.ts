@@ -120,7 +120,7 @@ export class ValueSelection {
     toggleAll(values: readonly unknown[]): SelectionToggleAllResult {
         const wanted = values.filter(value => !isNoneValue(value));
         if (wanted.length === 0) return 'unchanged';
-        // A single choice holds one value, so it takes the first of them, 
+        // A single choice holds one value, so it takes the first of them,
         // or lets go of the one it holds.
         if (!this._options.multiple()) {
             if (wanted.some(value => this.has(value)))

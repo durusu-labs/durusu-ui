@@ -50,7 +50,7 @@ export class PageScrollLock implements ScrollPolicy {
         if (this._lock) return;
         const root = this._document.documentElement;
         let held = pageLocks.get(this._document);
-        // The page decides, so a lock whose class is gone was undone from outside, 
+        // The page decides, so a lock whose class is gone was undone from outside,
         // and is no lock to share.
         if (held && !root.classList.contains(SCROLL_BLOCKED_CLASS)) {
             pageLocks.delete(this._document);
@@ -64,7 +64,7 @@ export class PageScrollLock implements ScrollPolicy {
         const view = this._document.defaultView;
         if (!view || !this._isScrollable(view)) return;
         const lock: PageLock = { holders: 1, padding: null };
-        // The scrollbar goes, so that a backdrop covers the whole window, 
+        // The scrollbar goes, so that a backdrop covers the whole window,
         // and padding takes its place, so that the page doesn't shift under it.
         // Measured only where there is layout: unlaid, the root has no width at all.
         const scrollbar = root.clientWidth > 0 ? view.innerWidth - root.clientWidth : 0;
@@ -168,7 +168,7 @@ export class CloseWhenAnchorHidden implements ScrollPolicy {
 }
 
 /**
- * Gets the element an element is laid out in, 
+ * Gets the element an element is laid out in,
  * through the slot it is shown in or out of its shadow root.
  */
 function flatParent(element: Element): Element | null {

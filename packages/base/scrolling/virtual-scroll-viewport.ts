@@ -57,7 +57,7 @@ export function injectVirtualScrollViewport(): VirtualScrollViewport | null {
 }
 
 /**
- * Component that renders only the visible part of a long list, 
+ * Component that renders only the visible part of a long list,
  * as `*durusuVirtualFor` repeats it.
  */
 @Component({
@@ -165,8 +165,8 @@ export class VirtualScrollViewport extends VirtualScrollable implements OnInit, 
             super.ngOnInit();
         }
 
-        // This waits for the render rather than a microtask, 
-        // since microtasks run before layout, so a viewport shown in this cycle 
+        // This waits for the render rather than a microtask,
+        // since microtasks run before layout, so a viewport shown in this cycle
         // would measure as having no size.
         afterNextRender(
             () => {
@@ -428,7 +428,7 @@ export class VirtualScrollViewport extends VirtualScrollable implements OnInit, 
         const runAfter = this._runAfterChangeDetection;
         this._runAfterChangeDetection = [];
         if (!runAfter.length) return;
-        // A frame is used rather than `afterNextRender`, which runs after layout, 
+        // A frame is used rather than `afterNextRender`, which runs after layout,
         // and a scroll causes no Angular render to wait for.
         requestFrame(this._view(), () => {
             if (this._isDestroyed) return;

@@ -17,7 +17,7 @@ export const RADIUS = {
 type ShadowLayer = readonly [string, string, string, string, number];
 
 /**
- * Shadow layers of each elevation level. 
+ * Shadow layers of each elevation level.
  * Each has a tight contact shadow and a wide, faint one.
  */
 export const ELEVATION_LAYERS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly ShadowLayer[]>> = {

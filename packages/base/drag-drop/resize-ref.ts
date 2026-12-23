@@ -16,7 +16,7 @@ export interface ResizeEvent {
     /** The resize handle. */
     source: ResizeRef;
     /**
-     * How many steps the handle has travelled from where it was grabbed: positive down, 
+     * How many steps the handle has travelled from where it was grabbed: positive down,
      * or towards the end edge across, which is the right in a left to right layout.
      */
     steps: number;
@@ -49,7 +49,7 @@ export const RESIZING_CLASS = 'dub-resize-handle--resizing';
 
 /**
  * A handle that resizes something in whole steps, such as the end edge of a calendar event
- * that changes its length a time slot at a time. The handle only measures: 
+ * that changes its length a time slot at a time. The handle only measures:
  * the app changes the size.
  *
  * A handle inside a draggable element keeps its press from starting that element's drag.

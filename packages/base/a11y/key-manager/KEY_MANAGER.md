@@ -100,7 +100,7 @@ Typing the start of an item's label makes that item active. Typeahead works only
 - **The search runs on every character**, not when the timer fires, so a
   single letter moves straight away.
 
-A Space that would start a search is left alone, because Space is also the key that activates an item, and preventing it would stop the click a menu item depends on. A Space within a search is part of it, as in "de luxe". 
+A Space that would start a search is left alone, because Space is also the key that activates an item, and preventing it would stop the click a menu item depends on. A Space within a search is part of it, as in "de luxe".
 Characters typed with Ctrl, Alt or Meta held are shortcuts, not searches.
 
 ## Key event helpers

@@ -26,7 +26,7 @@ export function scrollableAncestor(
 }
 
 /**
- * Gets the element an element is laid out in, 
+ * Gets the element an element is laid out in,
  * through the slot it is shown in or out of its shadow root.
  */
 function flatParent(element: Element): Element | null {

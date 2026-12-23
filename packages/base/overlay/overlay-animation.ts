@@ -35,7 +35,7 @@ export interface OverlayAnimationConfig {
     transitionProperty?: string | undefined;
 
     /**
-     * Time in milliseconds after which the entry counts as finished 
+     * Time in milliseconds after which the entry counts as finished
      * when no `transitionend` arrives and the transition cannot be sampled.
      */
     enterFallbackDuration?: number | undefined;
@@ -94,7 +94,7 @@ export class OverlayAnimationController {
             return;
         }
 
-        // A flip in the same task as the first paint is folded into that paint, 
+        // A flip in the same task as the first paint is folded into that paint,
         // and no transition runs.
         const host = this._config.host();
         if (host) void host.offsetWidth;

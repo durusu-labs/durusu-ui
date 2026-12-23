@@ -140,7 +140,7 @@ export class AriaDescriber implements OnDestroy {
     }
 
     ngOnDestroy(): void {
-        // We clean up only the elements this describer described, 
+        // We clean up only the elements this describer described,
         // and keep the references they had of their own.
         const roots = new Set<Document | ShadowRoot>([this._document, ...this._messages.keys()]);
         for (const root of roots) {
@@ -197,7 +197,7 @@ export class AriaDescriber implements OnDestroy {
         // `visibility: hidden` keeps the messages out of find in page and text selection.
         container.classList.add(CONTAINER_CLASS, 'dub-assistive-only');
         container.style.visibility = 'hidden';
-        // The page's stylesheet does not reach into a shadow root, 
+        // The page's stylesheet does not reach into a shadow root,
         // so the container hides itself there.
         if (inShadow) container.style.cssText += ASSISTIVE_ONLY_STYLE;
         if (!this._isBrowser) container.setAttribute('data-server', '');

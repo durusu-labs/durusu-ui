@@ -250,7 +250,7 @@ export class SelectionModel<T> {
     }
 
     /**
-     * Gets the value already held that `compareWith` says is the same as a value, 
+     * Gets the value already held that `compareWith` says is the same as a value,
      * or the value itself.
      */
     private _getConcreteValue(inputValue: T, selection?: Set<T>): T {

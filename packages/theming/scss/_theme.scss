@@ -80,8 +80,8 @@ $_palette-keys: ('light', 'dark', 'tertiary-candidates', 'status-fills', 'data-i
     );
 }
 
-/// Returns the tertiary primary derives: 
-/// the first turn that keeps clear of every status colour the theme uses, 
+/// Returns the tertiary primary derives:
+/// the first turn that keeps clear of every status colour the theme uses,
 /// or the one that keeps furthest from them, as the engine picks it.
 @function _tertiary-palette($primary, $config) {
     $statuses: ();
@@ -161,7 +161,7 @@ $_palette-keys: ('light', 'dark', 'tertiary-candidates', 'status-fills', 'data-i
     @return $palettes;
 }
 
-/// Returns the data colour tokens in one mode. 
+/// Returns the data colour tokens in one mode.
 /// Primary's own place is the primary colour itself.
 @function _data-colors($config, $mode, $primary) {
     $tokens: ();
@@ -183,7 +183,7 @@ $_palette-keys: ('light', 'dark', 'tertiary-candidates', 'status-fills', 'data-i
     @return $tokens;
 }
 
-/// Returns the colour tokens of a config in one mode: every role on the root, 
+/// Returns the colour tokens of a config in one mode: every role on the root,
 /// and in a scope only the roles the config names and the ones derived from them.
 @function _color-tokens($config, $mode, $root) {
     $primary-name: map.get($config, primary);
@@ -255,7 +255,7 @@ $_palette-keys: ('light', 'dark', 'tertiary-candidates', 'status-fills', 'data-i
     @return $tokens;
 }
 
-/// Returns a map without the keys set to `null`, which count as left out, 
+/// Returns a map without the keys set to `null`, which count as left out,
 /// in the maps inside it too.
 @function _without-nulls($map) {
     @if meta.type-of($map) != map {
@@ -326,7 +326,7 @@ $_palette-keys: ('light', 'dark', 'tertiary-candidates', 'status-fills', 'data-i
     }
 }
 
-/// Builds a theme from palettes, named or generated, 
+/// Builds a theme from palettes, named or generated,
 /// the whole token set on the root or only what the config names in a scope.
 @mixin theme($config: (), $selector: ':root') {
     $theme: _without-nulls($config);
@@ -352,7 +352,7 @@ $_palette-keys: ('light', 'dark', 'tertiary-candidates', 'status-fills', 'data-i
     @if & {
         @include _declarations($tokens, $mode);
     } @else if $root {
-        // The layer order comes first, so no layer is declared before it. 
+        // The layer order comes first, so no layer is declared before it.
         // The root's colour scheme comes ahead of the switches in base, so they win.
         @layer #{token-utils.$layer-order};
         @layer durusu.tokens {
@@ -382,9 +382,9 @@ $_palette-keys: ('light', 'dark', 'tertiary-candidates', 'status-fills', 'data-i
     }
 }
 
-/// Overrides system tokens by name in the rule it is included in, 
-/// unlayered so it wins over the theme. 
-/// Each name is checked, and every token built from one it changes is declared again, 
+/// Overrides system tokens by name in the rule it is included in,
+/// unlayered so it wins over the theme.
+/// Each name is checked, and every token built from one it changes is declared again,
 /// so the elevation shadows follow `shadow-color` in a scope.
 /// @param {Map} $overrides System tokens by name, such as `(radius-md: 0.25rem)`.
 @mixin theme-overrides($overrides) {

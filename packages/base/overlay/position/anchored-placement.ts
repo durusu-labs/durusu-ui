@@ -16,7 +16,8 @@ export function getPlacementAlreadyAttachedError(): Error {
 /** Returns the error for attaching a placement that has no positions to choose from. */
 export function getPlacementWithoutPositionsError(): Error {
     return Error(
-        '[durusu-anchored-placement] The placement has no positions to choose from. Give it at ' + 'least one with `withPositions()` before it is attached.'
+        '[durusu-anchored-placement] The placement has no positions to choose from. Give it at ' +
+            'least one with `withPositions()` before it is attached.'
     );
 }
 
@@ -305,7 +306,7 @@ export class AnchoredPlacement implements Placement {
     }
 
     /**
-     * Decides again from the anchor's new box and the panel's size at rest, 
+     * Decides again from the anchor's new box and the panel's size at rest,
      * and writes only what changed.
      */
     private _check(): void {
@@ -530,7 +531,7 @@ export class AnchoredPlacement implements Placement {
     }
 
     /**
-     * Gets the room toward the edges the panel grows to, 
+     * Gets the room toward the edges the panel grows to,
      * which is upward for a panel pinned by its bottom.
      */
     private _space(
@@ -605,7 +606,7 @@ export class AnchoredPlacement implements Placement {
         this._writeSpace(decision.space);
         if (position.panelClass) this._addPanelClasses(position.panelClass);
 
-        // Reported on any move against the anchor, not only a new position, 
+        // Reported on any move against the anchor, not only a new position,
         // since a push slides the panel along its anchor and an arrow aims from this.
         const floored = decision.originFloored;
         const geometry = [
@@ -631,7 +632,7 @@ export class AnchoredPlacement implements Placement {
     }
 
     /**
-     * Names the anchor element as an anchor, keeping any name it already has, 
+     * Names the anchor element as an anchor, keeping any name it already has,
      * since a tooltip and a popover can anchor to one button.
      */
     private _claimAnchor(): void {

@@ -1,7 +1,7 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 
 /**
- * Loader for the a11y structural styles, which hold `.dub-assistive-only` and 
+ * Loader for the a11y structural styles, which hold `.dub-assistive-only` and
  * `.dub-focus-forced`.
  * @docs-private
  */

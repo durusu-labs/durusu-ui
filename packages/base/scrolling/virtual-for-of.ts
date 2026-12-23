@@ -49,7 +49,8 @@ export function getVirtualForUnrenderedRangeError(): Error {
 /** Creates the error thrown when the repeater is not inside a virtual scroll viewport. */
 export function getVirtualForWithoutViewportError(): Error {
     return Error(
-        '[durusuVirtualFor] The repeater is not inside a virtual scroll viewport. Put it inside ' + '`<durusu-virtual-scroll-viewport>`, or use `@for` for a list that is not virtual.'
+        '[durusuVirtualFor] The repeater is not inside a virtual scroll viewport. Put it inside ' +
+            '`<durusu-virtual-scroll-viewport>`, or use `@for` for a list that is not virtual.'
     );
 }
 
@@ -234,7 +235,7 @@ export class VirtualFor<T> implements VirtualScrollRepeater<T> {
             if (this._renderedKeys[slot] !== key) {
                 const found = this._renderedKeys.indexOf(key, slot + 1);
                 if (found > -1) {
-                    // The key is wanted, but further on, so its view is moved 
+                    // The key is wanted, but further on, so its view is moved
                     // rather than created again.
                     this._viewContainerRef.move(this._requireViewAt(found), slot);
                     this._renderedKeys.splice(found, 1);
@@ -243,7 +244,7 @@ export class VirtualFor<T> implements VirtualScrollRepeater<T> {
                     slot < this._viewContainerRef.length &&
                     !wanted.has(this._renderedKeys[slot])
                 ) {
-                    // No view has this key, and the view here is not wanted elsewhere, 
+                    // No view has this key, and the view here is not wanted elsewhere,
                     // so it is reused where it is.
                     this._renderedKeys[slot] = key;
                 } else {

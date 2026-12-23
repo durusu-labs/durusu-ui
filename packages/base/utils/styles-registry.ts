@@ -59,7 +59,7 @@ export class StylesRegistry {
 
         appData.registered.add(component);
 
-        // We keep the component to destroy it with the application, 
+        // We keep the component to destroy it with the application,
         // but we don't attach it to the application, so that it never runs change detection.
         const ref = createComponent(component, {
             environmentInjector: this._envInjector

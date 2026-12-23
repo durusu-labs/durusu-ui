@@ -51,8 +51,8 @@ export interface GridKeyboardDragState {
 }
 
 /**
- * The keyboard side of dragging in a `DropGridRef`: 
- * the item is picked up, moved a cell at a time and dropped, 
+ * The keyboard side of dragging in a `DropGridRef`:
+ * the item is picked up, moved a cell at a time and dropped,
  * and the grid emits the same `hovered` and `dropped` events as for the pointer.
  */
 export class GridKeyboardDrag {
@@ -83,8 +83,8 @@ export class GridKeyboardDrag {
     }
 
     /**
-     * Handles a key pressed while an item has focus, and returns whether it was used, 
-     * so that the caller can prevent its default. 
+     * Handles a key pressed while an item has focus, and returns whether it was used,
+     * so that the caller can prevent its default.
      * Space or Enter picks the item up from `cell` in `grid`.
      */
     handleKey(event: KeyboardEvent, item: DragRef, grid: DropGridRef, cell: GridCell): boolean {

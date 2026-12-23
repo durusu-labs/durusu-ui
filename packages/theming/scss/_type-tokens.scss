@@ -72,8 +72,8 @@ $_properties: (font-family, font-size, font-weight, line-height, letter-spacing)
 }
 
 /// Returns one property of the text a `<slot>-font` token sets, as the type description gives it, or null when the part sets none. I
-/// ts letter spacing follows the part's type role and is not a token. 
-/// Any other property is the role's, whatever the font token is set to, so geometry does not read it: 
+/// ts letter spacing follows the part's type role and is not a token.
+/// Any other property is the role's, whatever the font token is set to, so geometry does not read it:
 /// an element that sets the font measures its own line with `1lh`, and a part whose line lays out other elements, such as an alert's title beside its icon, stays in `$keep-split`.
 /// @param {Map} $typography The type description `font-tokens()` was given.
 /// @param {String} $font-token The part's font token, such as `title-font` or `font`.

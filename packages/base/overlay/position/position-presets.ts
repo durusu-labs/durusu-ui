@@ -42,7 +42,7 @@ export interface DropdownPositionOptions {
 }
 
 /**
- * Gets the positions of a dropdown, below its anchor, flipping above, 
+ * Gets the positions of a dropdown, below its anchor, flipping above,
  * aligned to its start and then to its end.
  */
 export function connectedDropdownPositions(
@@ -84,7 +84,7 @@ export type ConnectedFlip = Pick<
 >;
 
 /**
- * Gets the four positions a preferred position falls back through, itself, 
+ * Gets the four positions a preferred position falls back through, itself,
  * flipped vertically, flipped horizontally, and flipped both ways.
  */
 export function connectedFlipChain(

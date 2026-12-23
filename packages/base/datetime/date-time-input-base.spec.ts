@@ -1,5 +1,5 @@
 // Drives a minimal date input built on `DateTimeInputBase` through thousands of seeded random
-// steps (typing, blurring, form writes, limit and locale changes) and checks it against 
+// steps (typing, blurring, form writes, limit and locale changes) and checks it against
 // a model of what the form and the text should hold. Also covers form values that are no
 // date, an input inside a shadow root, re-entrant form writes, and teardown.
 
