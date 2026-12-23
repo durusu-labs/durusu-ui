@@ -1,0 +1,140 @@
+@use 'sass:map';
+@use '../scrollbar-tokens' as scrollbar;
+
+// The prefixes each property still needs, and whether it also has a standard form.
+$_vendor-prefixes: (
+    'user-select': (
+        prefixes: ('-webkit-'),
+        standard: true
+    ),
+    'tap-highlight-color': (
+        prefixes: ('-webkit-'),
+        standard: false
+    ),
+    'touch-callout': (
+        prefixes: ('-webkit-'),
+        standard: false
+    ),
+    'appearance': (
+        prefixes: ('-webkit-'),
+        standard: true
+    ),
+    'print-color-adjust': (
+        prefixes: ('-webkit-'),
+        standard: true
+    )
+);
+
+/// Writes a property with the prefixes it needs, or as it is when it needs none.
+@mixin prefix($property, $value) {
+    $entry: map.get($_vendor-prefixes, $property);
+
+    @if $entry == null {
+        #{$property}: $value;
+    } @else {
+        @each $prefix in map.get($entry, prefixes) {
+            #{$prefix}#{$property}: $value;
+        }
+        @if map.get($entry, standard) {
+            #{$property}: $value;
+        }
+    }
+}
+
+/// Removes the browser's own styling and touch behaviour from a custom interactive element.
+@mixin interactive-reset() {
+    @include prefix('appearance', none);
+    @include prefix('user-select', none);
+    @include prefix('touch-callout', none);
+    @include prefix('tap-highlight-color', transparent);
+
+    &::-webkit-search-decoration,
+    &::-webkit-search-cancel-button,
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+}
+
+/// Hides the scrollbars and keeps the element scrollable.
+@mixin hide-scrollbar() {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/// Draws the styled scrollbar: an inset thumb on a transparent track, thin where the browser
+/// cannot inset it.
+/// @param {Color} $thumb-color Colour of the thumb at rest.
+/// @param {Color} $track-color Colour of the track.
+/// @param {Length} $thumb-size Thickness of the thumb.
+/// @param {Color} $hover-thumb-color Colour of the thumb with the pointer over the area.
+/// @param {Color} $active-thumb-color Colour of the thumb under the pointer or dragged.
+/// @param {Length} $inset Gap between the thumb and the edges.
+@mixin scrollbar-style(
+    $thumb-color,
+    $track-color: transparent,
+    $thumb-size: scrollbar.token(thumb-size),
+    $hover-thumb-color: null,
+    $active-thumb-color: null,
+    $inset: scrollbar.token(inset)
+) {
+    // Chromium ignores these pseudo-elements once `scrollbar-color` is set, hence the split.
+    @supports selector(::-webkit-scrollbar) {
+        &::-webkit-scrollbar {
+            width: calc($thumb-size + 2 * $inset);
+            height: calc($thumb-size + 2 * $inset);
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-track {
+            margin: $inset;
+            background: $track-color;
+        }
+
+        &::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        // The border is transparent and the fill stops at it: the thumb sits `$inset` in.
+        &::-webkit-scrollbar-thumb {
+            border: $inset solid transparent;
+            border-radius: calc($thumb-size / 2 + $inset);
+            background-clip: padding-box;
+            background-color: $thumb-color;
+        }
+
+        @if $hover-thumb-color {
+            &:hover::-webkit-scrollbar-thumb {
+                background-color: $hover-thumb-color;
+            }
+        }
+
+        @if $active-thumb-color {
+            &::-webkit-scrollbar-thumb:hover,
+            &::-webkit-scrollbar-thumb:active {
+                background-color: $active-thumb-color;
+            }
+        }
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        scrollbar-width: thin;
+        scrollbar-color: $thumb-color $track-color;
+
+        @if $hover-thumb-color {
+            &:hover {
+                scrollbar-color: $hover-thumb-color $track-color;
+            }
+        }
+    }
+}
+
+/// Uses greyscale antialiasing on macOS, so light text on dark grounds looks as designed.
+@mixin font-smoothing() {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
