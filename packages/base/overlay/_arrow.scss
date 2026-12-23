@@ -1,0 +1,107 @@
+@use 'sass:map';
+
+/// The surface outline's width, which the arrow strokes at too.
+$_outline-width: 1px;
+
+/// How far the arrow's stroke runs along the outline either side of its base.
+$_run: 3px;
+
+/// The arrow points up and each edge turns it about its base.
+$_turn: (
+    top: 0deg,
+    right: 90deg,
+    bottom: 180deg,
+    left: -90deg
+);
+
+/// Styles the arrow's box, fill and outline. `$size` is how far it protrudes.
+@mixin arrow($arrow, $size, $fill, $outline) {
+    #{$arrow} {
+        position: absolute;
+        width: calc(2 * (#{$size} + #{$_run}));
+        height: calc(#{$size} + #{$_outline-width});
+        overflow: visible;
+        pointer-events: none;
+        // The base's middle sits on whole pixels at the outline's inner edge, 
+        // so nothing resamples.
+        transform-origin: 50% 100%;
+    }
+
+    #{$arrow}-fill {
+        fill: $fill;
+    }
+
+    #{$arrow}-underlay,
+    #{$arrow}-outline {
+        fill: none;
+        stroke-width: $_outline-width;
+        stroke-linejoin: round;
+    }
+
+    #{$arrow}-underlay {
+        stroke: $fill;
+    }
+
+    #{$arrow}-outline {
+        stroke: $outline;
+    }
+
+    @media (forced-colors: active) {
+        #{$arrow}-fill {
+            fill: Canvas;
+        }
+
+        #{$arrow}-underlay {
+            stroke: Canvas;
+        }
+
+        #{$arrow}-outline {
+            stroke: CanvasText;
+        }
+    }
+}
+
+/// Places the arrow on one physical edge at `$offset`, clear of corners of `$radius`.
+@mixin arrow-on($edge, $arrow, $offset, $size, $radius) {
+    $clearance: calc(#{$radius} + #{$size} + #{$_outline-width});
+    $position: clamp(#{$clearance}, #{$offset}, calc(100% - #{$clearance}));
+
+    #{$arrow} {
+        // The pivot sits on the outline's inner edge.
+        @if $edge == top {
+            top: $_outline-width;
+            left: $position;
+        } @else if $edge == bottom {
+            top: calc(100% - #{$_outline-width});
+            left: $position;
+        } @else if $edge == right {
+            top: $position;
+            left: calc(100% - #{$_outline-width});
+        } @else {
+            top: $position;
+            left: $_outline-width;
+        }
+        transform: translate(-50%, -100%) rotate(map.get($_turn, $edge));
+    }
+}
+
+/// Places the arrow for each side modifier of `$block`, picking the physical edge per direction.
+@mixin arrow-sides($block, $surface, $arrow, $offset, $size, $radius) {
+    .#{$block}--top #{$surface} {
+        @include arrow-on(bottom, $arrow, $offset, $size, $radius);
+    }
+
+    .#{$block}--bottom #{$surface} {
+        @include arrow-on(top, $arrow, $offset, $size, $radius);
+    }
+
+    .#{$block}--start #{$surface},
+    .#{$block}--end:dir(rtl) #{$surface} {
+        @include arrow-on(right, $arrow, $offset, $size, $radius);
+    }
+
+    .#{$block}--end #{$surface},
+    .#{$block}--start:dir(rtl) #{$surface} {
+        @include arrow-on(left, $arrow, $offset, $size, $radius);
+    }
+}
