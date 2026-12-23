@@ -1,0 +1,9 @@
+// Every structural style of the a11y package,
+// in one stylesheet that `_A11yStylesLoader` loads.
+@use './index' as a11y;
+@use '../utils/layer';
+
+@include layer.base {
+    @include a11y.assistive-only();
+    @include a11y.focus-indicator();
+}

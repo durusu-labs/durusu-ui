@@ -1,0 +1,59 @@
+/// Emits the `dub-assistive-only` class,
+/// which hides an element from sight but keeps it available to assistive technology.
+@mixin assistive-only() {
+    .dub-assistive-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        // No negative margin: it put the pixel past the page's edge, which a phone could then
+        // scroll to sideways. Absolute, it takes no room at the start edge either.
+        margin: 0;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        outline: 0;
+        appearance: none;
+        left: 0;
+
+        [dir='rtl'] &,
+        &:dir(rtl) {
+            left: auto;
+            right: 0;
+        }
+    }
+}
+
+/// Emits the `dub-focus-forced` class, the focus ring that `focusWithIndicator()`
+/// applies when focus must show whether or not the browser matches `:focus-visible`.
+///
+/// The custom properties let a theme restyle the ring, and their fallbacks keep it visible
+/// with no theme installed. The rule is a single class, 
+/// so that a component with a ring of its own can override it.
+@mixin focus-indicator() {
+    .dub-focus-forced {
+        outline: var(--dub-focus-ring-width, 2px) solid var(--dub-focus-ring-color, currentColor);
+        outline-offset: var(--dub-focus-ring-offset, 2px);
+    }
+
+    // In forced colors mode, `currentColor` may match the background the browser forces.
+    @media (forced-colors: active) {
+        .dub-focus-forced {
+            outline-color: Highlight;
+        }
+    }
+}
+
+/// Applies its content in forced colors mode, as Windows uses for its contrast themes.
+/// @param {String} $target `active` to apply the content in forced colors mode,
+/// or `none` to apply it outside that mode. Defaults to `active`.
+@mixin high-contrast($target: active) {
+    @if $target != active and $target != none {
+        @error 'high-contrast: $target must be "active" or "none", got "#{$target}"';
+    }
+
+    @media (forced-colors: #{$target}) {
+        @content;
+    }
+}
