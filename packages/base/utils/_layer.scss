@@ -1,0 +1,11 @@
+/// The order of the cascade layers, which the theme states too, so either may load first.
+$order: 'durusu.tokens, durusu.themes, durusu.base, durusu.components, durusu.utilities';
+
+/// Wraps the base's structural styles in `durusu.base`, under every component rule.
+@mixin base {
+    @layer #{$order};
+
+    @layer durusu.base {
+        @content;
+    }
+}
