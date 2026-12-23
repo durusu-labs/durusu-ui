@@ -1,0 +1,96 @@
+@use '../../motion/motion';
+@use '../../utils/layer';
+
+@include layer.base {
+    // A panel is one fixed element, shown in the top layer as a manual popover.
+    // The popover's user-agent box is undone, so the panel has no border, padding,
+    // background, color or inset of its own, as a plain fixed element would.
+    // The placement writes the insets, and the surface inside brings the look.
+    .dub-overlay__panel {
+        position: fixed;
+        inset: auto;
+        box-sizing: border-box;
+        width: fit-content;
+        height: fit-content;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        overflow: visible;
+        pointer-events: auto;
+        // Only matters where the top layer is not there to stack the panel:
+        // on the server, or in a browser without the Popover API.
+        z-index: var(--dub-overlay-z-index, 1000);
+    }
+
+    // While the panel exits, clicks fall through to what it is leaving to show.
+    .dub-overlay__panel--leaving {
+        pointer-events: none;
+    }
+
+    .dub-overlay__backdrop {
+        position: fixed;
+        inset: 0;
+        box-sizing: border-box;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        overflow: hidden;
+        pointer-events: auto;
+        z-index: var(--dub-overlay-z-index, 1000);
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        opacity: 0;
+        transition: opacity var(--dub-overlay-backdrop-duration, 400ms)
+            var(--dub-overlay-backdrop-easing, cubic-bezier(0.25, 0.8, 0.25, 1));
+
+        // A fade is not movement, so it stays under reduced motion, 
+        // and ends at once only when motion is off.
+        @include motion.disabled {
+            transition-duration: 1ms;
+        }
+    }
+
+    .dub-overlay__backdrop--visible {
+        opacity: 1;
+
+        @media (forced-colors: active) {
+            opacity: 0.6;
+        }
+    }
+
+    .dub-overlay__backdrop--dim {
+        background: var(--dub-overlay-backdrop-color, rgba(0, 0, 0, 0.32));
+        // A filter of the page through the tint, such as a blur. The opacity fades it too.
+        backdrop-filter: var(--dub-overlay-backdrop-filter, none);
+    }
+
+    // Under the top modal panel's own backdrop, a backdrop fades out, so that tints don't stack.
+    .dub-overlay__backdrop--visible.dub-overlay__backdrop--covered {
+        opacity: 0;
+    }
+
+    .dub-overlay__backdrop--transparent {
+        transition:
+            visibility 1ms linear,
+            opacity 1ms linear;
+        visibility: hidden;
+        opacity: 1;
+
+        &.dub-overlay__backdrop--visible {
+            opacity: 0;
+            visibility: visible;
+        }
+    }
+
+    // The page's scroll, locked. The page stays where it is. Its scrollbar goes, gutter and all,
+    // so that a backdrop covers the whole window; the lock pads the root in its place.
+    :root.dub-scroll-blocked {
+        overflow: hidden;
+        scrollbar-gutter: auto;
+    }
+}
