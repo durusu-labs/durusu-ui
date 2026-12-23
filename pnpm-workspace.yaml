@@ -57,10 +57,10 @@ catalogs:
 
   # Referenced as "catalog:nx"
   nx:
-    '@nx/devkit': 24.1.0
-    '@nx/eslint-plugin': 24.1.0
-    '@nx/js': 24.1.0
-    nx: 24.1.0
+    '@nx/devkit': 24.1.1
+    '@nx/eslint-plugin': 24.1.1
+    '@nx/js': 24.1.1
+    nx: 24.1.1
 
   # Referenced as "catalog:analog": the Angular plugin for Vitest
   analog:
