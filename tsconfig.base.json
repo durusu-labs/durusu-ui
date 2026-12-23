@@ -45,7 +45,7 @@
       "@durusu/base/testing": ["./packages/base/testing/index.ts"],
       "@durusu/base/utils": ["./packages/base/utils/index.ts"],
       "@durusu/theming/tokens": ["./packages/theming/tokens/index.ts"],
-      "@durusu/ui": ["./packages/ui/index.ts"]
+      "@durusu/ui/common": ["./packages/ui/common/index.ts"]
     }
   },
   "angularCompilerOptions": {
