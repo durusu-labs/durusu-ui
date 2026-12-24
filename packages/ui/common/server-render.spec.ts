@@ -1,7 +1,7 @@
 // @vitest-environment node
-// Renders a component that reads the shared scales and `classMap()` on the server,
-// with no DOM globals at all, as server side rendering does.
-// Where a setup has started TestBed it skips itself, since TestBed's browser platform would be reused.
+// Renders a component that reads the shared scales and `classMap()` on the server, with no DOM
+// globals at all, as server side rendering does. Where a setup has started TestBed it skips
+// itself, since TestBed's browser platform would be reused.
 
 import {
     ChangeDetectionStrategy,

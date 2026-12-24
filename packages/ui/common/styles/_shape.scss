@@ -1,5 +1,5 @@
-// A component has one corner at every size, chosen by its role: a mark takes `radius-sm`,
-// a part `radius-md`, a control `radius-lg`, a surface `radius-xl` and a pill `radius-full`.
+// A component has one corner at every size, chosen by its role: a mark takes `radius-sm`, a part
+// `radius-md`, a control `radius-lg`, a surface `radius-xl` and a pill `radius-full`.
 
 /// Returns the radius that keeps an element inset by `$inset` concentric with a `$radius` corner.
 /// It never falls below `radius-sm` inside a rounded frame.

@@ -83,7 +83,7 @@ A control is 2rem, 2.25rem or 2.5rem tall. `sizes.control($size, $key)` returns 
 
 ### Corners
 
-A component has one corner at every size, chosen by its role: a mark takes `radius-sm`, a part `radius-md`, a control `radius-lg`, a surface `radius-xl` and a pill `radius-full`. Anything inset in a rounded frame takes `shape.inner-radius($radius, $inset)`, which keeps the two corners concentric.
+A component has one corner at every size, chosen by its role: a mark takes `radius-sm`, a part `radius-md`, a control `radius-lg`, a surface `radius-xl` and a pill `radius-full`. Anything inset in a rounded frame takes `shape inner-radius($radius, $inset)`, which keeps the two corners concentric.
 
 ### Stacking
 

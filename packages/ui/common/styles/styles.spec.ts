@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Compiles the common styles with Sass and checks what they write.
+// Compiles the common styles with Sass and checks what they write. 
 // Every component stylesheet that uses them must also compile without a warning or deprecation.
 
 import { readdirSync, readFileSync } from 'node:fs';
