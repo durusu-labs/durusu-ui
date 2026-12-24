@@ -2,7 +2,7 @@
 
 `@durusu/base/meter` is the entry point for showing a measured value within a range and saying
 how good it is, as the HTML `<meter>` element does. It holds the numbers, the judging, the
-written value and the accessible name, with no drawing. The meter, the radial meter and the
+written value and the accessible name, with no drawing. The meter, the circular meter and the
 meter group each draw over it, so none of them depends on another.
 
 Apps use the labels and the types. The rest is for building a meter.
