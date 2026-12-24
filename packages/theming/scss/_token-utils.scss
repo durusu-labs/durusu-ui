@@ -12,8 +12,8 @@ $system-prefix: 'durusu-sys';
 /// Prefix of every component token and class.
 $component-prefix: 'duc';
 
-/// Whether component token mixins wrap their declarations in `.duc-<component>` by default.
-$wrap-in-component-by-default: true !default;
+/// Whether component token mixins scope their declarations to `.duc-<component>` by default.
+$scope-in-component-by-default: true !default;
 
 /// Emits its content onto the current rule, or into a `$root` rule at the top level.
 @mixin at-current-or-root($root: ':root') {
@@ -43,8 +43,8 @@ $wrap-in-component-by-default: true !default;
     @return --#{$system-prefix}-#{utils.replace-dots-with-dashes($name)};
 }
 
-/// Returns a `var()` reference to a system token without a fallback,
-/// because the theme always emits it.
+/// Returns a `var()` reference to a system token without a fallback, because the theme always emits
+/// it.
 @function system-token-reference($name) {
     @return string.unquote('var(#{system-token-property($name)})');
 }
@@ -62,15 +62,15 @@ $wrap-in-component-by-default: true !default;
     }
 }
 
-/// Writes a component's tokens as declarations without checking their names,
-/// for the engine's own use.
+/// Writes a component's tokens as declarations without checking their names, for the engine's own
+/// use.
 @mixin emit-component-tokens(
     $tokens,
     $component,
-    $wrap-in-component: $wrap-in-component-by-default
+    $scope-in-component: $scope-in-component-by-default
 ) {
     @include at-current-or-root {
-        @if $wrap-in-component {
+        @if $scope-in-component {
             @include within-component($component) {
                 @include _write-token-properties($tokens, $component);
             }
@@ -200,7 +200,7 @@ $wrap-in-component-by-default: true !default;
     $overrides,
     $known-tokens,
     $component,
-    $wrap-in-component: $wrap-in-component-by-default
+    $scope-in-component: $scope-in-component-by-default
 ) {
     $known-flat: flatten-sections($known-tokens);
     @each $override-name, $_ in $overrides {
@@ -208,12 +208,11 @@ $wrap-in-component-by-default: true !default;
             @error '[durusu-#{$component}] "#{$override-name}" is not one of the component\'s tokens. Use one of #{map.keys($known-flat)}.';
         }
     }
-    @include emit-component-tokens($overrides, $component, $wrap-in-component);
+    @include emit-component-tokens($overrides, $component, $scope-in-component);
 }
 
-/// Returns a component token's slot,
-/// failing the build on a name the component does not declare.
-/// A `null` default gives no fallback.
+/// Returns a component token's slot, `var(--duc-<component>-<token>, <default>)`, failing the build
+/// on a name the component does not declare. A `null` default gives no fallback.
 @function slot($token, $tokens, $component) {
     $flat: flatten-sections($tokens);
     @if not map.has-key($flat, $token) {
@@ -235,8 +234,8 @@ $wrap-in-component-by-default: true !default;
     @return var($property, #{$default});
 }
 
-/// Returns the tokens with every composite that reads one of them added at its default value,
-/// so a scope that changes a part also declares again the composites built from it.
+/// Returns the tokens with every composite that reads one of them added at its default value, so
+/// a scope that changes a part also declares again the composites built from it.
 @function with-dependent-composites($tokens) {
     $queue: map.keys($tokens);
     $position: 1;
@@ -262,11 +261,11 @@ $layer-order: 'durusu.tokens, durusu.themes, durusu.base, durusu.components, dur
 /// The cascade layer component rules go in, after the base's and before the app's own styles.
 $component-layer: 'durusu.components';
 
-/// Wraps component rules in the components layer,
-/// so that app styles and utilities win without `!important`.
-/// It states the layer order first.
+/// Wraps component rules in the components layer, so that app styles and utilities win without
+/// `!important`. It states the layer order first.
 @mixin layer {
-    // At the root of the stylesheet, where a layer statement is valid, even when included in a rule.
+    // At the root of the stylesheet, where a layer statement is valid, even when included in a
+    // rule.
     @at-root {
         @layer #{$layer-order};
     }

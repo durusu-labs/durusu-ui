@@ -94,7 +94,7 @@ describe('Sass API bundle', () => {
         }
         @include component.color-variants(demo, meta.get-function(_colors));
       }
-      .themed { @include component.validated-overrides((gap: 4px), $tokens, demo, $wrap-in-component: false); }
+      .themed { @include component.validated-overrides((gap: 4px), $tokens, demo, $scope-in-component: false); }
     `);
         expect(css).toContain('gap: var(--duc-demo-gap, var(--durusu-sys-radius-sm))');
         expect(css).toContain('.duc-demo.duc-demo--tertiary');

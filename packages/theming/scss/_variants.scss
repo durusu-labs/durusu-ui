@@ -4,8 +4,8 @@
 @use './registry';
 @use './token-utils';
 
-/// Emits a `.duc-<component>--<role>` modifier for each colour role a component can take,
-/// pointing its colour tokens at that role.
+/// Emits a `.duc-<component>--<role>` modifier for each colour role a component can take, pointing
+/// its colour tokens at that role.
 @mixin color-variants(
     $component,
     $color-function,
@@ -27,7 +27,7 @@
                 @include token-utils.emit-component-tokens(
                     meta.call($color-function, $tokens),
                     $component,
-                    $wrap-in-component: false
+                    $scope-in-component: false
                 );
             }
         }
