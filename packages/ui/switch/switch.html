@@ -1,0 +1,44 @@
+<div class="duc-switch__container">
+    <!-- A button, as the `switch` role on an input is read inconsistently. -->
+    <button
+        #button
+        type="button"
+        role="switch"
+        class="duc-switch__button"
+        [id]="_buttonId()"
+        [disabled]="_buttonDisabled()"
+        [tabIndex]="_buttonDisabled() ? -1 : tabIndex()"
+        [attr.name]="name() || null"
+        [attr.aria-checked]="_checked()"
+        [attr.aria-required]="_required() ? 'true' : null"
+        [attr.aria-disabled]="_ariaDisabled() || null"
+        [attr.aria-invalid]="errorState()"
+        [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-labelledby]="ariaLabelledby() || null"
+        [attr.aria-describedby]="_describedBy()"
+        (click)="_onButtonClick($event)"
+        (keydown.enter)="_onEnterKeydown($event)"
+        (blur)="_onBlur()"
+    >
+        <!-- Every shape is placed from the centre line, so the thumb stays centred at any zoom. -->
+        <span class="duc-switch__visual" aria-hidden="true">
+            <svg class="duc-switch__drawing" focusable="false">
+                <rect class="duc-switch__track" />
+                <rect class="duc-switch__edge" />
+                <rect class="duc-switch__overlay" />
+            </svg>
+            <ng-content select="[switchTrackIcon]" />
+            <span class="duc-switch__thumb-shadow"></span>
+            <svg class="duc-switch__drawing" focusable="false">
+                <rect class="duc-switch__thumb" />
+            </svg>
+            <ng-content select="[switchThumbIcon]" />
+        </span>
+    </button>
+
+    <!-- Only marks the click; the button handles keyboard and focus. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <label #label class="duc-switch__label" [for]="_buttonId()" (click)="_onLabelClick()">
+        <ng-content />
+    </label>
+</div>
