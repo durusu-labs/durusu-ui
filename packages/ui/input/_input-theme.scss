@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './input-tokens';
+
+/// Emits validated token overrides for the inputs of the fields under the selector it is in.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, input-tokens.all-tokens(), input, false);
+}

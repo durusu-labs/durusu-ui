@@ -1,0 +1,22 @@
+@use '@durusu/theming/component';
+
+/// Returns the input's tokens. Theme them with `input-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $muted: component.system-token($system, on-surface-muted);
+
+    @return (
+        content-color: component.system-token($system, on-surface),
+        placeholder-text-color: $muted,
+        caret-color: $primary,
+        invalid-caret-color: component.system-token($system, danger),
+        selection-color: component.color-with-opacity(
+                $primary,
+                component.system-token($system, opacity-press)
+            ),
+        counter-color: $muted,
+        textarea-min-height: 4rem,
+        textarea-padding-block: 8px
+    );
+}
