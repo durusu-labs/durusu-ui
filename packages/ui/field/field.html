@@ -1,0 +1,26 @@
+<!-- First in the DOM, so a screen reader reaches it before the control. -->
+<ng-content select="label[fieldLabel]" />
+@if (_ownBox()) {
+    <!-- A control that draws a box fills the field, so it needs no element round it. -->
+    <ng-container [ngTemplateOutlet]="content" />
+} @else {
+    <div class="duc-field__control"><ng-container [ngTemplateOutlet]="content" /></div>
+}
+<ng-template #content><ng-content /></ng-template>
+@if (_hasMessages()) {
+    <div class="duc-field__messages">
+        @if (_showErrors()) {
+            <div class="duc-field__errors">
+                <ng-content select="durusu-error" />
+                @if (_message(); as message) {
+                    <div class="duc-field__error" [id]="_messageId">{{ message }}</div>
+                }
+            </div>
+        } @else {
+            <ng-content select="durusu-hint" />
+        }
+        @if (_characterCount(); as count) {
+            <div class="duc-field__counter">{{ count }}</div>
+        }
+    </div>
+}
