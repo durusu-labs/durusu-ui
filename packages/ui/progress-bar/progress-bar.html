@@ -1,0 +1,24 @@
+<!-- Label and value row, hidden from readers, which get the name and value text. -->
+@if (_hasHeader()) {
+    <div class="duc-progress-bar__header" aria-hidden="true">
+        @if (label(); as label) {
+            <span class="duc-progress-bar__label" [id]="_labelId">{{ label }}</span>
+        }
+        @if (_shownValue(); as shownValue) {
+            <span class="duc-progress-bar__value">{{ shownValue }}</span>
+        }
+    </div>
+}
+<!-- Buffer and fill keep their place, hidden, while indeterminate. -->
+<div class="duc-progress-bar__track" aria-hidden="true">
+    @if (_buffered()) {
+        <div class="duc-progress-bar__buffer" [style.transform]="_bufferTransform()"></div>
+    }
+    <!-- The fill's image spans the track and is held still, so the fill uncovers it. -->
+    <div class="duc-progress-bar__fill" [style.transform]="_fillTransform()">
+        <div class="duc-progress-bar__image" [style.transform]="_imageTransform()"></div>
+    </div>
+    @if (_indeterminate()) {
+        <div class="duc-progress-bar__segment"></div>
+    }
+</div>
