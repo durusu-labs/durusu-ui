@@ -1,0 +1,61 @@
+<!-- Main part; in a grid it is the focusable cell, elsewhere the host is. -->
+<span
+    #action
+    class="duc-chip__action"
+    [attr.role]="_inGrid ? 'gridcell' : null"
+    [attr.tabindex]="_inGrid ? -1 : null"
+    [attr.aria-invalid]="_inGrid && _error() !== null ? true : null"
+    [attr.aria-describedby]="_inGrid && _error() !== null ? _errorId : null"
+>
+    @if (_checkmark()) {
+        <!-- Grows in as the chip is selected. -->
+        <svg class="duc-chip__checkmark" viewBox="0 0 16 16" focusable="false" aria-hidden="true">
+            <path d="M3 8.25 6.5 11.75 13 5.25" />
+        </svg>
+    }
+    <span class="duc-chip__leading"
+        ><ng-content select="[chipAvatar], [chipIcon]:not([chipIcon=end])"
+    /></span>
+    <!-- Hidden but kept while editing, since its text names the chip. -->
+    <span #label class="duc-chip__label" [hidden]="_editing()"><ng-content /></span>
+    @if (_editing()) {
+        <input
+            #editor
+            class="duc-chip__editor"
+            type="text"
+            autocomplete="off"
+            [attr.aria-label]="_editLabel()"
+            [attr.aria-invalid]="_editRefused() || null"
+            (keydown)="_onEditorKeydown($event)"
+            (blur)="_commitEdit(true)"
+            (click)="$event.stopPropagation()"
+            (dblclick)="$event.stopPropagation()"
+        />
+    }
+    @if (_error(); as error) {
+        <!-- Entry error, read with its cell. -->
+        <span class="duc-chip__error" [id]="_errorId">{{ error }}</span>
+    }
+    <!-- End icons and badges. -->
+    <ng-content select="[chipIcon=end], durusu-badge" />
+</span>
+@if (_removable()) {
+    <span class="duc-chip__trailing" [attr.role]="_inGrid ? 'gridcell' : null">
+        <!-- Out of the tab order; Delete or Backspace removes the focused chip. -->
+        <button
+            type="button"
+            class="duc-chip__remove"
+            tabindex="-1"
+            [attr.aria-label]="_removeLabel()"
+            [disabled]="_disabled()"
+            (mousedown)="$event.preventDefault()"
+            (click)="_onRemoveClick($event)"
+        >
+            <ng-content select="[chipRemoveIcon]">
+                <svg viewBox="0 0 16 16" focusable="false" aria-hidden="true">
+                    <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" />
+                </svg>
+            </ng-content>
+        </button>
+    </span>
+}
