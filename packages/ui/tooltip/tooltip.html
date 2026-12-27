@@ -1,0 +1,16 @@
+<!-- Hidden from assistive technology, as the trigger carries the text. -->
+<!-- The static class draws the closed style from the first frame, so the entry can run. -->
+<div role="tooltip" class="duc-tooltip" [attr.id]="id()" [class]="_classes()">
+    <div #surface class="duc-tooltip__content">
+        @if (_template(); as template) {
+            <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="context()" />
+        } @else {
+            {{ content() }}
+        }
+        <svg #arrow class="duc-tooltip__arrow" aria-hidden="true" focusable="false">
+            <path class="duc-tooltip__arrow-fill" data-arrow="fill" />
+            <path class="duc-tooltip__arrow-underlay" data-arrow="line" />
+            <path class="duc-tooltip__arrow-outline" data-arrow="line" />
+        </svg>
+    </div>
+</div>
