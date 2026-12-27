@@ -1,0 +1,42 @@
+<div class="duc-checkbox__container">
+    <div class="duc-checkbox__box">
+        <input
+            #input
+            type="checkbox"
+            class="duc-checkbox__input"
+            [id]="_inputId()"
+            [checked]="_checked()"
+            [attr.checked]="_checked() ? '' : null"
+            [disabled]="_inputDisabled()"
+            [required]="_required()"
+            [tabIndex]="_inputDisabled() ? -1 : tabIndex()"
+            [attr.name]="name()"
+            [attr.value]="value()"
+            [attr.aria-disabled]="_ariaDisabled() || null"
+            [attr.aria-invalid]="errorState()"
+            [attr.aria-label]="ariaLabel() || null"
+            [attr.aria-labelledby]="ariaLabelledby() || null"
+            [attr.aria-describedby]="_describedBy()"
+            [attr.aria-controls]="ariaControls() || null"
+            [attr.aria-expanded]="ariaExpanded() ?? null"
+            [attr.aria-owns]="ariaOwns() || null"
+            (change)="_onInputChange($event)"
+            (click)="_onInputClick($event)"
+            (input)="_onNativeInput($event)"
+            (blur)="_onBlur()"
+        />
+        <!-- Same drawing as the pseudo checkbox's; keep them in sync. -->
+        <span class="duc-checkbox__visual" aria-hidden="true">
+            <svg class="duc-checkbox__marks" viewBox="0 0 16 16" focusable="false">
+                <path class="duc-checkbox__check" pathLength="1" d="M12.5 5 6.5 11 3.5 8" />
+                <path class="duc-checkbox__dash" d="M4 8h8" />
+            </svg>
+        </span>
+    </div>
+
+    <!-- Only marks the click; keyboard and focus belong to the input. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <label #label class="duc-checkbox__label" [for]="_inputId()" (click)="_onLabelClick()">
+        <ng-content />
+    </label>
+</div>
