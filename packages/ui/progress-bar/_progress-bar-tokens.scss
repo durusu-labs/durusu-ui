@@ -1,0 +1,61 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+
+/// Returns the progress bar's tokens. Theme them with
+/// `progress-bar-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+
+    $tokens: (
+        // Height of the track.
+        height: 4px,
+        border-radius: component.system-token($system, radius-full),
+        // Colour roles recolour the fill alone.
+        track-color: component.system-token($system, surface-strong),
+        // Image over the track's colour, such as a gradient. It spans the whole track.
+        track-image: none,
+        buffer-color: component.system-token($system, outline-subtle),
+        value-text-color: component.system-token($system, on-surface-muted),
+        value-font: component.font(body-small),
+        value-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        // The buffer takes it too, a shade darker than the track.
+        disabled-track-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        // Radius of the fill, buffer and segment ends.
+        fill-border-radius: component.system-token($system, radius-xs),
+        // Image over the fill's colour, such as a gradient. It spans the whole track, so the fill
+        // uncovers it.
+        fill-image: none,
+        // Image over the moving segment's colour, such as a fade at each end. It travels with it.
+        segment-image: none,
+        disabled-fill-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Fill and buffer moving to a new value.
+        fill-duration: component.system-token($system, duration-250),
+        fill-easing: component.system-token($system, easing-move),
+        // Gap between the label row and the track.
+        label-gap: 8px,
+        label-text-color: component.system-token($system, on-surface),
+        label-font: component.font(label-small, medium),
+        label-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        // One trip of the segment. Not a system duration, which reduced motion shrinks to 80ms.
+        indeterminate-duration: 1600ms,
+        // Symmetric ease-in-out, so the segment never parks at either end.
+        indeterminate-easing: cubic-bezier(0.4, 0, 0.6, 1),
+        // Lowest opacity of the reduced-motion pulse.
+        pulse-opacity: 0.3
+    );
+
+    @return map.merge($tokens, role-colors($system));
+}
+
+/// Returns one colour role's tokens. Public, since `meta.get-function` can't reach privates.
+/// @param {Map} $system The system tokens, with `primary` pointed at the role.
+@function role-colors($system) {
+    @return (fill-color: component.system-token($system, primary));
+}

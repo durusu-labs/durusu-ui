@@ -1,0 +1,245 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use './progress-bar-tokens';
+
+$_tokens: progress-bar-tokens.all-tokens();
+
+/// Returns the CSS value of a progress bar token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, progress-bar);
+}
+
+/// Applies a part's typography tokens.
+/// @param {String} $part Part, `label` or `value`.
+@mixin _type($part) {
+    font: _slot($part + '-font');
+    letter-spacing: component.slot(
+        $part + '-letter-spacing',
+        progress-bar-tokens.all-tokens(),
+        progress-bar
+    );
+}
+
+// The 40% segment starts one length before the track and ends 2.5 lengths along. At rest, centred.
+$_segment-length: 40%;
+$_segment-end: 250%;
+$_segment-middle: 75%;
+
+// Reduced motion pulses the segment in the middle instead.
+@mixin _pulse {
+    .duc-progress-bar__segment {
+        animation: duc-progress-bar-pulse calc(_slot(indeterminate-duration) / 2) linear infinite
+            alternate;
+    }
+}
+
+// Rests the segment in the middle.
+@mixin _rest {
+    .duc-progress-bar__segment {
+        animation: none;
+    }
+}
+
+@include component.layer {
+    .duc-progress-bar {
+        display: block;
+    }
+
+    // Optional row above the track: label at the start, value at the end.
+    .duc-progress-bar__header {
+        display: flex;
+        align-items: baseline;
+        gap: _slot(label-gap);
+        margin-block-end: _slot(label-gap);
+    }
+
+    .duc-progress-bar__label {
+        @include _type(label);
+        min-inline-size: 0;
+        color: _slot(label-text-color);
+        overflow-wrap: anywhere;
+    }
+
+    .duc-progress-bar__value {
+        @include _type(value);
+        flex: none;
+        margin-inline-start: auto;
+        color: _slot(value-text-color);
+        // Digits don't shift as the percentage changes.
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Drawn in physical coordinates; in RTL the track mirrors as a whole. On the track, not the
+    // host, so a host transform is left alone.
+    .duc-progress-bar__track {
+        position: relative;
+        block-size: _slot(height);
+        overflow: hidden;
+        border-radius: _slot(border-radius);
+        background-color: _slot(track-color);
+        background-image: _slot(track-image);
+        direction: ltr;
+
+        .duc-progress-bar:dir(rtl) > & {
+            transform: scaleX(-1);
+        }
+    }
+
+    // Fill and buffer slide in by translation, which keeps their rounded ends round.
+    .duc-progress-bar__fill,
+    .duc-progress-bar__buffer,
+    .duc-progress-bar__segment {
+        position: absolute;
+        inset: 0;
+        border-radius: _slot(fill-border-radius);
+    }
+
+    .duc-progress-bar__fill,
+    .duc-progress-bar__buffer {
+        transform: translateX(-100%);
+        transition: transform _slot(fill-duration) _slot(fill-easing);
+    }
+
+    // The fill cuts its image to its own ends.
+    .duc-progress-bar__fill {
+        overflow: hidden;
+    }
+
+    // As wide as the track, and moved against the fill on the same clock, so it stays put.
+    .duc-progress-bar__image {
+        position: absolute;
+        inset: 0;
+        transform: translateX(100%);
+        background-image: _slot(fill-image);
+        transition: transform _slot(fill-duration) _slot(fill-easing);
+    }
+
+    .duc-progress-bar__buffer {
+        background-color: _slot(buffer-color);
+    }
+
+    .duc-progress-bar__fill,
+    .duc-progress-bar__segment {
+        background-color: _slot(fill-color);
+    }
+
+    // Indeterminate: the fill hides but keeps its value, and a segment travels on a transform.
+    .duc-progress-bar--indeterminate {
+        .duc-progress-bar__fill,
+        .duc-progress-bar__buffer {
+            visibility: hidden;
+        }
+    }
+
+    // At rest, as when an animation is cut short, the segment sits in the middle.
+    .duc-progress-bar__segment {
+        inset-inline-end: auto;
+        inline-size: $_segment-length;
+        transform: translateX($_segment-middle);
+        background-image: _slot(segment-image);
+        animation: duc-progress-bar-travel _slot(indeterminate-duration) _slot(indeterminate-easing)
+            infinite both;
+    }
+
+    // Reduced motion pulses the segment in the middle instead.
+    .duc-progress-bar:not(.duc-progress-bar--disabled) {
+        @include base.motion-reduced($disabled: false) {
+            @include _pulse;
+        }
+    }
+
+    // Disabled, as for a paused upload: greyed and still. The value still shows and moves.
+    .duc-progress-bar--disabled {
+        @include _rest;
+
+        // An image would hide the grey.
+        .duc-progress-bar__track,
+        .duc-progress-bar__image,
+        .duc-progress-bar__segment {
+            background-image: none;
+        }
+
+        .duc-progress-bar__track,
+        .duc-progress-bar__buffer {
+            background-color: _slot(disabled-track-color);
+        }
+
+        .duc-progress-bar__fill,
+        .duc-progress-bar__segment {
+            background-color: _slot(disabled-fill-color);
+        }
+    }
+
+    :root[data-durusu-motion='disabled'] .duc-progress-bar {
+        @include _rest;
+
+        .duc-progress-bar__fill,
+        .duc-progress-bar__buffer,
+        .duc-progress-bar__image {
+            transition: none;
+        }
+    }
+
+    // Colour roles point the fill at their role. Primary is the base.
+    @include component.color-variants(
+        progress-bar,
+        meta.get-function('role-colors', $module: 'progress-bar-tokens')
+    );
+
+    // Forced colours would flatten everything to Canvas. Matches the disabled selectors' weight.
+    @media (forced-colors: active) {
+        .duc-progress-bar .duc-progress-bar__track {
+            forced-color-adjust: none;
+            outline: 1px solid CanvasText;
+            background-color: Canvas;
+            background-image: none;
+        }
+
+        .duc-progress-bar .duc-progress-bar__image,
+        .duc-progress-bar .duc-progress-bar__segment {
+            background-image: none;
+        }
+
+        .duc-progress-bar .duc-progress-bar__buffer {
+            background-color: GrayText;
+        }
+
+        .duc-progress-bar .duc-progress-bar__fill,
+        .duc-progress-bar .duc-progress-bar__segment {
+            background-color: Highlight;
+        }
+
+        .duc-progress-bar--disabled {
+            .duc-progress-bar__track {
+                outline-color: GrayText;
+            }
+
+            // Both would be GrayText, so the buffer gives way to the value.
+            .duc-progress-bar__buffer {
+                background-color: Canvas;
+            }
+
+            .duc-progress-bar__fill,
+            .duc-progress-bar__segment {
+                background-color: GrayText;
+            }
+        }
+    }
+
+    @keyframes duc-progress-bar-travel {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX($_segment-end);
+        }
+    }
+
+    @keyframes duc-progress-bar-pulse {
+        to {
+            opacity: _slot(pulse-opacity);
+        }
+    }
+}

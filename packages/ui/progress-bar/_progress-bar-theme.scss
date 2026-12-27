@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './progress-bar-tokens';
+
+/// Emits validated token overrides for the progress bar.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        progress-bar-tokens.all-tokens(),
+        progress-bar
+    );
+}
