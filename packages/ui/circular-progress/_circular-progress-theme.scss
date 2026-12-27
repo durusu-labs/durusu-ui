@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './circular-progress-tokens';
+
+/// Emits validated token overrides for the circular progress.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        circular-progress-tokens.all-tokens(),
+        circular-progress
+    );
+}

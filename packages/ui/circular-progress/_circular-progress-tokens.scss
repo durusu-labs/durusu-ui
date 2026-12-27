@@ -1,0 +1,73 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+
+/// Box and stroke of each graphic size.
+$sizes: (
+    small: (
+        size: 20px,
+        stroke-width: 2px
+    ),
+    medium: (
+        size: 32px,
+        stroke-width: 3px
+    ),
+    large: (
+        size: 48px,
+        stroke-width: 4px
+    )
+);
+
+/// Returns the circular progress's tokens. Theme them with
+/// `circular-progress-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    $tokens: (
+        // Shown while determinate. Colour roles recolour the arc alone.
+        track-color: component.system-token($system, surface-strong),
+        // Images over the track's and the arc's colour, such as a conic gradient. Each spans the
+        // whole ring, so the arc uncovers its own.
+        track-image: none,
+        arc-image: none,
+        // What you put inside the ring.
+        content-text-color: component.system-token($system, on-surface),
+        content-font: component.font(label-small, medium),
+        content-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        on-fill-color: currentColor,
+        on-fill-track-color: component.color-with-opacity(currentColor, 0.25),
+        // Determinate arc moving to a new value.
+        arc-duration: component.system-token($system, duration-250),
+        arc-easing: component.system-token($system, easing-move),
+        // Base of the interlocked motion: the turn takes 1x, the arc 0.85x, the steps
+        // 3.4x. Not a system duration, which reduced motion shrinks to 80ms.
+        rotation-duration: 1568.235ms,
+        // Slowdown under reduced motion. Never stopped: a still circular progress reads as broken.
+        reduced-motion-multiplier: 3,
+        // Delay before a circular progress shows. Not motion, so reduced motion keeps it.
+        show-delay: 300ms
+    );
+    $tokens: map.merge($tokens, _size());
+
+    @return map.merge($tokens, role-colors($system));
+}
+
+/// Returns the box and stroke tokens of each size.
+@function _size() {
+    $tokens: ();
+    @each $size, $values in $sizes {
+        $tokens: map.merge(
+            $tokens,
+            (
+                '#{$size}-size': map.get($values, size),
+                '#{$size}-stroke-width': map.get($values, stroke-width)
+            )
+        );
+    }
+    @return $tokens;
+}
+
+/// Returns one colour role's tokens. Public, since `meta.get-function` can't reach privates.
+/// @param {Map} $system The system tokens, with `primary` pointed at the role.
+@function role-colors($system) {
+    @return (arc-color: component.system-token($system, primary));
+}

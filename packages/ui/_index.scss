@@ -5,6 +5,7 @@
 @forward './common/focus-ring-tokens' as focus-ring-* show focus-ring-overrides;
 @forward './common/scrollbar-tokens' as scrollbar-* show scrollbar-overrides;
 // Component theme overrides.
+@forward './circular-progress/circular-progress-theme' as circular-progress-*;
 @forward './icon/icon-theme' as icon-*;
 @forward './ripple/ripple-theme' as ripple-*;
 @forward './tooltip/tooltip-theme' as tooltip-*;

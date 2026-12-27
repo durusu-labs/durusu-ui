@@ -1,0 +1,301 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use './circular-progress-tokens';
+
+$_tokens: circular-progress-tokens.all-tokens();
+
+/// Returns the CSS value of a circular progress token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, circular-progress);
+}
+
+/// Base of the indeterminate motion. Its animations run at fixed ratios so their cycles meet.
+$_base: _slot(rotation-duration);
+
+/// Runs an indeterminate animation at `$ratio` of the base, slowed under reduced motion.
+/// @param {Number} $ratio Length of the animation, as a multiple of the base.
+@mixin _slowed($ratio) {
+    $slowed: calc($_base * _slot(reduced-motion-multiplier));
+    @if $ratio != 1 {
+        $slowed: calc($_base * _slot(reduced-motion-multiplier) * $ratio);
+    }
+    @include base.motion-reduced($disabled: false) {
+        animation-duration: $slowed;
+    }
+}
+
+/// Sets a size's stroke, inset by half its width so it fits the box.
+/// @param {String} $width Width of the stroke.
+@mixin _stroke($width) {
+    .duc-circular-progress__graphic rect {
+        x: calc($width / 2);
+        y: calc($width / 2);
+        width: calc(100% - $width);
+        height: calc(100% - $width);
+        stroke-width: $width;
+    }
+
+    .duc-circular-progress__sweep {
+        stroke-width: $width;
+        r: calc(50% - $width / 2);
+    }
+}
+
+/// Sets a graphic size's box and stroke.
+/// @param {String} $size `small`, `medium` or `large`.
+@mixin _size($size) {
+    inline-size: _slot($size + '-size');
+    block-size: _slot($size + '-size');
+    @include _stroke(_slot($size + '-stroke-width'));
+}
+
+/// The curve the indeterminate arc grows, shrinks and steps on.
+$_arc-easing: cubic-bezier(0.4, 0, 0.2, 1);
+
+@include component.layer {
+    .duc-circular-progress {
+        position: relative;
+        display: inline-block;
+        flex: none;
+        box-sizing: border-box;
+        vertical-align: middle;
+        color: _slot(arc-color);
+        // Shows only after `show-delay`, so a quick load shows nothing.
+        animation: duc-circular-progress-show 0s _slot(show-delay) both;
+        // Keeps the endless turn from affecting layout.
+        contain: layout;
+        // Fills clockwise in RTL too.
+        direction: ltr;
+    }
+
+    .duc-circular-progress--small {
+        @include _size(small);
+    }
+
+    .duc-circular-progress--medium {
+        @include _size(medium);
+    }
+
+    .duc-circular-progress--large {
+        @include _size(large);
+    }
+
+    // Always anti-aliased, since an inherited crispEdges would draw the arc jagged.
+    .duc-circular-progress__graphic,
+    .duc-circular-progress__indeterminate {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+        shape-rendering: geometricPrecision;
+    }
+
+    // Each shape is drawn into a mask, which cuts it out of a box of paint. A box takes an image
+    // such as a gradient, which a stroke cannot. Alpha, so no colour scheme can blank a shape.
+    .duc-circular-progress__shape {
+        mask-type: alpha;
+    }
+
+    .duc-circular-progress__graphic rect {
+        fill: none;
+        // A circle.
+        rx: 50%;
+    }
+
+    // An image spans the whole ring, so the arc uncovers it as it grows or turns.
+    .duc-circular-progress__ink {
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    .duc-circular-progress__paint--track > .duc-circular-progress__ink {
+        background-color: _slot(track-color);
+        background-image: _slot(track-image);
+    }
+
+    .duc-circular-progress__paint--arc > .duc-circular-progress__ink {
+        background-color: currentColor;
+        background-image: _slot(arc-image);
+    }
+
+    // Moves with the arc, so the two always meet.
+    .duc-circular-progress__track {
+        stroke: #000;
+        transition-property: stroke-dasharray, stroke-dashoffset;
+        transition-duration: _slot(arc-duration);
+        transition-timing-function: _slot(arc-easing);
+    }
+
+    .duc-circular-progress__arc {
+        stroke: #000;
+        stroke-linecap: butt;
+        stroke-dasharray: 100;
+        transition: stroke-dashoffset _slot(arc-duration) _slot(arc-easing);
+    }
+
+    // Indeterminate: no track. The arc keeps its offset, so it returns without moving.
+    .duc-circular-progress--indeterminate {
+        .duc-circular-progress__graphic {
+            visibility: hidden;
+        }
+
+        .duc-circular-progress__track,
+        .duc-circular-progress__arc {
+            transition: none;
+        }
+    }
+
+    // Every part turns about the centre.
+    .duc-circular-progress__rotator,
+    .duc-circular-progress__stepper,
+    .duc-circular-progress__sweep {
+        transform-box: view-box;
+        transform-origin: center;
+    }
+
+    // Steady turn under everything else.
+    .duc-circular-progress__rotator {
+        animation: duc-circular-progress-container-rotate $_base linear infinite;
+        @include _slowed(1);
+    }
+
+    // Eight eased 135° steps, three turns a cycle.
+    .duc-circular-progress__stepper {
+        animation: duc-circular-progress-layer-rotate calc($_base * 3.4) $_arc-easing infinite both;
+        @include _slowed(3.4);
+    }
+
+    // The tail turns 265° to 130° and back with the head mirrored about 12 o'clock, so the arc
+    // grows from 10° to 280°.
+    .duc-circular-progress__sweep {
+        fill: none;
+        stroke: #000;
+        stroke-linecap: butt;
+        animation: duc-circular-progress-sweep calc($_base * 0.85) $_arc-easing infinite both;
+        @include _slowed(0.85);
+    }
+
+    // What you put inside the ring, centred. Nothing by default.
+    .duc-circular-progress__content {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        place-items: center;
+        color: _slot(content-text-color);
+        font: _slot(content-font);
+        letter-spacing: _slot(content-letter-spacing);
+        font-variant-numeric: tabular-nums;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    // Content colour, for filled buttons and coloured grounds.
+    .duc-circular-progress.duc-circular-progress--current {
+        --duc-circular-progress-arc-color: #{_slot(on-fill-color)};
+        --duc-circular-progress-track-color: #{_slot(on-fill-track-color)};
+        --duc-circular-progress-content-text-color: currentColor;
+    }
+
+    // Colour roles point the arc at their role. Primary is the base.
+    @include component.color-variants(
+        circular-progress,
+        meta.get-function('role-colors', $module: 'circular-progress-tokens')
+    );
+
+    // Animations off app-wide: shown at once and still; indeterminate draws the whole ring.
+    :root[data-durusu-motion='disabled'] .duc-circular-progress {
+        &,
+        .duc-circular-progress__track,
+        .duc-circular-progress__arc,
+        .duc-circular-progress__rotator,
+        .duc-circular-progress__stepper,
+        .duc-circular-progress__sweep {
+            animation: none;
+            transition: none;
+        }
+
+        .duc-circular-progress__sweep {
+            stroke-dasharray: none;
+        }
+    }
+
+    // Forced colours would flatten the paint to Canvas, and drop an image.
+    @media (forced-colors: active) {
+        .duc-circular-progress {
+            color: CanvasText;
+        }
+
+        .duc-circular-progress__ink {
+            forced-color-adjust: none;
+        }
+
+        .duc-circular-progress .duc-circular-progress__paint--arc > .duc-circular-progress__ink {
+            background-color: Highlight;
+            background-image: none;
+        }
+
+        .duc-circular-progress .duc-circular-progress__paint--track > .duc-circular-progress__ink {
+            background-color: GrayText;
+            background-image: none;
+        }
+    }
+
+    @keyframes duc-circular-progress-show {
+        from {
+            visibility: hidden;
+        }
+    }
+
+    @keyframes duc-circular-progress-container-rotate {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes duc-circular-progress-layer-rotate {
+        12.5% {
+            transform: rotate(135deg);
+        }
+        25% {
+            transform: rotate(270deg);
+        }
+        37.5% {
+            transform: rotate(405deg);
+        }
+        50% {
+            transform: rotate(540deg);
+        }
+        62.5% {
+            transform: rotate(675deg);
+        }
+        75% {
+            transform: rotate(810deg);
+        }
+        87.5% {
+            transform: rotate(945deg);
+        }
+        100% {
+            transform: rotate(1080deg);
+        }
+    }
+
+    // A 100-long path is 360°, so an arc from α to 540° − α is (540 − 2α) / 3.6 long.
+    @keyframes duc-circular-progress-sweep {
+        from,
+        to {
+            transform: rotate(265deg);
+            stroke-dasharray: 2.778 100;
+        }
+        50% {
+            transform: rotate(130deg);
+            stroke-dasharray: 77.778 100;
+        }
+    }
+}
