@@ -1,0 +1,95 @@
+<!-- Length the thumbs' centres travel, which the pointer is read against. -->
+<div class="duc-slider__rail" aria-hidden="true" #rail></div>
+
+<!-- One drawing over the host's box, so nothing snaps to the pixel grid on its own. -->
+<svg class="duc-slider__drawing" aria-hidden="true" focusable="false">
+    <!-- Track and fill: boxes cut to their shapes, so each takes a gradient as well as a colour. -->
+    <foreignObject class="duc-slider__track" width="100%" height="100%">
+        <div class="duc-slider__paint"></div>
+    </foreignObject>
+    <foreignObject class="duc-slider__fill" width="100%" height="100%">
+        <div class="duc-slider__paint"></div>
+    </foreignObject>
+    @for (tick of _ticks(); track $index) {
+        <rect class="duc-slider__tick" [style.--_fraction]="tick" />
+    }
+    @for (mark of _marks(); track mark.value) {
+        <rect class="duc-slider__mark" [style.--_fraction]="mark.fraction" />
+    }
+</svg>
+
+@for (mark of _labelledMarks(); track mark.value) {
+    <!-- Hidden, as a thumb on a mark reads its label. -->
+    <span
+        class="duc-slider__mark-label"
+        aria-hidden="true"
+        [class.duc-slider__mark-label--first]="mark.fraction === 0"
+        [class.duc-slider__mark-label--last]="mark.fraction === 1"
+        [style.--_fraction]="mark.fraction"
+        >{{ mark.label }}</span
+    >
+}
+
+@for (thumb of _thumbs(); track thumb.key) {
+    <div [class]="_thumbClasses(thumb)" [style.--_slider-position]="thumb.fraction">
+        <span class="duc-slider__shadow" aria-hidden="true" #shadow></span>
+        <!-- Carries the input, so assistive technology points where the thumb is seen. -->
+        <span
+            class="duc-slider__handle"
+            #handle
+            (pointerenter)="_onThumbEnter(thumb.index, $event)"
+            (pointerleave)="_onThumbLeave(thumb.index)"
+        >
+            <input
+                #input
+                type="range"
+                class="duc-slider__input"
+                [min]="thumb.min"
+                [max]="thumb.max"
+                [step]="_step()"
+                [value]="thumb.value"
+                [attr.value]="thumb.value"
+                [disabled]="_disabled()"
+                [attr.name]="
+                    name() ? (thumb.key === 'single' ? name() : name() + '-' + thumb.key) : null
+                "
+                [attr.aria-label]="thumb.label"
+                [attr.aria-labelledby]="
+                    thumb.key === 'single' && !thumb.label ? _labelledBy() : null
+                "
+                [attr.aria-describedby]="_describedBy()"
+                [attr.aria-valuetext]="thumb.valueText"
+                [attr.aria-orientation]="_vertical() ? 'vertical' : null"
+                [attr.aria-readonly]="_readonly() ? 'true' : null"
+                [attr.aria-invalid]="errorState() || null"
+                (input)="_onInput(thumb.index, $event)"
+                (change)="_onNativeChange()"
+                (keydown)="_onKeydown(thumb.index, $event)"
+                (focus)="_onFocus(thumb.index)"
+                (blur)="_onBlur($event)"
+            />
+        </span>
+        <svg class="duc-slider__thumb-drawing" aria-hidden="true" focusable="false">
+            @if (!_thumbTemplate()) {
+                <rect class="duc-slider__knob" />
+            }
+            <rect class="duc-slider__focus-ring" />
+        </svg>
+        @if (_thumbTemplate(); as custom) {
+            <span class="duc-slider__thumb-content" aria-hidden="true">
+                <ng-container
+                    [ngTemplateOutlet]="custom.template"
+                    [ngTemplateOutletContext]="_thumbContexts()[thumb.index]"
+                />
+            </span>
+        } @else if (_thumbIconTemplate(); as icon) {
+            <span class="duc-slider__thumb-content duc-slider__thumb-icon" aria-hidden="true">
+                <ng-container
+                    [ngTemplateOutlet]="icon.template"
+                    [ngTemplateOutletContext]="_thumbContexts()[thumb.index]"
+                />
+            </span>
+        }
+        <span class="duc-slider__value-label" aria-hidden="true">{{ thumb.text }}</span>
+    </div>
+}
