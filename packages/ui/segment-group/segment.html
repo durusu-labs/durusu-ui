@@ -1,0 +1,18 @@
+<label class="duc-segment__label">
+    <input
+        #input
+        type="radio"
+        class="duc-segment__input"
+        [checked]="_checked()"
+        [attr.checked]="_checked() ? '' : null"
+        [disabled]="_disabled()"
+        [attr.name]="group._name()"
+        [attr.value]="_nativeValue()"
+        [attr.aria-label]="ariaLabel() || null"
+        (click)="_onPress()"
+        (keydown.space)="_onPress()"
+        (change)="_onChange($event)"
+        (blur)="group._markTouched()"
+    />
+    <span class="duc-segment__content"><ng-content /></span>
+</label>
