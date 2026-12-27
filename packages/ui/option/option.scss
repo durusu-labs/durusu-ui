@@ -1,0 +1,199 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use './option-tokens';
+
+$_tokens: option-tokens.all-tokens();
+
+/// Returns the CSS value of an option token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, option);
+}
+
+/// Tints a row under the pointer or the keys, and more for a press, which comes last to win.
+/// The keys' row is `--active` in a combobox and `:focus-visible` in a select.
+/// @param {Color} $base Background the tint mixes into.
+@mixin _states($base) {
+    &:where(:hover, .duc-option--active.duc-option--activedescendant, :focus-visible) {
+        background-color: panel.row-tint(
+            _slot(overlay-color),
+            component.token(opacity-hover),
+            $base
+        );
+    }
+
+    &:where(:active:not([data-duc-ripple])) {
+        background-color: panel.row-tint(
+            _slot(overlay-color),
+            component.token(opacity-press),
+            $base
+        );
+    }
+}
+
+@include component.layer {
+    // The row, alike in a select's panel, an autocomplete's and a listbox.
+    .duc-option {
+        @include panel.row(
+            _slot(min-height),
+            _slot(padding-inline),
+            _slot(gap),
+            _slot(border-radius),
+            _slot(padding-block)
+        );
+        color: _slot(text-color);
+        font: _slot(font);
+
+        background-color: transparent;
+        transition:
+            background-color _slot(transition-duration) _slot(transition-easing),
+            color _slot(transition-duration) _slot(transition-easing);
+        @include _states(transparent);
+
+        &--selected {
+            color: _slot(selected-text-color);
+        }
+
+        // A chosen row with a check also takes a primary tint. A row with a box doesn't.
+        &--selected:where(:not(.duc-option--checkbox)) {
+            background-color: _slot(selected-background-color);
+            @include _states(_slot(selected-background-color));
+        }
+
+        // Last, so it wins at the same weight. Disabled: no layer, no tint, disabled text colour.
+        &--disabled {
+            background-color: transparent;
+            color: _slot(disabled-text-color);
+            cursor: default;
+
+            .duc-option__icon,
+            .duc-option__description,
+            .duc-option__checkmark {
+                color: inherit;
+            }
+        }
+    }
+
+    // Hidden by its parent's filter. Important, to win over the row's `display` and app rules.
+    .duc-option[hidden] {
+        display: none !important;
+    }
+
+    .duc-option__icon {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(icon-size);
+        block-size: _slot(icon-size);
+        color: _slot(icon-color);
+
+        // Always there, so it stays out of a control-flow block. Empty, it takes no room.
+        &:empty {
+            display: none;
+        }
+
+        > svg,
+        > img {
+            inline-size: 100%;
+            block-size: 100%;
+        }
+
+        > svg {
+            fill: currentColor;
+        }
+
+        // An avatar.
+        > img {
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    // The label, with the description under it.
+    .duc-option__text {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+    }
+
+    // One line: a long label ends in an ellipsis, and the row's `title` shows the rest.
+    .duc-option__label,
+    .duc-option__description {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .duc-option__description {
+        color: _slot(description-text-color);
+        font: _slot(description-font);
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    // A row with a description is taller.
+    .duc-option:has(.duc-option__description:not(:empty)) {
+        min-height: _slot(two-line-min-height);
+    }
+
+    // A single parent's check, at the end.
+    .duc-option__checkmark {
+        flex: none;
+        display: inline-flex;
+        inline-size: _slot(icon-size);
+        block-size: _slot(icon-size);
+        color: _slot(checkmark-color);
+
+        > svg {
+            inline-size: 100%;
+            block-size: 100%;
+            fill: currentColor;
+        }
+    }
+
+    // A column of rows, taking the gap the panel publishes, which doesn't reach the group's rows.
+    .duc-optgroup {
+        display: flex;
+        flex-direction: column;
+        gap: panel.row-gap-reference();
+    }
+
+    // A group goes when its parent's filter hides every option in it.
+    .duc-optgroup:not(:has(.duc-option:not([hidden]))) {
+        display: none;
+    }
+
+    .duc-optgroup__label {
+        padding: _slot(optgroup-label-padding-block) _slot(padding-inline);
+        color: _slot(optgroup-label-text-color);
+        font: _slot(optgroup-label-font);
+        letter-spacing: component.slot(
+            optgroup-label-letter-spacing,
+            option-tokens.all-tokens(),
+            option
+        );
+        text-transform: uppercase;
+        user-select: none;
+    }
+
+    // Forced colours: the keyboard position and the choice each keep a system colour.
+    @media (forced-colors: active) {
+        .duc-option--active:where(.duc-option--activedescendant),
+        .duc-option:where(:focus-visible) {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+
+        .duc-option--selected .duc-option__checkmark {
+            color: Highlight;
+        }
+
+        .duc-option--disabled {
+            color: GrayText;
+        }
+    }
+}

@@ -1,0 +1,48 @@
+@use '@durusu/theming/component';
+@use '../common/styles/color';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/sizes';
+
+/// Returns the option's and option group's tokens. Theme them with
+/// `option-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $primary: component.system-token($system, primary);
+    $selected-opacity: component.system-token($system, opacity-hover);
+    $disabled-opacity: component.system-token($system, opacity-disabled-content);
+
+    @return (
+        // A panel row's height, as a menu item's.
+        min-height: sizes.$height-medium,
+        // Height of a row with a description.
+        two-line-min-height: 4rem,
+        padding-inline: 8px,
+        // Space above and below a wrapping row's text.
+        padding-block: 6px,
+        gap: 8px,
+        // Concentric with the panel's corner. Outside a panel, `radius-md`.
+        border-radius: panel.inner-radius-reference(component.system-token($system, radius-md)),
+        text-color: $on-surface,
+        // State layer in the row's own text colour, so a chosen row's takes its accent.
+        overlay-color: currentColor,
+        // Chosen: the accent on the label, check or box, and a primary tint under the row.
+        selected-text-color: color.chosen-text-color($system),
+        selected-background-color: component.color-with-opacity($primary, $selected-opacity),
+        checkmark-color: $primary,
+        // Disabled: everything in `on-surface` at the disabled text opacity, with no tint or layer.
+        disabled-text-color: component.color-with-opacity($on-surface, $disabled-opacity),
+        description-text-color: $muted,
+        description-font: component.font(body-medium),
+        icon-size: 20px,
+        icon-color: $muted,
+        optgroup-label-padding-block: 8px,
+        optgroup-label-text-color: $muted,
+        optgroup-label-font: component.font(label-medium, semibold),
+        optgroup-label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        font: component.font(body-medium)
+    );
+}

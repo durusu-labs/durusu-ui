@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './option-tokens';
+
+/// Emits validated token overrides for the option. Unscoped, so they reach the overlay panel.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        option-tokens.all-tokens(),
+        option,
+        $scope-in-component: false
+    );
+}
