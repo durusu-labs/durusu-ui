@@ -1,0 +1,396 @@
+@use 'sass:string';
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './toggle-button-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+$_tokens: toggle-button-tokens.all-tokens();
+
+/// Returns the CSS value of a toggle button token, with an optional fallback.
+/// @param {String} $name Name of the token.
+/// @param {String} $derived Fallback while the token is unset.
+@function _slot($name, $derived: null) {
+    $hook: component.slot($name, $_tokens, toggle-button);
+    @if $derived == null {
+        @return $hook;
+    }
+    @return var(string.unquote(string.slice('' + $hook, 5, -2)), $derived);
+}
+
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+$_border-width: _slot(border-width);
+$_divider-width: _slot(divider-width);
+// Box that the hit area centres on: the toggle with its border.
+$_box-size: calc(100% + 2 * $_border-width);
+
+$_border-radius: _slot(border-radius);
+
+/// Returns a fill with its state layer, mixed in sRGB.
+/// @param {Color} $container Fill colour.
+/// @param {Color} $content Content colour.
+/// @param {Number} $opacity Opacity of the state layer.
+@function _fill($container, $content, $opacity) {
+    @return color-mix(in srgb, $container, $content calc($opacity * 100%));
+}
+
+/// Sets the dimensions of a size. The type is the same at every size.
+/// @param {String} $size Size of the toggle.
+@mixin _size($size) {
+    min-inline-size: component.slot($size + '-height', $_tokens, toggle-button);
+    block-size: component.slot($size + '-height', $_tokens, toggle-button);
+    padding-inline: _slot($size + '-padding-inline');
+    border-radius: $_border-radius;
+    font: _slot(font);
+    letter-spacing: component.slot(
+        letter-spacing,
+        toggle-button-tokens.all-tokens(),
+        toggle-button
+    );
+
+    .duc-toggle-button__label > :is(svg, img) {
+        inline-size: _slot($size + '-icon-size');
+        block-size: _slot($size + '-icon-size');
+    }
+
+    .duc-toggle-button__checkmark {
+        block-size: _slot($size + '-icon-size');
+    }
+
+    &.duc-toggle-button--checked .duc-toggle-button__checkmark {
+        inline-size: _slot($size + '-icon-size');
+    }
+}
+
+/// Sets the hover and press state layers.
+/// @param {Color} $container Fill colour.
+/// @param {Color} $content Content colour.
+/// @param {Boolean} $border Whether the border takes the fill too.
+@mixin _states($container, $content, $border: false) {
+    &:hover:not(.duc-toggle-button--disabled) {
+        background-color: _fill($container, $content, component.token(opacity-hover));
+
+        @if $border {
+            border-color: _fill($container, $content, component.token(opacity-hover));
+        }
+    }
+
+    &:active:not(.duc-toggle-button--disabled):where(:not([data-duc-ripple])) {
+        background-color: _fill($container, $content, component.token(opacity-press));
+
+        @if $border {
+            border-color: _fill($container, $content, component.token(opacity-press));
+        }
+    }
+}
+
+/// Sets the group's border on its unselected segments.
+/// @param {Color} $border-color Colour of the border.
+/// @param {Color} $divider-color Colour of the dividers.
+@mixin _segment-edge($border-color, $divider-color: null) {
+    &:not(.duc-toggle-group--vertical)
+        > .duc-toggle-button--grouped:not(.duc-toggle-button--checked) {
+        border-block-color: $border-color;
+        border-inline-color: $divider-color;
+
+        &.duc-toggle-button--first {
+            border-inline-start-color: $border-color;
+        }
+
+        &.duc-toggle-button--last {
+            border-inline-end-color: $border-color;
+        }
+    }
+
+    &.duc-toggle-group--vertical > .duc-toggle-button--grouped:not(.duc-toggle-button--checked) {
+        border-inline-color: $border-color;
+        border-block-color: $divider-color;
+
+        &.duc-toggle-button--first {
+            border-block-start-color: $border-color;
+        }
+
+        &.duc-toggle-button--last {
+            border-block-end-color: $border-color;
+        }
+    }
+}
+
+@include component.layer {
+    // The segments draw the group's border, so a selected one can colour its stretch.
+    .duc-toggle-group {
+        // Contains the segments' `z-index`.
+        isolation: isolate;
+        box-sizing: border-box;
+        display: inline-flex;
+        vertical-align: middle;
+        border-radius: $_border-radius;
+        transition: box-shadow $_duration $_easing;
+    }
+
+    .duc-toggle-group--vertical {
+        flex-direction: column;
+    }
+
+    .duc-toggle-group--separated {
+        gap: _slot(separated-gap);
+    }
+
+    // A ring thickens the danger border without moving the segments.
+    .duc-toggle-group--invalid:not(.duc-toggle-group--separated) {
+        box-shadow: 0 0 0 calc(_slot(invalid-border-width) - $_border-width)
+            _slot(invalid-border-color);
+    }
+
+    // Toggles that stand apart each take the danger border.
+    .duc-toggle-group--invalid.duc-toggle-group--separated
+        > .duc-toggle-button:not(.duc-toggle-button--checked, .duc-toggle-button--disabled) {
+        border-color: _slot(invalid-border-color);
+    }
+
+    .duc-toggle-button {
+        @include vendor.interactive-reset;
+        position: relative;
+        // Contains the label's stacking.
+        isolation: isolate;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        // Aligns with adjacent text and never shrinks.
+        flex-shrink: 0;
+        vertical-align: middle;
+        margin: 0;
+        padding-block: 0;
+        border: $_border-width solid _slot(border-color);
+        // Keeps a translucent border off the fill.
+        background-clip: padding-box;
+        background-color: _slot(background-color);
+        color: _slot(text-color);
+        white-space: nowrap;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+            background-color $_duration $_easing,
+            border-color $_duration $_easing,
+            color $_duration $_easing;
+        @include _states(_slot(background-color), _slot(text-color));
+    }
+
+    .duc-toggle-button--small {
+        @include _size(small);
+    }
+
+    .duc-toggle-button--medium {
+        @include _size(medium);
+    }
+
+    .duc-toggle-button--large {
+        @include _size(large);
+    }
+
+    .duc-toggle-button--checked {
+        border-color: _slot(selected-border-color);
+        background-color: _slot(selected-background-color);
+        color: _slot(selected-text-color);
+        @include _states(_slot(selected-background-color), _slot(selected-text-color));
+    }
+
+    // Outside a standalone toggle.
+    .duc-toggle-button:focus-visible {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: focus-ring.token(offset);
+    }
+
+    // Doubled, to beat the selected colours.
+    .duc-toggle-button.duc-toggle-button--disabled {
+        border-color: _slot(disabled-border-color);
+        color: _slot(disabled-text-color);
+        cursor: default;
+    }
+
+    .duc-toggle-button--disabled.duc-toggle-button--checked {
+        border-color: _slot(selected-disabled-background-color);
+        background-clip: padding-box;
+        background-color: _slot(selected-disabled-background-color);
+    }
+
+    // Only the first and last segments round their outer corners.
+    .duc-toggle-button--grouped {
+        border-radius: 0;
+    }
+
+    .duc-toggle-button--grouped.duc-toggle-button--checked {
+        z-index: 1;
+    }
+
+    // Unselected segments draw the group's border.
+    :where(.duc-toggle-group) {
+        @include _segment-edge(_slot(border-color), _slot(divider-color));
+    }
+
+    :where(.duc-toggle-group--disabled) {
+        @include _segment-edge(_slot(disabled-border-color), _slot(disabled-border-color));
+    }
+
+    :where(.duc-toggle-group--invalid) {
+        @include _segment-edge(_slot(invalid-border-color));
+    }
+
+    .duc-toggle-group:not(.duc-toggle-group--vertical)
+        > .duc-toggle-button--checked:not(.duc-toggle-button--disabled)
+        + .duc-toggle-button--grouped {
+        border-inline-start-color: _slot(selected-border-color);
+    }
+
+    .duc-toggle-group--vertical
+        > .duc-toggle-button--checked:not(.duc-toggle-button--disabled)
+        + .duc-toggle-button--grouped {
+        border-block-start-color: _slot(selected-border-color);
+    }
+
+    // Each segment draws the divider before it, so translucent edges never overlap.
+    .duc-toggle-group:not(.duc-toggle-group--vertical) > .duc-toggle-button--grouped {
+        border-inline-width: $_divider-width;
+
+        &:not(.duc-toggle-button--last) {
+            border-inline-end-width: 0;
+        }
+
+        &.duc-toggle-button--first {
+            border-inline-start-width: $_border-width;
+            border-start-start-radius: inherit;
+            border-end-start-radius: inherit;
+        }
+
+        &.duc-toggle-button--last {
+            border-inline-end-width: $_border-width;
+            border-start-end-radius: inherit;
+            border-end-end-radius: inherit;
+        }
+    }
+
+    .duc-toggle-group--vertical > .duc-toggle-button--grouped {
+        border-block-width: $_divider-width;
+
+        &:not(.duc-toggle-button--last) {
+            border-block-end-width: 0;
+        }
+
+        &.duc-toggle-button--first {
+            border-block-start-width: $_border-width;
+            border-start-start-radius: inherit;
+            border-start-end-radius: inherit;
+        }
+
+        &.duc-toggle-button--last {
+            border-block-end-width: $_border-width;
+            border-end-start-radius: inherit;
+            border-end-end-radius: inherit;
+        }
+    }
+
+    // Inside the group's border, so its neighbours never cover it.
+    .duc-toggle-button--grouped:focus-visible {
+        z-index: 2;
+        outline-offset: calc(_slot(segment-focus-ring-offset) - $_border-width);
+    }
+
+    .duc-toggle-button--grouped.duc-toggle-button--checked:focus-visible {
+        outline-color: _slot(selected-segment-focus-ring-color);
+    }
+
+    .duc-toggle-button__checkmark,
+    .duc-toggle-button__label {
+        position: relative;
+        z-index: 1;
+    }
+
+    .duc-toggle-button__label {
+        display: inline-flex;
+        align-items: center;
+        gap: _slot(gap);
+    }
+
+    .duc-toggle-button__label > :is(svg, img) {
+        flex: none;
+    }
+
+    // A margin rather than the gap, so an unselected label stays centred.
+    .duc-toggle-button__checkmark {
+        flex: none;
+        inline-size: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition:
+            inline-size $_duration $_easing,
+            margin-inline-end $_duration $_easing;
+    }
+
+    .duc-toggle-button--checked .duc-toggle-button__checkmark {
+        margin-inline-end: _slot(gap);
+    }
+
+    // In a group, grows only off the line of segments.
+    .duc-toggle-button__touch-target {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        inline-size: max($_box-size, _slot(touch-target-size));
+        block-size: max($_box-size, _slot(touch-target-size));
+    }
+
+    @media (any-pointer: coarse) {
+        .duc-toggle-button__touch-target {
+            inline-size: max($_box-size, _slot(coarse-touch-target-size));
+            block-size: max($_box-size, _slot(coarse-touch-target-size));
+        }
+    }
+
+    .duc-toggle-group:not(.duc-toggle-group--vertical) .duc-toggle-button__touch-target {
+        inline-size: $_box-size;
+    }
+
+    .duc-toggle-group--vertical .duc-toggle-button__touch-target {
+        block-size: $_box-size;
+    }
+
+    // Forced colours drop the fills, so system colours show the selection.
+    @media (forced-colors: active) {
+        .duc-toggle-group,
+        .duc-toggle-button:not(.duc-toggle-button--grouped),
+        .duc-toggle-button:not(.duc-toggle-button--grouped):is(:hover, :active) {
+            border-color: ButtonText;
+        }
+
+        .duc-toggle-button--checked,
+        .duc-toggle-button--checked:is(:hover, :active):not(.duc-toggle-button--disabled) {
+            forced-color-adjust: none;
+            background-color: SelectedItem;
+            color: SelectedItemText;
+        }
+
+        .duc-toggle-button.duc-toggle-button--disabled {
+            color: GrayText;
+        }
+
+        .duc-toggle-button--disabled.duc-toggle-button--checked {
+            background-color: GrayText;
+            color: Canvas;
+        }
+
+        .duc-toggle-button:focus-visible {
+            outline-color: Highlight;
+        }
+    }
+
+    @media print {
+        .duc-toggle-button {
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+    }
+}

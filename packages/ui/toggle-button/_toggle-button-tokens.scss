@@ -1,0 +1,101 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+@use '../common/styles/color';
+@use '../common/styles/sizes';
+
+/// Values of each size. All sizes share one type.
+$sizes: (
+    small: (
+        height: sizes.control(small, height),
+        padding-inline: sizes.control(small, padding-inline),
+        icon-size: sizes.control(small, icon)
+    ),
+    medium: (
+        height: sizes.control(medium, height),
+        padding-inline: sizes.control(medium, padding-inline),
+        icon-size: sizes.control(medium, icon)
+    ),
+    large: (
+        height: sizes.control(large, height),
+        padding-inline: sizes.control(large, padding-inline),
+        icon-size: sizes.control(large, icon)
+    )
+);
+
+/// Returns the toggle button's tokens. Theme them with
+/// `toggle-button-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $outline: component.system-token($system, outline);
+    $on-surface: component.system-token($system, on-surface);
+    $text: component.color-with-opacity(
+        $on-surface,
+        component.system-token($system, opacity-disabled-content)
+    );
+
+    $tokens: (
+        border-radius: component.system-token($system, radius-lg),
+        // Edge of a group or a standalone toggle, and the divider between segments.
+        border-width: 1px,
+        // Space between the toggles of a `separated` group.
+        separated-gap: 8px,
+        // Space between the check, the icon and the label.
+        gap: sizes.$control-gap,
+        // Minimum hit area.
+        touch-target-size: sizes.$target-min,
+        coarse-touch-target-size: sizes.$target-min-coarse,
+        // Outside a standalone toggle; inside a segment, so its neighbours never cover it.
+        segment-focus-ring-offset: -2px,
+        invalid-border-width: 2px,
+        // The state layer takes the content's colour.
+        background-color: component.system-token($system, surface),
+        text-color: component.system-token($system, on-surface),
+        border-color: $outline,
+        // Selected takes the chosen-row tint.
+        selected-background-color: color-mix(
+                in oklch,
+                $primary calc(component.system-token($system, opacity-hover) * 100%),
+                transparent
+            ),
+        selected-text-color: color.chosen-text-color($system),
+        // Edge of a selected toggle, and the divider after a selected segment.
+        selected-border-color: color-mix(in oklch, $primary 50%, transparent),
+        // Ring inside a selected segment, on the tint.
+        selected-segment-focus-ring-color: $primary,
+        invalid-border-color: component.system-token($system, danger),
+        disabled-text-color: $text,
+        disabled-border-color: $text,
+        selected-disabled-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        divider-width: 1px,
+        divider-color: $outline,
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        font: component.font(sizes.$control-type-role, medium),
+        letter-spacing: component.system-token(
+                $system,
+                '#{sizes.$control-type-role}-letter-spacing'
+            )
+    );
+
+    @return map.merge($tokens, _size());
+}
+
+/// Returns the tokens of each size.
+@function _size() {
+    $tokens: ();
+    @each $size, $properties in $sizes {
+        $tokens: map.merge(
+            $tokens,
+            (
+                '#{$size}-height': map.get($properties, height),
+                '#{$size}-padding-inline': map.get($properties, padding-inline),
+                '#{$size}-icon-size': map.get($properties, icon-size)
+            )
+        );
+    }
+    @return $tokens;
+}
