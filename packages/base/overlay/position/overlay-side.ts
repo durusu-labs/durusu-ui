@@ -12,8 +12,8 @@ const DEFAULT_MIN_SEPARATION = 1;
  * or `null` for a detached element or a point that is not finite.
  */
 export function anchorCenter(anchor: AnchoredOrigin): OverlayPoint | null {
-    // We check the node type rather than `instanceof Element`,
-    // which fails across realms and on the server.
+    // We check the node type rather than `instanceof Element`, which fails across realms and on the
+    // server.
     if (isElement(anchor)) {
         const element = anchor as Element;
         // A detached element reports an empty rect at the viewport's origin.
@@ -75,8 +75,8 @@ export interface OverlaySideOptions {
 }
 
 /**
- * Gets the side of its anchor a panel is drawn from, measured when the geometry can say and read
- * from the applied position otherwise.
+ * Gets the side of its anchor a panel is drawn from,
+ * measured when the geometry can say and read from the applied position otherwise.
  */
 export function resolveOverlaySide(options: OverlaySideOptions): OverlaySide {
     const { anchor, panel, preferred, direction, appliedPosition } = options;

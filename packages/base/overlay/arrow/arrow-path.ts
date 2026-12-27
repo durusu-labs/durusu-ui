@@ -15,8 +15,8 @@ export interface ArrowPath {
 }
 
 /**
- * Draws an arrow pointing up out of a surface's top edge, in a box `width` by `height` whose bottom
- * is the inner edge of the surface's outline.
+ * Draws an arrow pointing up out of a surface's top edge,
+ * in a box `width` by `height` whose bottom is the inner edge of the surface's outline.
  */
 export function arrowPath(width: number, height: number): ArrowPath {
     const center = width / 2;

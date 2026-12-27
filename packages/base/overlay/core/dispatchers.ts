@@ -33,8 +33,8 @@ abstract class OverlayDispatcher {
 
     /** Adds a panel at the top of the stack, or moves it there. */
     add(target: DispatchTarget): void {
-        // We remove a panel that is already there in place, rather than through `remove`, which
-        // would take the global listeners down with the last panel.
+        // We remove a panel that is already there in place, rather than through `remove`,
+        // which would take the global listeners down with the last panel.
         const index = this._stack.indexOf(target);
         if (index > -1) this._stack.splice(index, 1);
         this._stack.push(target);
@@ -114,11 +114,11 @@ export class OverlayOutsidePointerDispatcher extends OverlayDispatcher {
                 listen('auxclick', this._onClick as (event: Event) => void),
                 listen('contextmenu', this._onClick as (event: Event) => void)
             ];
-            // Mobile Safari fires no click on an element that is not interactive, and a pointer
-            // cursor makes the page count as clickable. Only there: a browser flashes its tap
-            // highlight over the largest element with a pointer cursor, which would be the whole
-            // page on every tap, so the highlight goes with it. Not on the server,
-            // where the style would be written into the page and stay on desktops.
+            // Mobile Safari fires no click on an element that is not interactive,
+            // and a pointer cursor makes the page count as clickable. Only there:
+            // a browser flashes its tap highlight over the largest element with a pointer cursor,
+            // which would be the whole page on every tap, so the highlight goes with it.
+            // Not on the server, where the style would be written into the page and stay on desktops.
             if (
                 this._platform.isBrowser &&
                 this._platform.isIos &&
@@ -157,8 +157,7 @@ export class OverlayOutsidePointerDispatcher extends OverlayDispatcher {
     };
 
     private readonly _onClick = (event: MouseEvent) => {
-        // A right click is reported by its `contextmenu`,
-        // and its `auxclick` is the same gesture.
+        // A right click is reported by its `contextmenu`, and its `auxclick` is the same gesture.
         if (event.type === 'auxclick' && event.button === 2) return;
 
         const target = getEventTarget<Node>(event);

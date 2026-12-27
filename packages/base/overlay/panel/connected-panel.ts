@@ -30,8 +30,8 @@ export interface LightDismissConfig {
     /** Whether a press outside the panel dismisses it. Defaults to `false`. */
     outsidePointer?: boolean;
     /**
-     * Elements whose presses never dismiss the panel, such as the field it is connected to,
-     * or a toggle.
+     * Elements whose presses never dismiss the panel,
+     * such as the field it is connected to, or a toggle.
      */
     exclude?: () => Iterable<HTMLElement | null | undefined>;
     /** Closes the panel, as its host does. */
@@ -69,12 +69,11 @@ export interface ConnectedPanelConfig extends Pick<
     onAttach?: ((componentRef: ComponentRef<unknown> | null) => void) | undefined;
     /**
      * Whether the kept panel must be created again at the next open,
-     * besides when a `responsive` breakpoint has flipped.
+     * besides when a `responsive` has flipped.
      */
     isStale?: (() => boolean) | undefined;
     /**
-     * Input of the component content that receives the animation phase,
-     * for the panel's lifetime.
+     * Input of the component content that receives the animation phase, for the panel's lifetime.
      */
     phaseInput?: string | undefined;
     /** Called once each time the panel is created. */
@@ -156,18 +155,18 @@ export class ConnectedPanel {
                 this.panelElement?.classList.remove(PANEL_LEAVING_CLASS);
                 return;
             }
-            // A panel created again at each open finishes the exit,
-            // so that the new cycle starts clean.
+            // A panel created again at each open finishes the exit, so that the new cycle starts clean.
             this._finalize();
         }
 
-        // Created again before it is marked open, so that a detach
-        // while the old one is torn down finds the panel closed.
+        // Created again before it is marked open,
+        // so that a detach while the old one is torn down  the panel closed.
         if (this._config.recreateOnOpen) this._dropPanel();
         this._isOpen = true;
         const cycle = ++this._openCycle;
 
-        // Reset before the content attaches, so that it mounts in its closed state from the first paint.
+        // Reset before the content attaches,
+        // so that it mounts in its closed state from the first paint.
         this._animation.reset();
         try {
             const panel = this._ensurePanel();
@@ -198,7 +197,7 @@ export class ConnectedPanel {
         if (!this._isOpen) return;
         this._animation.startClose();
         // On its way out the panel takes no pointer input,
-        // since a click on it would act on content that is leaving.
+        // since a click on it would act on content is leaving.
         if (this._animation.state() === 'closing') {
             this.panelElement?.classList.add(PANEL_LEAVING_CLASS);
         }
@@ -240,8 +239,8 @@ export class ConnectedPanel {
     /** Gets the kept panel, creating it the first time it is needed with its listeners. */
     private _ensurePanel(): CachedPanel {
         if (this._disposed) throw getConnectedPanelDisposedError();
-        // A `responsive` breakpoint that flipped, or a change the caller reports that the kept
-        // panel was not built for, needs a new panel.
+        // A `responsive` breakpoint that flipped,
+        // or a change the caller reports that the kept panel was not built for, needs a new panel.
         if (this._cachedPanel && (this._cachedPanel.modeStale() || this._config.isStale?.())) {
             this._dropPanel();
         }
@@ -285,8 +284,9 @@ export class ConnectedPanel {
         if (dismiss.outsidePointer) {
             onCurrentStop(
                 panelRef.outsidePointerEvents.listen(event => {
-                    // Shadow roots are pierced both ways, since the excluded element may sit
-                    // inside a shadow root, or own one the press landed in.
+                    // Shadow roots are pierced both ways,
+                    // since the excluded element may sit inside
+                    // a shadow root, or own one the press landed in.
                     const target = getEventTarget<Node>(event);
                     if (target) {
                         for (const excluded of dismiss.exclude?.() ?? []) {
@@ -303,8 +303,8 @@ export class ConnectedPanel {
     private _finalize(): void {
         // Runs from the end of the exit and from a detach, and only the first counts.
         if (!this._isOpen) return;
-        // Cleared before `forceClose`, which calls `onClosed`, which comes back here,
-        // and the guard above is what ends that.
+        // Cleared before `forceClose`, which calls `onClosed`,
+        // which comes back here, and the guard above is what ends that.
         this._isOpen = false;
         // A detach from outside skips the exit, so the phase is forced closed.
         this._animation.forceClose();

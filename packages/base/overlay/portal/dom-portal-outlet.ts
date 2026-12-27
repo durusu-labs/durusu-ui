@@ -102,8 +102,8 @@ export class DomPortalOutlet implements PortalOutlet {
         }
         const hostElement: Element = componentRef.location.nativeElement;
         this.outletElement.appendChild(hostElement);
-        // The teardown of a parent view removes only its own host element, so a component moved
-        // here would outlive it.
+        // The teardown of a parent view removes only its own host element,
+        // so a component moved here would outlive it.
         componentRef.onDestroy(() => hostElement.remove());
         // We don't run change detection here.
         this._setAttached(portal);
@@ -118,11 +118,11 @@ export class DomPortalOutlet implements PortalOutlet {
             portal.context,
             portal.injector ? { injector: portal.injector } : {}
         );
-        // We move the nodes before change detection runs, so that a directive that reads
-        // the DOM in a lifecycle hook sees where it finally sits.
+        // We move the nodes before change detection runs,
+        // so that a directive that reads the DOM in
+        // a lifecycle hook sees where it finally sits.
         for (const node of viewRef.rootNodes) this.outletElement.appendChild(node);
-        // As with a component, nodes moved here would outlive the teardown of the view container
-        // that owns them.
+        // As with a component, nodes moved here would outlive the teardown of the view container that owns them.
         viewRef.onDestroy(() => this._removeFromOutlet(viewRef.rootNodes));
         viewRef.detectChanges();
         this._disposeFn = () => {

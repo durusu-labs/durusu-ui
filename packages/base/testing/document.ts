@@ -10,8 +10,8 @@ export function nextFrame(): Promise<void> {
 }
 
 /**
- * Gives jsdom the browser's `inert`, which reflects the property to its attribute
- * and keeps focus out of inert content. It is installed only where it is missing.
+ * Gives jsdom the browser's `inert`, which reflects the property to its attribute and keeps focus
+ * out of inert content. It is installed only where it is missing.
  * @returns A function that removes it again.
  */
 export function emulateInert(): () => void {
@@ -47,8 +47,8 @@ export function cssValue(property: string, value: string): string {
 }
 
 /**
- * Makes `CSS.supports()` answer by `test`, which gets each condition as `property: value`,
- * so a spec does not depend on what the DOM it runs in supports. Returns the undo.
+ * Makes `CSS.supports()` answer by `test`, which gets each condition as `property: value`, so a
+ * spec does not depend on what the DOM it runs in supports. Returns the undo.
  */
 export function emulateCssSupports(test: (condition: string) => boolean): () => void {
     interface CssNamespace {

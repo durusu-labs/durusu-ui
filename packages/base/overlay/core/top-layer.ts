@@ -17,14 +17,13 @@ export const PANEL_LEAVING_CLASS = `${PANEL_CLASS}--leaving`;
 export const MODELESS_ATTRIBUTE = 'data-dub-modeless';
 
 /**
- * Attribute on a panel or backdrop created while rendering on the server,
- * which the browser removes.
+ * Attribute on a panel or backdrop created while rendering on the server, which the browser
+ * removes.
  */
 const SERVER_ATTRIBUTE = 'data-dub-server';
 
 /**
- * Service that says where panels live,
- * and makes the page out of reach while one of them is modal.
+ * Service that says where panels live, and makes the page out of reach while one of them is modal.
  */
 @Service()
 export class TopLayer {

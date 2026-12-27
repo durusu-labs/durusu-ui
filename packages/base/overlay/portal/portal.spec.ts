@@ -53,7 +53,8 @@ class Plain implements OnDestroy {
 /**
  * A component that cannot render until its inputs are set.
  *
- * Rendering it during `attach` would throw halfway through and leave the outlet half attached.
+ * Rendering it during `attach` would throw halfway through
+ * and leave the outlet half attached.
  */
 @Component({
     selector: 'durusu-demanding',

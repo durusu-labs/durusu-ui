@@ -1,7 +1,6 @@
 # Durusu Base — Bidi
 
-`@durusu/base/bidi` is the text direction entry point of the base. It tells components
-whether a region of the page reads left to right or right to left, as a `Direction` of `'ltr'` or `'rtl'`. Components that lay things out by side need it: a menu opens on the end of its trigger, a slider's minimum sits at the start, and the arrow keys move through tabs in reading order.
+`@durusu/base/bidi` is the text direction entry point of the base. It tells components whether a region of the page reads left to right or right to left, as a `Direction` of `'ltr'` or `'rtl'`. Components that lay things out by side need it: a menu opens on the end of its trigger, a slider's minimum sits at the start, and the arrow keys move through tabs in reading order.
 
 ```ts
 import { getDirection } from '@durusu/base/bidi';

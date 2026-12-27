@@ -1,14 +1,13 @@
 # Durusu Base — Portal
 
-A portal, from `@durusu/base/overlay`, renders a piece of UI somewhere other than where it is declared. A menu's items are written inside the menu's template, but they have to appear in a panel at the end of the body, above everything else. A portal carries them there, while they stay part of the component that declared them: its bindings,
-its injector and its change detection.
+A portal, from `@durusu/base/overlay`, renders a piece of UI somewhere other than where it is declared. A
+menu's items are written inside the menu's template, but they have to appear in a panel at the end of the body, above everything else. A portal carries them there, while they stay part of the component that declared them: its bindings, its injector and its change detection.
 
 ```ts
 import { ComponentPortal, DomPortalOutlet, TemplatePortal } from '@durusu/base/overlay';
 ```
 
-Portals live in the overlay entry point, which is built on them, and most components reach them through a panel.
-Use portals directly when you are building a surface the overlay doesn't cover.
+Portals live in the overlay entry point, which is built on them, and most components reach them through a panel. Use portals directly when you are building a surface the overlay doesn't cover.
 
 ## Portals and outlets
 

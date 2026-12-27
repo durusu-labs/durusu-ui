@@ -31,11 +31,9 @@ export class MenuTrigger {
 }
 ```
 
-`open()` attaches the content and starts the entry once it has rendered. The panel reads the platform and the page's `MotionService` itself, so with motion off each phase ends at once. Pass `animationsDisabled` only to turn a
-single panel's motion off.
+`open()` attaches the content and starts the entry once it has rendered. The panel reads the platform and the page's `MotionService` itself, so with motion off each phase ends at once. Pass `animationsDisabled` only to turn a single panel's motion off.
 
-`close()` runs the exit, then detaches the content and calls `onClosed`, once. Opening a panel while it closes rewinds the exit. The panel is kept across opens, and created again when `isStale` says so, when a `responsive`
-breakpoint flips, or at each open with `recreateOnOpen`. Call `dispose()` when the host is destroyed.
+`close()` runs the exit, then detaches the content and calls `onClosed`, once. Opening a panel while it closes rewinds the exit. The panel is kept across opens, and created again when `isStale` says so, when a `responsive` breakpoint flips, or at each open with `recreateOnOpen`. Call `dispose()` when the host is destroyed.
 
 ## How it works
 
@@ -67,7 +65,7 @@ A scroll only re-checks the decision: it reads two boxes and writes nothing unle
 
 Only the top modal panel is usable; the one beneath it comes back when it closes.
 
-**Scroll lock.** `scroll: 'block'` puts `overflow: hidden` on the root. Its scrollbar goes, gutter and all, so that a backdrop or a full-screen surface covers the whole window, and the root's inline end padding grows by the scrollbar's width while the lock holds, so that the page's content doesn't shift. Elements fixed to the window's end edge move into the space the scrollbar leaves. The page stays where it is, so nothing needs restoring: there is no jump, smooth scrolling is kept, and `position: sticky` and scroll-driven animations keep working. Stacked modals share one lock, and the last one out unlocks the page.
+**Scroll lock.** `scroll: 'block'` puts `overflow: hidden` on the root. Its scrollbar goes, gutter and all, so that a backdrop or a full-screen surface covers the whole window, and the root's inline end padding grows by the scrollbar's width while the lock holds, so that the page's content doesn't shift. Elements fixed to the window's end edge move into the space the scrollbar leaves. The page stays where it is, sonothing needs restoring: there is no jump, smooth scrolling is kept, and `position: sticky` and scroll-driven animations keep working. Stacked modals share one lock, and the last one out unlocks the page.
 
 **Native modal dialogs.** A panel opened from inside an open native `<dialog>` shown with `showModal()` mounts inside that dialog, because the dialog makes everything outside it inert. In the top layer the panel still escapes the dialog's box.
 
