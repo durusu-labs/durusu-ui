@@ -119,6 +119,16 @@ describe('getDirection', () => {
         expect(getDirection(detached.firstElementChild)).toBe('ltr');
     });
 
+    it("reads a link outside the page, whose `host` is its URL's", () => {
+        document.documentElement.dir = 'rtl';
+        const link = document.createElement('a');
+        link.href = 'https://example.com/page';
+
+        expect(link.host).toBe('example.com');
+        expect(getDirection(link)).toBe('rtl');
+        expect(getDirection(link.appendChild(document.createElement('span')))).toBe('rtl');
+    });
+
     it('takes the direction of the host inside a shadow root', () => {
         const host = add(document.body, 'div', 'rtl');
         const shadow = host.attachShadow({ mode: 'open' });

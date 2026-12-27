@@ -76,6 +76,18 @@ export function resolveDirection(rawDirection: string | null | undefined): Direc
     return value === 'rtl' ? 'rtl' : 'ltr';
 }
 
+/** `nodeType` of a document fragment, which a shadow root is. */
+const DOCUMENT_FRAGMENT_NODE = 11;
+
+/** Gets the host of the shadow root `node` is the top element of, or `null`. */
+function shadowHostOf(node: Element): Element | null {
+    const root = rootNodeOf(node);
+    // Told by its type: a detached `<a>` is its own root, and has a `host` too, its URL's.
+    return root.nodeType === DOCUMENT_FRAGMENT_NODE
+        ? ((root as Partial<ShadowRoot>).host ?? null)
+        : null;
+}
+
 /** Gets the direction in effect at an element, from the DOM alone. */
 export function getDirection(element: Element | null | undefined): Direction {
     let node: Element | null = element ?? null;
@@ -90,11 +102,7 @@ export function getDirection(element: Element | null | undefined): Direction {
         }
         // Direction inherits through the flat tree, so slotted content from its slot,
         // and shadow content from its host.
-        node =
-            node.assignedSlot ??
-            node.parentElement ??
-            (rootNodeOf(node) as Partial<ShadowRoot>).host ??
-            null;
+        node = node.assignedSlot ?? node.parentElement ?? shadowHostOf(node);
     }
     const ownerDocument = element?.ownerDocument;
     return resolveDocumentDirection(ownerDocument?.body?.dir, ownerDocument?.documentElement?.dir);
@@ -122,8 +130,8 @@ const RTL_MARKS = new Set(['\u200F', '\u061C']);
 const LTR_MARK = '\u200E';
 
 /**
- * Gets the direction of an element whose `dir` is `auto`, from the first strongly directional
- * character of its text.
+ * Gets the direction of an element whose `dir` is `auto`,
+ * from the first strongly directional character of its text.
  */
 function autoDirection(element: Element): Direction {
     try {
