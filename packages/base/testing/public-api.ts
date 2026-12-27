@@ -2,6 +2,7 @@ export * from './component-harness';
 export * from './dispatch-events';
 export * from './document';
 export * from './event-objects';
+export * from './frames';
 export * from './pointer-gestures';
 export * from './random';
 export * from './required';

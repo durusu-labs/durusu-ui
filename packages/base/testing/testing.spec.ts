@@ -25,6 +25,7 @@ import {
     createPointerEvent,
     createTouchEvent
 } from './event-objects';
+import { installFrameMock, uninstallFrameMock } from './frames';
 import { movePointerTo, pressOn, releasePointer } from './pointer-gestures';
 import { installResizeObserverMock, uninstallResizeObserverMock } from './resize-observer';
 import { TestbedHarnessEnvironment } from './testbed-harness-environment';
@@ -883,5 +884,48 @@ describe('the ResizeObserver mock', () => {
         uninstallResizeObserverMock();
 
         expect('ResizeObserver' in globalThis).toBe(false);
+    });
+});
+
+describe('the frame mock', () => {
+    afterEach(() => {
+        uninstallFrameMock();
+    });
+
+    it('runs the callbacks asked for before a frame, and later ones in the next', () => {
+        const frames = installFrameMock();
+        const ran: string[] = [];
+        requestAnimationFrame(() => {
+            ran.push('first');
+            requestAnimationFrame(() => ran.push('second'));
+        });
+
+        expect(frames.pending()).toBe(1);
+        frames.run();
+        expect(ran).toEqual(['first']);
+        frames.run();
+        expect(ran).toEqual(['first', 'second']);
+        expect(frames.pending()).toBe(0);
+    });
+
+    it('drops a cancelled callback, and forgets the callbacks of an earlier test', () => {
+        installFrameMock();
+        const ran: string[] = [];
+        cancelAnimationFrame(requestAnimationFrame(() => ran.push('cancelled')));
+        requestAnimationFrame(() => ran.push('earlier'));
+
+        installFrameMock().run(2);
+
+        expect(ran).toEqual([]);
+    });
+
+    it('restores the window’s own functions', () => {
+        const before = window.requestAnimationFrame;
+
+        installFrameMock();
+        installFrameMock();
+        uninstallFrameMock();
+
+        expect(window.requestAnimationFrame).toBe(before);
     });
 });
