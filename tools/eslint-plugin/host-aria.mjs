@@ -2,5 +2,35 @@
 
 /** Each component or directive selector, and the aria-* attributes its host writes itself. */
 export const HOST_ARIA = [
-
+    ['[menuTriggerFor]', ['aria-controls', 'aria-expanded']],
+    ['button[durusuButton], a[durusuButton]', ['aria-busy', 'aria-disabled']],
+    ['button[durusuFab], a[durusuFab]', ['aria-busy', 'aria-disabled']],
+    ['button[durusuIconButton], a[durusuIconButton]', ['aria-busy', 'aria-disabled']],
+    ['button[durusuToggleButton]', ['aria-checked', 'aria-disabled', 'aria-pressed']],
+    ['button[inputClear]', ['aria-controls', 'aria-label']],
+    ['button[inputPasswordToggle]', ['aria-controls', 'aria-label', 'aria-pressed']],
+    ['button[menuItem], a[menuItem]', ['aria-checked', 'aria-disabled']],
+    ['durusu-checkbox', ['aria-controls', 'aria-describedby', 'aria-expanded', 'aria-label', 'aria-labelledby', 'aria-owns']],
+    ['durusu-chip-grid', ['aria-label', 'aria-labelledby']],
+    ['durusu-chip-listbox', ['aria-label', 'aria-labelledby']],
+    ['durusu-chip-set', ['aria-label', 'aria-labelledby']],
+    ['durusu-chip, button[durusuChip], a[durusuChip]', ['aria-disabled', 'aria-pressed', 'aria-selected']],
+    ['durusu-circular-progress', ['aria-label', 'aria-labelledby', 'aria-valuenow', 'aria-valuetext']],
+    ['durusu-icon', ['aria-hidden', 'aria-label', 'aria-labelledby']],
+    ['durusu-input-group', ['aria-disabled', 'aria-labelledby']],
+    ['durusu-menu', ['aria-label', 'aria-labelledby']],
+    ['durusu-menu-group', ['aria-labelledby']],
+    ['durusu-optgroup', ['aria-disabled', 'aria-labelledby']],
+    ['durusu-option', ['aria-disabled', 'aria-selected']],
+    ['durusu-progress-bar', ['aria-label', 'aria-labelledby', 'aria-valuenow', 'aria-valuetext']],
+    ['durusu-radial-slider', ['aria-describedby', 'aria-label', 'aria-labelledby']],
+    ['durusu-radio-button', ['aria-describedby', 'aria-label', 'aria-labelledby']],
+    ['durusu-radio-group', ['aria-describedby', 'aria-disabled', 'aria-invalid', 'aria-labelledby', 'aria-required']],
+    ['durusu-segment', ['aria-label']],
+    ['durusu-segment-group', ['aria-describedby', 'aria-disabled', 'aria-labelledby', 'aria-orientation']],
+    ['durusu-slider', ['aria-describedby', 'aria-label', 'aria-labelledby']],
+    ['durusu-switch', ['aria-describedby', 'aria-label', 'aria-labelledby']],
+    ['durusu-toggle-group', ['aria-describedby', 'aria-disabled', 'aria-invalid', 'aria-labelledby', 'aria-required']],
+    ['input[chipInput]', ['aria-activedescendant', 'aria-autocomplete', 'aria-controls', 'aria-describedby', 'aria-expanded', 'aria-invalid', 'aria-required']],
+    ['input[durusuInput], textarea[durusuInput]', ['aria-describedby', 'aria-disabled', 'aria-invalid', 'aria-required']]
 ];
