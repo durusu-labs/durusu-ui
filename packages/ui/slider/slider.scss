@@ -1,0 +1,788 @@
+@use 'sass:meta';
+@use 'sass:string';
+@use '@durusu/theming/component';
+@use '../common/styles/layers';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './slider-tokens';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+
+$_tokens: slider-tokens.all-tokens();
+
+/// Returns the CSS value of a slider token.
+/// @param {String} $name Name of the token.
+/// @param {String} $derived Fallback while the token is unset.
+@function _slot($name, $derived: null) {
+    $hook: component.slot($name, $_tokens, slider);
+    @if $derived == null {
+        @return $hook;
+    }
+    @return var(string.unquote(string.slice('' + $hook, 5, -2)), $derived);
+}
+
+$_thumb-size: _slot(thumb-size);
+$_track-height: _slot(track-height);
+$_halo-size: _slot(halo-size);
+$_border-width: _slot(thumb-border-width);
+// Icon on the thumb: three fifths of it unless set.
+$_thumb-icon-size: _slot(thumb-icon-size, calc($_thumb-size * 0.6));
+$_ring-width: focus-ring.token(width);
+$_ring-offset: focus-ring.token(offset);
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+
+// Corner radii, never past a disc or a pill.
+$_thumb-radius: min(_slot(thumb-border-radius), calc($_thumb-size / 2));
+$_track-radius: min(_slot(track-border-radius), calc($_track-height / 2));
+
+// Hit area across the track: the touch target, or the thumb if larger.
+$_target: max(_slot(touch-target-size), $_thumb-size);
+
+// Distance from the host's edge to the track's, across it.
+$_across: calc(50% - $_track-height / 2);
+
+// Distance from the track's centre line to the value label's near edge.
+$_arrow-height: _slot(value-label-arrow-height);
+$_reach: calc($_thumb-size / 2 + _slot(value-label-offset) + $_arrow-height);
+// Tucks the arrow under the label, so no seam shows at fractional offsets.
+$_tuck: 1px;
+
+/// Returns the offset of a fraction of the track, keeping a thumb at either end inside.
+/// @param {String} $fraction Number from 0 to 1.
+@function _along($fraction) {
+    @return calc($_thumb-size / 2 + $fraction * (100% - $_thumb-size));
+}
+
+/// Returns `_along()` measured from the bottom, for a vertical slider.
+/// @param {String} $fraction Number from 0 to 1.
+@function _along-up($fraction) {
+    @return calc(100% - $_thumb-size / 2 - $fraction * (100% - $_thumb-size));
+}
+
+/// Returns 1 when the fill's animated ends cover `--_fraction`, else 0.
+@function _reached() {
+    @return calc(
+        clamp(0, (var(--_fraction) - var(--_slider-start)) * 100000 + 1, 1) *
+            clamp(0, (var(--_slider-end) - var(--_fraction)) * 100000 + 1, 1)
+    );
+}
+
+/// Centres a square drawn shape on a thumb.
+/// @param {String} $size Width and height of the shape.
+/// @param {String} $radius Corner radius of the shape.
+@mixin _on-thumb($size, $radius) {
+    width: $size;
+    height: $size;
+    rx: $radius;
+    ry: $radius;
+
+    .duc-slider--horizontal & {
+        x: calc(_along(var(--_slider-position)) - $size / 2);
+        y: calc(50% - $size / 2);
+    }
+
+    .duc-slider--vertical & {
+        x: calc(50% - $size / 2);
+        y: calc(_along-up(var(--_slider-position)) - $size / 2);
+    }
+}
+
+/// Draws a line across the track at `--_fraction`, half the track's height long, or a dot.
+/// @param {String} $width Thickness of the line, along the track.
+@mixin _line($width) {
+    $length: max($width, calc($_track-height / 2));
+    $radius: min(_slot(tick-border-radius), calc($width / 2));
+    rx: $radius;
+    ry: $radius;
+
+    .duc-slider--horizontal & {
+        x: calc(_along(var(--_fraction)) - $width / 2);
+        y: calc(50% - $length / 2);
+        width: $width;
+        height: $length;
+    }
+
+    .duc-slider--vertical & {
+        x: calc(50% - $length / 2);
+        y: calc(_along-up(var(--_fraction)) - $width / 2);
+        width: $length;
+        height: $width;
+    }
+}
+
+/// Places the value label by its thumb, `$lift` short of its place.
+/// @param {String} $lift Distance short of its place.
+@mixin _value-label-place($lift) {
+    &:where(.duc-slider--horizontal *) {
+        translate: -50% $lift;
+    }
+
+    &:where(.duc-slider--horizontal *):where(:dir(rtl)) {
+        translate: 50% $lift;
+    }
+
+    &:where(.duc-slider--vertical *) {
+        translate: calc(-1 * $lift) -50%;
+    }
+
+    &:where(.duc-slider--vertical *):where(:dir(rtl)) {
+        translate: $lift -50%;
+    }
+}
+
+/// Returns the thumb's fill with its state layer.
+/// @param {Number} $opacity Strength of the state layer.
+@function _knob-state($opacity) {
+    @return color-mix(
+        in srgb,
+        _slot(thumb-color),
+        _slot(thumb-overlay-color) calc($opacity * 100%)
+    );
+}
+
+@include component.layer {
+    .duc-slider {
+        position: relative;
+        // Its own stacking context, so its parts sit over the page only as the slider does.
+        isolation: isolate;
+        box-sizing: border-box;
+        cursor: pointer;
+        // A press must reach the host, which takes the pointer for every thumb.
+        user-select: none;
+        @include vendor.prefix('tap-highlight-color', transparent);
+        transition:
+            --_slider-start $_duration $_easing,
+            --_slider-end $_duration $_easing;
+
+        // Touch hit area: an overhang across the track that takes no space.
+        @media (pointer: coarse) {
+            &::before {
+                content: '';
+                position: absolute;
+                inset: calc((_slot(coarse-touch-target-size) - $_target) / -2);
+            }
+        }
+    }
+
+    // A vertical swipe still scrolls the page past it.
+    .duc-slider--horizontal {
+        display: block;
+        block-size: $_target;
+        touch-action: pan-y;
+
+        @media (pointer: coarse) {
+            &::before {
+                inset-inline: 0;
+            }
+        }
+    }
+
+    .duc-slider--vertical {
+        display: inline-block;
+        inline-size: $_target;
+        block-size: _slot(vertical-height);
+        vertical-align: middle;
+        touch-action: pan-x;
+
+        @media (pointer: coarse) {
+            &::before {
+                inset-block: 0;
+            }
+        }
+    }
+
+    .duc-slider--disabled,
+    .duc-slider--readonly {
+        cursor: default;
+    }
+
+    // Room for the marks' words under the track.
+    .duc-slider--horizontal.duc-slider--marked {
+        margin-block-end: max(
+            0px,
+            calc(_slot(mark-label-gap) + _slot(mark-label-line-height) - $_target / 2)
+        );
+    }
+
+    // Length the thumbs' centres travel, which the pointer is read against.
+    .duc-slider__rail {
+        position: absolute;
+        visibility: hidden;
+        pointer-events: none;
+
+        .duc-slider--horizontal & {
+            inset-block: 0;
+            inset-inline: calc($_thumb-size / 2);
+        }
+
+        .duc-slider--vertical & {
+            inset-inline: 0;
+            inset-block: calc($_thumb-size / 2);
+        }
+    }
+
+    // Drawings share the host's box, so no shape snaps to the pixel grid on its own.
+    .duc-slider__drawing,
+    .duc-slider__thumb-drawing {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        // Anti-aliasing, the halo and the ring reach past the box.
+        overflow: visible;
+        pointer-events: none;
+
+        // Mirrored in RTL, so the track runs from the right.
+        .duc-slider--horizontal:dir(rtl) & {
+            scale: -1 1;
+        }
+    }
+
+    // Track and fill are boxes as large as the drawing, cut to their shapes. Each paints a
+    // colour and, over it, an image such as a gradient. The image spans the whole track, so the
+    // fill uncovers its own as it grows.
+    .duc-slider__paint {
+        inline-size: 100%;
+        block-size: 100%;
+        background-repeat: no-repeat;
+        background-position: center;
+
+        .duc-slider--horizontal & {
+            background-size: 100% $_track-height;
+        }
+
+        .duc-slider--vertical & {
+            background-size: $_track-height 100%;
+        }
+    }
+
+    .duc-slider__track .duc-slider__paint {
+        background-color: _slot(track-color);
+        background-image: _slot(track-image);
+    }
+
+    .duc-slider__fill .duc-slider__paint {
+        background-color: _slot(fill-color);
+        background-image: _slot(fill-image);
+    }
+
+    .duc-slider__track {
+        .duc-slider--horizontal & {
+            clip-path: inset($_across 0 round $_track-radius);
+        }
+
+        .duc-slider--vertical & {
+            clip-path: inset(0 $_across round $_track-radius);
+        }
+    }
+
+    .duc-slider__fill {
+        .duc-slider--horizontal & {
+            clip-path: inset(
+                $_across calc(100% - _along(var(--_slider-end))) $_across
+                    _along(var(--_slider-start)) round $_track-radius
+            );
+        }
+
+        .duc-slider--vertical & {
+            clip-path: inset(
+                _along-up(var(--_slider-end)) $_across calc(100% - _along-up(var(--_slider-start)))
+                    $_across round $_track-radius
+            );
+        }
+    }
+
+    // From the track's very start, under the thumb at its minimum.
+    .duc-slider--horizontal.duc-slider--from-edge .duc-slider__fill {
+        clip-path: inset(
+            $_across calc(100% - _along(var(--_slider-end))) $_across 0 round $_track-radius
+        );
+    }
+
+    .duc-slider--vertical.duc-slider--from-edge .duc-slider__fill {
+        clip-path: inset(_along-up(var(--_slider-end)) $_across 0 $_across round $_track-radius);
+    }
+
+    .duc-slider--draggable-range:not(.duc-slider--disabled, .duc-slider--readonly)
+        .duc-slider__fill {
+        cursor: grab;
+        pointer-events: auto;
+    }
+
+    .duc-slider--fill-pressed,
+    .duc-slider--fill-pressed .duc-slider__fill {
+        cursor: grabbing;
+    }
+
+    .duc-slider__tick,
+    .duc-slider__mark {
+        fill: color-mix(
+            in oklab,
+            _slot(tick-active-color) calc(_reached() * 100%),
+            _slot(tick-color)
+        );
+    }
+
+    .duc-slider__tick {
+        @include _line(_slot(tick-size));
+    }
+
+    .duc-slider__mark {
+        @include _line(_slot(mark-size));
+    }
+
+    // Centred under the dot; at an end, lined up with the slider's edge.
+    .duc-slider__mark-label {
+        position: absolute;
+        color: color-mix(
+            in oklab,
+            _slot(mark-label-active-color) calc(_reached() * 100%),
+            _slot(mark-label-text-color)
+        );
+        font-family: _slot(mark-label-font-family);
+        font-size: _slot(mark-label-font-size);
+        font-weight: _slot(mark-label-font-weight);
+        line-height: _slot(mark-label-line-height);
+        letter-spacing: _slot(mark-label-letter-spacing);
+        white-space: nowrap;
+        // Keeps the words' own direction: "+9 dB" stays so in RTL.
+        unicode-bidi: plaintext;
+        pointer-events: none;
+
+        .duc-slider--horizontal & {
+            inset-block-start: calc(50% + _slot(mark-label-gap));
+            inset-inline-start: _along(var(--_fraction));
+            translate: -50% 0;
+        }
+
+        // Centred from the side the line starts on.
+        .duc-slider--horizontal &:where(:dir(rtl)) {
+            translate: 50% 0;
+        }
+
+        .duc-slider--vertical & {
+            inset-inline-start: calc(50% + _slot(mark-label-gap));
+            inset-block-start: _along-up(var(--_fraction));
+            translate: 0 -50%;
+        }
+    }
+
+    .duc-slider--horizontal {
+        .duc-slider__mark-label--first {
+            inset-inline-start: 0;
+            translate: none;
+        }
+
+        .duc-slider__mark-label--last {
+            inset-inline-start: auto;
+            inset-inline-end: 0;
+            translate: none;
+        }
+    }
+
+    // A layer over the host's box, so the thumb shares the track's centre line.
+    .duc-slider__thumb {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transition: --_slider-position $_duration $_easing;
+    }
+
+    .duc-slider--dragging {
+        &,
+        .duc-slider__thumb {
+            transition: none;
+        }
+    }
+
+    .duc-slider,
+    .duc-slider__thumb,
+    .duc-slider__knob {
+        @include base.motion-reduced {
+            transition: none;
+        }
+    }
+
+    // Stacking: last used, then hovered or focused, then pressed on top.
+    .duc-slider__thumb--raised {
+        z-index: 1;
+    }
+
+    .duc-slider__thumb--hovered,
+    .duc-slider__thumb--focus-visible {
+        z-index: 2;
+    }
+
+    .duc-slider__thumb--pressed {
+        z-index: 3;
+    }
+
+    .duc-slider__knob {
+        @include _on-thumb(
+            calc($_thumb-size - $_border-width),
+            max(0px, calc($_thumb-radius - $_border-width / 2))
+        );
+        fill: _slot(thumb-color);
+        stroke: _slot(thumb-border-color);
+        stroke-width: $_border-width;
+        transition: fill component.token(duration-150) _slot(transition-easing);
+    }
+
+    .duc-slider__thumb--hovered .duc-slider__knob {
+        fill: _knob-state(component.token(opacity-hover));
+    }
+
+    .duc-slider__thumb--pressed .duc-slider__knob {
+        fill: _knob-state(component.token(opacity-press));
+    }
+
+    // While a range's thumbs overlap, the top one draws a ring so the two stay apart.
+    .duc-slider__thumb--overlap.duc-slider__thumb--raised .duc-slider__knob {
+        stroke: _slot(thumb-border-color);
+        stroke-width: calc(2 * _slot(overlap-ring-width));
+        paint-order: stroke;
+    }
+
+    // A press focuses with no ring.
+    .duc-slider__focus-ring {
+        @include _on-thumb(
+            calc($_thumb-size + 2 * $_ring-offset + $_ring-width),
+            calc($_thumb-radius + $_ring-offset + $_ring-width / 2)
+        );
+        fill: none;
+        stroke: focus-ring.token(color);
+        stroke-width: $_ring-width;
+        opacity: 0;
+    }
+
+    .duc-slider__thumb--focus-visible .duc-slider__focus-ring {
+        opacity: 1;
+    }
+
+    // The shadow, and the halo's circle that takes hover and holds the input.
+    .duc-slider__shadow,
+    .duc-slider__handle {
+        position: absolute;
+        box-sizing: border-box;
+
+        .duc-slider--horizontal & {
+            inset-block-start: 50%;
+            inset-inline-start: _along(var(--_slider-position));
+        }
+
+        .duc-slider--vertical & {
+            inset-inline-start: 50%;
+            inset-block-start: _along-up(var(--_slider-position));
+        }
+    }
+
+    // A thumb the page draws: centred on the thumb's place, an emoji as tall as the thumb.
+    .duc-slider__thumb-content {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        inline-size: $_thumb-size;
+        block-size: $_thumb-size;
+        margin-block-start: calc($_thumb-size / -2);
+        margin-inline-start: calc($_thumb-size / -2);
+        font-size: $_thumb-size;
+        line-height: 1;
+        pointer-events: none;
+
+        .duc-slider--horizontal & {
+            inset-block-start: 50%;
+            inset-inline-start: _along(var(--_slider-position));
+        }
+
+        .duc-slider--vertical & {
+            inset-inline-start: 50%;
+            inset-block-start: _along-up(var(--_slider-position));
+        }
+    }
+
+    // An icon on the disc, in the disc's content colour.
+    .duc-slider__thumb-icon {
+        color: _slot(thumb-icon-color);
+        font-size: $_thumb-icon-size;
+
+        .duc-icon {
+            font-size: inherit;
+        }
+    }
+
+    // The page's thumb casts its own shadow, if any.
+    .duc-slider--custom-thumb .duc-slider__shadow {
+        box-shadow: none;
+    }
+
+    .duc-slider__shadow {
+        inline-size: $_thumb-size;
+        block-size: $_thumb-size;
+        margin-block-start: calc($_thumb-size / -2);
+        margin-inline-start: calc($_thumb-size / -2);
+        border-radius: $_thumb-radius;
+        box-shadow: _slot(thumb-elevation-shadow);
+    }
+
+    .duc-slider__handle {
+        $size: calc($_thumb-size + 2 * $_halo-size);
+        inline-size: $size;
+        block-size: $size;
+        margin-block-start: calc($size / -2);
+        margin-inline-start: calc($size / -2);
+        border-radius: 50%;
+        pointer-events: auto;
+
+        .duc-slider--disabled & {
+            pointer-events: none;
+        }
+    }
+
+    // Native input for keyboards, assistive technology and forms. The slider takes the pointer.
+    .duc-slider__input {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        opacity: 0;
+        pointer-events: none;
+
+        // Upright, so up and right raise it in either direction of text.
+        .duc-slider--vertical & {
+            direction: ltr;
+        }
+    }
+
+    .duc-slider__value-label {
+        position: absolute;
+        box-sizing: border-box;
+        padding-block: _slot(value-label-padding-block);
+        padding-inline: _slot(value-label-padding-inline);
+        border-radius: _slot(value-label-border-radius);
+        background-color: _slot(value-label-background-color);
+        color: _slot(value-label-text-color);
+        font: _slot(value-label-font);
+        letter-spacing: _slot(value-label-letter-spacing);
+        white-space: nowrap;
+        unicode-bidi: plaintext;
+        pointer-events: none;
+        opacity: 0;
+        transition:
+            opacity _slot(value-label-exit-duration) _slot(value-label-exit-easing),
+            translate _slot(value-label-exit-duration) _slot(value-label-exit-easing);
+
+        &::after {
+            content: '';
+            position: absolute;
+            background-color: inherit;
+        }
+
+        .duc-slider--horizontal & {
+            inset-block-end: calc(50% + $_reach);
+            inset-inline-start: _along(var(--_slider-position));
+
+            &::after {
+                inset-block-start: calc(100% - $_tuck);
+                inset-inline-start: calc(50% - $_arrow-height);
+                inline-size: calc(2 * $_arrow-height);
+                block-size: calc($_arrow-height + $_tuck);
+                clip-path: polygon(0 0, 100% 0, 100% $_tuck, 50% 100%, 0 $_tuck);
+            }
+        }
+
+        .duc-slider--vertical & {
+            inset-inline-start: calc(50% + $_reach);
+            inset-block-start: _along-up(var(--_slider-position));
+
+            &::after {
+                inset-inline-end: calc(100% - $_tuck);
+                inset-block-start: calc(50% - $_arrow-height);
+                inline-size: calc($_arrow-height + $_tuck);
+                block-size: calc(2 * $_arrow-height);
+                clip-path: polygon(
+                    100% 0,
+                    100% 100%,
+                    calc(100% - $_tuck) 100%,
+                    0 50%,
+                    calc(100% - $_tuck) 0
+                );
+            }
+
+            &:dir(rtl)::after {
+                scale: -1 1;
+            }
+        }
+
+        @include _value-label-place(_slot(value-label-enter-distance));
+    }
+
+    // Lifted while active, so the halo and value label are never under a neighbour.
+    .duc-slider:is(
+        .duc-slider--fill-pressed,
+        :has(
+            .duc-slider__thumb--hovered,
+            .duc-slider__thumb--pressed,
+            .duc-slider__thumb--focus-visible
+        )
+    ) {
+        z-index: layers.$raised;
+    }
+
+    // Shown on hover, through a drag, on keyboard focus, and on both thumbs while the fill drags.
+    .duc-slider--show-value .duc-slider__thumb--hovered,
+    .duc-slider--show-value .duc-slider__thumb--pressed,
+    .duc-slider--show-value .duc-slider__thumb--focus-visible,
+    .duc-slider--show-value.duc-slider--fill-pressed .duc-slider__thumb {
+        .duc-slider__value-label {
+            opacity: 1;
+            transition:
+                opacity _slot(value-label-enter-duration) _slot(value-label-enter-easing),
+                translate _slot(value-label-enter-duration) _slot(value-label-enter-easing);
+            @include _value-label-place(0px);
+        }
+    }
+
+    // An invalid or disabled track drops its image, which would hide the state's colour.
+    .duc-slider--invalid:not(.duc-slider--disabled) .duc-slider__track .duc-slider__paint {
+        background-color: _slot(track-invalid-color);
+        background-image: none;
+    }
+
+    .duc-slider--disabled {
+        .duc-slider__track .duc-slider__paint {
+            background-color: _slot(disabled-track-color);
+            background-image: none;
+        }
+
+        .duc-slider__fill .duc-slider__paint {
+            background-color: _slot(disabled-fill-color);
+            background-image: none;
+        }
+
+        .duc-slider__thumb-icon {
+            color: _slot(disabled-thumb-icon-color);
+        }
+
+        .duc-slider__thumb-content:not(.duc-slider__thumb-icon) {
+            opacity: _slot(disabled-thumb-opacity);
+        }
+
+        .duc-slider__knob {
+            fill: _slot(disabled-thumb-color);
+        }
+
+        .duc-slider__tick,
+        .duc-slider__mark {
+            fill: _slot(disabled-tick-color);
+        }
+
+        .duc-slider__mark-label {
+            color: _slot(disabled-mark-label-text-color);
+        }
+
+        .duc-slider__shadow {
+            box-shadow: _slot(thumb-disabled-elevation-shadow);
+        }
+    }
+
+    // The browser leaves SVG paint alone in forced colours, so system colours are set here.
+    @media (forced-colors: active) {
+        .duc-slider__drawing,
+        .duc-slider__thumb-drawing {
+            forced-color-adjust: none;
+        }
+
+        .duc-slider .duc-slider__paint {
+            background-image: none;
+        }
+
+        .duc-slider__track .duc-slider__paint,
+        .duc-slider--invalid:not(.duc-slider--disabled) .duc-slider__track .duc-slider__paint {
+            background-color: GrayText;
+        }
+
+        .duc-slider__fill .duc-slider__paint {
+            background-color: Highlight;
+        }
+
+        .duc-slider__knob {
+            fill: Highlight;
+        }
+
+        .duc-slider__thumb-icon {
+            color: HighlightText;
+        }
+
+        .duc-slider__knob {
+            stroke: Canvas;
+        }
+
+        .duc-slider__tick,
+        .duc-slider__mark {
+            fill: color-mix(in srgb, HighlightText calc(_reached() * 100%), Canvas);
+        }
+
+        .duc-slider__focus-ring {
+            stroke: CanvasText;
+        }
+
+        .duc-slider__value-label {
+            border: 1px solid CanvasText;
+        }
+
+        // Kept from the forced background, which would hide it.
+        .duc-slider__value-label::after {
+            forced-color-adjust: none;
+            background-color: CanvasText;
+        }
+
+        .duc-slider--disabled {
+            .duc-slider__fill .duc-slider__paint {
+                background-color: GrayText;
+            }
+
+            .duc-slider__knob {
+                fill: GrayText;
+            }
+
+            .duc-slider__thumb-icon {
+                color: Canvas;
+            }
+
+            .duc-slider__tick,
+            .duc-slider__mark {
+                fill: Canvas;
+            }
+        }
+    }
+
+    // Colour roles. Primary is the base.
+    @include component.color-variants(
+        slider,
+        meta.get-function('role-colors', $module: 'slider-tokens')
+    );
+}
+
+// Registered as numbers, so the positions animate and every part reading one moves with it.
+@property --_slider-position {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --_slider-start {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --_slider-end {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}

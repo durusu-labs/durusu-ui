@@ -1,0 +1,107 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Returns the slider's tokens. Theme them with `slider-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $text-opacity: component.system-token($system, opacity-disabled-content);
+
+    $tokens: (
+        // Ring the top thumb of a range draws while the two overlap.
+        overlap-ring-width: 2px,
+        // Reach of the hit circle past the thumb's edge.
+        halo-size: 8px,
+        // Hit area across the track, with an overhang on touch screens.
+        touch-target-size: sizes.$target-min,
+        coarse-touch-target-size: sizes.$target-min-coarse,
+        // Default height of a vertical slider.
+        vertical-height: 12rem,
+        disabled-fill-color: component.color-with-opacity($on-surface, $text-opacity),
+        track-height: 4px,
+        track-border-radius: component.system-token($system, radius-full),
+        track-color: component.system-token($system, surface-strong),
+        // Image over the track's colour, such as a gradient. It spans the whole track.
+        track-image: none,
+        // Image over the fill's colour. It spans the whole track, and the fill uncovers it.
+        fill-image: none,
+        // Track of an invalid slider. The fill keeps its role.
+        track-invalid-color: component.system-token($system, danger),
+        // The thumb is opaque, so the track never shows through.
+        disabled-track-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        // Thumb, and the edge inside it that parts it from the track.
+        thumb-size: 20px,
+        thumb-border-radius: component.system-token($system, radius-full),
+        thumb-border-width: 0px,
+        thumb-elevation-shadow: component.system-token($system, elevation-1),
+        thumb-disabled-elevation-shadow: none,
+        thumb-border-color: component.system-token($system, surface),
+        disabled-thumb-color: component.color-with-opacity(
+                $on-surface,
+                $text-opacity,
+                component.system-token($system, surface)
+            ),
+        // Icon on the thumb. Its size defaults to three fifths of the thumb.
+        thumb-icon-size: null,
+        disabled-thumb-icon-color: component.system-token($system, surface),
+        // A thumb the page draws, while disabled.
+        disabled-thumb-opacity: $text-opacity,
+        // Tick at every step, half the track's height long. A dot on the default track.
+        tick-size: 2px,
+        tick-border-radius: component.system-token($system, radius-xs),
+        tick-color: component.system-token($system, outline),
+        disabled-tick-color: component.system-token($system, surface),
+        // Mark line, and the gap from the track's centre to its words.
+        mark-size: 4px,
+        mark-label-gap: 12px,
+        // Words of a mark, stronger once the fill reaches them.
+        mark-label-text-color: component.system-token($system, on-surface-muted),
+        mark-label-active-color: component.system-token($system, on-surface),
+        mark-label-font-family: component.system-token($system, font-family),
+        mark-label-font-size: component.system-token($system, body-small-font-size),
+        mark-label-font-weight: component.system-token($system, font-weight-normal),
+        mark-label-line-height: component.system-token($system, body-small-line-height),
+        mark-label-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        disabled-mark-label-text-color: component.color-with-opacity($on-surface, $text-opacity),
+        // Value label, styled as a tooltip.
+        value-label-offset: 8px,
+        value-label-arrow-height: 6px,
+        value-label-padding-block: 8px,
+        value-label-padding-inline: 12px,
+        value-label-border-radius: component.system-token($system, radius-sm),
+        value-label-background-color: component.system-token($system, surface-inverse),
+        value-label-text-color: component.system-token($system, on-surface-inverse),
+        // Value label sliding in from the thumb.
+        value-label-enter-distance: 6px,
+        value-label-enter-duration: component.system-token($system, duration-200),
+        value-label-enter-easing: component.system-token($system, easing-enter),
+        value-label-exit-duration: component.system-token($system, duration-150),
+        value-label-exit-easing: component.system-token($system, easing-exit),
+        value-label-font: component.font(label-small, medium),
+        value-label-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        // Thumb and fill moving to a pressed or keyed value. A drag follows the pointer.
+        transition-duration: component.system-token($system, duration-250),
+        transition-easing: component.system-token($system, easing-move)
+    );
+
+    @return map.merge($tokens, role-colors($system));
+}
+
+/// Returns one colour role's tokens. Public, as `meta.get-function` can't reach private names.
+/// @param {Map} $system The system tokens, with `primary` pointed at the role.
+@function role-colors($system) {
+    $primary: component.system-token($system, primary);
+
+    @return (
+        fill-color: $primary,
+        thumb-color: $primary,
+        thumb-overlay-color: component.system-token($system, on-primary),
+        thumb-icon-color: component.system-token($system, on-primary),
+        // Ticks and marks on the fill.
+        tick-active-color: component.system-token($system, on-primary)
+    );
+}
