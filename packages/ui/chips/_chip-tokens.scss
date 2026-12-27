@@ -1,0 +1,163 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+@use '../common/styles/color';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/shape';
+@use '../common/styles/sizes';
+
+/// Possible appearances, with the `primary`-based roles of their colours. `null` keeps the neutral.
+$appearances: (
+    outlined: (
+        background: null,
+        text: primary
+    ),
+    tonal: (
+        background: primary-container,
+        text: on-primary-container
+    ),
+    filled: (
+        background: primary,
+        text: on-primary
+    )
+);
+
+/// Returns the chip's tokens. Theme them with `chip-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    $tokens: (
+        height: sizes.$height-chip,
+        padding-inline: 12px,
+        // Space between a chip's check or icon, label and remove button.
+        gap: 8px,
+        // Space between chips.
+        set-gap: 8px,
+        // Corner of a chip outside a field.
+        border-radius: component.system-token($system, radius-lg),
+        // Drawn transparent on every appearance, so all are one size and forced colours show it.
+        border-width: 1px,
+        // Leading or trailing icon, and the check.
+        icon-size: 16px,
+        avatar-size: 24px,
+        // Hit area on a coarse pointer, reached without growing the chip.
+        coarse-touch-target-size: sizes.$target-min-coarse,
+        focus-overlay-opacity: 0,
+        // Room the grid's input takes: a line of its own. A length lets it sit beside the chips.
+        input-min-width: 100%,
+        // Minimum width of an edited chip's field.
+        editor-min-width: 4ch,
+        // Bar showing where a dragged chip will land.
+        drop-indicator-width: 2px,
+        divider-color: component.system-token($system, outline-subtle),
+        match-font-weight: component.system-token($system, font-weight-semibold),
+        in-field-height: 24px,
+        // Concentric with the field's corner.
+        in-field-border-radius: shape.field-inner-radius(
+                24px,
+                component.system-token($system, radius-lg)
+            ),
+        in-field-padding-inline: 8px,
+        in-field-icon-size: 16px,
+        in-field-avatar-size: 16px,
+        remove-size: 20px,
+        remove-icon-size: 14px,
+        panel-border-radius: panel.surface-token($system, border-radius),
+        panel-elevation-shadow: panel.surface-token($system, box-shadow),
+        panel-padding: 4px,
+        panel-gap: 2px,
+        panel-max-height: 18rem,
+        panel-offset: panel.surface-token($system, offset),
+        panel-background-color: panel.surface-token($system, background-color),
+        // Hairline over the subtle `elevation-2`.
+        panel-border-color: panel.surface-token($system, border-color),
+        panel-font-family: component.system-token($system, font-family),
+        panel-enter-distance: 4px,
+        panel-enter-duration: component.system-token($system, duration-150),
+        panel-enter-easing: component.system-token($system, easing-enter),
+        panel-exit-duration: component.system-token($system, duration-80),
+        panel-exit-easing: component.system-token($system, easing-exit),
+        // Chevron of a filter chip, and its turn while open.
+        chevron-color: component.system-token($system, on-surface-muted),
+        chevron-open-rotation: 180deg,
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        enter-duration: component.system-token($system, duration-200),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-150),
+        exit-easing: component.system-token($system, easing-exit),
+        move-easing: component.system-token($system, easing-move),
+        font: component.font(label-small, medium),
+        letter-spacing: component.system-token($system, label-small-letter-spacing)
+    );
+    $tokens: map.merge($tokens, palette-colors($system));
+
+    @return map.merge($tokens, _fixed-colors($system));
+}
+
+/// Returns the colours one colour role sets; `color-variants()` calls it per role.
+/// @param {Map} $system The system tokens, with `primary` pointed at the role.
+@function palette-colors($system) {
+    $tokens: ();
+    @each $appearance, $roles in $appearances {
+        @each $property, $role in $roles {
+            @if $role {
+                $tokens: map.set(
+                    $tokens,
+                    '#{$appearance}-#{$property}-color',
+                    component.system-token($system, $role)
+                );
+            }
+        }
+    }
+    @return map.merge(
+        $tokens,
+        (
+            selected-background-color: color-mix(
+                    in oklch,
+                    component.system-token($system, primary)
+                        calc(component.system-token($system, opacity-hover) * 100%),
+                    transparent
+                ),
+            selected-text-color: color.chosen-text-color($system),
+            // A tonal chip already uses the container pair, so selected takes the solid pair.
+            tonal-selected-background-color: component.system-token($system, primary),
+            tonal-selected-text-color: component.system-token($system, on-primary)
+        )
+    );
+}
+
+/// Returns the neutral colours and the colours no role changes.
+/// @param {Map} $system The system tokens.
+@function _fixed-colors($system) {
+    $on-surface: component.system-token($system, on-surface);
+    $primary: component.system-token($system, primary);
+
+    @return (
+        // Neutral colours; a role repoints the text and fills, but not the outlined ground or edge.
+        outlined-background-color: component.system-token($system, surface),
+        outlined-text-color: $on-surface,
+        outlined-border-color: component.system-token($system, outline-subtle),
+        tonal-background-color: component.system-token($system, surface-subtle),
+        tonal-text-color: $on-surface,
+        filled-background-color: component.system-token($system, surface-inverse),
+        filled-text-color: component.system-token($system, on-surface-inverse),
+        // Disabled matches the button: faded text, and a faded fill or edge.
+        disabled-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        disabled-border-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        // Faulted grid entry: danger edge on the danger container.
+        invalid-background-color: component.system-token($system, danger-container),
+        invalid-border-color: component.system-token($system, danger),
+        invalid-text-color: component.system-token($system, on-danger-container),
+        drop-indicator-color: $primary
+    );
+}

@@ -1,0 +1,51 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use './chip-panel';
+@use './chip-tokens';
+
+$_tokens: chip-tokens.all-tokens();
+
+/// Returns the CSS value of a chip token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, chip);
+}
+
+@include component.layer {
+    .duc-chip-filter {
+        display: inline-flex;
+        vertical-align: middle;
+    }
+
+    .duc-chip-filter__chevron {
+        shape-rendering: geometricPrecision;
+        transition: rotate _slot(transition-duration) _slot(transition-easing);
+
+        .duc-chip-filter__trigger:not(.duc-chip--selected, .duc-chip--disabled) & {
+            color: _slot(chevron-color);
+        }
+
+        .duc-chip-filter--open & {
+            rotate: _slot(chevron-open-rotation);
+        }
+    }
+
+    // List, styled as the select's panel.
+    @include chip-panel.styles('.duc-chip-filter');
+
+    // As wide as its choices, from the chip's width up to a cap.
+    .duc-chip-filter__panel {
+        inline-size: max-content;
+        min-inline-size: max(100%, 12rem);
+        max-inline-size: min(22rem, calc(100vw - 2rem));
+    }
+
+    .duc-chip-filter__footer {
+        display: flex;
+        flex: none;
+        justify-content: flex-end;
+        box-sizing: border-box;
+        @include panel.inset(_slot(panel-padding), _slot(panel-border-radius));
+        border-block-start: 1px solid _slot(divider-color);
+    }
+}

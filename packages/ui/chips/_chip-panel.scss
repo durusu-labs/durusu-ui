@@ -1,0 +1,26 @@
+@use '@durusu/theming/component';
+@use 'sass:meta';
+@use '../common/styles/overlay-panel' as panel;
+@use './chip-tokens';
+
+$_tokens: chip-tokens.all-tokens();
+
+/// Returns the CSS value of a chip token.
+/// @param {String} $name Name of the token.
+@function slot($name) {
+    @return component.slot($name, $_tokens, chip);
+}
+
+/// Styles a grid's suggestions or a filter chip's list as an option panel.
+/// @param {String} $block Class of the block, such as `.duc-chip-grid`.
+@mixin styles($block) {
+    @include panel.option-panel(
+        $block,
+        panel.option-panel-slots(meta.get-function('slot'), 'panel-')
+    );
+
+    // Hides an empty list.
+    #{$block}__list:empty {
+        display: none;
+    }
+}

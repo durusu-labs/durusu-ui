@@ -1,0 +1,131 @@
+@use '@durusu/theming/component';
+@use '../field/box';
+@use './chip-panel';
+@use './chip-tokens';
+
+$_tokens: chip-tokens.all-tokens();
+
+/// Returns the CSS value of a chip token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, chip);
+}
+
+@include component.layer {
+    // Chips and input wrap together; the input takes the rest of the line, or the next.
+    .duc-chip-grid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        flex: 1 1 auto;
+        gap: _slot(set-gap);
+        min-inline-size: 0;
+    }
+
+    // While an input group's label rests over the empty grid, the placeholder hides under it.
+    .duc-input-group--resting .duc-chip-grid__input::placeholder {
+        color: transparent;
+    }
+
+    // The grid draws its own box, as wide as a field's box, which grows as its chips wrap.
+
+    .duc-chip-grid--boxed {
+        @include box.rest;
+        @include box.width;
+        @include box.growing(medium);
+        @include box.value-type;
+        cursor: text;
+    }
+
+    .duc-chip-grid--boxed.duc-chip-grid--small {
+        @include box.growing(small);
+    }
+
+    .duc-chip-grid--boxed.duc-chip-grid--large {
+        @include box.growing(large);
+    }
+
+    // In order of precedence: hover, then focus, then invalid, then disabled.
+
+    .duc-chip-grid--boxed:hover:not(
+            .duc-chip-grid--focused,
+            .duc-chip-grid--invalid,
+            .duc-chip-grid--disabled
+        ) {
+        @include box.hover;
+    }
+
+    .duc-chip-grid--boxed.duc-chip-grid--focused {
+        @include box.focus;
+    }
+
+    .duc-chip-grid--boxed.duc-chip-grid--invalid {
+        @include box.invalid;
+    }
+
+    .duc-chip-grid--boxed.duc-chip-grid--disabled {
+        @include box.disabled;
+        cursor: default;
+    }
+
+    // In an input group it gives up its box and fills the room the group leaves it.
+    .duc-chip-grid--bare {
+        flex: 1 1 0;
+        align-self: center;
+    }
+
+    // A grid for assistive technology only; for layout, the chips are the parent's items.
+    .duc-chip-grid__rows {
+        display: contents;
+    }
+
+    // The input is bare: the grid's box is round it and the chips.
+    .duc-chip-grid .duc-chip-grid__input {
+        // On a line of its own under the chips, unless the token gives it less room than that.
+        flex: 1 0 _slot(input-min-width);
+        box-sizing: content-box;
+        inline-size: auto;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        block-size: 1lh;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        outline: 0;
+        background: transparent;
+        box-shadow: none;
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        appearance: none;
+    }
+
+    .duc-chip-grid__input:disabled {
+        cursor: default;
+    }
+
+    // Suggestions, styled as the select's panel.
+    @include chip-panel.styles('.duc-chip-grid');
+
+    // Typed part of a suggestion, marked by weight so it reads on any row.
+    .duc-chip-grid__match {
+        background: none;
+        color: inherit;
+        font-weight: _slot(match-font-weight);
+    }
+
+    @media (forced-colors: active) {
+        .duc-chip-grid--boxed.duc-chip-grid--focused {
+            @include box.forced-focus;
+        }
+
+        .duc-chip-grid--boxed.duc-chip-grid--disabled {
+            border-color: GrayText;
+        }
+
+        .duc-chip-grid__match {
+            text-decoration: underline;
+        }
+    }
+}
