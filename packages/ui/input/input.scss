@@ -1,0 +1,187 @@
+@use '@durusu/theming/component';
+@use './input-tokens';
+@use '../field/field-tokens';
+@use '../field/field-geometry' as geometry;
+@use '../field/box';
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
+
+// An input that draws its own box, and one that sits bare in an input group's box.
+
+$_tokens: input-tokens.all-tokens();
+$_field-tokens: field-tokens.all-tokens();
+
+/// Returns the CSS value of an input token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, input);
+}
+
+/// Returns the CSS value of a field token, for the box and the value's type.
+/// @param {String} $name Name of the token.
+@function _field($name) {
+    @return component.slot($name, $_field-tokens, field);
+}
+
+$_textarea-padding: _slot(textarea-padding-block);
+$_disabled: ':is(:disabled, [aria-disabled="true"])';
+
+@include component.layer {
+    .duc-input--boxed,
+    .duc-input--bare {
+        min-inline-size: 0;
+        margin: 0;
+        outline: 0;
+        font-family: _field(font-family);
+        font-size: _field(value-font-size);
+        font-weight: _field(value-font-weight);
+        line-height: _field(value-line-height);
+        letter-spacing: _field(value-letter-spacing);
+        color: _slot(content-color);
+        caret-color: _slot(caret-color);
+        appearance: none;
+        @include vendor.font-smoothing();
+
+        &::selection {
+            background-color: _slot(selection-color);
+        }
+
+        &::placeholder {
+            color: _slot(placeholder-text-color);
+            opacity: 1;
+            transition: opacity _field(transition-duration) _field(transition-easing);
+        }
+
+        // Autofill keeps the box's ground and the value's colour.
+        &:autofill {
+            -webkit-text-fill-color: _slot(content-color);
+            transition:
+                background-color 0s 86400s,
+                color 0s 86400s;
+        }
+
+        // No native number spinners or search clear button; buttons beside the input do that.
+        &[type='number'] {
+            @include vendor.prefix('appearance', textfield);
+        }
+
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button,
+        &::-webkit-search-cancel-button,
+        &::-webkit-search-decoration {
+            appearance: none;
+            margin: 0;
+        }
+
+        &[aria-invalid='true'] {
+            caret-color: _slot(invalid-caret-color);
+        }
+
+        &#{$_disabled},
+        &#{$_disabled}::placeholder {
+            color: _field(disabled-content-color);
+            -webkit-text-fill-color: _field(disabled-content-color);
+        }
+    }
+
+    // A text area scrolls with the library's own slim scrollbar.
+    textarea.duc-input--boxed,
+    textarea.duc-input--bare {
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+        resize: vertical;
+    }
+
+    // An input that stands alone draws its own box.
+
+    .duc-input--boxed {
+        @include box.rest;
+        inline-size: _field(width);
+        max-inline-size: 100%;
+        block-size: geometry.height(medium);
+        padding: 0 calc(geometry.padding(medium) - _field(border-width));
+        border-radius: box.radius(medium);
+    }
+
+    .duc-input--boxed.duc-input--small {
+        block-size: geometry.height(small);
+        padding-inline: calc(geometry.padding(small) - _field(border-width));
+        border-radius: box.radius(small);
+    }
+
+    .duc-input--boxed.duc-input--large {
+        block-size: geometry.height(large);
+        padding-inline: calc(geometry.padding(large) - _field(border-width));
+        border-radius: box.radius(large);
+    }
+
+    textarea.duc-input--boxed {
+        block-size: auto;
+        padding-block: calc($_textarea-padding - _field(border-width));
+    }
+
+    // An autosized textarea sets its own floor in rows, which a floor here would stretch.
+    textarea.duc-input--boxed:not(.dub-textarea-autosize) {
+        min-block-size: _slot(textarea-min-height);
+    }
+
+    // In order of precedence: hover, then focus, then invalid, then disabled.
+
+    .duc-input--boxed:hover:not(:focus, [aria-invalid='true'], :read-only) {
+        @include box.hover;
+    }
+
+    .duc-input--boxed:focus {
+        @include box.focus;
+    }
+
+    .duc-input--boxed[aria-invalid='true'] {
+        @include box.invalid;
+    }
+
+    .duc-input--boxed#{$_disabled} {
+        @include box.disabled;
+    }
+
+    // A disabled input that stays focusable still shows focus.
+    .duc-input--boxed[aria-disabled='true']:focus-visible {
+        @include box.focus;
+    }
+
+    // An input in a group gives up its box and fills the room the group leaves it.
+
+    .duc-input--bare {
+        flex: 1 1 0;
+        align-self: stretch;
+        inline-size: 100%;
+        box-sizing: border-box;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    textarea.duc-input--bare {
+        padding-block: calc($_textarea-padding - _field(border-width));
+    }
+
+    textarea.duc-input--bare:not(.dub-textarea-autosize) {
+        min-block-size: calc(_slot(textarea-min-height) - 2 * _field(border-width));
+    }
+
+    // Forced colours: focus uses the system's highlight colour.
+    @media (forced-colors: active) {
+        .duc-input--boxed:focus {
+            border-color: Highlight;
+            box-shadow: inset 0 0 0 calc(_field(focus-border-width) - _field(border-width))
+                Highlight;
+        }
+
+        .duc-input--boxed#{$_disabled} {
+            border-color: GrayText;
+        }
+    }
+}
