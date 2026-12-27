@@ -1,0 +1,129 @@
+@use '@durusu/theming/component';
+@use './icon-tokens';
+@use '@durusu/base' as base;
+
+$_tokens: icon-tokens.all-tokens();
+
+/// Returns the CSS value of an icon token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, icon);
+}
+
+/// A graphic size, which no longer follows the text.
+@mixin _size($size) {
+    font-size: _slot($size + '-size');
+    vertical-align: middle;
+}
+
+@include component.layer {
+    // A square of the icon's size, set by its font size, so ems follow the surrounding text.
+    .duc-icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        box-sizing: content-box;
+        inline-size: 1em;
+        block-size: 1em;
+        font-size: _slot(size);
+        line-height: 1;
+        // Beside text, centred on its capitals rather than on the baseline.
+        vertical-align: -0.18em;
+        user-select: none;
+        transition: transform _slot(transform-duration) _slot(transform-easing);
+    }
+
+    .duc-icon > svg {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    // Durusu's outline icons share one stroke weight.
+    .duc-icon > svg[data-durusu-stroke] {
+        stroke-width: _slot(stroke-width);
+    }
+
+    // An icon font's glyph. The icon's size wins over the font's class.
+    .duc-icon__glyph {
+        display: block;
+        inline-size: 1em;
+        overflow: hidden;
+        font-size: inherit !important;
+        line-height: 1 !important;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .duc-icon--small {
+        @include _size(small);
+    }
+
+    .duc-icon--medium {
+        @include _size(medium);
+    }
+
+    .duc-icon--large {
+        @include _size(large);
+    }
+
+    .duc-icon--primary {
+        color: _slot(primary-color);
+    }
+
+    .duc-icon--secondary {
+        color: _slot(secondary-color);
+    }
+
+    .duc-icon--tertiary {
+        color: _slot(tertiary-color);
+    }
+
+    .duc-icon--success {
+        color: _slot(success-color);
+    }
+
+    .duc-icon--warning {
+        color: _slot(warning-color);
+    }
+
+    .duc-icon--danger {
+        color: _slot(danger-color);
+    }
+
+    .duc-icon--info {
+        color: _slot(info-color);
+    }
+
+    .duc-icon--muted {
+        color: _slot(muted-color);
+    }
+
+    // Mirrored in right-to-left text, with `scale` so `rotate` and `flip` still apply.
+    .duc-icon--directional:dir(rtl) {
+        scale: -1 1;
+    }
+
+    .duc-icon--spin > :is(svg, .duc-icon__glyph) {
+        animation: duc-icon-spin _slot(spin-duration) _slot(spin-easing) infinite;
+    }
+
+    .duc-icon {
+        @include base.motion-reduced {
+            transition: none;
+        }
+    }
+
+    .duc-icon--spin > :is(svg, .duc-icon__glyph) {
+        @include base.motion-reduced {
+            animation: none;
+        }
+    }
+}
+
+@keyframes duc-icon-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}

@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './icon-tokens';
+
+/// Emits validated token overrides for the icons under the selector it is in.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, icon-tokens.all-tokens(), icon);
+}

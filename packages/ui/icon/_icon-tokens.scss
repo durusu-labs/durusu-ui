@@ -1,0 +1,28 @@
+@use '@durusu/theming/component';
+
+/// Returns the icon's tokens. Theme them with `icon-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Beside text, in ems, which have no system token.
+        size: 1.1em,
+        small-size: 16px,
+        medium-size: 24px,
+        large-size: 32px,
+        // In the icon's 24-unit grid: 2px at 24px, 1.33px at 16px.
+        stroke-width: 2,
+        primary-color: component.system-token($system, primary),
+        secondary-color: component.system-token($system, secondary),
+        tertiary-color: component.system-token($system, tertiary),
+        success-color: component.system-token($system, success),
+        warning-color: component.system-token($system, warning),
+        danger-color: component.system-token($system, danger),
+        info-color: component.system-token($system, info),
+        muted-color: component.system-token($system, on-surface-muted),
+        transform-duration: component.system-token($system, duration-150),
+        transform-easing: component.system-token($system, easing-move),
+        spin-duration: component.system-token($system, duration-1000),
+        spin-easing: component.system-token($system, easing-linear)
+    );
+}
