@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './menu-tokens';
+
+/// Emits validated token overrides for the menu.
+/// Unscoped, so they reach the overlay panel.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        menu-tokens.all-tokens(),
+        menu,
+        $scope-in-component: false
+    );
+}

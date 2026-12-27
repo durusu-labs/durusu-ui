@@ -1,0 +1,74 @@
+@use '@durusu/theming/component';
+@use '../common/styles/color';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/sizes';
+
+/// Returns the menu's tokens.
+/// Theme them with `menu-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $primary: component.system-token($system, primary);
+    $selected-opacity: component.system-token($system, opacity-hover);
+    $disabled-opacity: component.system-token($system, opacity-disabled-content);
+
+    @return (
+        // Width of the menu, never under `min-width` or the trigger. `origin` menus ignore it.
+        width: 14rem,
+        min-width: 12rem,
+        // Tallest the menu grows before it scrolls. It also shrinks to the room on its side.
+        max-height: 20rem,
+        border-radius: panel.surface-token($system, border-radius),
+        elevation-shadow: panel.surface-token($system, box-shadow),
+        // Inset of the rows, which their concentric radius derives from.
+        padding: 4px,
+        // Space between rows, so the tints of neighbouring rows stay apart.
+        gap: 2px,
+        // Gap between a menu and its trigger. Submenus and menus at the pointer have none.
+        offset: panel.surface-token($system, offset),
+        background-color: panel.surface-token($system, background-color),
+        // Hairline over the subtle `elevation-2`.
+        border-color: panel.surface-token($system, border-color),
+        check-color: $primary,
+        submenu-icon-color: $muted,
+        // A panel row's height, as an option's.
+        item-height: sizes.$height-medium,
+        item-padding-inline: 8px,
+        // Space above and below a wrapping item's text.
+        item-padding-block: 6px,
+        item-gap: 8px,
+        // Concentric with the menu's corner. The fallback, outside a menu, is `radius-md`.
+        item-border-radius:
+            panel.inner-radius-reference(component.system-token($system, radius-md)),
+        item-icon-size: 20px,
+        item-text-color: $on-surface,
+        item-icon-color: $muted,
+        item-hint-text-color: $muted,
+        item-hint-font: component.font(body-medium),
+        // State layer in the item's own text colour, so danger and dark menus follow it.
+        item-overlay-color: currentColor,
+        item-danger-text-color: component.system-token($system, danger),
+        // A checked item: primary label and check on a primary tint.
+        item-checked-text-color: color.chosen-text-color($system),
+        item-checked-background-color: component.color-with-opacity($primary, $selected-opacity),
+        // Disabled: everything in `on-surface` at the disabled text opacity, with no state layer.
+        item-disabled-text-color: component.color-with-opacity($on-surface, $disabled-opacity),
+        item-font: component.font(body-medium),
+        item-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        group-label-padding-block: 8px,
+        group-label-text-color: $muted,
+        group-label-font: component.font(label-medium, semibold),
+        group-label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        // Hairline between groups, and the room from it to the rows on either side.
+        separator-width: 1px,
+        separator-margin: 4px,
+        separator-color: component.system-token($system, outline-subtle),
+        // Rise from the trigger as the menu fades in. It leaves with a fade.
+        enter-distance: 4px,
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit)
+    );
+}

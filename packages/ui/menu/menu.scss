@@ -1,0 +1,341 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './menu-tokens';
+@use '../common/scrollbar-tokens' as scrollbar;
+
+$_tokens: menu-tokens.all-tokens();
+
+/// Returns the CSS value of a menu token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, menu);
+}
+
+$_offset: _slot(offset);
+$_enter-distance: _slot(enter-distance);
+
+/// Returns the surface's largest height: its token, capped by the overlay's room less the gaps.
+/// @param {Number} $gap Gap to the trigger on each block side.
+@function _max-height($gap) {
+    @return min(_slot(max-height), calc(var(--dub-overlay-available-height, 100vh) - 2 * $gap));
+}
+
+/// Tints an item for hover, keyboard position and press, in rising order of precedence.
+/// @param {Color} $base Background the tint mixes into.
+@mixin _states($base) {
+    &:where(:hover) {
+        background-color: panel.row-tint(
+            _slot(item-overlay-color),
+            component.token(opacity-hover),
+            $base
+        );
+    }
+
+    // The keyboard position, and the item whose submenu is open.
+    &:where(:focus-visible, .dub-focus-forced, [aria-expanded='true']) {
+        background-color: panel.row-tint(
+            _slot(item-overlay-color),
+            component.token(opacity-hover),
+            $base
+        );
+    }
+
+    &:where(:active:not([data-duc-ripple])) {
+        background-color: panel.row-tint(
+            _slot(item-overlay-color),
+            component.token(opacity-press),
+            $base
+        );
+    }
+}
+
+@include component.layer {
+    // The outer box, child of the overlay pane. Its block padding holds the gap to the trigger
+    // and lets clicks through to the page.
+    .duc-menu {
+        display: flex;
+        flex-direction: column;
+        padding-block: 0px;
+        pointer-events: none;
+        line-height: normal;
+        // Fades and rises in, and fades out. No zoom, since scaled text blurs while it moves.
+        opacity: 0;
+        transition: opacity _slot(exit-duration) _slot(exit-easing);
+
+        // From `opening`, so the entry has a transition to run.
+        &--open {
+            opacity: 1;
+            transition: opacity _slot(enter-duration) _slot(enter-easing);
+        }
+
+        &--gap {
+            padding-block: $_offset;
+        }
+    }
+
+    // The menu's surface, which clips and holds the rows' scrolling column.
+    .duc-menu__surface {
+        @include panel.surface(
+            _slot(border-radius),
+            _slot(border-color),
+            _slot(elevation-shadow),
+            _slot(background-color)
+        );
+        display: flex;
+        flex-direction: column;
+        inline-size: _slot(width);
+        // Never narrower than its floor, nor than its trigger, which publishes its width.
+        min-inline-size: max(_slot(min-width), var(--_duc-menu-trigger-width, 0px));
+        // It narrows, then shrinks and scrolls, to fit the room the overlay leaves.
+        max-inline-size: var(--dub-overlay-available-width, 100vw);
+        max-block-size: _max-height(0px);
+        overflow: hidden;
+        color: _slot(item-text-color);
+        translate: 0px 0px;
+        pointer-events: none;
+        @include vendor.font-smoothing();
+
+        // With a gap, the gap comes out of the room on either side.
+        :where(.duc-menu--gap) & {
+            max-block-size: _max-height($_offset);
+        }
+
+        // As wide as its origin, and wider only for an item that needs the room.
+        .duc-menu--origin-width > & {
+            inline-size: max-content;
+            min-inline-size: var(--_duc-menu-trigger-width, 0px);
+        }
+
+        // The entry starts pushed back toward the trigger.
+        // `:where()` keeps it under the open style and reduced motion.
+        :where(.duc-menu--bottom) & {
+            translate: 0px calc(-1 * $_enter-distance);
+        }
+
+        :where(.duc-menu--top) & {
+            translate: 0px $_enter-distance;
+        }
+
+        // The pointer goes through while it fades out.
+        .duc-menu--open & {
+            pointer-events: auto;
+            transition: translate _slot(enter-duration) _slot(enter-easing);
+        }
+
+        .duc-menu--open &,
+        .duc-menu--leaving & {
+            translate: 0px 0px;
+        }
+
+        // Reduced motion keeps the fade and drops the movement.
+        @include base.motion-reduced {
+            translate: none;
+        }
+    }
+
+    // The rows' column, which scrolls inside the surface's corners.
+    .duc-menu__content {
+        @include panel.list(_slot(gap));
+        @include panel.inset(_slot(padding), _slot(border-radius));
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        min-block-size: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    .duc-menu__item {
+        @include vendor.interactive-reset();
+        @include panel.row(
+            _slot(item-height),
+            _slot(item-padding-inline),
+            _slot(item-gap),
+            _slot(item-border-radius),
+            _slot(item-padding-block)
+        );
+        // `flex: none`, so a long menu scrolls rather than squeezing its rows.
+        flex: none;
+        margin: 0;
+        border: 0;
+        color: inherit;
+        font: _slot(item-font);
+        letter-spacing: _slot(item-letter-spacing);
+        text-decoration: none;
+        white-space: nowrap;
+
+        background-color: transparent;
+        transition:
+            background-color component.token(duration-150) component.token(easing-move),
+            color component.token(duration-150) component.token(easing-move);
+        // The menu holds focus, so the ring `focusWithIndicator()` forces is sized to nothing.
+        --dub-focus-ring-width: 0px;
+        @include _states(transparent);
+
+        &--danger {
+            color: _slot(item-danger-text-color);
+
+            .duc-menu__item-icon {
+                color: inherit;
+            }
+        }
+
+        // A checked item: primary on a primary tint, under the layer.
+        &--checked {
+            background-color: _slot(item-checked-background-color);
+            color: _slot(item-checked-text-color);
+            @include _states(_slot(item-checked-background-color));
+        }
+
+        // Last, so it wins at the same weight. Disabled: no layer, no tint, disabled text colour.
+        &--disabled {
+            background-color: transparent;
+            color: _slot(item-disabled-text-color);
+            cursor: default;
+
+            .duc-menu__item-icon,
+            .duc-menu__item-hint,
+            .duc-menu__item-check,
+            .duc-menu__item-submenu-icon {
+                color: inherit;
+            }
+        }
+    }
+
+    // An item's leading icon: muted, sized, and gone with its gap when empty.
+    .duc-menu__item-icon {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(item-icon-size);
+        block-size: _slot(item-icon-size);
+        color: _slot(item-icon-color);
+
+        &:empty {
+            display: none;
+        }
+
+        > svg,
+        > img {
+            inline-size: 100%;
+            block-size: 100%;
+            fill: currentColor;
+        }
+    }
+
+    // One line: a long label ends in an ellipsis.
+    .duc-menu__item-label {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    // A hint after the label, such as a keyboard shortcut.
+    .duc-menu__item-hint {
+        flex: none;
+        color: _slot(item-hint-text-color);
+        font: _slot(item-hint-font);
+
+        &:empty {
+            display: none;
+        }
+
+        // A `<kbd>` keeps the item's type, not the browser's monospace.
+        > kbd {
+            font: inherit;
+        }
+    }
+
+    .duc-menu__item-check,
+    .duc-menu__item-submenu-icon {
+        flex: none;
+        inline-size: _slot(item-icon-size);
+        block-size: _slot(item-icon-size);
+        fill: currentColor;
+    }
+
+    // A checked item's check, after its label.
+    .duc-menu__item-check {
+        color: _slot(check-color);
+    }
+
+    .duc-menu__item-submenu-icon {
+        // The chevron's own inline padding sits at the item's end.
+        margin-inline-end: -0.25rem;
+        color: _slot(submenu-icon-color);
+
+        // It points the way the submenu opens.
+        &:dir(rtl) {
+            scale: -1 1;
+        }
+    }
+
+    // A full-bleed hairline between groups of items, through the menu's padding.
+    .duc-menu__separator {
+        display: block;
+        flex: none;
+        block-size: _slot(separator-width);
+        margin-inline: calc(-1 * _slot(padding));
+        background-color: _slot(separator-color);
+
+        // Beside a separator, its margin alone spaces the rows, so both sit equally far from it.
+        margin-block: calc(_slot(separator-margin) - _slot(gap));
+    }
+
+    // No separator at either end of the menu or after another separator.
+    .duc-menu__separator:first-child,
+    .duc-menu__separator:last-child,
+    .duc-menu__separator + .duc-menu__separator {
+        display: none;
+    }
+
+    // A group: its items in a column, spaced as the menu's.
+    .duc-menu__group {
+        display: flex;
+        flex-direction: column;
+        gap: panel.row-gap-reference();
+    }
+
+    .duc-menu__group-label {
+        @include vendor.prefix('user-select', none);
+        // Its text in line with the items'.
+        padding: _slot(group-label-padding-block) _slot(item-padding-inline);
+        color: _slot(group-label-text-color);
+        font: _slot(group-label-font);
+        letter-spacing: _slot(group-label-letter-spacing);
+        text-transform: uppercase;
+    }
+
+    // Forced colours drop the tints: the keyboard position takes an outline instead.
+    @media (forced-colors: active) {
+        .duc-menu__item {
+            --dub-focus-ring-width: 2px;
+            --dub-focus-ring-offset: -2px;
+        }
+
+        .duc-menu__item:where(:focus-visible, .dub-focus-forced, [aria-expanded='true']) {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+
+        .duc-menu__item--disabled {
+            color: GrayText;
+        }
+
+        .duc-menu__separator {
+            background-color: CanvasText;
+        }
+
+        .duc-menu__item-check {
+            color: Highlight;
+        }
+    }
+}
