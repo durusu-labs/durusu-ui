@@ -1,0 +1,20 @@
+<!-- The checkbox's look with no control, since nothing in a row may take focus. -->
+@if (_checkbox()) {
+    <durusu-pseudo-checkbox
+        class="duc-option__checkbox"
+        [state]="selected() ? 'checked' : 'unchecked'"
+        [disabled]="disabled()"
+    />
+}
+<span class="duc-option__icon"><ng-content select="[optionIcon]" /></span>
+<span class="duc-option__text">
+    <span class="duc-option__label"><ng-content /></span>
+    <span class="duc-option__description"><ng-content select="[optionDescription]" /></span>
+</span>
+@if (_showCheckmark()) {
+    <span class="duc-option__checkmark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+        </svg>
+    </span>
+}
