@@ -169,30 +169,13 @@ $scope-in-component-by-default: true !default;
     @return 'No token has a similar name. There are #{list.length(map.keys($registry))} tokens, listed in #{$listing}.';
 }
 
-/// Reads a token's value from a registry, failing the build on an unknown name.
-@function system-token($registry, $name, $group: null) {
-    $token-value: map.get($registry, $name);
+/// Reads a token's value from a map of the system tokens, failing the build on an unknown name.
+@function system-token($system, $name) {
+    $token-value: map.get($system, $name);
     @if $token-value == null {
-        $hint: '';
-        @if $group {
-            $hint: ' in the #{$group} group';
-        }
-        @error '[system-token] "#{$name}" is not a system token#{$hint}. #{unknown-token-hint($registry, $name)}';
+        @error '[system-token] "#{$name}" is not a system token. #{unknown-token-hint($system, $name)}';
     }
     @return $token-value;
-}
-
-/// Flattens a map of token sections into one map, a later section winning over an earlier one.
-@function flatten-sections($tokens) {
-    $flat: ();
-    @each $name, $entry in $tokens {
-        @if meta.type-of($entry) == map {
-            $flat: map.merge($flat, $entry);
-        } @else if $entry != () {
-            $flat: map.set($flat, $name, $entry);
-        }
-    }
-    @return $flat;
 }
 
 /// Emits component token overrides after checking each name against the component's tokens.
@@ -202,10 +185,9 @@ $scope-in-component-by-default: true !default;
     $component,
     $scope-in-component: $scope-in-component-by-default
 ) {
-    $known-flat: flatten-sections($known-tokens);
     @each $override-name, $_ in $overrides {
-        @if not map.has-key($known-flat, $override-name) {
-            @error '[durusu-#{$component}] "#{$override-name}" is not one of the component\'s tokens. Use one of #{map.keys($known-flat)}.';
+        @if not map.has-key($known-tokens, $override-name) {
+            @error '[durusu-#{$component}] "#{$override-name}" is not one of the component\'s tokens. Use one of #{map.keys($known-tokens)}.';
         }
     }
     @include emit-component-tokens($overrides, $component, $scope-in-component);
@@ -214,9 +196,8 @@ $scope-in-component-by-default: true !default;
 /// Returns a component token's slot, `var(--duc-<component>-<token>, <default>)`, failing the build
 /// on a name the component does not declare. A `null` default gives no fallback.
 @function slot($token, $tokens, $component) {
-    $flat: flatten-sections($tokens);
-    @if not map.has-key($flat, $token) {
-        @error '[durusu-#{$component}] "#{$token}" is not one of the component\'s tokens. #{unknown-token-hint($flat, $token, null)}';
+    @if not map.has-key($tokens, $token) {
+        @error '[durusu-#{$component}] "#{$token}" is not one of the component\'s tokens. #{unknown-token-hint($tokens, $token, null)}';
     }
     // The component token reference tool defines this function to learn which tokens each
     // stylesheet reads. In any other build it does not exist, and the slot costs nothing more.
@@ -224,12 +205,9 @@ $scope-in-component-by-default: true !default;
         $_: durusu-trace-slot($component, $token);
     }
     $property: component-token-property($component, $token);
-    $default: map.get($flat, $token);
+    $default: map.get($tokens, $token);
     @if $default == null {
         @return var($property);
-    }
-    @if utils.is-css-var($default) {
-        $default: var($default);
     }
     @return var($property, #{$default});
 }

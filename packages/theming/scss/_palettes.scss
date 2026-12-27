@@ -2,8 +2,7 @@
 
 @use 'sass:string';
 
-/// Each palette in each mode: 
-/// as a role it is given to, as a feedback role, as a data colour,
+/// Each palette in each mode: as a role it is given to, as a feedback role, as a data colour,
 /// with the roles derived from it as primary and every tertiary it may derive.
 $palettes: (
   'red': (
@@ -406,9 +405,6 @@ $palettes: (
     'data-index': 6,
   ),
 );
-
-/// Every colour token in the order the engine emits them.
-$color-order: ('primary', 'on-primary', 'primary-container', 'on-primary-container', 'secondary', 'on-secondary', 'secondary-container', 'on-secondary-container', 'tertiary', 'on-tertiary', 'tertiary-container', 'on-tertiary-container', 'success', 'on-success', 'success-container', 'on-success-container', 'warning', 'on-warning', 'warning-container', 'on-warning-container', 'danger', 'on-danger', 'danger-container', 'on-danger-container', 'info', 'on-info', 'info-container', 'on-info-container', 'background', 'surface', 'surface-overlay', 'on-surface', 'surface-inverse', 'on-surface-inverse', 'on-surface-muted', 'outline', 'outline-subtle', 'surface-subtle', 'surface-strong', 'scrim', 'shadow-color', 'data-1', 'data-2', 'data-3', 'data-4', 'data-5', 'data-6', 'data-7', 'data-8');
 
 /// The palette primary takes when a theme names none.
 $default-palette: 'cyan';

@@ -1,20 +1,16 @@
 @use '@durusu/theming/component';
 
-/// Returns the tokens every pop-up panel shares, in sections.
+/// Returns the tokens every pop-up panel shares.
 /// A component's own `panel-*` token wins over these for that component.
 @function all-tokens() {
     $system: component.system-tokens();
 
     @return (
-        base: (
-            border-radius: component.system-token($system, radius-xl, radius),
-            elevation-shadow: component.system-token($system, elevation-2, elevation),
-            offset: 2px
-        ),
-        color: (
-            background-color: component.system-token($system, surface-overlay, color),
-            border-color: component.system-token($system, outline-subtle, color)
-        )
+        border-radius: component.system-token($system, radius-xl),
+        elevation-shadow: component.system-token($system, elevation-2),
+        offset: 2px,
+        background-color: component.system-token($system, surface-overlay),
+        border-color: component.system-token($system, outline-subtle)
     );
 }
 

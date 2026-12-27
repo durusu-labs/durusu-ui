@@ -1,28 +1,24 @@
 @use '@durusu/theming/component';
 
-/// Returns the tokens of the styled native scrollbar, in sections.
+/// Returns the tokens of the styled native scrollbar.
 /// The thumb's colour steps from rest to hover over the area to active under the pointer.
 @function all-tokens() {
     $system: component.system-tokens();
 
     @return (
-        base: (
-            thumb-size: 6px,
-            inset: 4px
-        ),
-        color: (
-            thumb-color: color-mix(
-                    in oklch,
-                    component.system-token($system, on-surface, color) 18%,
-                    transparent
-                ),
-            hover-thumb-color: color-mix(
-                    in oklch,
-                    component.system-token($system, on-surface, color) 40%,
-                    transparent
-                ),
-            active-thumb-color: component.system-token($system, on-surface-muted, color)
-        )
+        inset: 4px,
+        thumb-size: 6px,
+        thumb-color: color-mix(
+                in oklch,
+                component.system-token($system, on-surface) 18%,
+                transparent
+            ),
+        hover-thumb-color: color-mix(
+                in oklch,
+                component.system-token($system, on-surface) 40%,
+                transparent
+            ),
+        active-thumb-color: component.system-token($system, on-surface-muted)
     );
 }
 

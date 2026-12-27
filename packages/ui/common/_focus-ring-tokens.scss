@@ -1,19 +1,11 @@
 @use '@durusu/theming/component';
 
-/// Returns the tokens of the focus ring components draw outside themselves, in sections.
+/// Returns the tokens of the focus ring components draw outside themselves.
 /// A component's own `focus-ring-*` token wins over these for that component.
 @function all-tokens() {
     $system: component.system-tokens();
 
-    @return (
-        base: (
-            width: 2px,
-            offset: 2px
-        ),
-        color: (
-            color: component.system-token($system, primary, color)
-        )
-    );
+    @return (width: 2px, offset: 2px, color: component.system-token($system, primary));
 }
 
 /// Returns the CSS value of a shared focus ring token: its custom property over the default.

@@ -1,4 +1,3 @@
-import { RADIUS } from '../reference/scales.ts';
 import { DEFAULT_PALETTE, PALETTES, type PaletteName } from '../reference/palettes.ts';
 import {
     COLOR_ROLES,
@@ -135,9 +134,6 @@ export function emitSassRegistry(banner?: string): string {
     for (const entry of entries)
         lines.push(`  ${sassString(entry.name)}: var(${systemProperty(entry.name)}),`);
     lines.push(');', '');
-    lines.push('/// Every system token name mapped to its group.', '$token-groups: (');
-    for (const entry of entries) lines.push(`  ${sassString(entry.name)}: ${entry.group},`);
-    lines.push(');', '');
     lines.push(
         '/// Each token mapped to the composite tokens that read it, which a scope must declare again.',
         '$composites-by-source: ('
@@ -156,9 +152,6 @@ export function emitSassRegistry(banner?: string): string {
     lines.push(
         '/// Colour roles a component can take as a variant.',
         `$color-roles: (${COLOR_ROLES.join(', ')});`,
-        '',
-        '/// Stops of the radius scale.',
-        `$radius-stops: (${Object.keys(RADIUS).map(sassString).join(', ')});`,
         ''
     );
     return lines.join('\n');
@@ -245,7 +238,8 @@ function tokenValues(config: ThemeConfig): Map<string, string> {
 }
 
 /**
- * Writes a Sass variable for each palette, such as `$orange`, which `theme()` takes in place of a bare name.
+ * Writes a Sass variable for each palette, such as `$orange`, which `theme()` takes in place of a
+ * bare name.
  */
 export function emitSassPaletteNames(banner?: string): string {
     const lines: string[] = [];
@@ -265,9 +259,8 @@ export function emitSassPaletteNames(banner?: string): string {
 }
 
 /**
- * Returns one palette's entry in the Sass palette table:
- * its colours in each mode as each role, every tertiary it may derive,
- * and its fill as a status colour. `indent` indents the map's keys.
+ * Returns one palette's entry in the Sass palette table: its colours in each mode as each role,
+ * every tertiary it may derive, and its fill as a status colour. `indent` indents the map's keys.
  */
 export function emitSassPalette(input: KeyColorInput, indent = '  '): string {
     const lines: string[] = ['('];
@@ -301,8 +294,8 @@ export function emitSassPalette(input: KeyColorInput, indent = '  '): string {
         );
         lines.push(`${indent}),`);
     }
-    // A derived tertiary depends on the status colours a theme uses,
-    // so Sass gets every turn it may take and picks one as the engine does.
+    // A derived tertiary depends on the status colours a theme uses, so Sass gets every turn it may
+    // take and picks one as the engine does.
     const lab = (color: Oklch): string =>
         `(${oklchToOklab(color)
             .map(value => formatNumber(Number(value.toFixed(6))))
@@ -325,8 +318,8 @@ export function emitSassPalette(input: KeyColorInput, indent = '  '): string {
 }
 
 /**
- * Writes the Sass table of every palette's colours,
- * so `theme()` in Sass gives the same values as the engine without running it.
+ * Writes the Sass table of every palette's colours, so `theme()` in Sass gives the same values as
+ * the engine without running it.
  */
 export function emitSassPalettes(banner?: string): string {
     const lines: string[] = [];
@@ -341,14 +334,6 @@ export function emitSassPalettes(banner?: string): string {
         lines.push(`  ${sassString(palette)}: ${emitSassPalette(palette as PaletteName, '    ')},`);
     }
     lines.push(');', '');
-    const colorOrder = tokenCatalog()
-        .filter(entry => entry.group === 'color')
-        .map(entry => sassString(entry.name));
-    lines.push(
-        '/// Every colour token in the order the engine emits them.',
-        `$color-order: (${colorOrder.join(', ')});`,
-        ''
-    );
     lines.push(
         '/// The palette primary takes when a theme names none.',
         `$default-palette: ${sassString(DEFAULT_PALETTE)};`,

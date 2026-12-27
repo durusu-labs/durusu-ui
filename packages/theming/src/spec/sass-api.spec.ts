@@ -82,15 +82,15 @@ describe('Sass API bundle', () => {
       @use 'sass:meta';
       @use '@durusu/theming/component';
       $system: component.system-tokens();
-      $tokens: (base: (gap: component.system-token($system, radius-sm, radius)), color: (text-color: component.token(on-surface)));
-      @function _colors($system) { @return (text-color: component.system-token($system, primary, color)); }
+      $tokens: (gap: component.system-token($system, radius-sm), text-color: component.token(on-surface));
+      @function _colors($system) { @return (text-color: component.system-token($system, primary)); }
       @include component.layer {
         .duc-demo {
           gap: component.slot(gap, $tokens, demo);
           color: component.slot(text-color, $tokens, demo);
           background: component.color-with-opacity(component.token(primary), 0.12);
           border-color: component.state-layer(--durusu-sys-on-surface, 0.08, white);
-          transition: color component.system-token($system, duration-150, motion) component.token(easing-move);
+          transition: color component.system-token($system, duration-150) component.token(easing-move);
         }
         @include component.color-variants(demo, meta.get-function(_colors));
       }
@@ -122,8 +122,7 @@ describe('Sass API bundle', () => {
 });
 
 describe('component slots', () => {
-    const tokens =
-        '(base: (gap: 4px, radius: null), color: (text-color: var(--durusu-sys-on-surface)))';
+    const tokens = '(gap: 4px, radius: null, text-color: var(--durusu-sys-on-surface))';
 
     it('falls back to the default, and to nothing for a token declared without one', () => {
         const css = compile(
