@@ -5,7 +5,7 @@
 The field is the form row: it draws no box. The control connects to the field by itself, and keeps its own look:
 
 - **A control that draws a box**, such as an `<input durusuInput>`, a textarea, a select, a combobox, a chip grid, a treeselect, a listbox or a date range input. The field is as wide as a box, lines its label up with it and keeps a line under it for a message.
-- **A `<durusu-input-group>`**, the box when it holds more than a control: icons, units, buttons, a label that floats, or several controls. The field labels and describes what the group holds. See [INPUT-GROUP.md](../input-group/INPUT-GROUP.md).
+- **A `<durusu-input-group>`**, the box when it holds more than a control: icons, units, buttons, a label that floats, or several controls. The field labels and describes what the group holds. See [INPUT_GROUP.md](../input-group/INPUT_GROUP.md).
 - **A control with no box**, such as a checkbox, a switch, a slider, a radio group, a rating, a toggle-button group or a radial slider. The field labels and describes it.
 
 `<durusu-field-group>` stacks fields into a form, evenly spaced, and can put every label beside its control. `<fieldset fieldSet>` gathers the fields that answer one question under a legend.

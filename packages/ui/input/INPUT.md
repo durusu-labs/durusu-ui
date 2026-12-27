@@ -2,7 +2,7 @@
 
 `durusuInput` makes a native `<input>` or `<textarea>` a [field](../field/FIELD.md)'s control. It reports focus, value, disabled, read-only and invalid to whatever is round it. The element stays native, so forms, autofill, password managers and mobile keyboards behave as on any input.
 
-The input draws its own box: on its own, and in a field, which labels and describes it. In an [input group](../input-group/INPUT-GROUP.md) the group draws one box round the input and its addons, and the input is bare.
+The input draws its own box: on its own, and in a field, which labels and describes it. In an [input group](../input-group/INPUT_GROUP.md) the group draws one box round the input and its addons, and the input is bare.
 
 The height of its box is the field's `size`, or else `provideInputConfig({ size })`.
 
