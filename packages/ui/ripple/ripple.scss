@@ -1,0 +1,97 @@
+@use '@durusu/theming/component';
+@use './ripple-tokens';
+
+$_tokens: ripple-tokens.all-tokens();
+
+/// Returns the CSS value of a ripple token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, ripple);
+}
+
+// Loaded only once ripples are on, and the attribute is only set while they are.
+@include component.layer {
+    // A containing block and stacking context, so the layer sits between background and content.
+    // Zero specificity, so a host positioned otherwise keeps its position.
+    :where([data-duc-ripple]) {
+        position: relative;
+        isolation: isolate;
+    }
+
+    // The layer a host's ripple is drawn in: its padding box, rounded and clipped.
+    .duc-ripple-layer {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        border-radius: inherit;
+        pointer-events: none;
+        contain: strict;
+    }
+
+    // One circle per press, as wide as the service sets it, to reach the farthest corner. It scales and
+    // fades only, so the page never lays out or repaints.
+    .duc-ripple-wave {
+        position: absolute;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background-color: _slot(color);
+        animation: duc-ripple-spread var(--_ripple-enter, 0ms) _slot(enter-easing) both;
+    }
+
+    // Reduced motion: no spread, the whole circle fades in and out.
+    .duc-ripple-wave[data-motion='reduced'] {
+        animation-name: duc-ripple-appear;
+    }
+
+    // Released: full size, fading.
+    .duc-ripple-wave[data-phase='exit'] {
+        animation: duc-ripple-fade var(--_ripple-exit, 0ms) _slot(exit-easing) both;
+    }
+
+    // Forced colours would flatten the fill and hide the content, so system styles show the press.
+    @media (forced-colors: active) {
+        .duc-ripple-layer {
+            display: none;
+        }
+    }
+
+    // A ripple cloned into a drag preview or placeholder has nothing to end it.
+    .dub-drag__preview .duc-ripple-layer,
+    .dub-drag__placeholder .duc-ripple-layer {
+        display: none;
+    }
+
+    @media print {
+        .duc-ripple-layer {
+            display: none;
+        }
+    }
+}
+
+@keyframes duc-ripple-spread {
+    from {
+        transform: scale(0);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes duc-ripple-appear {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes duc-ripple-fade {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}

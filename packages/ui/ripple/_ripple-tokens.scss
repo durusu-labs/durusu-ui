@@ -1,0 +1,15 @@
+@use '@durusu/theming/component';
+
+/// Returns the ripple's tokens. Recolour them with `ripple-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // The host's content colour at the press opacity.
+        color: component.state-layer(currentColor, component.system-token($system, opacity-press)),
+        // Spreads quickly from the press and settles at the edges.
+        enter-easing: cubic-bezier(0, 0, 0.2, 1),
+        // Fades out softly once released.
+        exit-easing: ease
+    );
+}
