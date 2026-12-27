@@ -10,8 +10,7 @@ An app uses the config. The rest is for building controls.
 
 ## When errors show
 
-An invalid control does not show its errors at once, or a form would open covered in them.
-`showErrors` says when it does:
+An invalid control does not show its errors at once, or a form would open covered in them. `showErrors` says when it does:
 
 | Rule          | Shows the errors once                                    |
 | ------------- | -------------------------------------------------------- |
@@ -90,17 +89,13 @@ export class Checkbox {
 | `errorState` | Signal of whether the control should show its errors, by its rule.                                                          |
 | `sync()`     | Picks up a swapped control, changed validators and a reset form.                                                            |
 
-`required` is true for a signal form's rule, a `required` validator, or a `required` attribute on a reactive or template-driven control. A validator added with an event, such as
-`updateValueAndValidity()`, shows at once, and any other at the next render.
+`required` is true for a signal form's rule, a `required` validator, or a `required` attribute on a reactive or template-driven control. A validator added with an event, such as `updateValueAndValidity()`, shows at once, and any other at the next render.
 
-Each error is a `ControlError`, the same shape for every kind of form: its `kind`, such as
-`'required'`, the validator's parameters by name, such as `requiredLength`, and the `message` a signal form's validator gives.
+Each error is a `ControlError`, the same shape for every kind of form: its `validator`, the name of the validator that failed, such as `'required'`, the validator's parameters by name, such as `requiredLength`, and the `message` a signal form's validator gives.
 
 ## A disabled group
 
-A native control inside `<fieldset disabled>` is disabled with it. `DISABLED_GROUP` gives a
-component that groups controls the same reach: it provides the token with a signal, and every
-control inside reads it through its `FormBinding`, so that it looks and acts disabled with the group.
+A native control inside `<fieldset disabled>` is disabled with it. `DISABLED_GROUP` gives a component that groups controls the same reach: it provides the token with a signal, and every control inside reads it through its `FormBinding`, so that it looks and acts disabled with the group.
 
 ```ts
 @Directive({
@@ -114,8 +109,7 @@ export class MyFieldset {
 
 ## Field slots
 
-A field often holds pieces that have to find each other: an input and the picker it opens, a
-control and its clear button. `defineFieldSlot()` defines a slot that holds one such piece for each field, with no registry on the field itself.
+A field often holds pieces that have to find each other: an input and the picker it opens, a control and its clear button. `defineFieldSlot()` defines a slot that holds one such piece for each field, with no registry on the field itself.
 
 ```ts
 export const pickerSlot = defineFieldSlot<Picker>(() => injectFieldContext());

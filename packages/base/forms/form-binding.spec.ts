@@ -257,25 +257,25 @@ describe('controlForm on a reactive form', () => {
 
     it('lists the errors with their parameters, in the order the form gives', async () => {
         const { fixture, host, state } = await reactive();
-        expect(state.binding.errors()).toEqual([{ kind: 'required' }]);
+        expect(state.binding.errors()).toEqual([{ validator: 'required' }]);
         host.control().setValidators([Validators.minLength(5), Validators.pattern(/^\d+$/)]);
         host.control().setValue('abc');
         await fixture.whenStable();
         expect(state.binding.errors()).toEqual([
-            { kind: 'minlength', requiredLength: 5, actualLength: 3 },
-            { kind: 'pattern', requiredPattern: '/^\\d+$/', actualValue: 'abc' }
+            { validator: 'minlength', requiredLength: 5, actualLength: 3 },
+            { validator: 'pattern', requiredPattern: '/^\\d+$/', actualValue: 'abc' }
         ]);
         host.control().setValue('12345');
         await fixture.whenStable();
         expect(state.binding.errors()).toEqual([]);
     });
 
-    it('names the kind of an error even when its parameters hold a kind of their own', async () => {
+    it('names the validator of an error even when its parameters hold a validator of their own', async () => {
         const { fixture, host, state } = await reactive();
-        host.control().setValidators(() => ({ custom: { kind: 'inner', reason: 'no' } }));
+        host.control().setValidators(() => ({ custom: { validator: 'inner', reason: 'no' } }));
         host.control().updateValueAndValidity();
         await fixture.whenStable();
-        expect(state.binding.errors()).toEqual([{ kind: 'custom', reason: 'no' }]);
+        expect(state.binding.errors()).toEqual([{ validator: 'custom', reason: 'no' }]);
     });
 
     it('follows a control that is swapped for another', async () => {
@@ -419,8 +419,9 @@ describe('controlForm on a signal form', () => {
     it('lists the errors with their message and no link back to the form', async () => {
         const { state } = await setUp();
         const errors = state.binding.errors();
-        expect(errors.map(error => error.kind)).toEqual(['required']);
+        expect(errors.map(error => error.validator)).toEqual(['required']);
         expect(errors[0]?.message).toBe('Give a name');
+        expect(errors[0]).not.toHaveProperty('kind');
         expect(errors[0]).not.toHaveProperty('fieldTree');
         expect(errors[0]).not.toHaveProperty('formField');
     });

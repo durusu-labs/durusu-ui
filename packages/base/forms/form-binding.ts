@@ -26,7 +26,7 @@ import { ErrorStateContext, injectFormsConfig, ShowErrors } from './forms-config
 /** A validation error read alike from every kind of form, with its validator's parameters. */
 export interface ControlError {
     /** Name of the validator that failed, such as `'required'`. */
-    readonly kind: string;
+    readonly validator: string;
     /** Message a signal form's validator gives. */
     readonly message?: string;
     /** Parameters of the validator, such as `requiredLength`. */
@@ -120,16 +120,17 @@ export class FormBinding {
         if (state) {
             return state.errors().map(error => {
                 const params: Record<string, unknown> = { ...error };
+                delete params['kind'];
                 delete params['fieldTree'];
                 delete params['formField'];
-                return params as unknown as ControlError;
+                return { ...params, validator: error.kind };
             });
         }
         this._eventCount();
         const errors = this._control()?.errors;
         if (!errors) return [];
-        return Object.entries(errors).map(([kind, params]: [string, unknown]) =>
-            typeof params === 'object' && params !== null ? { ...params, kind } : { kind }
+        return Object.entries(errors).map(([validator, params]: [string, unknown]) =>
+            typeof params === 'object' && params !== null ? { ...params, validator } : { validator }
         );
     });
 
