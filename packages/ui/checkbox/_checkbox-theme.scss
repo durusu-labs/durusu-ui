@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './checkbox-tokens';
+
+/// Emits validated token overrides for the checkbox and pseudo checkbox.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, checkbox-tokens.all-tokens(), checkbox);
+}

@@ -1,0 +1,53 @@
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Returns the checkbox's tokens. Theme them with `checkbox-overrides()`.
+/// The pseudo checkbox uses the same tokens.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $on-primary: component.system-token($system, on-primary);
+    $on-surface: component.system-token($system, on-surface);
+    $danger: component.system-token($system, danger);
+    $disabled: component.color-with-opacity(
+        $on-surface,
+        component.system-token($system, opacity-disabled-content)
+    );
+
+    @return (
+        // The box.
+        box-size: 20px,
+        border-width: 2px,
+        border-radius: component.system-token($system, radius-sm),
+        unchecked-border-color: component.system-token($system, outline),
+        unchecked-background-color: component.system-token($system, surface),
+        // Checked and indeterminate edges match the fill.
+        checked-background-color: $primary,
+        invalid-border-color: $danger,
+        disabled-border-color: $disabled,
+        disabled-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        // The check or dash drawn in a filled box.
+        mark-color: $on-primary,
+        disabled-mark-color: $disabled,
+        // Overlay colour: primary on an empty box, the mark's on a filled one, danger on an
+        // invalid empty one.
+        unchecked-overlay-color: $primary,
+        checked-overlay-color: $on-primary,
+        invalid-overlay-color: $danger,
+        // The label, and the gap between it and the box.
+        gap: 8px,
+        label-text-color: $on-surface,
+        label-disabled-text-color: $disabled,
+        label-font: component.font(body-medium),
+        label-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        // Hit area centred on the box, overhanging without taking space.
+        touch-target-size: sizes.$target-min,
+        coarse-touch-target-size: sizes.$target-min-coarse,
+        // Colour change of the fill and edge.
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move)
+    );
+}

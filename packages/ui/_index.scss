@@ -7,6 +7,7 @@
 // Component theme overrides.
 @forward './button/button-theme' as button-*;
 @forward './button-group/button-group-theme' as button-group-*;
+@forward './checkbox/checkbox-theme' as checkbox-*;
 @forward './circular-progress/circular-progress-theme' as circular-progress-*;
 @forward './field/field-theme' as field-*;
 @forward './icon/icon-theme' as icon-*;

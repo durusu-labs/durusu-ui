@@ -1,0 +1,394 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './checkbox-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+$_tokens: checkbox-tokens.all-tokens();
+
+/// Returns the CSS value of a checkbox token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, checkbox);
+}
+
+// Glyph fades take half the duration, so a leaving glyph is gone before the next shows.
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+$_mark-duration: _slot(transition-duration);
+$_mark-half-duration: calc(_slot(transition-duration) * 0.5);
+$_mark-easing: _slot(transition-easing);
+
+// The check draws by dash offset on a unit path, from its short arm; hidden, it sits in the gap.
+// Height of the first row: the target, a line of the label or the box, whichever is tallest.
+$_row: max(_slot(touch-target-size), 1lh, _slot(box-size));
+
+$_check-dasharray: 1.5 1.5;
+$_check-hidden: -1.05;
+
+/// Sizes the input's target, centred on the box and never smaller than it.
+/// @param {String} $size Minimum size of the target.
+@mixin _target($size) {
+    $target: max($size, _slot(box-size));
+    width: $target;
+    height: $target;
+}
+
+/// Hover and press styles: the overlay at `$opacity`, and the empty box's edge in its colour.
+/// @param {Number} $opacity Opacity of the overlay.
+@mixin _state($opacity) {
+    .duc-checkbox__visual {
+        border-color: _slot(unchecked-overlay-color);
+
+        &::before {
+            opacity: $opacity;
+        }
+    }
+
+    &.duc-checkbox--invalid:not(.duc-checkbox--checked, .duc-checkbox--indeterminate)
+        .duc-checkbox__visual {
+        border-color: _slot(invalid-overlay-color);
+    }
+
+    &:is(.duc-checkbox--checked, .duc-checkbox--indeterminate) .duc-checkbox__visual {
+        border-color: _slot(checked-background-color);
+    }
+}
+
+@include component.layer {
+    .duc-checkbox {
+        // Keeps the input's `z-index` from covering positioned neighbours.
+        isolation: isolate;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        // A long label wraps inside its parent.
+        max-width: 100%;
+        vertical-align: middle;
+        // Inherited by the label, so type utilities on the host reach it.
+        font: _slot(label-font);
+        letter-spacing: component.slot(
+            label-letter-spacing,
+            checkbox-tokens.all-tokens(),
+            checkbox
+        );
+        @include vendor.prefix('tap-highlight-color', transparent);
+    }
+
+    // Pseudo checkbox: the look alone, with no overlay; its row takes the pointer.
+    .duc-pseudo-checkbox {
+        flex: none;
+        pointer-events: none;
+    }
+
+    // Interactive disabled boxes keep the pointer, for tooltips.
+    .duc-checkbox--disabled:not(.duc-checkbox--disabled-interactive) {
+        pointer-events: none;
+    }
+
+    // Box and label, swapped for `labelPosition: 'before'`. The box stays beside the label's
+    // first line when the label wraps.
+    .duc-checkbox__container {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: _slot(gap);
+        min-width: 0;
+
+        .duc-checkbox--label-before & {
+            flex-direction: row-reverse;
+        }
+    }
+
+    // Only clickable parts show the pointer.
+    .duc-checkbox__box,
+    .duc-checkbox__label {
+        cursor: pointer;
+
+        .duc-checkbox--disabled & {
+            cursor: default;
+        }
+    }
+
+    // Lays out at the box's size; the centred input overhangs.
+    .duc-checkbox__box {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: _slot(box-size);
+        height: _slot(box-size);
+        margin-block: calc(($_row - _slot(box-size)) / 2);
+    }
+
+    // Transparent input on top takes clicks, Space and focus over the target.
+    .duc-checkbox__input {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: 1;
+        margin: 0;
+        padding: 0;
+        translate: -50% -50%;
+        opacity: 0;
+        cursor: inherit;
+        @include _target(_slot(touch-target-size));
+
+        @media (pointer: coarse) {
+            @include _target(_slot(coarse-touch-target-size));
+        }
+    }
+
+    // Focus is on the input; the ring is drawn on its sibling.
+    .duc-checkbox:has(.duc-checkbox__input:focus-visible) .duc-checkbox__visual {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: focus-ring.token(offset);
+    }
+
+    // Box; its padding box is the glyphs' 16-unit grid.
+    .duc-checkbox__visual {
+        position: relative;
+        display: block;
+        box-sizing: border-box;
+        flex: none;
+        width: _slot(box-size);
+        height: _slot(box-size);
+        border: _slot(border-width) solid _slot(unchecked-border-color);
+        border-radius: _slot(border-radius);
+        background-color: _slot(unchecked-background-color);
+        transition:
+            background-color $_duration $_easing,
+            border-color $_duration $_easing;
+        pointer-events: none;
+
+        // Overlay, over the edge and under the glyphs.
+        &::before {
+            content: '';
+            position: absolute;
+            inset: calc(-1 * _slot(border-width));
+            border-radius: inherit;
+            background-color: _slot(unchecked-overlay-color);
+            opacity: 0;
+            transition: opacity _slot(transition-duration) _slot(transition-easing);
+        }
+    }
+
+    // Glyphs: a check and a dash stroked on the 16-unit grid, 2 units wide with round ends.
+    .duc-checkbox__marks {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        fill: none;
+        stroke: _slot(mark-color);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    // Each state poses the hidden glyphs where the next transition starts, so no script is needed.
+    // The transition used is the one on the target state.
+    .duc-checkbox__check,
+    .duc-checkbox__dash {
+        transform-box: view-box;
+        transform-origin: center;
+    }
+
+    // Unchecked: nothing shows.
+    .duc-checkbox__check {
+        opacity: 0;
+        stroke-dasharray: $_check-dasharray;
+        stroke-dashoffset: $_check-hidden;
+        transform: rotate(0deg);
+        // Fades out, then undraws, ready to draw again.
+        transition:
+            opacity $_mark-half-duration linear,
+            transform 0s,
+            stroke-dashoffset 0s linear $_mark-duration;
+    }
+
+    .duc-checkbox__dash {
+        opacity: 0;
+        transform: rotate(0deg) scaleX(0);
+        transition:
+            transform $_mark-duration $_mark-easing,
+            opacity $_mark-half-duration linear;
+    }
+
+    // Checked or indeterminate: filled, with the edge matching the fill.
+    .duc-checkbox--checked,
+    .duc-checkbox--indeterminate {
+        .duc-checkbox__visual {
+            border-color: _slot(checked-background-color);
+            background-color: _slot(checked-background-color);
+
+            &::before {
+                background-color: _slot(checked-overlay-color);
+            }
+        }
+    }
+
+    // Checked: the check draws; the dash waits a quarter turn back. The dash wins, as natively.
+    .duc-checkbox--checked:not(.duc-checkbox--indeterminate) {
+        .duc-checkbox__check {
+            opacity: 1;
+            stroke-dashoffset: 0;
+            transition:
+                opacity $_mark-half-duration linear,
+                transform $_mark-duration $_mark-easing,
+                stroke-dashoffset $_mark-duration $_mark-easing;
+        }
+
+        .duc-checkbox__dash {
+            transform: rotate(-45deg) scaleX(1);
+        }
+    }
+
+    // Indeterminate: the dash shows; the check waits drawn a quarter turn on, hidden.
+    .duc-checkbox--indeterminate {
+        .duc-checkbox__check {
+            opacity: 0;
+            stroke-dashoffset: 0;
+            transform: rotate(45deg);
+            transition:
+                opacity $_mark-half-duration linear,
+                transform $_mark-duration $_mark-easing,
+                stroke-dashoffset 0s;
+        }
+
+        .duc-checkbox__dash {
+            opacity: 1;
+            transform: rotate(0deg) scaleX(1);
+        }
+    }
+
+    // Invalid: an empty box's edge and overlay turn danger. Disabled wins.
+    .duc-checkbox--invalid:not(
+        .duc-checkbox--disabled,
+        .duc-checkbox--checked,
+        .duc-checkbox--indeterminate
+    ) {
+        .duc-checkbox__visual {
+            border-color: _slot(invalid-border-color);
+
+            &::before {
+                background-color: _slot(invalid-overlay-color);
+            }
+        }
+    }
+
+    // Hover, then press, so press wins. Keyboard focus draws only the ring.
+    .duc-checkbox:not(.duc-checkbox--disabled):hover {
+        @include _state(component.token(opacity-hover));
+    }
+
+    .duc-checkbox:not(.duc-checkbox--disabled):has(.duc-checkbox__input:active) {
+        @include _state(component.token(opacity-press));
+    }
+
+    // Disabled: no overlay, and muted box, glyph and label.
+    .duc-checkbox--disabled {
+        .duc-checkbox__visual {
+            border-color: _slot(disabled-border-color);
+        }
+
+        &.duc-checkbox--checked,
+        &.duc-checkbox--indeterminate {
+            .duc-checkbox__visual {
+                border-color: transparent;
+                background-color: _slot(disabled-background-color);
+            }
+        }
+
+        // In every state, so a leaving glyph fades in its own colour.
+        .duc-checkbox__marks {
+            stroke: _slot(disabled-mark-color);
+        }
+
+        .duc-checkbox__label {
+            color: _slot(label-disabled-text-color);
+        }
+    }
+
+    // Not interactive.
+    .duc-checkbox--disabled-interactive .duc-checkbox__input {
+        cursor: default;
+    }
+
+    .duc-checkbox__label {
+        min-width: 0;
+        padding-block: calc(($_row - 1lh) / 2);
+        color: _slot(label-text-color);
+        overflow-wrap: break-word;
+        user-select: none;
+
+        // Without a label, the box sits flush.
+        &:empty {
+            display: none;
+        }
+    }
+
+    // Forced colours: paint system colours, `!important` so theme overrides never beat them.
+    @media (forced-colors: active) {
+        // No overlay: an empty box stays clear and a fill stays Highlight.
+        .duc-checkbox__visual {
+            forced-color-adjust: none;
+            border-color: CanvasText !important;
+            background-color: Canvas !important;
+
+            &::before {
+                display: none;
+            }
+        }
+
+        .duc-checkbox--checked,
+        .duc-checkbox--indeterminate {
+            .duc-checkbox__visual {
+                border-color: Highlight !important;
+                background-color: Highlight !important;
+            }
+        }
+
+        .duc-checkbox__marks {
+            stroke: HighlightText !important;
+        }
+
+        .duc-checkbox:has(.duc-checkbox__input:focus-visible) .duc-checkbox__visual {
+            outline-color: Highlight !important;
+        }
+
+        // Hover: an empty box's edge turns Highlight.
+        .duc-checkbox:not(
+                .duc-checkbox--disabled,
+                .duc-checkbox--checked,
+                .duc-checkbox--indeterminate
+            ):hover
+            .duc-checkbox__visual {
+            border-color: Highlight !important;
+        }
+
+        .duc-checkbox--disabled {
+            .duc-checkbox__visual {
+                border-color: GrayText !important;
+            }
+
+            &.duc-checkbox--checked,
+            &.duc-checkbox--indeterminate {
+                .duc-checkbox__visual {
+                    border-color: GrayText !important;
+                    background-color: GrayText !important;
+                }
+            }
+
+            .duc-checkbox__marks {
+                stroke: Canvas !important;
+            }
+
+            .duc-checkbox__label {
+                forced-color-adjust: none;
+                color: GrayText !important;
+            }
+        }
+    }
+}
