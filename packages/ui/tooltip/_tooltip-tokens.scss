@@ -1,0 +1,31 @@
+@use '@durusu/theming/component';
+
+/// Returns the tooltip's tokens.
+/// Theme them with `tooltip-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Reading-width cap, off the spacing scale.
+        max-width: 15rem,
+        padding-block: 8px,
+        padding-inline: 12px,
+        border-radius: component.system-token($system, radius-md),
+        elevation-shadow: component.system-token($system, elevation-3),
+        // Space between the trigger and the tooltip, or its arrow's tip.
+        offset: 8px,
+        // How far the arrow protrudes. Its base is twice as wide.
+        arrow-height: 6px,
+        // Shared by the arrow, so it reads as part of the surface.
+        background-color: component.system-token($system, surface-inverse),
+        text-color: component.system-token($system, on-surface-inverse),
+        // How far the tooltip slides in from its trigger.
+        enter-distance: 6px,
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit),
+        font: component.font(body-small),
+        letter-spacing: component.system-token($system, body-small-letter-spacing)
+    );
+}

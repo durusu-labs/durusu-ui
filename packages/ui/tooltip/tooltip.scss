@@ -1,0 +1,174 @@
+@use '@durusu/theming/component';
+@use '../common/styles/fill-container' as *;
+@use '@durusu/base' as base;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './tooltip-tokens';
+
+$_tokens: tooltip-tokens.all-tokens();
+
+/// Returns the CSS value of a tooltip token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, tooltip);
+}
+
+/// Reach of the tooltip's padding past its surface: the offset, plus the arrow when shown.
+$_protrusion: calc(var(--duc-tooltip-arrow-size) + _slot(offset));
+
+/// Distance the surface enters from, toward its trigger.
+$_enter-distance: _slot(enter-distance);
+
+@include component.layer {
+    // Only the surface and its bridge take the pointer, while a hoverable tooltip is open.
+    .duc-tooltip__panel {
+        line-height: normal;
+    }
+
+    .duc-tooltip {
+        --duc-tooltip-arrow-size: 0px;
+        position: relative;
+        display: inline-flex;
+        // Padding on every side, so the measured size doesn't change with the side.
+        padding: $_protrusion;
+        pointer-events: none;
+        // A fade and a short slide, never a zoom, which blurs hairlines while it moves.
+        opacity: 0;
+        transition: opacity _slot(exit-duration) _slot(exit-easing);
+
+        // Open from `opening`, so the entry has a transition to run.
+        &--open {
+            opacity: 1;
+            transition: opacity _slot(enter-duration) _slot(enter-easing);
+        }
+
+        // The one public property the tooltip sets itself.
+        &--arrow {
+            --duc-tooltip-arrow-size: #{_slot(arrow-height)};
+        }
+
+        &:not(.duc-tooltip--arrow) .duc-tooltip__arrow {
+            display: none;
+        }
+
+        // Bridges the gap on the trigger's side, so the pointer can cross to the surface.
+        &::after {
+            content: '';
+            position: absolute;
+            pointer-events: none;
+        }
+
+        &--top::after {
+            inset-inline: $_protrusion;
+            inset-block-end: 0;
+            block-size: $_protrusion;
+        }
+
+        &--bottom::after {
+            inset-inline: $_protrusion;
+            inset-block-start: 0;
+            block-size: $_protrusion;
+        }
+
+        &--start::after {
+            inset-block: $_protrusion;
+            inset-inline-end: 0;
+            inline-size: $_protrusion;
+        }
+
+        &--end::after {
+            inset-block: $_protrusion;
+            inset-inline-start: 0;
+            inline-size: $_protrusion;
+        }
+
+        // Lets the pointer through while fading out.
+        &--hoverable.duc-tooltip--open {
+            &::after,
+            .duc-tooltip__content {
+                pointer-events: auto;
+            }
+        }
+    }
+
+    .duc-tooltip__content {
+        position: relative;
+        box-sizing: border-box;
+        max-width: _slot(max-width);
+        padding-block: _slot(padding-block);
+        padding-inline: _slot(padding-inline);
+        border-radius: _slot(border-radius);
+        background-color: _slot(background-color);
+        color: _slot(text-color);
+        box-shadow: _slot(elevation-shadow);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        overflow-wrap: anywhere;
+        @include vendor.font-smoothing();
+
+        // Outline for forced colours, continued by the arrow's stroke.
+        &::before {
+            @include fill-container();
+            content: '';
+            box-sizing: border-box;
+            border: 1px solid transparent;
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        // Starts pushed back toward the trigger. Inline sides turn in RTL.
+        :where(.duc-tooltip--top) & {
+            translate: 0px $_enter-distance;
+        }
+
+        :where(.duc-tooltip--bottom) & {
+            translate: 0px calc(-1 * $_enter-distance);
+        }
+
+        :where(.duc-tooltip--start) & {
+            translate: $_enter-distance 0px;
+        }
+
+        :where(.duc-tooltip--end) & {
+            translate: calc(-1 * $_enter-distance) 0px;
+        }
+
+        :where(.duc-tooltip--start:dir(rtl)) & {
+            translate: calc(-1 * $_enter-distance) 0px;
+        }
+
+        :where(.duc-tooltip--end:dir(rtl)) & {
+            translate: $_enter-distance 0px;
+        }
+
+        // Inside, so the arrow slides with the surface.
+        .duc-tooltip--open &,
+        .duc-tooltip--leaving & {
+            translate: 0px 0px;
+        }
+
+        .duc-tooltip--open & {
+            transition: translate _slot(enter-duration) _slot(enter-easing);
+        }
+
+        // Reduced motion drops the movement.
+        @include base.motion-reduced {
+            translate: none;
+        }
+
+        @include base.overlay-arrow(
+            '.duc-tooltip__arrow',
+            var(--duc-tooltip-arrow-size),
+            _slot(background-color),
+            transparent
+        );
+    }
+
+    @include base.overlay-arrow-sides(
+        duc-tooltip,
+        '.duc-tooltip__content',
+        '.duc-tooltip__arrow',
+        var(--duc-tooltip-arrow-offset, 50%),
+        var(--duc-tooltip-arrow-size),
+        _slot(border-radius)
+    );
+}

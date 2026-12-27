@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './tooltip-tokens';
+
+/// Emits validated token overrides for the tooltip.
+/// Unscoped, as tooltips are in the overlay.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        tooltip-tokens.all-tokens(),
+        tooltip,
+        $scope-in-component: false
+    );
+}
