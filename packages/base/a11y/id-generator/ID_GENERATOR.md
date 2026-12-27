@@ -1,6 +1,8 @@
 # Durusu Base — ID generator
 
-`IdGenerator`, a service of `@durusu/base/a11y`, generates element IDs that are unique in the page. Accessible markup links elements through their IDs: a label to its control with `for`, a field to its hint and error with `aria-describedby`, a trigger to its panel
+`IdGenerator`, a service of `@durusu/base/a11y`, generates element IDs that are unique in the page. Accessible
+markup links elements through their IDs: a label to its control with `for`, a
+field to its hint and error with `aria-describedby`, a trigger to its panel
 with `aria-controls`. A component that renders those elements needs IDs no
 other element on the page has, and `IdGenerator` supplies them.
 
@@ -15,12 +17,12 @@ that no earlier call has returned.
 
 ```ts
 @Component({
-  selector: 'durusu-toggle-switch',
+  selector: 'durusu-switch',
   host: { '[id]': 'id()' }
 })
-export class ToggleSwitch {
-  /** ID of the toggle switch. Defaults to a generated ID. */
-  readonly id = input(inject(IdGenerator).nextId('duc-toggle-switch'));
+export class Switch {
+  /** ID of the switch. Defaults to a generated ID. */
+  readonly id = input(inject(IdGenerator).nextId('duc-switch'));
 }
 ```
 
@@ -43,7 +45,7 @@ first chip and the first paginator are both numbered 0.
 ## Choosing a prefix
 
 A component passes the BEM block of what the ID is for, such as
-`duc-toggle-switch`, or `duc-field-hint` for an element inside it. The ID then says in
+`duc-switch`, or `duc-field-hint` for an element inside it. The ID then says in
 the DOM which component made it, which helps when reading markup or a failing
 test.
 
@@ -83,7 +85,7 @@ one run. This keeps IDs unique however many generators there are.
 The cost is that nothing resets the counters. IDs keep counting across tests,
 so a test that checks an exact ID uses a prefix no other test uses, and a test
 that only needs uniqueness checks the pattern, as in
-`expect(id).toMatch(/^duc-toggle-switch-\d+$/)`.
+`expect(id).toMatch(/^duc-switch-\d+$/)`.
 
 ## What it is not for
 
