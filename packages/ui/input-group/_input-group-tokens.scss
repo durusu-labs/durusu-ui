@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+
+/// Returns the input group's tokens. Theme them with
+/// `input-group-overrides()`. The box itself is drawn from the field's tokens.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Space above and below a row over the control or under it.
+        row-padding-block: 8px,
+        // Ground of an addon in a divided group.
+        addon-container-color: component.system-token($system, surface-subtle)
+    );
+}

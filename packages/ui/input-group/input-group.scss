@@ -1,0 +1,672 @@
+@use '@durusu/theming/component';
+@use './input-group-tokens';
+@use '../field/field-tokens';
+@use '../field/field-geometry' as geometry;
+@use '../field/box';
+@use '../input/input-tokens';
+@use '../button/button-tokens';
+@use '../common/styles/vendor-prefixes' as vendor;
+
+// The group is the box: a row of what it holds, in the order written.
+// A label written in it is a zero-width item just before its control,
+// so it floats from where the control starts.
+
+$_tokens: input-group-tokens.all-tokens();
+$_field-tokens: field-tokens.all-tokens();
+$_input-tokens: input-tokens.all-tokens();
+$_button-tokens: button-tokens.all-tokens();
+
+/// Returns the CSS value of an input group token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, input-group);
+}
+
+/// Returns the CSS value of a field token, for the box, the label and the value's type.
+/// @param {String} $name Name of the token.
+@function _field($name) {
+    @return component.slot($name, $_field-tokens, field);
+}
+
+/// Returns the CSS value of an input token.
+/// @param {String} $name Name of the token.
+@function _input($name) {
+    @return component.slot($name, $_input-tokens, input);
+}
+
+/// Returns the CSS value of a button token, for a button in the box.
+/// @param {String} $name Name of the token.
+@function _button($name) {
+    @return component.slot($name, $_button-tokens, button);
+}
+
+$_edge: _field(border-width);
+// The widest a state draws the edge, which a label on the edge has to cover.
+$_state-edge: max(_field(focus-border-width), _field(invalid-border-width));
+$_label-scale: _field(label-floating-scale);
+$_gap: _field(addon-gap);
+$_notch-padding: _field(notch-padding-inline);
+// Room kept at a label's end for the asterisk of a required control.
+$_marker-width: 0.75em;
+// Width of a measured label: its text and any asterisk, capped by the room it has.
+$_label-width: calc(
+    var(--_duc-input-group-label-text, 0px) + var(--_duc-input-group-marker-width, 0px)
+);
+$_resting-width: min($_label-width, var(--_duc-input-group-label-rest-room, 0px));
+$_floated-width: min(
+    $_label-width,
+    calc(
+        (
+                var(--_duc-input-group-label-room, 0px) - var(--_duc-input-group-end-room, 0px) -
+                    $_notch-padding
+            ) /
+            $_label-scale
+    )
+);
+// Depth of the gap cut in the edge for a label: the widest edge, and a pixel more,
+// so that no part of a row of the edge is left at a zoom that puts the edge between device pixels.
+$_gap-depth: calc($_state-edge + 1px);
+// How far the gap for a label reaches past the edge it covers, in the label's own pixels.
+// The label is drawn scaled, so a gap of the edge's exact depth leaves a faint line of the edge.
+$_notch-bleed: 1px;
+$_textarea-padding: _input(textarea-padding-block);
+// Space between the box's edge and a small button in it.
+$_inner-button-inset: 2px;
+$_duration: _field(transition-duration);
+$_ease: _field(transition-easing);
+$_line: _field(value-line-height);
+$_floated-line: calc($_line * $_label-scale);
+// A control in the box that has focus, before script says so.
+$_control-focus: ':has(> .duc-input:focus)';
+// A label at rest: one that floats, with no autofill and no focus to float it before script does.
+$_resting: '.duc-input-group--resting:where(:not(:has(> .duc-input:autofill, > .duc-input:focus)))';
+// What stands in the row and is no label.
+$_cell: ':not(.duc-field-label)';
+// An addon that only shows something, which a press passes through to the control.
+$_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, input))';
+
+/// Sets everything a size moves: the box's height, padding and corner, the label's place in it,
+/// the icons, and the buttons in the box. Included in `:where()`,
+/// so that a size weighs no more than the rules it sits among,
+/// and the medium size is every group's ground.
+/// @param {String} $size `small`, `medium` or `large`.
+@mixin _size($size) {
+    // Heights and lines round up to whole pixels, so edges and text stay sharp.
+    $height: geometry.height($size);
+    // The box's height with a label inside it.
+    $inside-height: geometry.inside-height($size);
+    $padding: calc(geometry.padding($size) - $_edge);
+    $inside-line: _field(label-inside-value-line-height);
+    $icon-size: _field($size + '-icon-size');
+    $radius: box.radius($size);
+
+    // The value's line, centred in the box. Places are measured from inside the edge.
+    $text-top: calc(round(calc(($height - $_line) / 2), 1px) - $_edge);
+
+    // A label inside the box and the value stack in the box's height, balanced by their ink.
+    $inside-shift: calc(($inside-line - $_floated-line - (1 - $_label-scale) * 1cap) / 4);
+    $inside-text-top: calc(
+        round(calc(($inside-height + $_floated-line - $inside-line) / 2 + $inside-shift), 1px) -
+            $_edge
+    );
+    $inside-text-bottom: calc($inside-height - 2 * $_edge - $inside-line - $inside-text-top);
+    // A label inside the box rests centred in it.
+    $inside-resting-y: calc(round(calc(($inside-height - $_line) / 2), 1px) - $_edge);
+
+    // A label on the edge centres on the resting edge, so a thicker edge doesn't move it.
+    $edge-label-y: round(calc((0px - $_edge - $_floated-line) / 2), 1px);
+    // A label inside the box floats just above the value.
+    $inside-label-y: round(calc($inside-text-top - $_floated-line), 1px);
+
+    & {
+        min-block-size: $height;
+        padding-inline: $padding;
+        border-radius: $radius;
+        // The corner contract for pieces inside the box, such as chips and picker toggles.
+        --duc-field-box-radius: #{$radius};
+        --duc-field-box-height: #{$height};
+        // The room a floated label leaves at the box's end.
+        --_duc-input-group-end-room: #{geometry.padding($size)};
+    }
+
+    // A label inside the box makes it taller, to fit the floated label and the value.
+    &.duc-input-group--label-inside {
+        min-block-size: $inside-height;
+        --duc-field-box-height: #{$inside-height};
+    }
+
+    &.duc-input-group--label-inside > .duc-input {
+        padding-block: $inside-text-top $inside-text-bottom;
+        line-height: $inside-line;
+    }
+
+    // A textarea's text sits below a label inside its box.
+    &.duc-input-group--label-inside > textarea.duc-input {
+        padding-block: calc($_textarea-padding - $_edge + $_floated-line)
+            calc($_textarea-padding - $_edge);
+    }
+
+    & > .duc-field-label {
+        translate: 0 $edge-label-y;
+    }
+
+    // The gap the label cuts: from just over the box's outer edge down, past the widest edge.
+    & > .duc-field-label::before {
+        inset-block-start: calc((0px - $_edge - $edge-label-y) / $_label-scale - $_notch-bleed);
+    }
+
+    &.duc-input-group--label-inside > .duc-field-label {
+        translate: 0 $inside-label-y;
+    }
+
+    // At rest, on the value's line.
+    &#{$_resting} > .duc-field-label {
+        translate: 0 $text-top;
+    }
+
+    &.duc-input-group--label-inside#{$_resting} > .duc-field-label {
+        translate: 0 $inside-resting-y;
+    }
+
+    // A textarea's label rests on its first line, and floats inside from the top of its padding.
+    &.duc-input-group--textarea#{$_resting} > .duc-field-label,
+    &.duc-input-group--textarea.duc-input-group--label-inside > .duc-field-label {
+        translate: 0 round(calc($_textarea-padding - $_edge), 1px);
+    }
+
+    &.duc-input-group--textarea.duc-input-group--label-inside#{$_resting} > .duc-field-label {
+        translate: 0 round(calc($_textarea-padding - $_edge + $_floated-line), 1px);
+    }
+
+    & > .duc-input-group__addon {
+        font-size: $icon-size;
+    }
+
+    // Beside a textarea, what stands in the row keeps to the box's first line.
+    &.duc-input-group--textarea > .duc-input-group__addon:not([class*='--block']) {
+        min-block-size: calc($height - 2 * $_edge);
+    }
+
+    // An icon at either end sits in the corner, as far from the side as from the top.
+    &:not(.duc-input-group--divided) > svg.duc-input-group__addon:first-child,
+    &:not(.duc-input-group--divided)
+        > #{$_static-addon}:first-child:where(:has(> :is(svg, img):only-child)) {
+        margin-inline-start: calc(($height - 1em) / 2 - $_edge - $padding);
+    }
+
+    &:not(.duc-input-group--divided) > svg.duc-input-group__addon:last-child,
+    &:not(.duc-input-group--divided)
+        > #{$_static-addon}:last-child:where(:has(> :is(svg, img):only-child)) {
+        margin-inline-end: calc(($height - 1em) / 2 - $_edge - $padding);
+    }
+
+    // So does an icon button.
+    @each $button-size in (small, medium, large) {
+        $inset: calc(
+            max(0px, ($height - _button($button-size + '-height')) / 2) - $_edge - $padding
+        );
+
+        // The button is the addon, or the one thing in it, as a picker's toggle is.
+        $button: '.duc-button--icon.duc-button--#{$button-size}';
+
+        &:not(.duc-input-group--divided) > .duc-input-group__addon:first-child {
+            &#{$button},
+            & > #{$button}:only-child {
+                margin-inline-start: $inset;
+            }
+        }
+
+        &:not(.duc-input-group--divided) > .duc-input-group__addon:last-child {
+            &#{$button},
+            & > #{$button}:only-child {
+                margin-inline-end: $inset;
+            }
+        }
+    }
+
+    // A full-size button at either end fills the box's corner there.
+    // The box's corner, for a full-size button at either end, whose own corner outranks this rule.
+    --_duc-input-group-radius: #{$radius};
+
+    & > .duc-button:not(.duc-input-group__addon):first-child {
+        margin-inline-start: calc(0px - $_edge - $padding);
+    }
+
+    & > .duc-button:not(.duc-input-group__addon):last-child {
+        margin-inline-end: calc(0px - $_edge - $padding);
+    }
+
+    &.duc-input-group--divided > :first-child {
+        border-start-start-radius: calc($radius - $_edge);
+        border-end-start-radius: calc($radius - $_edge);
+    }
+
+    &.duc-input-group--divided > :last-child {
+        border-start-end-radius: calc($radius - $_edge);
+        border-end-end-radius: calc($radius - $_edge);
+    }
+
+    &.duc-input-group--divided > .duc-input,
+    &.duc-input-group--divided > .duc-input-group__addon {
+        padding-inline: $padding;
+    }
+
+    &.duc-input-group--divided > .duc-input-group__addon:is(svg, img) {
+        padding-block: calc(($height - 2 * $_edge - 1em) / 2);
+    }
+
+    // What sits in a small or a large box steps with it, through its own tokens.
+    // A medium box leaves it as it is.
+    @if $size != medium {
+        & {
+            --duc-button-small-height: #{calc($height - 2 * $_inner-button-inset)};
+            --duc-button-small-icon-only-size: #{$icon-size};
+        }
+    }
+}
+
+/// The edge in its state's colour and width. It grows inward, so nothing moves.
+@mixin _edge {
+    border-color: var(--_duc-input-group-edge-color);
+    box-shadow: inset 0 0 0 calc(var(--_duc-input-group-edge-width) - $_edge)
+        var(--_duc-input-group-edge-color);
+}
+
+@include component.layer {
+    .duc-input-group {
+        // The edge's colour and width, which each state sets and the box or its cut edge draws.
+        --_duc-input-group-edge-color: #{_field(border-color)};
+        --_duc-input-group-edge-width: #{$_edge};
+        @include box.rest;
+        @include _edge;
+        position: relative;
+        // Stacks the label over the edge inside itself, so its `z-index` stays local.
+        isolation: isolate;
+        display: inline-flex;
+        align-items: center;
+        vertical-align: top;
+        inline-size: _field(width);
+        max-inline-size: 100%;
+        font-family: _field(font-family);
+        font-size: _field(value-font-size);
+        line-height: $_line;
+        letter-spacing: _field(value-letter-spacing);
+        color: _field(addon-color);
+        cursor: text;
+        // Matches the input's antialiasing, so the label doesn't switch while it scales.
+        @include vendor.font-smoothing();
+        // A text icon button in the box takes the addons' colour.
+        --duc-button-text-text-color: #{_field(addon-color)};
+    }
+
+    // The sizes. Medium is the ground of every group, and the others follow it.
+
+    :where(.duc-input-group) {
+        @include _size(medium);
+    }
+
+    :where(.duc-input-group--small) {
+        @include _size(small);
+    }
+
+    :where(.duc-input-group--large) {
+        @include _size(large);
+    }
+
+    // In a field, the group fills the field's width.
+    .duc-field > .duc-input-group {
+        inline-size: 100%;
+    }
+
+    // What the group holds keeps its own width, and a control takes the room that is left.
+    // Without weight, so that a control's own fill wins whichever sheet loads first.
+    :where(.duc-input-group) > * {
+        flex: none;
+    }
+
+    .duc-input-group > .duc-input {
+        flex: 1 1 0;
+    }
+
+    .duc-input-group:not(.duc-input-group--divided) > * + * {
+        margin-inline-start: $_gap;
+    }
+
+    // A label takes no room, so what follows it starts where the label does.
+    .duc-input-group > .duc-field-label + * {
+        margin-inline-start: 0;
+    }
+
+    .duc-input-group__addon {
+        display: inline-flex;
+        align-items: center;
+        gap: $_gap;
+        white-space: nowrap;
+    }
+
+    // Text in an addon, such as a unit, is in the value's type.
+    .duc-input-group > #{$_static-addon}:not(svg, img, :has(> :is(svg, img):only-child)) {
+        font-size: _field(value-font-size);
+    }
+
+    .duc-input-group__addon:is(svg, img),
+    .duc-input-group__addon > :is(svg, img) {
+        flex: none;
+        inline-size: 1em;
+        block-size: 1em;
+    }
+
+    // A full-size button in the row is as tall as the box, over its edge.
+    .duc-input-group > .duc-button:not(.duc-input-group__addon) {
+        align-self: stretch;
+        block-size: auto;
+        margin-block: calc(-1 * $_edge);
+        border-radius: 0;
+
+        &:first-child {
+            border-start-start-radius: var(--_duc-input-group-radius);
+            border-end-start-radius: var(--_duc-input-group-radius);
+        }
+
+        &:last-child {
+            border-start-end-radius: var(--_duc-input-group-radius);
+            border-end-end-radius: var(--_duc-input-group-radius);
+        }
+    }
+
+    // A label written in the group: a zero-width item, floated onto the edge by its transform.
+
+    .duc-input-group > .duc-field-label {
+        position: relative;
+        z-index: 1;
+        align-self: flex-start;
+        inline-size: 0;
+        block-size: $_line;
+        font-weight: _field(value-font-weight);
+        white-space: nowrap;
+        color: _field(label-text-color);
+        cursor: text;
+        user-select: none;
+        transform-origin: top left;
+        scale: $_label-scale;
+        transition:
+            translate $_duration $_ease,
+            scale $_duration $_ease,
+            color $_duration $_ease;
+    }
+
+    .duc-input-group > .duc-field-label:dir(rtl) {
+        transform-origin: top right;
+    }
+
+    // At rest, in the placeholder's colour.
+    #{$_resting} > .duc-field-label {
+        color: _field(resting-label-text-color);
+        scale: 1;
+    }
+
+    // In `danger`, and hidden from assistive technology. The first `content` is a fallback.
+    .duc-input-group--required > .duc-field-label::after {
+        content: ' *';
+        content: ' *' / '';
+        white-space: pre;
+        color: _field(required-marker-color);
+    }
+
+    // The gap for a label on the edge, until the group has measured its label, as in a page
+    // rendered on the server: the label's text again, unseen, over the edge in the box's colour.
+    // It scales to nothing as the label rests, so nothing is laid out.
+    .duc-input-group--notched > .duc-field-label::before {
+        content: attr(data-text);
+        position: absolute;
+        z-index: -1;
+        inset-inline-start: calc(-1 * $_notch-padding / $_label-scale);
+        box-sizing: content-box;
+        block-size: calc($_state-edge / $_label-scale + 2 * $_notch-bleed);
+        // Half of the reach over the edge is kept: enough to cover the edge's outer row at any
+        // zoom, and too little to show outside the box.
+        clip-path: inset(calc($_notch-bleed / 2) 0 0 0);
+        padding-inline: calc($_notch-padding / $_label-scale);
+        overflow: hidden;
+        background-color: _field(container-color);
+        color: transparent;
+        white-space: pre;
+        pointer-events: none;
+        transition: scale $_duration $_ease;
+    }
+
+    .duc-input-group--notched.duc-input-group--required > .duc-field-label::before {
+        content: attr(data-text) ' *';
+    }
+
+    #{$_resting}.duc-input-group--notched > .duc-field-label::before {
+        scale: 0 1;
+    }
+
+    // Hidden while a label rests over it.
+    #{$_resting} > .duc-input::placeholder {
+        opacity: 0;
+    }
+
+    // A group with a textarea lines everything up with its first line.
+    .duc-input-group--textarea {
+        align-items: flex-start;
+    }
+
+    // Rows above and below the control, each as wide as the box.
+
+    .duc-input-group--rows {
+        flex-wrap: wrap;
+    }
+
+    .duc-input-group > .duc-input-group__addon--block-start,
+    .duc-input-group > .duc-input-group__addon--block-end {
+        // A hair wider than the box, so that nothing shares its line, then shrunk to fit.
+        flex: 0 1 calc(100% + 1px);
+        box-sizing: border-box;
+        margin-inline-start: 0;
+    }
+
+    .duc-input-group > .duc-input-group__addon--block-start {
+        order: -1;
+        padding-block: _slot(row-padding-block);
+    }
+
+    .duc-input-group > .duc-input-group__addon--block-end {
+        order: 1;
+        padding-block: _slot(row-padding-block);
+    }
+
+    .duc-input-group > .duc-input-group__addon--block-start + * {
+        margin-inline-start: 0;
+    }
+
+    // Divided: a line between what the group holds, and a tinted ground under what only shows.
+
+    .duc-input-group--divided {
+        padding-inline: 0;
+    }
+
+    .duc-input-group--divided > #{$_cell} ~ #{$_cell} {
+        border-inline-start: $_edge solid _field(border-color);
+    }
+
+    .duc-input-group--divided > .duc-input-group__addon {
+        align-self: stretch;
+    }
+
+    .duc-input-group--divided > #{$_static-addon} {
+        background-color: _slot(addon-container-color);
+    }
+
+    // An icon that is itself the addon is padded out to fill its cell.
+    .duc-input-group--divided > .duc-input-group__addon:is(svg, img) {
+        box-sizing: content-box;
+    }
+
+    // In order of precedence: hover, then focus, then invalid, then disabled.
+
+    .duc-input-group:hover:not(
+            .duc-input-group--focused,
+            #{$_control-focus},
+            .duc-input-group--invalid,
+            .duc-input-group--disabled,
+            .duc-input-group--readonly
+        ) {
+        --_duc-input-group-edge-color: #{_field(hover-border-color)};
+    }
+
+    .duc-input-group--focused,
+    .duc-input-group:where(#{$_control-focus}) {
+        --_duc-input-group-edge-color: #{_field(focus-border-color)};
+        --_duc-input-group-edge-width: #{_field(focus-border-width)};
+    }
+
+    .duc-input-group--invalid {
+        --_duc-input-group-edge-color: #{_field(invalid-border-color)};
+        --_duc-input-group-edge-width: #{_field(invalid-border-width)};
+    }
+
+    .duc-input-group--disabled {
+        --_duc-input-group-edge-color: transparent;
+        @include box.disabled;
+        cursor: default;
+        --duc-button-text-text-color: #{_field(disabled-content-color)};
+    }
+
+    .duc-input-group--disabled > .duc-field-label,
+    .duc-input-group--disabled > .duc-field-label::after {
+        color: _field(disabled-content-color);
+        cursor: default;
+    }
+
+    // A disabled box has no edge for the label to cut.
+    .duc-input-group--disabled.duc-input-group--notched > .duc-field-label::before {
+        background-color: transparent;
+    }
+
+    .duc-input-group--disabled.duc-input-group--divided > #{$_static-addon} {
+        background-color: transparent;
+    }
+
+    // Forced colours: focus uses the system's highlight colour.
+    @media (forced-colors: active) {
+        .duc-input-group--focused,
+        .duc-input-group:where(#{$_control-focus}) {
+            --_duc-input-group-edge-color: Highlight;
+            --_duc-input-group-edge-width: #{_field(focus-border-width)};
+        }
+
+        .duc-input-group--disabled {
+            --_duc-input-group-edge-color: GrayText;
+            border-color: GrayText;
+        }
+
+        .duc-input-group--disabled > .duc-field-label {
+            color: GrayText;
+        }
+
+        .duc-input-group--notched > .duc-field-label::before {
+            background-color: Canvas;
+        }
+    }
+
+    // Nothing transitions until the group shows its first state,
+    // so a label doesn't glide on the first render. Important,
+    // to win over every part's own transition.
+    .duc-input-group--settling,
+    .duc-input-group--settling > .duc-field-label,
+    .duc-input-group--settling > .duc-field-label::before {
+        transition: none !important;
+    }
+
+    // A label the group has measured is as wide as its text,
+    // and no wider than the room it has:
+    // the control it rests over, or the box from where it starts once floated,
+    // where it is drawn smaller and so holds more.
+    // Past that it ends in an ellipsis. Its end margin takes the width back,
+    // so the control still starts where the label does.
+
+    .duc-input-group--label-sized > .duc-field-label {
+        box-sizing: border-box;
+        inline-size: $_floated-width;
+        margin-inline-end: calc(-1 * $_floated-width);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #{$_resting}.duc-input-group--label-sized > .duc-field-label {
+        inline-size: $_resting-width;
+        margin-inline-end: calc(-1 * $_resting-width);
+    }
+
+    // The asterisk keeps the label's end, so an ellipsis never takes it.
+    .duc-input-group--label-sized.duc-input-group--required {
+        --_duc-input-group-marker-width: #{$_marker-width};
+    }
+
+    .duc-input-group--label-sized.duc-input-group--required > .duc-field-label {
+        padding-inline-end: $_marker-width;
+    }
+
+    .duc-input-group--label-sized.duc-input-group--required > .duc-field-label::after {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+    }
+
+    // The gap for a label on the edge, cut for real once the group has measured its label:
+    // the edge moves to a layer of its own, masked where the label sits,
+    // so the label needs no ground and the box can sit on any.
+    // Last, so that the box's own edge stays off in every state.
+
+    .duc-input-group--cut {
+        border-color: transparent;
+        box-shadow: none;
+    }
+
+    .duc-input-group--cut::after {
+        content: '';
+        position: absolute;
+        inset: calc(-1 * $_edge);
+        border: $_edge solid transparent;
+        border-radius: inherit;
+        pointer-events: none;
+        @include _edge;
+        transition:
+            border-color $_duration $_ease,
+            box-shadow $_duration $_ease,
+            mask-size $_duration $_ease;
+        // Everything, less a piece of the top edge as wide as the floated label and its padding.
+        mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+        mask-repeat: no-repeat;
+        mask-position:
+            0 0,
+            left calc(var(--_duc-input-group-label-start, 0px) - $_notch-padding) top 0;
+        mask-size:
+            100% 100%,
+            calc($_floated-width * $_label-scale + 2 * $_notch-padding) $_gap-depth;
+        mask-composite: exclude;
+    }
+
+    .duc-input-group--cut:dir(rtl)::after {
+        mask-position:
+            0 0,
+            right calc(var(--_duc-input-group-label-start, 0px) - $_notch-padding) top 0;
+    }
+
+    // At rest the label is in the box, and the edge is whole.
+    #{$_resting}.duc-input-group--cut::after {
+        mask-size:
+            100% 100%,
+            0 $_gap-depth;
+    }
+
+    .duc-input-group--cut > .duc-field-label::before {
+        content: none;
+    }
+
+    .duc-input-group--settling.duc-input-group--cut::after {
+        transition: none !important;
+    }
+}
