@@ -1,0 +1,582 @@
+@use 'sass:string';
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use './radial-slider-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+$_tokens: radial-slider-tokens.all-tokens();
+
+/// Returns the CSS value of a radial slider token.
+/// @param {String} $name Name of the token.
+/// @param {String} $derived Fallback while the token is unset.
+@function _slot($name, $derived: null) {
+    $hook: component.slot($name, $_tokens, radial-slider);
+    @if $derived == null {
+        @return $hook;
+    }
+    @return var(string.unquote(string.slice('' + $hook, 5, -2)), $derived);
+}
+
+/// Applies a part's typography tokens.
+/// @param {String} $prefix Prefix of the tokens, such as `label`.
+@mixin _type($prefix) {
+    font: _slot($prefix + '-font');
+    letter-spacing: _slot($prefix + '-letter-spacing');
+}
+
+/// Cuts an image layer to the arc between two shares of the range, with round ends:
+/// a ring, kept between two angles, plus a disc at either end. Written once:
+/// each size sets the arc's place and width, and each layer its two shares,
+/// in the four properties it reads.
+@mixin _arc-mask {
+    $from: var(--_radial-slider-mask-from);
+    $to: var(--_radial-slider-mask-to);
+    $half: var(--_radial-slider-mask-half);
+    // The ring's stops count from the centre, where 100% is the dial's edge.
+    $centre-line: calc(100% - var(--_radial-slider-mask-inset));
+    $radius: calc(50% - var(--_radial-slider-mask-inset));
+    $ring: radial-gradient(
+        circle closest-side,
+        transparent calc($centre-line - $half - 0.5px),
+        #000 calc($centre-line - $half),
+        #000 calc($centre-line + $half),
+        transparent calc($centre-line + $half + 0.5px)
+    );
+    // A conic gradient counts from twelve o'clock, a quarter turn before the drawing's zero.
+    $between: conic-gradient(
+        from calc(($_start + 90 + $from * $_sweep) * 1deg),
+        #000 calc(($to - $from) * $_sweep * 1deg),
+        transparent 0
+    );
+    mask-image: _end-disc($radius, $half, $from), _end-disc($radius, $half, $to), $between, $ring;
+    mask-composite: add, add, intersect;
+}
+
+/// Sets where a size's arc runs, for the mask of its image layers.
+/// @param {String} $inset Distance from the dial's edge to the arc's centre line.
+/// @param {String} $stroke Width of the arc.
+@mixin _arc-mask-size($inset, $stroke) {
+    --_radial-slider-mask-inset: #{$inset};
+    // Half a pixel past the stroke under it, so none of the stroke's colour shows at the edges.
+    --_radial-slider-mask-half: calc(#{$stroke} / 2 + 0.5px);
+}
+
+/// Returns the disc that rounds an arc's end.
+/// @param {String} $radius Radius of the arc's centre line, against the dial's box.
+/// @param {String} $half Radius of the disc.
+/// @param {String} $at Share of the range the end is at.
+@function _end-disc($radius, $half, $at) {
+    $angle: calc(($_start + $at * $_sweep) * 1deg);
+    @return radial-gradient(
+        circle at calc(50% + $radius * cos($angle)) calc(50% + $radius * sin($angle)),
+        #000 $half,
+        transparent calc($half + 0.5px)
+    );
+}
+
+// Sweep in degrees, and its length on a 100-long circle.
+$_sweep: _slot(sweep);
+$_arc: calc($_sweep / 3.6);
+
+// Start of the sweep, in degrees clockwise from three o'clock.
+$_start: calc(90 + (360 - $_sweep) / 2);
+
+// Thumb edge and keyboard ring. Each size sets the thumb's size.
+$_border-width: _slot(thumb-border-width);
+$_ring: focus-ring.token(width);
+$_ring-offset: focus-ring.token(offset);
+
+// Transition of the thumb and fill to a value set other than by drag.
+$_transition: _slot(transition-duration) _slot(transition-easing);
+
+/// Returns the radius of the arc's centre line, keeping the thumb within the dial.
+/// @param {String} $stroke Width of the arc's stroke.
+/// @param {String} $thumb Size of the thumb.
+@function _radius($stroke, $thumb) {
+    @return calc(50% - max($thumb, $stroke) / 2);
+}
+
+/// Returns the thumb's fill with its state layer.
+/// @param {Number} $opacity Strength of the state layer.
+@function _thumb-state($opacity) {
+    @return color-mix(
+        in srgb,
+        _slot(thumb-color),
+        _slot(thumb-overlay-color) calc($opacity * 100%)
+    );
+}
+
+/// Sets a size's dial, stroke, thumb and value type. Used inside a context selector.
+/// @param {String} $size Name of the size.
+@mixin _size($size) {
+    $dial: _slot($size + '-size');
+    $stroke: _slot($size + '-stroke-width');
+    $thumb: _slot($size + '-thumb-size');
+
+    .duc-radial-slider__dial {
+        inline-size: $dial;
+        block-size: $dial;
+    }
+
+    $radius: _radius($stroke, $thumb);
+    // Circle inside the thumb's or track's inner edge, which the text keeps to.
+    $inside: calc($dial - 2 * max($thumb, $stroke));
+
+    // Thumb, its edge stroked on its centre line.
+    .duc-radial-slider__thumb {
+        r: calc(($thumb - $_border-width) / 2);
+    }
+
+    // Keyboard ring round the thumb.
+    .duc-radial-slider__focus-ring {
+        r: calc($thumb / 2 + $_ring-offset + $_ring / 2);
+    }
+
+    // Thumb shadow box and the page's thumb or icon, centred on it by margins.
+    .duc-radial-slider__shadow,
+    .duc-radial-slider__thumb-content {
+        inline-size: $thumb;
+        block-size: $thumb;
+        margin-top: calc($thumb / -2);
+        margin-left: calc($thumb / -2);
+    }
+
+    // An emoji as tall as the thumb.
+    .duc-radial-slider__thumb-content {
+        font-size: $thumb;
+    }
+
+    .duc-radial-slider__thumb-icon {
+        font-size: _slot(thumb-icon-size, calc($thumb * 0.6));
+    }
+
+    .duc-radial-slider__image {
+        @include _arc-mask-size(calc(max($thumb, $stroke) / 2), $stroke);
+    }
+
+    .duc-radial-slider__track,
+    .duc-radial-slider__fill {
+        r: $radius;
+        stroke-width: $stroke;
+    }
+
+    // On the arc at the value. The drawing is turned to the sweep's start.
+    .duc-radial-slider__thumb,
+    .duc-radial-slider__focus-ring {
+        cx: calc(50% + $radius * cos(var(--_radial-slider-at) * $_sweep * 1deg));
+        cy: calc(50% + $radius * sin(var(--_radial-slider-at) * $_sweep * 1deg));
+    }
+
+    // The same place on the unturned ring, from the left: a dial doesn't mirror.
+    .duc-radial-slider__shadow,
+    .duc-radial-slider__thumb-content {
+        left: calc(50% + $radius * cos(($_start + var(--_radial-slider-at) * $_sweep) * 1deg));
+        top: calc(50% + $radius * sin(($_start + var(--_radial-slider-at) * $_sweep) * 1deg));
+    }
+
+    .duc-radial-slider__value {
+        max-inline-size: calc($inside * 0.8);
+        @include _type($size + '-value');
+        // After the font, which would reset it.
+        font-variant-numeric: tabular-nums;
+    }
+
+    .duc-radial-slider__unit {
+        max-inline-size: calc($inside * 0.7);
+        @include _type($size + '-unit');
+    }
+
+    // In the gap between the thumb at either end, with a little room either side.
+    .duc-radial-slider__unit--in-gap {
+        max-inline-size: calc(
+            2 * ($radius * sin((360 - $_sweep) / 2 * 1deg) - max($thumb, $stroke) / 2 - 2px)
+        );
+    }
+
+    // As wide as the dial or its container.
+    .duc-radial-slider__label {
+        max-inline-size: max($dial, 100%);
+        @include _type($size + '-label');
+    }
+}
+
+@include component.layer {
+    // The script sets the fill's ends and the value as registered numbers,
+    // so the fill's end and the thumb move together.
+    .duc-radial-slider {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: _slot(label-gap);
+        vertical-align: middle;
+        text-align: center;
+        transition:
+            --_radial-slider-from $_transition,
+            --_radial-slider-to $_transition,
+            --_radial-slider-at $_transition;
+
+        @include base.motion-reduced {
+            transition: none;
+        }
+    }
+
+    // A drag follows the pointer at once.
+    .duc-radial-slider--dragging {
+        transition: none;
+    }
+
+    // Sizes at one class's weight, so later modifiers win.
+    :where(.duc-radial-slider) {
+        @include _size(medium);
+    }
+
+    :where(.duc-radial-slider--small) {
+        @include _size(small);
+    }
+
+    :where(.duc-radial-slider--large) {
+        @include _size(large);
+    }
+
+    // The slider: the whole circle. A finger turns it rather than scrolling the page.
+    .duc-radial-slider__dial {
+        position: relative;
+        flex: none;
+        border-radius: 50%;
+        outline: none;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .duc-radial-slider--readonly .duc-radial-slider__dial,
+    .duc-radial-slider--disabled .duc-radial-slider__dial {
+        cursor: default;
+    }
+
+    // Circle the drawing and text share.
+    // The dial's own circle takes the pointer: the drawing is a turned square,
+    // whose corners would take presses outside the dial and over its neighbours.
+    .duc-radial-slider__ring {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .duc-radial-slider--pressed .duc-radial-slider__dial {
+        cursor: grabbing;
+    }
+
+    // Turned to start at the sweep's start and run clockwise, in RTL too.
+    .duc-radial-slider__drawing {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+        transform: rotate(calc((90 + (360 - $_sweep) / 2) * 1deg));
+        // Sharp at any size, whatever the page sets for SVGs.
+        shape-rendering: geometricPrecision;
+
+        .duc-radial-slider__track,
+        .duc-radial-slider__fill {
+            fill: none;
+            stroke-linecap: _slot(stroke-linecap);
+        }
+    }
+
+    // A part with no length hides as the move that empties it ends.
+    .duc-radial-slider__track,
+    .duc-radial-slider__fill {
+        transition: visibility $_transition;
+    }
+
+    // Track before the fill, fill, track after. Empty parts hide,
+    // since round ends would draw a dot; `visibility` moves with the dash.
+    .duc-radial-slider__track {
+        stroke: _slot(track-color);
+    }
+
+    .duc-radial-slider--invalid .duc-radial-slider__track {
+        stroke: _slot(invalid-track-color);
+    }
+
+    .duc-radial-slider__track--before {
+        stroke-dasharray: calc(var(--_radial-slider-from) * $_arc) 100;
+    }
+
+    .duc-radial-slider__fill {
+        stroke: _slot(fill-color);
+        stroke-dasharray: calc((var(--_radial-slider-to) - var(--_radial-slider-from)) * $_arc) 100;
+        stroke-dashoffset: calc(var(--_radial-slider-from) * $_arc * -1);
+    }
+
+    .duc-radial-slider__track--after {
+        stroke-dasharray: calc((1 - var(--_radial-slider-to)) * $_arc) 100;
+        stroke-dashoffset: calc(var(--_radial-slider-to) * $_arc * -1);
+    }
+
+    .duc-radial-slider--from-start .duc-radial-slider__track--before,
+    .duc-radial-slider--empty .duc-radial-slider__fill,
+    .duc-radial-slider--to-end .duc-radial-slider__track--after {
+        visibility: hidden;
+    }
+
+    .duc-radial-slider--dragging .duc-radial-slider__drawing circle {
+        transition: none;
+    }
+
+    // Thumb, stroked on its centre line. Hover and press wash it in its content colour.
+    .duc-radial-slider__thumb {
+        fill: _slot(thumb-color);
+        stroke: _slot(thumb-border-color);
+        stroke-width: $_border-width;
+        transition: fill component.token(duration-150) _slot(transition-easing);
+    }
+
+    :where(.duc-radial-slider:not(.duc-radial-slider--disabled):not(.duc-radial-slider--readonly))
+        .duc-radial-slider__dial:hover
+        .duc-radial-slider__thumb {
+        fill: _thumb-state(component.token(opacity-hover));
+    }
+
+    .duc-radial-slider--pressed .duc-radial-slider__dial .duc-radial-slider__thumb {
+        fill: _thumb-state(component.token(opacity-press));
+    }
+
+    // Keyboard focus ring round the thumb. A press focuses with no ring.
+    .duc-radial-slider__focus-ring {
+        fill: none;
+        stroke: focus-ring.token(color);
+        stroke-width: $_ring;
+        opacity: 0;
+    }
+
+    .duc-radial-slider:not(.duc-radial-slider--pointer-focus)
+        .duc-radial-slider__dial:focus-visible
+        .duc-radial-slider__focus-ring {
+        opacity: 1;
+    }
+
+    // Thumb shadow box under the drawing, centred on it by margins.
+    .duc-radial-slider__shadow {
+        position: absolute;
+        box-sizing: border-box;
+        border-radius: 50%;
+        box-shadow: _slot(thumb-elevation-shadow);
+        pointer-events: none;
+    }
+
+    // Images over the track and the fill, cut to their arcs. Each spans the dial's box.
+    .duc-radial-slider__image {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        @include _arc-mask;
+    }
+
+    .duc-radial-slider__image--track {
+        --_radial-slider-mask-from: 0;
+        --_radial-slider-mask-to: 1;
+
+        background-image: _slot(track-image);
+    }
+
+    .duc-radial-slider__image--fill {
+        --_radial-slider-mask-from: var(--_radial-slider-from);
+        --_radial-slider-mask-to: var(--_radial-slider-to);
+
+        background-image: _slot(fill-image);
+    }
+
+    // An invalid or disabled dial drops its images, which would hide the state's colour, and an
+    // empty fill has no arc to cut.
+    .duc-radial-slider--invalid .duc-radial-slider__image--track,
+    .duc-radial-slider--empty .duc-radial-slider__image--fill,
+    .duc-radial-slider--disabled .duc-radial-slider__image {
+        display: none;
+    }
+
+    // A thumb or an icon the page draws, centred on the thumb's place.
+    .duc-radial-slider__thumb-content {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    .duc-radial-slider__thumb-icon {
+        color: _slot(thumb-icon-color);
+
+        .duc-icon {
+            font-size: inherit;
+        }
+    }
+
+    // The page's thumb casts its own shadow, if any.
+    .duc-radial-slider--custom-thumb .duc-radial-slider__shadow {
+        box-shadow: none;
+    }
+
+    // Value and unit in the middle of the circle.
+    .duc-radial-slider__text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    // Tabular figures (set with the size's font), so digits don't shift. Long words are cut short.
+    .duc-radial-slider__value {
+        color: _slot(value-text-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .duc-radial-slider__unit {
+        color: _slot(unit-text-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    // Centred in the arc's gap, from the left: a dial doesn't mirror.
+    .duc-radial-slider__unit--in-gap {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        translate: -50% 0;
+        pointer-events: none;
+    }
+
+    // Under the dial, as wide as the dial or its container.
+    .duc-radial-slider__label {
+        color: _slot(label-text-color);
+        overflow-wrap: anywhere;
+    }
+
+    .duc-radial-slider--disabled {
+        .duc-radial-slider__track {
+            stroke: _slot(disabled-track-color);
+        }
+
+        .duc-radial-slider__fill {
+            stroke: _slot(disabled-fill-color);
+        }
+
+        .duc-radial-slider__thumb {
+            fill: _slot(disabled-thumb-color);
+        }
+
+        .duc-radial-slider__shadow {
+            box-shadow: _slot(thumb-disabled-elevation-shadow);
+        }
+
+        .duc-radial-slider__thumb-icon {
+            color: _slot(disabled-thumb-icon-color);
+        }
+
+        .duc-radial-slider__thumb-content:not(.duc-radial-slider__thumb-icon) {
+            opacity: _slot(disabled-thumb-opacity);
+        }
+
+        .duc-radial-slider__value,
+        .duc-radial-slider__unit,
+        .duc-radial-slider__label {
+            color: _slot(disabled-text-color);
+        }
+    }
+
+    .duc-radial-slider__drawing circle {
+        @include base.motion-reduced {
+            transition: none;
+        }
+    }
+
+    // Forced colours: GrayText track, Highlight fill (GrayText disabled), CanvasText ring.
+    // Square ends, since translucent system colours would show the overlap.
+    @media (forced-colors: active) {
+        .duc-radial-slider__ring {
+            forced-color-adjust: none;
+        }
+
+        .duc-radial-slider__drawing circle {
+            stroke-linecap: butt;
+        }
+
+        .duc-radial-slider__image {
+            display: none;
+        }
+
+        .duc-radial-slider .duc-radial-slider__thumb-icon {
+            color: HighlightText;
+        }
+
+        .duc-radial-slider--disabled .duc-radial-slider__thumb-icon {
+            color: Canvas;
+        }
+
+        .duc-radial-slider .duc-radial-slider__track {
+            stroke: GrayText;
+        }
+
+        .duc-radial-slider .duc-radial-slider__fill {
+            stroke: Highlight;
+        }
+
+        // Over hover and press.
+        .duc-radial-slider .duc-radial-slider__dial .duc-radial-slider__thumb {
+            fill: Highlight;
+            stroke: Canvas;
+        }
+
+        .duc-radial-slider__focus-ring {
+            stroke: CanvasText;
+        }
+
+        .duc-radial-slider__value {
+            color: CanvasText;
+        }
+
+        .duc-radial-slider__unit {
+            color: GrayText;
+        }
+
+        .duc-radial-slider--disabled .duc-radial-slider__dial .duc-radial-slider__fill,
+        .duc-radial-slider--disabled .duc-radial-slider__value {
+            stroke: GrayText;
+            color: GrayText;
+        }
+
+        .duc-radial-slider--disabled .duc-radial-slider__dial .duc-radial-slider__thumb {
+            fill: GrayText;
+        }
+    }
+}
+
+// Registered as numbers so they animate, keeping the fill's end and the thumb together.
+@property --_radial-slider-from {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --_radial-slider-to {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --_radial-slider-at {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}

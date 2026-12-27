@@ -1,0 +1,128 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+
+/// Dial, stroke, thumb and type step of each graphic size. The small dial's thumb is 12px.
+$sizes: (
+    small: (
+        size: 4rem,
+        stroke-width: 6px,
+        thumb-size: 12px,
+        type-step: small
+    ),
+    medium: (
+        size: 6rem,
+        stroke-width: 6px,
+        thumb-size: 20px,
+        type-step: medium
+    ),
+    large: (
+        size: 9rem,
+        stroke-width: 6px,
+        thumb-size: 20px,
+        type-step: large
+    )
+);
+
+/// Returns the radial slider's tokens. Theme them with
+/// `radial-slider-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $on-surface: component.system-token($system, on-surface);
+    $surface: component.system-token($system, surface);
+    $text-opacity: component.system-token($system, opacity-disabled-content);
+
+    $tokens: (
+        // Degrees of the arc, 90 to 360, centred on the top with the gap at the bottom.
+        sweep: 270,
+        // Ends of the track and fill.
+        stroke-linecap: round,
+        track-color: component.system-token($system, surface-strong),
+        fill-color: $primary,
+        // Images over the track's and the fill's colours, such as gradients. Each spans the dial,
+        // and the fill uncovers its own.
+        track-image: none,
+        fill-image: none,
+        invalid-track-color: component.system-token($system, danger),
+        value-text-color: component.system-token($system, on-surface),
+        unit-text-color: component.system-token($system, on-surface-muted),
+        disabled-track-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container),
+                $surface
+            ),
+        disabled-fill-color: component.color-with-opacity($on-surface, $text-opacity, $surface),
+        disabled-text-color: component.color-with-opacity($on-surface, $text-opacity),
+        // Edge inside the thumb that parts it from the arc.
+        thumb-border-width: 0px,
+        thumb-elevation-shadow: component.system-token($system, elevation-1),
+        thumb-disabled-elevation-shadow: none,
+        thumb-color: $primary,
+        // State layer of the thumb: its content colour over its fill.
+        thumb-overlay-color: component.system-token($system, on-primary),
+        thumb-border-color: component.system-token($system, surface),
+        disabled-thumb-color: component.color-with-opacity($on-surface, $text-opacity, $surface),
+        // Icon on the thumb, three fifths of it unless set.
+        thumb-icon-size: null,
+        thumb-icon-color: component.system-token($system, on-primary),
+        disabled-thumb-icon-color: $surface,
+        // A thumb the page draws, while disabled.
+        disabled-thumb-opacity: $text-opacity,
+        // Gap between the dial and its label.
+        label-gap: 8px,
+        label-text-color: component.system-token($system, on-surface-muted),
+        // Thumb and fill moving to a value set other than by drag.
+        transition-duration: component.system-token($system, duration-250),
+        transition-easing: component.system-token($system, easing-move),
+        small-value-font: component.font(title-small, semibold),
+        small-value-letter-spacing: component.system-token($system, title-small-letter-spacing),
+        small-unit-font: component.font(body-small),
+        small-unit-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        small-label-font: component.font(label-small, medium),
+        small-label-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        medium-value-font: component.font(title-medium, semibold),
+        medium-value-letter-spacing: component.system-token($system, title-medium-letter-spacing),
+        medium-unit-font: component.font(body-medium),
+        medium-unit-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        medium-label-font: component.font(label-medium, medium),
+        medium-label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        large-value-font: component.font(title-large, semibold),
+        large-value-letter-spacing: component.system-token($system, title-large-letter-spacing),
+        large-unit-font: component.font(body-large),
+        large-unit-letter-spacing: component.system-token($system, body-large-letter-spacing),
+        large-label-font: component.font(label-large, medium),
+        large-label-letter-spacing: component.system-token($system, label-large-letter-spacing)
+    );
+
+    @return map.merge($tokens, _size());
+}
+
+/// Returns the dial, stroke and thumb tokens of each size.
+@function _size() {
+    $tokens: ();
+    @each $size, $values in $sizes {
+        $tokens: map.merge(
+            $tokens,
+            (
+                '#{$size}-size': map.get($values, size),
+                '#{$size}-stroke-width': map.get($values, stroke-width),
+                '#{$size}-thumb-size': map.get($values, thumb-size)
+            )
+        );
+    }
+    @return $tokens;
+}
+
+/// Returns the system token for one type property of a style.
+/// @param {String} $style Type style, such as `title-medium`.
+/// @param {String} $property Property, such as `font-size`.
+/// @param {String} $weight Step of the weight scale, such as `semibold`.
+@function _style-token($style, $property, $weight) {
+    @if $property == font-family {
+        @return font-family;
+    }
+    @if $property == font-weight {
+        @return 'font-weight-#{$weight}';
+    }
+    @return '#{$style}-#{$property}';
+}

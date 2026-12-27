@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './radial-slider-tokens';
+
+/// Emits validated token overrides for the radial slider.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        radial-slider-tokens.all-tokens(),
+        radial-slider
+    );
+}
