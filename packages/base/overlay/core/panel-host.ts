@@ -135,13 +135,12 @@ export class PanelHost implements PlacementHost {
     attach(portal: Portal<unknown>): unknown {
         // We throw rather than return nothing, to keep the declared return types true.
         if (this._disposed) throw getPanelDisposedError();
-        // Refused before anything changes, so a second attach cannot replace the backdrop of the
-        // first.
+        // Refused before anything changes, so a second attach cannot replace the backdrop of the first.
         if (this.hasAttached()) throw getPanelAlreadyAttachedError();
         this._emptied?.disconnect();
 
-        // The panel is mounted and classed before the content renders, since a panel class that
-        // sets the panel's resting state must be there for its first style.
+        // The panel is mounted and classed before the content renders,
+        // since a panel class that sets the panel's resting state must be there for its first style.
         const anchor = this._options.anchor?.() ?? null;
         this._toggleClasses(this.element, this._options.panelClass, true);
         this._writeProperties(this.element, true);
@@ -263,9 +262,9 @@ export class PanelHost implements PlacementHost {
     }
 
     /**
-     * Gives the page back as the exit starts, so that a click or a key during the exit reaches the
-     * page, or the modal panel beneath. The scroll stays locked until the panel has gone, so that
-     * nothing shifts under it. For an exit that is not rewound.
+     * Gives the page back as the exit starts, so that a click or a key during the exit reaches the page,
+     * or the modal panel beneath. The scroll stays locked until the panel has gone,
+     * so that nothing shifts under it. For an exit that is not rewound.
      */
     releasePage(): void {
         if (this._options.modal) this._topLayer.release(this.element);
