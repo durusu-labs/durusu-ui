@@ -1,0 +1,41 @@
+<div class="duc-radio__container">
+    <div class="duc-radio__mark">
+        <input
+            #input
+            type="radio"
+            class="duc-radio__input"
+            [id]="_inputId()"
+            [checked]="_checked()"
+            [attr.checked]="_checked() ? '' : null"
+            [disabled]="_inputDisabled()"
+            [required]="_required()"
+            [tabIndex]="_tabIndex()"
+            [attr.name]="_name()"
+            [attr.value]="_nativeValue()"
+            [attr.aria-disabled]="_ariaDisabled() || null"
+            [attr.aria-invalid]="_errorState()"
+            [attr.aria-label]="ariaLabel() || null"
+            [attr.aria-labelledby]="ariaLabelledby() || null"
+            [attr.aria-describedby]="ariaDescribedby() || null"
+            (change)="_onInputChange($event)"
+            (click)="_onInputClick($event)"
+            (input)="_onNativeInput($event)"
+            (blur)="_onBlur()"
+        />
+        <!-- Every circle is centred on the drawing's centre, so the dot can't drift. -->
+        <span class="duc-radio__visual" aria-hidden="true">
+            <svg class="duc-radio__drawing" focusable="false">
+                <circle class="duc-radio__disc" />
+                <circle class="duc-radio__ring" />
+                <circle class="duc-radio__overlay" />
+                <circle class="duc-radio__dot" />
+            </svg>
+        </span>
+    </div>
+
+    <!-- Only marks the click, so the host hears one per click. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <label #label class="duc-radio__label" [for]="_inputId()" (click)="_onLabelClick()">
+        <ng-content />
+    </label>
+</div>
