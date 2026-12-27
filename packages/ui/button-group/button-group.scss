@@ -1,0 +1,95 @@
+@use '@durusu/theming/component';
+@use '../button/button-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/joined';
+@use './button-group-tokens';
+
+$_tokens: button-group-tokens.all-tokens();
+$_button-tokens: button-tokens.all-tokens();
+
+/// Returns the CSS value of a button group token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, button-group);
+}
+
+/// Returns the CSS value of a button token, which the group reads.
+/// @param {String} $name Name of the token.
+@function _button($name) {
+    @return component.slot($name, $_button-tokens, button);
+}
+
+$_border-width: _button(border-width);
+$_divider-color: color-mix(in srgb, currentColor calc(_slot(divider-opacity) * 100%), transparent);
+$_divided: '.duc-button-group--filled, .duc-button-group--tonal, .duc-button-group--raised';
+$_disabled: ':disabled, .duc-button--disabled, a:not([href])';
+
+@include component.layer {
+    .duc-button-group {
+        position: relative;
+        // Contains the focused button's `z-index`.
+        isolation: isolate;
+        display: inline-flex;
+        align-items: stretch;
+        vertical-align: middle;
+        max-inline-size: 100%;
+        border-radius: _button(border-radius);
+    }
+
+    .duc-button-group--horizontal {
+        @include joined.row('.duc-button', $_border-width, $_disabled);
+    }
+
+    .duc-button-group--vertical {
+        flex-direction: column;
+        @include joined.column('.duc-button', $_border-width, $_disabled);
+    }
+
+    // Filled, tonal and raised buttons have no edge to share, so a divider parts them.
+    .duc-button-group--horizontal:is(#{$_divided}) > .duc-button:not(:first-child) {
+        border-inline-start-color: $_divider-color;
+    }
+
+    .duc-button-group--vertical:is(#{$_divided}) > .duc-button:not(:first-child) {
+        border-block-start-color: $_divider-color;
+    }
+
+    // Beside a disabled button the divider is the live button's, at full strength.
+    .duc-button-group--horizontal:is(#{$_divided})
+        > .duc-button.duc-button:not(#{$_disabled}):has(+ .duc-button:is(#{$_disabled})) {
+        border-inline-end-color: $_divider-color;
+    }
+
+    .duc-button-group--vertical:is(#{$_divided})
+        > .duc-button.duc-button:not(#{$_disabled}):has(+ .duc-button:is(#{$_disabled})) {
+        border-block-end-color: $_divider-color;
+    }
+
+    // The ring sits over its neighbours, its gap filled so it shows on their fill.
+    .duc-button-group > .duc-button:focus-visible {
+        z-index: 1;
+        box-shadow: 0 0 0 focus-ring.token(offset) _slot(focus-gap-color);
+    }
+
+    // A raised group casts one shadow. Doubled classes win over a raised button's hover shadow.
+    .duc-button-group--raised {
+        box-shadow: _button(raised-elevation-shadow);
+        transition: box-shadow _button(transition-duration) _button(transition-easing);
+    }
+
+    .duc-button-group.duc-button-group--raised > .duc-button.duc-button:not(:focus-visible) {
+        box-shadow: none;
+    }
+
+    .duc-button-group--raised:not(.duc-button-group--disabled):hover {
+        box-shadow: _button(raised-hover-elevation-shadow);
+    }
+
+    .duc-button-group--raised:not(.duc-button-group--disabled):has(> .duc-button:active) {
+        box-shadow: _button(raised-elevation-shadow);
+    }
+
+    .duc-button-group--raised.duc-button-group--disabled {
+        box-shadow: none;
+    }
+}

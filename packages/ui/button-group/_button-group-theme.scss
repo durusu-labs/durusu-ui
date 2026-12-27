@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './button-group-tokens';
+
+/// Emits validated token overrides for the button group.
+/// Theme the buttons with `button-overrides()`.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        button-group-tokens.all-tokens(),
+        button-group,
+        $scope-in-component: false
+    );
+}

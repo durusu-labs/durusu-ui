@@ -6,6 +6,7 @@
 @forward './common/scrollbar-tokens' as scrollbar-* show scrollbar-overrides;
 // Component theme overrides.
 @forward './button/button-theme' as button-*;
+@forward './button-group/button-group-theme' as button-group-*;
 @forward './circular-progress/circular-progress-theme' as circular-progress-*;
 @forward './icon/icon-theme' as icon-*;
 @forward './ripple/ripple-theme' as ripple-*;

@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+
+/// Returns the button group's tokens.
+/// Theme them with `button-group-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Opacity of the dividers between filled, tonal or raised buttons.
+        divider-opacity: 0.32,
+        // Fills the gap between a button's focus ring and its edge.
+        focus-gap-color: component.system-token($system, surface)
+    );
+}
