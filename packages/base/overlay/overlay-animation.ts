@@ -35,8 +35,8 @@ export interface OverlayAnimationConfig {
     transitionProperty?: string | undefined;
 
     /**
-     * Time in milliseconds after which the entry counts as finished
-     * when no `transitionend` arrives and the transition cannot be sampled.
+     * Time in milliseconds after which the entry counts as finished when no `transitionend` arrives
+     * and the transition cannot be sampled.
      */
     enterFallbackDuration?: number | undefined;
 
@@ -137,11 +137,15 @@ export class OverlayAnimationController {
         );
     }
 
-    /** Stops an exit that is running and goes back to `open`, without calling `onClosed`. */
+    /**
+     * Stops an exit that is running and goes back to `open`, without calling `onClosed`.
+     * An entry the exit cut short is announced now, since nothing else will finish it.
+     */
     cancelClose(): void {
         if (this._state() !== 'closing') return;
         this._exitWatcher.cancel();
         this._state.set('open');
+        this._notifyOpened();
     }
 
     /** Starts a new cycle, in the `closed` style its content attaches in. */
@@ -185,10 +189,14 @@ export class OverlayAnimationController {
     private _setOpen(): void {
         if (this._state() !== 'opening') return;
         this._state.set('open');
-        if (!this._openedNotified) {
-            this._openedNotified = true;
-            this._config.onOpened?.();
-        }
+        this._notifyOpened();
+    }
+
+    /** Calls `onOpened`, once a cycle. */
+    private _notifyOpened(): void {
+        if (this._openedNotified) return;
+        this._openedNotified = true;
+        this._config.onOpened?.();
     }
 
     private _finalizeClosed(): void {

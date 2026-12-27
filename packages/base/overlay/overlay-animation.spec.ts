@@ -218,6 +218,22 @@ describe('OverlayAnimationController', () => {
             expect(calls).not.toContain('closed');
         });
 
+        it('announces an entry that the rewound exit cut short, once', () => {
+            transition = { property: 'opacity', duration: '0.2s' };
+            const animation = controller(host);
+            animation.enter();
+            animation.startClose();
+            expect(calls).toEqual(['enter']);
+
+            animation.cancelClose();
+            expect(animation.state()).toBe('open');
+            expect(calls).toEqual(['enter', 'opened']);
+
+            animation.startClose();
+            animation.cancelClose();
+            expect(calls).toEqual(['enter', 'opened']);
+        });
+
         it('animates out an entry that is still running', () => {
             transition = { property: 'opacity', duration: '0.2s' };
             const animation = controller(host);
