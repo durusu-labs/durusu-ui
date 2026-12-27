@@ -1,0 +1,474 @@
+@use 'sass:string';
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './switch-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+$_tokens: switch-tokens.all-tokens();
+
+/// Returns the CSS value of a switch token, with an optional fallback.
+/// @param {String} $name Name of the token.
+/// @param {String} $derived Fallback while the token is unset.
+@function _slot($name, $derived: null) {
+    $hook: component.slot($name, $_tokens, switch);
+    @if $derived == null {
+        @return $hook;
+    }
+    @return var(string.unquote(string.slice('' + $hook, 5, -2)), $derived);
+}
+
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+$_thumb-duration: _slot(transition-duration);
+$_thumb-easing: _slot(transition-easing);
+
+$_height: _slot(track-height);
+$_track-radius: _slot(track-border-radius);
+$_thumb-size: _slot(thumb-size);
+$_thumb-inset: _slot(thumb-inset);
+$_border-width: _slot(track-border-width);
+
+// Fill of the track. Its corners never exceed half its height.
+$_fill-height: _slot(track-fill-height, $_height);
+$_fill-radius: min($_track-radius, calc($_fill-height / 2));
+
+// Concentric with the track by default, never past a disc.
+$_thumb-radius: min(
+    _slot(thumb-border-radius, max(0px, calc($_track-radius - $_thumb-inset))),
+    calc($_thumb-size / 2)
+);
+
+// Thumb travel. `100%` is the drawing's width; for the icons, `100cqw` is.
+$_travel: calc(100% - 2 * $_thumb-inset - $_thumb-size);
+$_travel-box: calc(100cqw - 2 * $_thumb-inset - $_thumb-size);
+
+// Height of the first row: the target, a line of the label or the track, whichever is tallest.
+$_row: max(_slot(touch-target-size), 1lh, $_height);
+
+$_thumb-icon-size: _slot(thumb-icon-size, calc($_thumb-size * 0.75));
+$_track-icon-size: _slot(track-icon-size, calc($_thumb-size * 0.75));
+
+/// Places an icon box from the drawing's centre line, turned back in RTL.
+/// @param {Number} $size Size of the icon.
+/// @param {Number} $offset Offset along the drawing.
+@mixin _icon-place($size, $offset: 0px) {
+    $x: calc($_thumb-inset + ($_thumb-size - $size) / 2 + $offset);
+    transform: translate($x, -50%) scaleX(1);
+
+    &:dir(rtl) {
+        transform: translate($x, -50%) scaleX(-1);
+    }
+}
+
+/// Draws the border on the fill's centre line, so no seam shows.
+/// @param {Number} $width Width of the border.
+/// @param {String} $flag `!important` in forced colours.
+@mixin _edge-shape($width, $flag: null) {
+    x: calc($width / 2) $flag;
+    y: calc(50% - $_fill-height / 2 + $width / 2) $flag;
+    width: calc(100% - $width) $flag;
+    height: calc($_fill-height - $width) $flag;
+    rx: max(0px, $_fill-radius - $width / 2) $flag;
+    ry: max(0px, $_fill-radius - $width / 2) $flag;
+    stroke-width: $width $flag;
+}
+
+/// Paints the drawing in a state. Omitted arguments keep the state below.
+/// @param {String} $flag `!important` in forced colours.
+@mixin _paint(
+    $track-color: null,
+    $border-color: null,
+    $thumb-color: null,
+    $thumb-icon-color: null,
+    $flag: null
+) {
+    @if $track-color {
+        .duc-switch__track {
+            fill: $track-color $flag;
+        }
+    }
+
+    @if $border-color {
+        .duc-switch__edge {
+            stroke: $border-color $flag;
+        }
+    }
+
+    @if $thumb-color {
+        .duc-switch__thumb {
+            fill: $thumb-color $flag;
+        }
+    }
+
+    @if $thumb-icon-color {
+        .duc-switch__thumb-icon {
+            color: $thumb-icon-color $flag;
+        }
+    }
+}
+
+@include component.layer {
+    .duc-switch {
+        // Contains the hit area's `z-index`.
+        isolation: isolate;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        // A long label wraps inside its parent.
+        max-width: 100%;
+        vertical-align: middle;
+        // Inherited by the label, so type utilities on the host reach it.
+        font: _slot(label-font);
+        letter-spacing: _slot(label-letter-spacing);
+        @include vendor.prefix('tap-highlight-color', transparent);
+    }
+
+    .duc-switch--full-width {
+        display: flex;
+        width: 100%;
+
+        .duc-switch__container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .duc-switch__label {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+
+    // Keeps the pointer for tooltips while the click does nothing.
+    .duc-switch--disabled:not(.duc-switch--disabled-interactive) {
+        pointer-events: none;
+    }
+
+    // No gap: the label's padding spaces them, so the whole row takes a click. The track stays
+    // beside the label's first line when the label wraps.
+    .duc-switch__container {
+        display: inline-flex;
+        align-items: flex-start;
+        min-width: 0;
+
+        .duc-switch--label-before & {
+            flex-direction: row-reverse;
+        }
+    }
+
+    // Sized as the track; carries the focus ring.
+    .duc-switch__button {
+        all: unset;
+        position: relative;
+        display: block;
+        box-sizing: border-box;
+        flex: none;
+        width: _slot(track-width);
+        height: $_height;
+        margin-block: calc(($_row - $_height) / 2);
+        border-radius: $_track-radius;
+        cursor: pointer;
+        @include vendor.prefix('tap-highlight-color', transparent);
+
+        // Hit area centred on the track, without taking space.
+        &::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            z-index: 1;
+            width: max(100%, _slot(touch-target-size));
+            height: max(100%, _slot(touch-target-size));
+            translate: -50% -50%;
+
+            @media (pointer: coarse) {
+                width: max(100%, _slot(coarse-touch-target-size));
+                height: max(100%, _slot(coarse-touch-target-size));
+            }
+        }
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: focus-ring.token(offset);
+        }
+
+        .duc-switch--disabled & {
+            cursor: default;
+        }
+    }
+
+    // Mirrored in RTL. A size container, so the icons travel its width.
+    .duc-switch__visual {
+        position: absolute;
+        inset: 0;
+        display: block;
+        container-type: size;
+        scale: 1 1;
+        pointer-events: none;
+
+        &:dir(rtl) {
+            scale: -1 1;
+        }
+    }
+
+    // Every shape is placed from the centre line, so the thumb stays centred at any zoom.
+    .duc-switch__drawing {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        // Anti-aliasing and the thumb's overshoot reach past the box.
+        overflow: visible;
+    }
+
+    .duc-switch__track,
+    .duc-switch__overlay {
+        x: 0;
+        y: calc(50% - $_fill-height / 2);
+        width: 100%;
+        height: $_fill-height;
+        rx: $_fill-radius;
+        ry: $_fill-radius;
+    }
+
+    .duc-switch__track {
+        fill: _slot(track-unchecked-background-color);
+        transition: fill $_duration $_easing;
+    }
+
+    .duc-switch__edge {
+        @include _edge-shape($_border-width);
+        fill: none;
+        stroke: _slot(track-unchecked-border-color);
+        transition: stroke $_duration $_easing;
+    }
+
+    // State layer on the track alone, under the thumb.
+    .duc-switch__overlay {
+        fill: _slot(unchecked-overlay-color);
+        opacity: 0;
+        transition: opacity _slot(transition-duration) _slot(transition-easing);
+    }
+
+    // A press beats hover. Keyboard focus draws the ring alone.
+    .duc-switch:not(.duc-switch--disabled):hover .duc-switch__overlay {
+        opacity: component.token(opacity-hover);
+    }
+
+    .duc-switch:not(.duc-switch--disabled):has(.duc-switch__button:active) .duc-switch__overlay {
+        opacity: component.token(opacity-press);
+    }
+
+    // Slides by a transform, so its centre line never moves.
+    .duc-switch__thumb {
+        x: $_thumb-inset;
+        y: calc(50% - $_thumb-size / 2);
+        width: $_thumb-size;
+        height: $_thumb-size;
+        rx: $_thumb-radius;
+        ry: $_thumb-radius;
+        fill: _slot(thumb-unchecked-background-color);
+        transform-box: view-box;
+        transform: translateX(0);
+        transition:
+            transform $_thumb-duration $_thumb-easing,
+            fill $_duration $_easing;
+    }
+
+    // Under the thumb and the same shape, as a drawn shape takes no box shadow.
+    .duc-switch__thumb-shadow {
+        position: absolute;
+        top: calc(50% - $_thumb-size / 2);
+        left: $_thumb-inset;
+        width: $_thumb-size;
+        height: $_thumb-size;
+        border-radius: $_thumb-radius;
+        box-shadow: _slot(thumb-elevation-shadow);
+        transform: translateX(0);
+        transition: transform $_thumb-duration $_thumb-easing;
+    }
+
+    .duc-switch__thumb-icon,
+    .duc-switch__track-icon {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        display: block;
+        box-sizing: border-box;
+        fill: currentColor;
+        pointer-events: none;
+        transition:
+            transform $_thumb-duration $_thumb-easing,
+            opacity $_duration $_easing,
+            color $_duration $_easing;
+    }
+
+    // Rides with the thumb.
+    .duc-switch__thumb-icon {
+        width: $_thumb-icon-size;
+        height: $_thumb-icon-size;
+        color: _slot(thumb-icon-unchecked-color);
+        @include _icon-place($_thumb-icon-size);
+    }
+
+    // On the side the thumb leaves.
+    .duc-switch__track-icon {
+        width: $_track-icon-size;
+        height: $_track-icon-size;
+        opacity: 0;
+    }
+
+    .duc-switch__track-icon--checked {
+        color: _slot(track-icon-checked-color);
+        @include _icon-place($_track-icon-size);
+    }
+
+    .duc-switch__track-icon--unchecked {
+        color: _slot(track-icon-unchecked-color);
+        @include _icon-place($_track-icon-size, $_travel-box);
+    }
+
+    .duc-switch:not(.duc-switch--checked) .duc-switch__track-icon--unchecked,
+    .duc-switch--checked .duc-switch__track-icon--checked {
+        opacity: 1;
+    }
+
+    .duc-switch:not(.duc-switch--checked) .duc-switch__thumb-icon--checked,
+    .duc-switch--checked .duc-switch__thumb-icon--unchecked {
+        opacity: 0;
+    }
+
+    .duc-switch--checked {
+        @include _paint(
+            _slot(track-checked-background-color),
+            _slot(track-checked-border-color),
+            _slot(thumb-checked-background-color),
+            _slot(thumb-icon-checked-color)
+        );
+
+        .duc-switch__overlay {
+            fill: _slot(checked-overlay-color);
+        }
+
+        .duc-switch__thumb {
+            transform: translateX($_travel);
+        }
+
+        .duc-switch__thumb-shadow {
+            transform: translateX($_travel-box);
+        }
+
+        .duc-switch__thumb-icon {
+            @include _icon-place($_thumb-icon-size, $_travel-box);
+        }
+    }
+
+    // Disabled wins over invalid.
+    .duc-switch--invalid:not(.duc-switch--disabled, .duc-switch--checked) {
+        @include _paint(_slot(track-invalid-background-color), _slot(track-invalid-border-color));
+    }
+
+    .duc-switch--disabled {
+        @include _paint(
+            _slot(track-disabled-background-color),
+            _slot(track-disabled-border-color),
+            _slot(thumb-disabled-background-color),
+            _slot(thumb-icon-disabled-color)
+        );
+
+        .duc-switch__thumb-shadow {
+            box-shadow: _slot(thumb-disabled-elevation-shadow);
+        }
+
+        .duc-switch__track-icon {
+            color: _slot(track-icon-disabled-color);
+        }
+
+        .duc-switch__label {
+            color: _slot(label-disabled-text-color);
+        }
+    }
+
+    // Padding is the gap, so the label takes a click beside the switch.
+    .duc-switch__label {
+        align-self: stretch;
+        min-width: 0;
+        padding-block: calc(($_row - 1lh) / 2);
+        padding-inline-start: _slot(gap);
+        color: _slot(label-text-color);
+        overflow-wrap: break-word;
+        cursor: pointer;
+        user-select: none;
+
+        .duc-switch--label-before & {
+            padding-inline: 0 _slot(gap);
+        }
+
+        &:empty {
+            display: none;
+        }
+
+        .duc-switch--disabled & {
+            cursor: default;
+        }
+    }
+
+    // Paints system colours, as forced colours would hide the switch. `!important` here only.
+    @media (forced-colors: active) {
+        .duc-switch__visual {
+            forced-color-adjust: none;
+        }
+
+        .duc-switch {
+            @include _paint(Canvas, CanvasText, CanvasText, Canvas, !important);
+        }
+
+        .duc-switch__edge {
+            @include _edge-shape(max(1px, $_border-width), !important);
+        }
+
+        .duc-switch__overlay,
+        .duc-switch__thumb-shadow {
+            display: none;
+        }
+
+        .duc-switch__track-icon {
+            color: CanvasText !important;
+        }
+
+        .duc-switch--checked {
+            @include _paint(Highlight, Highlight, HighlightText, Highlight, !important);
+
+            .duc-switch__track-icon {
+                color: HighlightText !important;
+            }
+        }
+
+        // A heavier border, as colour can't show invalid.
+        .duc-switch--invalid:not(.duc-switch--disabled, .duc-switch--checked) .duc-switch__edge {
+            @include _edge-shape(max(2px, $_border-width), !important);
+        }
+
+        .duc-switch__button:focus-visible {
+            outline-color: Highlight !important;
+        }
+
+        // Hover cue.
+        .duc-switch:not(.duc-switch--disabled, .duc-switch--checked):hover .duc-switch__edge {
+            stroke: Highlight !important;
+        }
+
+        .duc-switch--disabled {
+            @include _paint(Canvas, GrayText, GrayText, Canvas, !important);
+
+            .duc-switch__track-icon {
+                color: GrayText !important;
+            }
+
+            .duc-switch__label {
+                forced-color-adjust: none;
+                color: GrayText !important;
+            }
+        }
+    }
+}

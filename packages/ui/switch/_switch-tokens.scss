@@ -1,0 +1,79 @@
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Returns the switch's tokens. Theme them with `switch-overrides()`. An unset token derives
+/// from the others.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $on-primary: component.system-token($system, on-primary);
+    $on-surface: component.system-token($system, on-surface);
+    $surface: component.system-token($system, surface);
+    $danger: component.system-token($system, danger);
+    $disabled: component.color-with-opacity(
+        $on-surface,
+        component.system-token($system, opacity-disabled-content)
+    );
+
+    @return (
+        // The track.
+        track-width: 36px,
+        track-height: 20px,
+        track-border-radius: component.system-token($system, radius-full),
+        // Height of the fill, centred in the track. Defaults to the track's height.
+        track-fill-height: null,
+        // Border drawn inside the fill.
+        track-border-width: 0px,
+        track-unchecked-background-color: color-mix(in oklch, $on-surface 14%, transparent),
+        track-unchecked-border-color: transparent,
+        track-checked-background-color: $primary,
+        track-checked-border-color: $primary,
+        // Track of an invalid switch that is off.
+        track-invalid-background-color: $danger,
+        track-invalid-border-color: $danger,
+        track-disabled-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        track-disabled-border-color: $disabled,
+        // The thumb.
+        thumb-size: 16px,
+        // Space between the track's end and the thumb.
+        thumb-inset: 2px,
+        // Defaults to concentric with the track.
+        thumb-border-radius: null,
+        thumb-unchecked-background-color: light-dark(#fff, $on-surface),
+        thumb-checked-background-color: $on-primary,
+        thumb-disabled-background-color: $disabled,
+        // The thumb's shadow, the same on and off. Tight, so it stays inside the track.
+        thumb-elevation-shadow: (
+            0 1px 1px rgb(0 0 0 / 0.14),
+            0 1px 3px rgb(0 0 0 / 0.2)
+        ),
+        thumb-disabled-elevation-shadow: none,
+        // State layers over the track take the thumb's colour.
+        unchecked-overlay-color: $on-surface,
+        checked-overlay-color: $on-primary,
+        // Icons. Their size defaults to three quarters of the thumb. Thumb icons take the
+        // track's colour; track icons take the thumb's.
+        thumb-icon-size: null,
+        thumb-icon-unchecked-color: component.system-token($system, on-surface-muted),
+        thumb-icon-checked-color: $primary,
+        thumb-icon-disabled-color: $surface,
+        track-icon-size: null,
+        track-icon-unchecked-color: $surface,
+        track-icon-checked-color: $on-primary,
+        track-icon-disabled-color: $disabled,
+        // The label, and the space between it and the track, applied as its padding.
+        gap: 8px,
+        label-text-color: $on-surface,
+        label-disabled-text-color: $disabled,
+        label-font: component.font(body-medium),
+        label-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        // Hit area centred on the track, without taking space.
+        touch-target-size: sizes.$target-min,
+        coarse-touch-target-size: sizes.$target-min-coarse,
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move)
+    );
+}
