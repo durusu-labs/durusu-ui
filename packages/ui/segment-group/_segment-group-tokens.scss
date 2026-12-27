@@ -1,0 +1,71 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Values of each size. The group is as tall as a button or a field box of the same size.
+$sizes: (
+    small: (
+        height: sizes.control(small, height),
+        padding-inline: sizes.control(small, padding-inline),
+        icon-size: sizes.control(small, icon)
+    ),
+    medium: (
+        height: sizes.control(medium, height),
+        padding-inline: sizes.control(medium, padding-inline),
+        icon-size: sizes.control(medium, icon)
+    ),
+    large: (
+        height: sizes.control(large, height),
+        padding-inline: sizes.control(large, padding-inline),
+        icon-size: sizes.control(large, icon)
+    )
+);
+
+/// Returns the segment group's tokens. Theme them with
+/// `segment-group-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    $tokens: (
+        border-radius: component.system-token($system, radius-lg),
+        // Space between a segment's icon and its label.
+        gap: sizes.$control-gap,
+        text-color: component.system-token($system, on-surface-muted),
+        hover-text-color: component.system-token($system, on-surface),
+        selected-text-color: component.system-token($system, on-surface),
+        disabled-text-color: component.color-with-opacity(
+                component.system-token($system, on-surface),
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Space between the track's edge and the segments, which the indicator keeps too.
+        track-padding: 2px,
+        track-color: component.system-token($system, surface-strong),
+        indicator-color: component.system-token($system, surface),
+        indicator-elevation-shadow: component.system-token($system, elevation-1),
+        transition-duration: component.system-token($system, duration-200),
+        transition-easing: component.system-token($system, easing-move),
+        font: component.font(sizes.$control-type-role, medium),
+        letter-spacing: component.system-token(
+                $system,
+                '#{sizes.$control-type-role}-letter-spacing'
+            )
+    );
+
+    @return map.merge($tokens, _size());
+}
+
+/// Returns the tokens of each size.
+@function _size() {
+    $tokens: ();
+    @each $size, $properties in $sizes {
+        $tokens: map.merge(
+            $tokens,
+            (
+                '#{$size}-height': map.get($properties, height),
+                '#{$size}-padding-inline': map.get($properties, padding-inline),
+                '#{$size}-icon-size': map.get($properties, icon-size)
+            )
+        );
+    }
+    @return $tokens;
+}

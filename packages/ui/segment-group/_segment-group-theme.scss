@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './segment-group-tokens';
+
+/// Emits validated token overrides for the segment group.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        segment-group-tokens.all-tokens(),
+        segment-group,
+        $scope-in-component: false
+    );
+}

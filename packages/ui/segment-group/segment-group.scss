@@ -1,0 +1,240 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use './segment-group-tokens';
+
+$_tokens: segment-group-tokens.all-tokens();
+
+/// Returns the CSS value of a segment group token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, segment-group);
+}
+
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+$_padding: _slot(track-padding);
+// Corner of the indicator and the segments, which follows the track's inside its padding.
+$_inner-radius: max(0px, calc(_slot(border-radius) - $_padding));
+
+/// Sets the dimensions of a size. The type is the same at every size.
+/// @param {String} $size Size of the group.
+@mixin _size($size) {
+    min-block-size: _slot($size + '-height');
+
+    .duc-segment__label {
+        min-block-size: calc(_slot($size + '-height') - 2 * $_padding);
+        padding-inline: _slot($size + '-padding-inline');
+    }
+
+    .duc-segment__content > :is(svg, img, .duc-icon) {
+        inline-size: _slot($size + '-icon-size');
+        block-size: _slot($size + '-icon-size');
+    }
+}
+
+@include component.layer {
+    .duc-segment-group {
+        position: relative;
+        // Contains the indicator, which sits under the segments.
+        isolation: isolate;
+        box-sizing: border-box;
+        display: inline-flex;
+        vertical-align: middle;
+        max-inline-size: 100%;
+        padding: $_padding;
+        border-radius: _slot(border-radius);
+        background-color: _slot(track-color);
+        font: _slot(font);
+        letter-spacing: component.slot(
+            letter-spacing,
+            segment-group-tokens.all-tokens(),
+            segment-group
+        );
+    }
+
+    .duc-segment-group--vertical {
+        flex-direction: column;
+    }
+
+    .duc-segment-group--fill {
+        display: flex;
+
+        > .duc-segment {
+            flex: 1 1 0;
+        }
+    }
+
+    .duc-segment-group--small {
+        @include _size(small);
+    }
+
+    .duc-segment-group--medium {
+        @include _size(medium);
+    }
+
+    .duc-segment-group--large {
+        @include _size(large);
+    }
+
+    // Placed from the chosen segment's box. Hidden until that box is known.
+    .duc-segment-group__indicator {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        z-index: -1;
+        display: none;
+        inline-size: var(--_duc-segment-group-indicator-width);
+        block-size: var(--_duc-segment-group-indicator-height);
+        border-radius: $_inner-radius;
+        background-color: _slot(indicator-color);
+        box-shadow: _slot(indicator-elevation-shadow);
+        // Measured from the start edge, so it runs the other way where text does.
+        translate: calc(
+                var(--_duc-segment-group-indicator-x) * var(--_duc-segment-group-direction, 1)
+            )
+            var(--_duc-segment-group-indicator-y);
+    }
+
+    .duc-segment-group:dir(rtl) {
+        --_duc-segment-group-direction: -1;
+    }
+
+    .duc-segment-group--measured > .duc-segment-group__indicator {
+        display: block;
+    }
+
+    .duc-segment-group--animated > .duc-segment-group__indicator {
+        transition:
+            translate $_duration $_easing,
+            inline-size $_duration $_easing,
+            block-size $_duration $_easing;
+    }
+
+    .duc-segment {
+        position: relative;
+        display: flex;
+        min-inline-size: 0;
+        border-radius: $_inner-radius;
+        color: _slot(text-color);
+        transition: color $_duration $_easing;
+    }
+
+    .duc-segment:hover:not(.duc-segment--disabled, .duc-segment--checked) {
+        color: _slot(hover-text-color);
+    }
+
+    .duc-segment--checked {
+        color: _slot(selected-text-color);
+    }
+
+    // Until the indicator is placed, such as on the server, the chosen segment draws it.
+    .duc-segment-group:not(.duc-segment-group--measured) > .duc-segment--checked {
+        background-color: _slot(indicator-color);
+        box-shadow: _slot(indicator-elevation-shadow);
+    }
+
+    .duc-segment.duc-segment--disabled {
+        color: _slot(disabled-text-color);
+    }
+
+    .duc-segment__label {
+        box-sizing: border-box;
+        display: flex;
+        flex: auto;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+        cursor: pointer;
+        user-select: none;
+        @include vendor.prefix('tap-highlight-color', transparent);
+    }
+
+    .duc-segment--disabled > .duc-segment__label {
+        cursor: default;
+    }
+
+    .duc-segment__content {
+        display: inline-flex;
+        align-items: center;
+        gap: _slot(gap);
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // A label written as text alone is cut with an ellipsis: its line is a block, not a flex box.
+    .duc-segment__content:not(:has(> *)) {
+        display: block;
+    }
+
+    // Labels next to an icon are cut the same way once wrapped in an element.
+    .duc-segment__content > span:not(.duc-icon) {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .duc-segment__content > :is(svg, img, .duc-icon) {
+        flex: none;
+    }
+
+    // Over the whole segment, so a press anywhere reaches it. Its ring is drawn on the segment.
+    .duc-segment__input {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: inherit;
+    }
+
+    .duc-segment:has(.duc-segment__input:focus-visible) {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: calc(-1 * focus-ring.token(width));
+    }
+
+    :root[data-durusu-motion='disabled'] :is(.duc-segment, .duc-segment-group__indicator) {
+        transition: none;
+    }
+
+    // Forced colours drop the fills, so system colours show the choice.
+    @media (forced-colors: active) {
+        .duc-segment-group {
+            border: 1px solid ButtonText;
+        }
+
+        .duc-segment-group__indicator,
+        .duc-segment-group:not(.duc-segment-group--measured) > .duc-segment--checked {
+            forced-color-adjust: none;
+            background-color: SelectedItem;
+        }
+
+        .duc-segment--checked {
+            forced-color-adjust: none;
+            color: SelectedItemText;
+        }
+
+        .duc-segment.duc-segment--disabled {
+            color: GrayText;
+        }
+
+        // Grey text would be lost on the selection colour, so the fill is grey instead.
+        .duc-segment-group:has(> .duc-segment--checked.duc-segment--disabled)
+            > .duc-segment-group__indicator,
+        .duc-segment-group:not(.duc-segment-group--measured)
+            > .duc-segment--checked.duc-segment--disabled {
+            background-color: GrayText;
+        }
+
+        .duc-segment--checked.duc-segment--disabled {
+            color: Canvas;
+        }
+
+        .duc-segment:has(.duc-segment__input:focus-visible) {
+            outline-color: Highlight;
+        }
+    }
+}
