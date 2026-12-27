@@ -1,0 +1,86 @@
+<!-- The dial is the slider: a press moves the thumb to the pointer's angle, a drag carries it. -->
+<div
+    #dial
+    class="duc-radial-slider__dial"
+    role="slider"
+    [attr.tabindex]="_disabled() ? null : tabIndex()"
+    [attr.aria-valuenow]="_value()"
+    [attr.aria-valuemin]="_min()"
+    [attr.aria-valuemax]="_max()"
+    [attr.aria-valuetext]="_ariaValueText()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-labelledby]="_labelledBy()"
+    [attr.aria-describedby]="_describedBy()"
+    [attr.aria-disabled]="_disabled() || null"
+    [attr.aria-readonly]="_readonly() || null"
+    [attr.aria-invalid]="errorState() || null"
+    (keydown)="_onKeydown($event)"
+    (pointerdown)="_onPointerDown($event)"
+    (pointermove)="_onPointerMove($event)"
+    (pointerup)="_onPointerUp($event)"
+    (pointercancel)="_onPointerUp($event)"
+    (lostpointercapture)="_onPointerUp($event)"
+    (blur)="_onBlur()"
+>
+    <!-- Track before and after the fill, then the fill, as dashes of one circle. Over them their images, such as gradients, cut to the same arcs. Thumb on top. -->
+    <div class="duc-radial-slider__ring" aria-hidden="true">
+        <span class="duc-radial-slider__shadow" #thumb></span>
+        <svg class="duc-radial-slider__drawing" focusable="false">
+            <circle
+                class="duc-radial-slider__track duc-radial-slider__track--before"
+                cx="50%"
+                cy="50%"
+                pathLength="100"
+            />
+            <circle
+                class="duc-radial-slider__track duc-radial-slider__track--after"
+                cx="50%"
+                cy="50%"
+                pathLength="100"
+            />
+            <circle class="duc-radial-slider__fill" cx="50%" cy="50%" pathLength="100" />
+        </svg>
+        <span class="duc-radial-slider__image duc-radial-slider__image--track"></span>
+        <span class="duc-radial-slider__image duc-radial-slider__image--fill"></span>
+        <svg class="duc-radial-slider__drawing" focusable="false">
+            @if (!_thumbTemplate()) {
+                <circle class="duc-radial-slider__thumb" />
+            }
+            <circle class="duc-radial-slider__focus-ring" />
+        </svg>
+        @if (_thumbTemplate(); as custom) {
+            <span class="duc-radial-slider__thumb-content">
+                <ng-container
+                    [ngTemplateOutlet]="custom.template"
+                    [ngTemplateOutletContext]="_thumbContext()"
+                />
+            </span>
+        } @else if (_thumbIconTemplate(); as icon) {
+            <span class="duc-radial-slider__thumb-content duc-radial-slider__thumb-icon">
+                <ng-container
+                    [ngTemplateOutlet]="icon.template"
+                    [ngTemplateOutletContext]="_thumbContext()"
+                />
+            </span>
+        }
+        <span class="duc-radial-slider__text">
+            <span class="duc-radial-slider__value"
+                ><bdi>{{ _writtenValue() }}</bdi></span
+            >
+            @if (!_wordsInGap() && _displayText()) {
+                <span class="duc-radial-slider__unit"
+                    ><bdi>{{ _displayText() }}</bdi></span
+                >
+            }
+        </span>
+        <!-- A small dial's words sit in the arc's gap, as a gauge's unit does. -->
+        @if (_wordsInGap() && _displayText()) {
+            <span class="duc-radial-slider__unit duc-radial-slider__unit--in-gap"
+                ><bdi>{{ _displayText() }}</bdi></span
+            >
+        }
+    </div>
+</div>
+@if (label(); as label) {
+    <span class="duc-radial-slider__label" aria-hidden="true" [id]="_labelId">{{ label }}</span>
+}
