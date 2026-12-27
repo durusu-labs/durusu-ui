@@ -1,0 +1,31 @@
+@use '@durusu/theming/component';
+@use './field-tokens';
+
+// The box's height and inline padding at each size, shared with parts in its corners.
+
+$_tokens: field-tokens.all-tokens();
+
+/// Returns the box's height at a size, rounded up to a whole pixel.
+/// @param {String} $size `small`, `medium` or `large`.
+@function height($size) {
+    @return round(up, component.slot($size + '-height', $_tokens, field), 1px);
+}
+
+/// Returns the box's height with a label inside it, rounded up to a whole pixel.
+/// @param {String} $size `small`, `medium` or `large`.
+@function inside-height($size) {
+    @return round(up, component.slot($size + '-label-inside-height', $_tokens, field), 1px);
+}
+
+/// Returns the box's inline padding at a size,
+/// never less than the corner plus the notch's padding.
+/// @param {String} $size `small`, `medium` or `large`.
+@function padding($size) {
+    @return max(
+        component.slot($size + '-padding-inline', $_tokens, field),
+        calc(
+            min(component.slot(border-radius, $_tokens, field), height($size) / 2) +
+                component.slot(notch-padding-inline, $_tokens, field)
+        )
+    );
+}

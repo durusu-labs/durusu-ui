@@ -1,0 +1,25 @@
+// The layout the field group shares with the field.
+
+/// Width under which a field group puts labels above their controls. Fixed, since container
+/// queries can't read custom properties.
+$label-start-min-width: 28rem;
+
+/// Applies when the field group around the fields is wide enough for labels beside controls.
+@mixin wide-group {
+    @container duc-field-group (inline-size >= #{$label-start-min-width}) {
+        @content;
+    }
+}
+
+/// Applies when the field group around the fields is too narrow for labels beside controls.
+@mixin narrow-group {
+    @container duc-field-group (inline-size < #{$label-start-min-width}) {
+        @content;
+    }
+}
+
+/// The fields that share a field group's columns: its own and its field sets'.
+/// @param {String} $field The field's class, such as `.duc-field--label-start`.
+@function group-members($field) {
+    @return '.duc-field-group > #{$field}, .duc-field-group > .duc-field-set > #{$field}';
+}

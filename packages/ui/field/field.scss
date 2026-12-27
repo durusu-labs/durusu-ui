@@ -1,0 +1,278 @@
+@use '@durusu/theming/component';
+@use './field-tokens';
+@use './field-layout' as layout;
+@use '../input/input-tokens';
+@use './field-geometry' as geometry;
+
+// Styles of every field, field group and field set.
+
+$_tokens: field-tokens.all-tokens();
+
+/// A field that keeps a line under the box its control draws, even with no message to show.
+$_fixed-line: '.duc-field--own-box:not(.duc-field--subscript-dynamic)';
+
+/// Returns the CSS value of a field token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, field);
+}
+
+/// A label's type, outside a box.
+@mixin _label-type {
+    font-size: _slot(label-font-size);
+    font-weight: _slot(label-font-weight);
+    line-height: _slot(label-line-height);
+    letter-spacing: _slot(label-letter-spacing);
+}
+
+/// Fields beside their labels, sharing the group's two columns.
+@mixin _subgrid {
+    display: grid;
+    grid-template-columns: subgrid;
+}
+
+@include component.layer {
+    .duc-field {
+        min-inline-size: 0;
+        font-family: _slot(font-family);
+    }
+
+    // A column: the label, the control, then the messages.
+    // A label beside the control takes its own column. A control that draws its own box
+    // is the field's own child, and any other sits in an element that lets it keep its own width.
+
+    .duc-field {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(gap);
+    }
+
+    .duc-field--label-start {
+        display: grid;
+        grid-template-columns: [label] fit-content(_slot(label-start-max-width)) [control] minmax(
+                0,
+                1fr
+            );
+        column-gap: _slot(label-start-gap);
+        row-gap: _slot(gap);
+        // The label lines up with the middle of the control.
+        align-items: center;
+    }
+
+    .duc-field--label-start > .duc-field-label {
+        grid-column: label;
+        grid-row: 1;
+    }
+
+    // The control, then the messages under it.
+    .duc-field--label-start > :not(.duc-field-label),
+    .duc-field--label-start::after {
+        grid-column: control;
+    }
+
+    // A control that draws its own box: the field is as wide as a box, and the control fills it.
+
+    .duc-field--own-box {
+        display: inline-flex;
+        vertical-align: top;
+        inline-size: _slot(width);
+        max-inline-size: 100%;
+    }
+
+    // Without the weight of its `:not()`, so that it weighs what a rule of the control's weighs.
+    .duc-field.duc-field--own-box > :where(:not(.duc-field-label, .duc-field__messages)) {
+        inline-size: 100%;
+    }
+
+    // The line under the box is kept with no message to show, so that an error moves nothing.
+    #{$_fixed-line}:not(:has(> .duc-field__messages))::after {
+        content: '';
+        flex: none;
+        block-size: 1lh;
+        font: _slot(message-font);
+    }
+
+    .duc-field__counter {
+        flex: none;
+        margin-inline-start: auto;
+        color: component.slot(counter-color, input-tokens.all-tokens(), input);
+        font-variant-numeric: tabular-nums;
+    }
+
+    // A label beside the box sits on the box's first line.
+    .duc-field--own-box.duc-field--label-start {
+        display: inline-grid;
+        grid-template-columns: [label] auto [control] _slot(width);
+        align-items: start;
+        inline-size: auto;
+    }
+
+    @each $size in (small, medium, large) {
+        .duc-field--own-box.duc-field--label-start.duc-field--#{$size} > .duc-field-label {
+            padding-block-start: round(
+                calc((geometry.height($size) - _slot(label-line-height)) / 2),
+                1px
+            );
+        }
+    }
+
+    // In a field group, the field fills its row.
+    .duc-field-group > .duc-field--own-box,
+    .duc-field-group > .duc-field-set > .duc-field--own-box {
+        inline-size: auto;
+    }
+
+    // As wide as its text, so that only the text takes a click.
+    .duc-field > .duc-field-label {
+        @include _label-type;
+        display: block;
+        inline-size: fit-content;
+        max-inline-size: 100%;
+        min-inline-size: 0;
+        color: _slot(label-text-color);
+        cursor: default;
+    }
+
+    :where(.duc-field) > * {
+        min-inline-size: 0;
+    }
+
+    // In `danger`, and hidden from assistive technology. The first `content` is a fallback.
+    .duc-field--required > .duc-field-label::after {
+        content: ' *';
+        content: ' *' / '';
+        white-space: pre;
+        color: _slot(required-marker-color);
+    }
+
+    // One line: the hints or errors, then a box's character count at the end.
+
+    .duc-field__messages {
+        display: flex;
+        gap: _slot(hint-gap);
+        min-inline-size: 0;
+        font: _slot(message-font);
+        letter-spacing: _slot(message-letter-spacing);
+        color: _slot(message-text-color);
+    }
+
+    .duc-field__messages > .duc-field__hint {
+        min-inline-size: 0;
+    }
+
+    .duc-field__messages > .duc-field__hint--end {
+        margin-inline-start: auto;
+        text-align: end;
+    }
+
+    // In the DOM only while the control shows its errors.
+    .duc-field__errors {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-inline-size: 0;
+        color: _slot(error-text-color);
+        animation: duc-field-error-in _slot(transition-duration) _slot(transition-easing);
+    }
+
+    // Each error starts with an icon, so the error state never rests on colour alone.
+    .duc-field__errors > .duc-field__error {
+        display: flex;
+        gap: _slot(error-icon-gap);
+    }
+
+    .duc-field__errors > .duc-field__error::before {
+        content: '';
+        flex: none;
+        inline-size: _slot(error-icon-size);
+        block-size: _slot(error-icon-size);
+        // On the error's first line, in the error's font.
+        margin-block-start: calc((1lh - _slot(error-icon-size)) / 2);
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm-.75 3.5v5h1.5v-5Zm0 6.25v1.5h1.5v-1.5Z'/%3E%3C/svg%3E")
+            center / contain no-repeat;
+    }
+
+    @keyframes duc-field-error-in {
+        from {
+            opacity: 0;
+            translate: 0 -0.25rem;
+        }
+    }
+
+    // Disabled: the label and the messages fade with the control.
+    .duc-field--disabled > .duc-field-label,
+    .duc-field--disabled > .duc-field-label::after,
+    .duc-field--disabled > .duc-field__messages {
+        color: _slot(disabled-content-color);
+    }
+
+    // A group is two columns, labels and controls. Its fields read its container size.
+
+    .duc-field-group {
+        container: duc-field-group / inline-size;
+        display: grid;
+        grid-template-columns: [label] fit-content(_slot(label-start-max-width)) [control] minmax(
+                0,
+                1fr
+            );
+        column-gap: _slot(label-start-gap);
+        row-gap: _slot(row-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-field-group > *,
+    .duc-field-set > :not(legend) {
+        grid-column: 1 / -1;
+    }
+
+    .duc-field-set {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: _slot(row-gap);
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+        font-family: _slot(font-family);
+    }
+
+    .duc-field-legend {
+        margin-block-end: _slot(legend-gap);
+        padding: 0;
+        font: _slot(legend-font);
+        letter-spacing: _slot(legend-letter-spacing);
+        color: _slot(legend-text-color);
+    }
+
+    .duc-field-set:disabled > .duc-field-legend {
+        color: _slot(disabled-content-color);
+    }
+
+    // Wide enough, fields with labels beside them share the group's columns.
+    // Narrower, labels move above.
+    @include layout.wide-group {
+        .duc-field-group--label-start > .duc-field-set,
+        #{layout.group-members('.duc-field--label-start')} {
+            @include _subgrid;
+        }
+    }
+
+    @include layout.narrow-group {
+        .duc-field--label-start {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .duc-field--own-box.duc-field--label-start > .duc-field-label {
+            padding-block-start: 0;
+        }
+    }
+
+    // Forced colours: the error icon follows the text.
+    @media (forced-colors: active) {
+        .duc-field__errors > .duc-field__error::before {
+            background-color: CanvasText;
+        }
+    }
+}

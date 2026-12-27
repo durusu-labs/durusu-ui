@@ -1,0 +1,122 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Values of a boxed field for each size. The heights are the button's,
+/// so that a field and a button of one size line up in a row.
+/// All sizes share one `border-radius`.
+$sizes: (
+    small: (
+        height: sizes.control(small, height),
+        padding-inline: 12px,
+        icon-size: sizes.control(small, icon),
+        label-inside-height: 3rem
+    ),
+    medium: (
+        height: sizes.control(medium, height),
+        padding-inline: 12px,
+        icon-size: sizes.control(medium, icon),
+        label-inside-height: 3.5rem
+    ),
+    large: (
+        height: sizes.control(large, height),
+        padding-inline: 16px,
+        icon-size: sizes.control(large, icon),
+        label-inside-height: 4rem
+    )
+);
+
+/// Returns the field's tokens. Theme them with `field-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $danger: component.system-token($system, danger);
+
+    $tokens: (
+        // Space between a label above and its control, and between the control and its line.
+        gap: 8px,
+        // Space between the hints at either end, and before the character count.
+        hint-gap: 8px,
+        // Icon each error starts with, and the space after it.
+        error-icon-size: 1rem,
+        error-icon-gap: 4px,
+        // Space between the fields in a group or a field set.
+        row-gap: 24px,
+        // Width of a boxed field whose layout gives it none.
+        width: 16rem,
+        border-radius: component.system-token($system, radius-lg),
+        border-width: 1px,
+        focus-border-width: 2px,
+        invalid-border-width: 2px,
+        // Space between a label on the edge and the edge on either side.
+        notch-padding-inline: 4px,
+        // A label resting in the box reads as a placeholder until it floats.
+        resting-label-text-color: $muted,
+        required-marker-color: $danger,
+        message-text-color: $muted,
+        message-font: component.font(body-small),
+        message-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        error-text-color: $danger,
+        container-color: component.system-token($system, surface),
+        border-color: component.system-token($system, outline),
+        hover-border-color: light-dark(
+                color-mix(in oklch, $on-surface 72%, transparent),
+                color-mix(in oklch, $on-surface 60%, transparent)
+            ),
+        focus-border-color: component.system-token($system, primary),
+        invalid-border-color: component.system-token($system, danger),
+        disabled-container-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        disabled-content-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Space between a label beside its control and the control.
+        label-start-gap: 16px,
+        // Widest a label beside its control grows before it wraps.
+        label-start-max-width: 16rem,
+        // Size of a floated label, as a share of the value's.
+        label-floating-scale: 0.75,
+        label-text-color: $on-surface,
+        label-font-weight: component.system-token($system, font-weight-medium),
+        label-font-size: component.system-token($system, label-medium-font-size),
+        label-line-height: component.system-token($system, label-medium-line-height),
+        label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        // Space between a field set's legend and its first field.
+        legend-gap: 12px,
+        legend-text-color: $on-surface,
+        legend-font: component.font(title-small, medium),
+        legend-letter-spacing: component.system-token($system, title-small-letter-spacing),
+        // Space between what an input group's box holds: its addons and its controls.
+        addon-gap: 8px,
+        addon-color: $muted,
+        // Colour changes, and the label floating and resting.
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        font-family: component.system-token($system, font-family),
+        value-font-weight: component.system-token($system, font-weight-normal),
+        value-font-size: component.system-token($system, body-medium-font-size),
+        value-line-height: component.system-token($system, body-medium-line-height),
+        value-letter-spacing: component.system-token($system, body-medium-letter-spacing)
+    );
+
+    @return map.merge($tokens, _size());
+}
+
+/// Returns the size tokens of a boxed field:
+/// height, inline padding and icon size at each size,
+/// and the height of a box with its label inside, which fits two lines.
+@function _size() {
+    $tokens: (
+        label-inside-value-line-height: 1.25rem
+    );
+    @each $size, $properties in $sizes {
+        @each $property in (height, padding-inline, icon-size, label-inside-height) {
+            $tokens: map.set($tokens, '#{$size}-#{$property}', map.get($properties, $property));
+        }
+    }
+    @return $tokens;
+}

@@ -1,0 +1,104 @@
+@use '@durusu/theming/component';
+@use './field-tokens';
+@use './field-geometry' as geometry;
+
+// The box a control draws round itself, and an input group draws round what it holds:
+// one edge, ground and corner, and the states that recolour them.
+
+$_tokens: field-tokens.all-tokens();
+
+/// Returns the CSS value of a field token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, field);
+}
+
+/// Returns the box's corner at a size, never rounder than a one-line pill,
+/// so a box that grows stays a rounded box.
+/// @param {String} $size `small`, `medium` or `large`.
+@function radius($size) {
+    @return min(_slot(border-radius), calc(geometry.height($size) / 2));
+}
+
+/// The box at rest: its edge and its ground.
+@mixin rest {
+    box-sizing: border-box;
+    border: _slot(border-width) solid _slot(border-color);
+    background-color: _slot(container-color);
+    transition:
+        border-color _slot(transition-duration) _slot(transition-easing),
+        box-shadow _slot(transition-duration) _slot(transition-easing),
+        background-color _slot(transition-duration) _slot(transition-easing);
+}
+
+/// The box under the pointer, when no other state colours its edge.
+@mixin hover {
+    border-color: _slot(hover-border-color);
+}
+
+/// A coloured edge of a given width. It grows inward, so nothing moves.
+@mixin _edge($color, $width) {
+    border-color: $color;
+    box-shadow: inset 0 0 0 calc($width - _slot(border-width)) $color;
+}
+
+/// The box while its control has focus.
+@mixin focus {
+    @include _edge(_slot(focus-border-color), _slot(focus-border-width));
+}
+
+/// The box of a control that shows as invalid.
+@mixin invalid {
+    @include _edge(_slot(invalid-border-color), _slot(invalid-border-width));
+}
+
+/// The box of a disabled control: a neutral fill, no edge and faded text.
+@mixin disabled {
+    border-color: transparent;
+    box-shadow: none;
+    background-color: _slot(disabled-container-color);
+    color: _slot(disabled-content-color);
+}
+
+/// The size of a one-line box a control draws round itself:
+/// as wide as the field's width token, a button's height,
+/// and padded to the value's start.
+/// @param {String} $size `small`, `medium` or `large`.
+@mixin one-line($size) {
+    block-size: geometry.height($size);
+    padding-inline: calc(geometry.padding($size) - _slot(border-width));
+    border-radius: radius($size);
+}
+
+/// The width of a box a control draws round itself, which a narrower place caps.
+@mixin width {
+    inline-size: _slot(width);
+    max-inline-size: 100%;
+}
+
+/// The type of the value a box holds.
+@mixin value-type {
+    font-family: _slot(font-family);
+    font-size: _slot(value-font-size);
+    font-weight: _slot(value-font-weight);
+    line-height: _slot(value-line-height);
+    letter-spacing: _slot(value-letter-spacing);
+}
+
+/// The focus edge in forced colours, which keeps the system's highlight colour.
+@mixin forced-focus {
+    border-color: Highlight;
+    box-shadow: inset 0 0 0 calc(_slot(focus-border-width) - _slot(border-width)) Highlight;
+}
+
+/// The size of a box that grows with what it holds, such as chips that wrap: at least a one-line
+/// box, with one line of the value's type centred in it.
+/// @param {String} $size `small`, `medium` or `large`.
+@mixin growing($size) {
+    min-block-size: geometry.height($size);
+    padding-block: calc(
+        (geometry.height($size) - _slot(value-line-height)) / 2 - _slot(border-width)
+    );
+    padding-inline: calc(geometry.padding($size) - _slot(border-width));
+    border-radius: radius($size);
+}
