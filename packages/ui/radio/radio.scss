@@ -1,0 +1,331 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './radio-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+$_tokens: radio-tokens.all-tokens();
+
+/// Returns the CSS value of a radio token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, radio);
+}
+
+// Timing of the mark's and the dot's transitions.
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+
+// Height of the first row: the target, a line of the label or the mark, whichever is tallest.
+$_row: max(_slot(touch-target-size), 1lh, _slot(mark-size));
+
+/// Paints the disc's fill, edge and dot for a state. Omitted arguments keep the lower state's.
+/// @param {String} $flag `!important` in forced colours.
+@mixin _paint($fill: null, $edge: null, $dot: null, $flag: null) {
+    @if $fill {
+        .duc-radio__disc {
+            fill: $fill $flag;
+        }
+    }
+
+    @if $edge {
+        .duc-radio__ring {
+            stroke: $edge $flag;
+        }
+    }
+
+    @if $dot {
+        .duc-radio__dot {
+            fill: $dot $flag;
+        }
+    }
+}
+
+/// Hover and press on an empty mark: the overlay, and the edge in its colour. Press beats hover.
+/// @param {Color} $overlay Colour of the overlay.
+@mixin _states($overlay) {
+    &:hover {
+        .duc-radio__overlay {
+            opacity: component.token(opacity-hover);
+        }
+
+        &:not(.duc-radio--checked) .duc-radio__ring {
+            stroke: $overlay;
+        }
+    }
+
+    // Pressed from the mark or its label, not from the gap.
+    &:has(.duc-radio__input:active) {
+        .duc-radio__overlay {
+            opacity: component.token(opacity-press);
+        }
+
+        &:not(.duc-radio--checked) .duc-radio__ring {
+            stroke: $overlay;
+        }
+    }
+}
+
+@include component.layer {
+    // A column `group-gap` apart by default; `flex-row` on the group lays it out in a line.
+    .duc-radio-group {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: _slot(group-gap);
+    }
+
+    .duc-radio {
+        // Contains the input's `z-index`, so its overhang never covers a positioned neighbour.
+        isolation: isolate;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        // A long label wraps inside its parent.
+        max-width: 100%;
+        vertical-align: middle;
+        // The label inherits it, so a type utility on the host reaches it.
+        font: _slot(label-font);
+        letter-spacing: _slot(label-letter-spacing);
+        @include vendor.prefix('tap-highlight-color', transparent);
+    }
+
+    // An interactive disabled button keeps its pointer, for tooltips.
+    .duc-radio--disabled:not(.duc-radio--disabled-interactive) {
+        pointer-events: none;
+    }
+
+    // Mark and label, swapped for `labelPosition: 'before'`.
+    // The mark stays beside the label's first line when the label wraps.
+    .duc-radio__container {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: _slot(gap);
+        min-width: 0;
+
+        .duc-radio--label-before & {
+            flex-direction: row-reverse;
+        }
+    }
+
+    // Only what takes a click shows the pointer, not the gap.
+    .duc-radio__mark,
+    .duc-radio__label {
+        cursor: pointer;
+
+        .duc-radio--disabled & {
+            cursor: default;
+        }
+    }
+
+    // Lays out at the mark's size; the centred input overhangs.
+    .duc-radio__mark {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: _slot(mark-size);
+        height: _slot(mark-size);
+        margin-block: calc(($_row - _slot(mark-size)) / 2);
+    }
+
+    // Transparent but on top, it takes clicks,
+    // keys and focus over the 1.5rem target (2.75rem on touch).
+    .duc-radio__input {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: 1;
+        width: max(_slot(touch-target-size), _slot(mark-size));
+        height: max(_slot(touch-target-size), _slot(mark-size));
+        margin: 0;
+        padding: 0;
+        translate: -50% -50%;
+        opacity: 0;
+        cursor: inherit;
+
+        @media (pointer: coarse) {
+            width: max(_slot(coarse-touch-target-size), _slot(mark-size));
+            height: max(_slot(coarse-touch-target-size), _slot(mark-size));
+        }
+    }
+
+    // Focus is on the input, the ring on its sibling.
+    .duc-radio:has(.duc-radio__input:focus-visible) .duc-radio__visual {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: focus-ring.token(offset);
+    }
+
+    // One SVG paints the disc, edge and dot, all centred on its centre, so the dot never drifts.
+    // The element carries only the focus ring.
+    .duc-radio__visual {
+        position: relative;
+        display: block;
+        flex: none;
+        width: _slot(mark-size);
+        height: _slot(mark-size);
+        border-radius: _slot(border-radius);
+        pointer-events: none;
+    }
+
+    .duc-radio__drawing {
+        display: block;
+        width: 100%;
+        height: 100%;
+        // Room for the edge's half-pixel anti-aliasing.
+        overflow: visible;
+        // Always anti-aliased, since an inherited crispEdges would draw it jagged.
+        shape-rendering: geometricPrecision;
+    }
+
+    // Every circle is centred by percentage, never by offset.
+    .duc-radio__disc,
+    .duc-radio__ring,
+    .duc-radio__overlay,
+    .duc-radio__dot {
+        cx: 50%;
+        cy: 50%;
+    }
+
+    // The fill reaches the edge's centre line, so the outer edge is the stroke's alone and isn't anti-aliased twice.
+    .duc-radio__disc {
+        r: calc(50% - _slot(border-width) / 2);
+        fill: _slot(unchecked-background-color);
+        transition: fill $_duration $_easing;
+    }
+
+    // Edge, stroked on its centre line.
+    .duc-radio__ring {
+        r: calc(50% - _slot(border-width) / 2);
+        fill: none;
+        stroke: _slot(unchecked-border-color);
+        stroke-width: _slot(border-width);
+        transition: stroke $_duration $_easing;
+    }
+
+    // Overlay, over the edge and under the dot.
+    .duc-radio__overlay {
+        r: 50%;
+        fill: _slot(unchecked-overlay-color);
+        opacity: 0;
+        transition: opacity _slot(transition-duration) _slot(transition-easing);
+    }
+
+    // Dot, scaled about the drawing's centre. Leaves on the fill's easing,
+    // which never overshoots, so it never turns inside out.
+    .duc-radio__dot {
+        r: calc(_slot(dot-size) / 2);
+        fill: _slot(dot-background-color);
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: scale(0);
+        transition: transform $_duration $_easing;
+    }
+
+    // An overlay on an empty mark turns its edge to the overlay's colour.
+    .duc-radio:not(.duc-radio--disabled) {
+        @include _states(_slot(unchecked-overlay-color));
+    }
+
+    // Selected: filled, with the dot growing in and overshooting.
+    .duc-radio--checked {
+        @include _paint(_slot(checked-background-color), _slot(checked-background-color));
+
+        .duc-radio__overlay {
+            fill: _slot(checked-overlay-color);
+        }
+
+        .duc-radio__dot {
+            transform: none;
+            transition: transform $_duration $_easing;
+        }
+    }
+
+    // Invalid: an empty mark's edge and overlay turn danger. Disabled wins.
+    .duc-radio--invalid:not(.duc-radio--disabled, .duc-radio--checked) {
+        @include _paint($edge: _slot(invalid-border-color));
+        @include _states(_slot(invalid-overlay-color));
+
+        .duc-radio__overlay {
+            fill: _slot(invalid-overlay-color);
+        }
+    }
+
+    // Disabled: no overlay, and the colour leaves the mark and label.
+    .duc-radio--disabled {
+        // In every state, so a leaving dot shrinks in its own colour.
+        @include _paint(
+            $edge: _slot(disabled-border-color),
+            $dot: _slot(dot-disabled-background-color)
+        );
+
+        &.duc-radio--checked {
+            @include _paint(_slot(disabled-background-color), transparent);
+        }
+
+        .duc-radio__label {
+            color: _slot(label-disabled-text-color);
+        }
+    }
+
+    // Not interactive.
+    .duc-radio--disabled-interactive .duc-radio__input {
+        cursor: default;
+    }
+
+    .duc-radio__label {
+        min-width: 0;
+        padding-block: calc(($_row - 1lh) / 2);
+        color: _slot(label-text-color);
+        overflow-wrap: break-word;
+        user-select: none;
+
+        // No label: the mark sits flush.
+        &:empty {
+            display: none;
+        }
+    }
+
+    // Forced colours: the drawing paints system colours itself.
+    // `!important` here only, so no theme override beats them.
+    @media (forced-colors: active) {
+        // No overlay: an empty mark stays clear, a fill stays Highlight.
+        .duc-radio__visual {
+            forced-color-adjust: none;
+        }
+
+        .duc-radio {
+            @include _paint(Canvas, CanvasText, HighlightText, !important);
+        }
+
+        .duc-radio__overlay {
+            display: none;
+        }
+
+        .duc-radio--checked {
+            @include _paint(Highlight, Highlight, $flag: !important);
+        }
+
+        .duc-radio:has(.duc-radio__input:focus-visible) .duc-radio__visual {
+            outline-color: Highlight !important;
+        }
+
+        // Hover cue: an empty mark's edge turns Highlight.
+        .duc-radio:not(.duc-radio--disabled, .duc-radio--checked):hover .duc-radio__ring {
+            stroke: Highlight !important;
+        }
+
+        .duc-radio--disabled {
+            @include _paint($edge: GrayText, $dot: Canvas, $flag: !important);
+
+            &.duc-radio--checked {
+                @include _paint(GrayText, GrayText, $flag: !important);
+            }
+
+            .duc-radio__label {
+                forced-color-adjust: none;
+                color: GrayText !important;
+            }
+        }
+    }
+}

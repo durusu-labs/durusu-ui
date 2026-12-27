@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './radio-tokens';
+
+/// Emits validated token overrides for the radio.
+/// They inherit, reaching every group and button.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        radio-tokens.all-tokens(),
+        radio,
+        $scope-in-component: false
+    );
+}

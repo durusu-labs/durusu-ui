@@ -1,0 +1,55 @@
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Returns the radio's tokens. Theme them with `radio-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $on-primary: component.system-token($system, on-primary);
+    $on-surface: component.system-token($system, on-surface);
+    $danger: component.system-token($system, danger);
+    $disabled: component.color-with-opacity(
+        $on-surface,
+        component.system-token($system, opacity-disabled-content)
+    );
+
+    @return (
+        // The drawn mark.
+        mark-size: 20px,
+        border-width: 2px,
+        border-radius: component.system-token($system, radius-full),
+        unchecked-border-color: component.system-token($system, outline),
+        unchecked-background-color: component.system-token($system, surface),
+        // Selected: the edge takes the fill, so the mark reads as one disc.
+        checked-background-color: $primary,
+        invalid-border-color: $danger,
+        disabled-border-color: $disabled,
+        disabled-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        // The dot of a selected mark.
+        dot-size: 8px,
+        dot-background-color: $on-primary,
+        dot-disabled-background-color: $disabled,
+        // Overlay in the content's colour: primary on an empty mark, the dot's on a selected
+        // one, danger on an invalid empty one.
+        unchecked-overlay-color: $primary,
+        checked-overlay-color: $on-primary,
+        invalid-overlay-color: $danger,
+        // The label, and the gap between it and the mark.
+        gap: 8px,
+        label-text-color: $on-surface,
+        label-disabled-text-color: $disabled,
+        label-font: component.font(body-medium),
+        label-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        // Gap between a group's rows.
+        group-gap: 12px,
+        // Hit area, centred on the mark, overhanging it without taking space.
+        touch-target-size: sizes.$target-min,
+        coarse-touch-target-size: sizes.$target-min-coarse,
+        // Fill and edge changing colour, and the dot leaving.
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move)
+    );
+}
