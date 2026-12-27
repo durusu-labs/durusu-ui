@@ -1,0 +1,58 @@
+/// Joins the items of a row edge to edge
+/// Inner corners are squared, each item lies over the edge
+/// of the one before it, and only one of the two edges is drawn.
+/// So neighbours share exactly one line, whatever the edge colours are and however translucent.
+/// The line is the later item's, unless that item is disabled and the earlier one is not:
+/// then it is the earlier item's, so a faded edge never stands in for a live one.
+/// @param {String} $item Selector of an item, a child of the group.
+/// @param {Length} $overlap Width of the edge the items share.
+/// @param {String} $disabled Selector that matches a disabled item.
+@mixin row($item, $overlap, $disabled) {
+    > #{$item}:not(:first-child) {
+        margin-inline-start: calc(-1 * #{$overlap});
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    > #{$item}:not(:last-child) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    // The item's class twice, so that no state of the item brings its own edge back.
+    > #{$item}#{$item}:not(:last-child):is(#{$disabled}, :not(:has(+ :is(#{$disabled})))) {
+        border-inline-end-color: transparent;
+    }
+
+    // A disabled item does not lie over a live one's edge, where its fill would tint the line.
+    > #{$item}:not(#{$disabled}) + #{$item}#{$item}:is(#{$disabled}) {
+        margin-inline-start: 0;
+        border-inline-start-color: transparent;
+    }
+}
+
+/// Joins the items of a column edge to edge, as `row` does.
+/// @param {String} $item Selector of an item, a child of the group.
+/// @param {Length} $overlap Width of the edge the items share.
+/// @param {String} $disabled Selector that matches a disabled item.
+@mixin column($item, $overlap, $disabled) {
+    > #{$item}:not(:first-child) {
+        margin-block-start: calc(-1 * #{$overlap});
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+    }
+
+    > #{$item}:not(:last-child) {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    > #{$item}#{$item}:not(:last-child):is(#{$disabled}, :not(:has(+ :is(#{$disabled})))) {
+        border-block-end-color: transparent;
+    }
+
+    > #{$item}:not(#{$disabled}) + #{$item}#{$item}:is(#{$disabled}) {
+        margin-block-start: 0;
+        border-block-start-color: transparent;
+    }
+}
