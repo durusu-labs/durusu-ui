@@ -1,0 +1,253 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Values for each size. Icon buttons are square.
+/// `icon-padding-inline` pads a side where an icon sits, less than the label's side.
+$sizes: (
+    small: (
+        height: sizes.control(small, height),
+        padding-inline: sizes.control(small, padding-inline),
+        icon-padding-inline: 8px,
+        icon-size: sizes.control(small, icon)
+    ),
+    medium: (
+        height: sizes.control(medium, height),
+        padding-inline: sizes.control(medium, padding-inline),
+        icon-padding-inline: 12px,
+        icon-size: sizes.control(medium, icon)
+    ),
+    large: (
+        height: sizes.control(large, height),
+        padding-inline: sizes.control(large, padding-inline),
+        icon-padding-inline: 16px,
+        icon-size: sizes.control(large, icon)
+    )
+);
+
+/// Icon size for icon-only buttons, a step larger than next to a label.
+$icon-only-sizes: (
+    small: sizes.control(small, icon-only),
+    medium: sizes.control(medium, icon-only),
+    large: sizes.control(large, icon-only)
+);
+
+/// FAB disc, icon and extended padding, per size. The icon's side is padded less, as a button's.
+$fab-sizes: (
+    small: (
+        size: 2.5rem,
+        icon-size: 1.5rem,
+        padding-inline: 12px,
+        icon-padding-inline: 8px
+    ),
+    medium: (
+        size: 3.5rem,
+        icon-size: 1.5rem,
+        padding-inline: 16px,
+        icon-padding-inline: 12px
+    ),
+    large: (
+        size: 5rem,
+        icon-size: 2rem,
+        padding-inline: 24px,
+        icon-padding-inline: 20px
+    )
+);
+
+/// System color roles of each appearance. `null` is transparent. `tonal` is mixed in
+/// `palette-colors()`.
+$appearances: (
+    filled: (
+        background: primary,
+        text: on-primary
+    ),
+    tonal: (
+        background: null,
+        text: primary
+    ),
+    // On the surface with a colored label and a shadow.
+    raised: (
+        background: null,
+        text: primary
+    ),
+    // Colored label with a neutral `outline` edge.
+    outlined: (
+        background: null,
+        text: primary
+    ),
+    text: (
+        background: null,
+        text: primary
+    )
+);
+
+/// Amount of the role that `tonal` mixes into `surface`.
+$tonal-mix: 10%;
+
+/// Color role in the base styles. Others are `--<role>` modifiers.
+$default-variant: primary;
+
+/// System colors of the neutral button, by appearance.
+$neutral-appearances: (
+    filled: (
+        background: surface-inverse,
+        text: on-surface-inverse
+    ),
+    tonal: (
+        background: surface-strong,
+        text: on-surface
+    ),
+    raised: (
+        background: null,
+        text: on-surface
+    ),
+    outlined: (
+        background: null,
+        text: on-surface
+    ),
+    text: (
+        background: null,
+        text: on-surface
+    ),
+    fab: (
+        background: surface,
+        text: on-surface
+    )
+);
+
+/// Returns the button's tokens. Theme them with `button-overrides()`. Shared
+/// by buttons, icon buttons and FABs (`fab-*`).
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $fill: component.color-with-opacity(
+        $on-surface,
+        component.system-token($system, opacity-disabled-container)
+    );
+
+    $tokens: (
+        // Shared by every size. FABs use their own.
+        border-radius: component.system-token($system, radius-lg),
+        // Drawn by every appearance so all share one size and forced colors show it.
+        border-width: 1px,
+        gap: sizes.$control-gap,
+        // Minimum hit area.
+        touch-target-size: sizes.$target-min,
+        coarse-touch-target-size: sizes.$target-min-coarse,
+        disabled-background-color: $fill,
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        disabled-border-color: $fill,
+        // The raised shadow. The first layer is inset at the sides so no edge rings the
+        // button. Hover raises it a step and pressing sets it back.
+        raised-elevation-shadow: (
+            0 2px 1px -1px color-mix(in oklch, var(--durusu-sys-shadow-color) 30%, transparent),
+            0 1px 1px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 21%, transparent),
+            0 1px 3px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 18%, transparent)
+        ),
+        raised-hover-elevation-shadow: (
+            0 3px 3px -2px color-mix(in oklch, var(--durusu-sys-shadow-color) 30%, transparent),
+            0 3px 4px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 21%, transparent),
+            0 1px 8px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 18%, transparent)
+        ),
+        fab-border-radius: component.system-token($system, radius-full),
+        fab-gap: 12px,
+        fab-elevation-shadow: component.system-token($system, elevation-3),
+        state-layer-duration: component.system-token($system, duration-150),
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        font: component.font(sizes.$control-type-role, medium),
+        letter-spacing: component.system-token(
+                $system,
+                '#{sizes.$control-type-role}-letter-spacing'
+            )
+    );
+    $tokens: map.merge($tokens, _size());
+    $tokens: map.merge($tokens, palette-colors($system));
+
+    @return map.merge($tokens, _fixed-colors($system));
+}
+
+/// Returns the size tokens of buttons, icon buttons and FABs.
+@function _size() {
+    $tokens: ();
+    @each $size, $properties in $sizes {
+        $tokens: map.merge(
+            $tokens,
+            (
+                '#{$size}-height': map.get($properties, height),
+                '#{$size}-padding-inline': map.get($properties, padding-inline),
+                '#{$size}-icon-padding-inline': map.get($properties, icon-padding-inline),
+                '#{$size}-icon-size': map.get($properties, icon-size),
+                '#{$size}-icon-only-size': map.get($icon-only-sizes, $size)
+            )
+        );
+    }
+    @each $size, $properties in $fab-sizes {
+        @each $property, $value in $properties {
+            $tokens: map.set($tokens, 'fab-#{$size}-#{$property}', $value);
+        }
+    }
+    @return $tokens;
+}
+
+/// Returns one color role's tokens, for every appearance and the FAB.
+/// @param {Map} $system The system tokens, with `primary` mapped to the role.
+@function palette-colors($system) {
+    $tokens: ();
+    @each $appearance, $roles in $appearances {
+        @each $property, $role in $roles {
+            @if $role {
+                $tokens: map.set(
+                    $tokens,
+                    '#{$appearance}-#{$property}-color',
+                    component.system-token($system, $role)
+                );
+            }
+        }
+    }
+    @return map.merge(
+        $tokens,
+        (
+            tonal-background-color: color-mix(
+                    in oklch,
+                    component.system-token($system, primary) $tonal-mix,
+                    component.system-token($system, surface)
+                ),
+            fab-background-color: component.system-token($system, primary),
+            fab-text-color: component.system-token($system, on-primary)
+        )
+    );
+}
+
+/// Returns the neutral modifier's colors, from the surface tokens.
+/// @param {Map} $system The system tokens.
+@function neutral-colors($system) {
+    $tokens: ();
+    @each $appearance, $roles in $neutral-appearances {
+        @each $property, $role in $roles {
+            @if $role {
+                $tokens: map.set(
+                    $tokens,
+                    '#{$appearance}-#{$property}-color',
+                    component.system-token($system, $role)
+                );
+            }
+        }
+    }
+    @return $tokens;
+}
+
+/// Returns the colors that don't depend on the color role.
+/// @param {Map} $system The system tokens.
+@function _fixed-colors($system) {
+    @return (
+        // Lighter in dark mode, at the raised shadow's level.
+        raised-background-color: component.system-token($system, surface),
+        outlined-border-color: component.system-token($system, outline),
+        // Raised has no edge, only a shadow.
+        raised-border-color: transparent
+    );
+}

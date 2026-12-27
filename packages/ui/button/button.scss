@@ -1,0 +1,564 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './button-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+// Each property reads its token where it's declared. No interpolation except for custom
+// properties that other components read.
+
+$_tokens: button-tokens.all-tokens();
+
+/// Returns the CSS value of a button token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, button);
+}
+
+/// Corner radius shared by every size.
+$_radius: _slot(border-radius);
+
+$_border-width: _slot(border-width);
+$_easing: _slot(transition-easing);
+$_duration: _slot(transition-duration);
+
+// Driven by the modifiers that the `disabled` and `loading` inputs set.
+
+/// Disabled natively, by the modifier, or a link without an `href`.
+@mixin _disabled {
+    &:is(:disabled, .duc-button--disabled, a:not([href])) {
+        @content;
+    }
+}
+
+/// Neither disabled nor busy.
+@mixin _live {
+    &:not(:disabled, .duc-button--disabled, .duc-button--loading, a:not([href])) {
+        @content;
+    }
+}
+
+/// Icons among the button's direct children, excluding loading indicators and effect layers.
+@mixin _icon {
+    & > :is(svg, img, .duc-icon):not([buttonLoadingIndicator], [buttonEffect]) {
+        @content;
+    }
+}
+
+/// Busy without an icon, where the spinner covers the label.
+@mixin _busy-without-icon {
+    &.duc-button--loading:not(
+            :has(> :is(svg, img, .duc-icon):not([buttonLoadingIndicator], [buttonEffect]))
+        ) {
+        @content;
+    }
+}
+
+/// Sets the content color, which the busy spinner also uses.
+@mixin _content($color) {
+    color: $color;
+
+    &.duc-button--loading::before,
+    &.duc-button--loading > [buttonLoadingIndicator] {
+        color: $color;
+        --duc-circular-progress-arc-color: #{$color};
+    }
+}
+
+/// Sets the fill, content color and state layer, which is tinted with the content color.
+@mixin _colors($container, $content) {
+    $hover: component.state-layer($content, component.token(opacity-hover), $container);
+    $press: component.state-layer($content, component.token(opacity-press), $container);
+
+    background-color: $container;
+    @include _content($content);
+
+    &:hover {
+        @include _live {
+            background-color: $hover;
+        }
+    }
+
+    // Stays tinted while a menu it opened is open.
+    &[aria-expanded='true'] {
+        @include _live {
+            background-color: $hover;
+        }
+    }
+
+    // With ripples on, the ripple replaces the press tint.
+    &:active:where(:not([data-duc-ripple])) {
+        @include _live {
+            background-color: $press;
+        }
+    }
+}
+
+/// Sets the size of an icon and of the spinner that replaces it.
+@mixin _icon-size($size) {
+    &::before,
+    & > [buttonLoadingIndicator] {
+        font-size: $size;
+    }
+
+    @include _icon {
+        font-size: $size;
+    }
+}
+
+/// Sets the height, padding and corner, publishing the corner for pinned elements like badges.
+@mixin _box($height, $padding, $radius) {
+    block-size: $height;
+    min-inline-size: $height;
+    padding-inline: $padding;
+    border-radius: $radius;
+    --duc-corner-radius: #{min($radius, $height / 2)};
+}
+
+/// Pads a side where an icon sits less than the label's side, so that both look even.
+/// The icon reaches over the padding on both of its sides and the gap grows by as much.
+@mixin _icon-side($padding, $icon-padding, $gap) {
+    $trim: max(0px, $padding - $icon-padding);
+
+    &:not(.duc-button--icon):has(
+            > :is(svg, img, .duc-icon):not([buttonLoadingIndicator], [buttonEffect])
+        ) {
+        gap: calc($gap + $trim);
+
+        @include _icon {
+            margin-inline: calc(-1 * $trim);
+        }
+
+        // The spinner that stands in for the icon.
+        &.duc-button--loading::before,
+        &.duc-button--loading > [buttonLoadingIndicator] {
+            margin-inline: calc(-1 * $trim);
+        }
+    }
+}
+
+/// Applies a size: box and icon. The label's type is the same at every size.
+@mixin _size($size) {
+    @include _icon-size(_slot($size + '-icon-size'));
+    @include _box(_slot($size + '-height'), _slot($size + '-padding-inline'), $_radius);
+    @include _icon-side(
+        _slot($size + '-padding-inline'),
+        _slot($size + '-icon-padding-inline'),
+        _slot(gap)
+    );
+    font: _slot(font);
+    letter-spacing: _slot(letter-spacing);
+}
+
+/// Applies an icon-only size: a square box with a larger icon.
+@mixin _icon-only($size) {
+    @include _icon-size(_slot($size + '-icon-only-size'));
+    inline-size: _slot($size + '-height');
+    padding-inline: 0;
+}
+
+/// Applies a FAB size: disc, padding and icon.
+@mixin _fab($size) {
+    @include _icon-size(_slot('fab-' + $size + '-icon-size'));
+    @include _box(
+        _slot('fab-' + $size + '-size'),
+        _slot('fab-' + $size + '-padding-inline'),
+        _slot(fab-border-radius)
+    );
+    @include _icon-side(
+        _slot('fab-' + $size + '-padding-inline'),
+        _slot('fab-' + $size + '-icon-padding-inline'),
+        _slot(fab-gap)
+    );
+
+    &.duc-button--icon {
+        inline-size: _slot('fab-' + $size + '-size');
+        padding-inline: 0;
+    }
+}
+
+@include component.layer {
+    .duc-button {
+        @include vendor.interactive-reset;
+        @include vendor.font-smoothing;
+        position: relative;
+        isolation: isolate;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: _slot(gap);
+        // Aligns with adjacent text and doesn't shrink in a flex row.
+        flex-shrink: 0;
+        vertical-align: middle;
+        max-inline-size: 100%;
+        margin: 0;
+        padding-block: 0;
+        // Every appearance draws the edge so all share one size and forced colors show it.
+        border: $_border-width solid transparent;
+        background-color: transparent;
+        box-shadow: none;
+        text-align: center;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+            background-color _slot(state-layer-duration) $_easing,
+            border-color $_duration $_easing,
+            box-shadow $_duration $_easing,
+            color $_duration $_easing;
+
+        // Use the button's own ring when a menu or dialog restores focus with a ring of its own.
+        --dub-focus-ring-width: #{focus-ring.token(width)};
+        --dub-focus-ring-color: #{focus-ring.token(color)};
+        --dub-focus-ring-offset: #{focus-ring.token(offset)};
+    }
+
+    .duc-button--small {
+        @include _size(small);
+    }
+
+    .duc-button--medium {
+        @include _size(medium);
+    }
+
+    .duc-button--large {
+        @include _size(large);
+    }
+
+    .duc-button--icon {
+        &.duc-button--small {
+            @include _icon-only(small);
+        }
+
+        &.duc-button--medium {
+            @include _icon-only(medium);
+        }
+
+        &.duc-button--large {
+            @include _icon-only(large);
+        }
+    }
+
+    .duc-button--filled {
+        @include _colors(_slot(filled-background-color), _slot(filled-text-color));
+    }
+
+    .duc-button--tonal {
+        @include _colors(_slot(tonal-background-color), _slot(tonal-text-color));
+    }
+
+    // The only appearance raised at rest. Its fill is the surface, regardless of color role.
+    .duc-button--raised {
+        @include _colors(_slot(raised-background-color), _slot(raised-text-color));
+        border-color: _slot(raised-border-color);
+        box-shadow: _slot(raised-elevation-shadow);
+
+        &:hover {
+            @include _live {
+                box-shadow: _slot(raised-hover-elevation-shadow);
+            }
+        }
+
+        // Pressed, it drops back to its resting shadow.
+        &:active {
+            @include _live {
+                box-shadow: _slot(raised-elevation-shadow);
+            }
+        }
+    }
+
+    .duc-button--outlined {
+        @include _colors(transparent, _slot(outlined-text-color));
+        border-color: _slot(outlined-border-color);
+    }
+
+    .duc-button--text {
+        @include _colors(transparent, _slot(text-text-color));
+    }
+
+    // Floats over the page: an icon-only disc, or a pill when extended.
+    .duc-button--fab {
+        @include _colors(_slot(fab-background-color), _slot(fab-text-color));
+        gap: _slot(fab-gap);
+        box-shadow: _slot(fab-elevation-shadow);
+
+        &.duc-button--small {
+            @include _fab(small);
+        }
+
+        &.duc-button--medium {
+            @include _fab(medium);
+        }
+
+        &.duc-button--large {
+            @include _fab(large);
+        }
+    }
+
+    // Icons on either side.
+    .duc-button {
+        @include _icon {
+            flex: none;
+            display: block;
+            inline-size: 1em;
+            block-size: 1em;
+        }
+    }
+
+    // A glyph is filled with the content colour, as text is.
+    // No specificity, so an SVG that sets its own fill keeps it.
+    :where(.duc-button) > :where(svg:not([fill], [buttonLoadingIndicator], [buttonEffect])) {
+        fill: currentColor;
+    }
+
+    // A label written as text alone is cut with an ellipsis: its line is a block, not a flex box.
+    // The clip reaches over the edge, so that an effect layer drawn there is not cut.
+    .duc-button:where(:not(:has(> :not([buttonLoadingIndicator], [buttonEffect])))) {
+        display: inline-block;
+        align-content: center;
+        overflow: clip;
+        overflow-clip-margin: $_border-width;
+        text-overflow: ellipsis;
+    }
+
+    // Labels next to an icon are truncated once wrapped in an element.
+    .duc-button > span:not([buttonLoadingIndicator], [buttonEffect], .duc-badge) {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    // Positions a `buttonEffect` child over the fill and under the content.
+    // Hidden when disabled, under forced colors and when animations are off.
+
+    .duc-button > [buttonEffect] {
+        position: absolute;
+        z-index: -1;
+        inset: calc(-1 * $_border-width);
+        box-sizing: border-box;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    // The ripple reaches over the edge like the fill does, so no untinted ring is left around it.
+    .duc-button > .duc-ripple-layer {
+        inset: calc(-1 * $_border-width);
+    }
+
+    .duc-button {
+        @include _disabled {
+            & > [buttonEffect] {
+                display: none;
+            }
+        }
+    }
+
+    :root[data-durusu-motion='disabled'] .duc-button > [buttonEffect] {
+        &,
+        & *,
+        &::before,
+        &::after {
+            animation: none;
+            transition: none;
+        }
+    }
+
+    // Every focusable button, including aria-disabled ones.
+    .duc-button:focus-visible {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: focus-ring.token(offset);
+    }
+
+    // Disabled buttons fade to on-surface whatever the role. Doubled to beat every appearance.
+    .duc-button.duc-button {
+        @include _disabled {
+            @include _content(_slot(disabled-text-color));
+            background-color: _slot(disabled-background-color);
+            border-color: transparent;
+            box-shadow: none;
+            cursor: default;
+        }
+    }
+
+    // Outlined keeps a faded edge and no fill.
+    .duc-button.duc-button--outlined {
+        @include _disabled {
+            border-color: _slot(disabled-border-color);
+            background-color: transparent;
+        }
+    }
+
+    // Text has no fill to fade.
+    .duc-button.duc-button--text {
+        @include _disabled {
+            background-color: transparent;
+        }
+    }
+
+    // Stronger edge for high contrast.
+    @media (prefers-contrast: more) {
+        .duc-button--outlined:not(:where(:disabled, .duc-button--disabled, a:not([href]))) {
+            border-color: currentColor;
+        }
+    }
+
+    // Busy keeps its colors and changes the cursor.
+    .duc-button.duc-button--loading:not(:disabled, .duc-button--disabled, a:not([href])) {
+        cursor: progress;
+    }
+
+    // The spinner replaces the icon, or covers the label when there is none, so the width stays.
+
+    .duc-button > [buttonLoadingIndicator] {
+        display: none;
+    }
+
+    .duc-button.duc-button--loading {
+        @include _icon {
+            display: none;
+        }
+    }
+
+    .duc-button.duc-button--loading:not(:has(> [buttonLoadingIndicator]))::before {
+        content: '';
+        flex: none;
+        order: -1;
+        box-sizing: border-box;
+        inline-size: 1em;
+        block-size: 1em;
+        border: 0.125em solid currentColor;
+        border-block-start-color: transparent;
+        border-radius: 50%;
+        animation: duc-button-spin 750ms linear infinite;
+    }
+
+    .duc-button.duc-button--loading > [buttonLoadingIndicator] {
+        order: -1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        inline-size: 1em;
+        block-size: 1em;
+    }
+
+    .duc-button {
+        @include _busy-without-icon {
+            color: transparent;
+
+            &::before,
+            & > [buttonLoadingIndicator] {
+                position: absolute;
+                inset: 0;
+                margin: auto;
+            }
+        }
+    }
+
+    // Slowed down but never stopped, since a still spinner looks broken.
+    .duc-button.duc-button--loading::before {
+        @include base.motion-reduced($disabled: false) {
+            animation-duration: 1500ms;
+        }
+    }
+
+    // Holds still when animations are off.
+    :root[data-durusu-motion='disabled'] .duc-button.duc-button--loading::before {
+        animation: none;
+    }
+
+    @keyframes duc-button-spin {
+        to {
+            rotate: 1turn;
+        }
+    }
+
+    // Centered, at least the size of the button and the minimum target, taking no space.
+
+    .duc-button::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        inline-size: max(100% + 2 * $_border-width, _slot(touch-target-size));
+        block-size: max(100% + 2 * $_border-width, _slot(touch-target-size));
+    }
+
+    @media (any-pointer: coarse) {
+        .duc-button::after {
+            inline-size: max(100% + 2 * $_border-width, _slot(coarse-touch-target-size));
+            block-size: max(100% + 2 * $_border-width, _slot(coarse-touch-target-size));
+        }
+    }
+
+    @media (forced-colors: active) {
+        .duc-button {
+            border-color: ButtonText;
+        }
+
+        .duc-button.duc-button {
+            @include _disabled {
+                border-color: GrayText;
+                color: GrayText;
+            }
+        }
+
+        .duc-button:focus-visible {
+            outline-color: Highlight;
+        }
+
+        // Effects only muddy system colors.
+        .duc-button > [buttonEffect] {
+            display: none;
+        }
+
+        // Pressed toggles have no fill, so use the system's selection colors.
+        .duc-button[aria-pressed='true']:not(:is(:disabled, .duc-button--disabled, a:not([href]))) {
+            forced-color-adjust: none;
+            border-color: SelectedItem;
+            background-color: SelectedItem;
+            color: SelectedItemText;
+        }
+
+        // Keep the hidden label from painting over the spinner.
+        .duc-button.duc-button {
+            @include _busy-without-icon {
+                forced-color-adjust: none;
+                background-color: ButtonFace;
+                color: transparent;
+
+                &::before,
+                & > [buttonLoadingIndicator] {
+                    color: ButtonText;
+                    --duc-circular-progress-arc-color: ButtonText;
+                }
+            }
+        }
+    }
+
+    @media print {
+        .duc-button {
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+    }
+
+    @include component.color-variants(
+        button,
+        meta.get-function('palette-colors', $module: 'button-tokens'),
+        $base: button-tokens.$default-variant
+    );
+
+    // Neutral uses the surfaces, which color roles don't affect.
+    .duc-button.duc-button--neutral {
+        @include component.validated-overrides(
+            button-tokens.neutral-colors(component.system-tokens()),
+            $_tokens,
+            button,
+            $scope-in-component: false
+        );
+    }
+}
