@@ -306,8 +306,8 @@ export class AnchoredPlacement implements Placement {
     }
 
     /**
-     * Decides again from the anchor's new box and the panel's size at rest,
-     * and writes only what changed.
+     * Decides again from the anchor's new box and the panel's size at rest, and writes only what
+     * changed.
      */
     private _check(): void {
         if (!this._canApply() || !this._natural || !this._last) {
@@ -531,8 +531,8 @@ export class AnchoredPlacement implements Placement {
     }
 
     /**
-     * Gets the room toward the edges the panel grows to,
-     * which is upward for a panel pinned by its bottom.
+     * Gets the room toward the edges the panel grows to, which is upward for a panel pinned by its
+     * bottom.
      */
     private _space(
         point: Point,
@@ -606,8 +606,8 @@ export class AnchoredPlacement implements Placement {
         this._writeSpace(decision.space);
         if (position.panelClass) this._addPanelClasses(position.panelClass);
 
-        // Reported on any move against the anchor, not only a new position,
-        // since a push slides the panel along its anchor and an arrow aims from this.
+        // Reported on any move against the anchor, not only a new position, since a push slides the
+        // panel along its anchor and an arrow aims from this.
         const floored = decision.originFloored;
         const geometry = [
             point.x - floored.left,
@@ -632,8 +632,8 @@ export class AnchoredPlacement implements Placement {
     }
 
     /**
-     * Names the anchor element as an anchor, keeping any name it already has,
-     * since a tooltip and a popover can anchor to one button.
+     * Names the anchor element as an anchor, keeping any name it already has, since a tooltip and a
+     * popover can anchor to one button.
      */
     private _claimAnchor(): void {
         if (this._releaseAnchor) return;
@@ -730,5 +730,13 @@ function floorRect(rect: Rect): Rect {
     const top = Math.floor(rect.top);
     const width = Math.floor(rect.width);
     const height = Math.floor(rect.height);
-    return { left, top, width, height, right: left + width, bottom: top + height };
+    // Each edge is rounded on its own, as two rounded parts would put the far edge 2px short.
+    return {
+        left,
+        top,
+        width,
+        height,
+        right: Math.floor(rect.right),
+        bottom: Math.floor(rect.bottom)
+    };
 }

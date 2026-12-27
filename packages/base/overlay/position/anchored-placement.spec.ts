@@ -510,7 +510,23 @@ describe('AnchoredPlacement, in viewport pixels', () => {
             strategy.apply();
 
             expect(panel.style.left).toBe('100px');
-            expect(panel.style.top).toBe('130px');
+            // The anchor ends at 131, which two rounded parts would put at 130.
+            expect(panel.style.top).toBe('131px');
+        });
+
+        it('keeps a panel at the end of a sub-pixel anchor within a pixel of its edge', () => {
+            const { strategy, panel, origin } = track(
+                rig({
+                    positions: [
+                        { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' }
+                    ]
+                })
+            );
+            setRect(origin, { left: 378.59, top: 100, width: 39.72, height: 21 });
+
+            strategy.apply();
+
+            expect(panel.style.left).toBe('418px');
         });
     });
 
