@@ -1,54 +1,37 @@
-@use 'sass:map';
 @use '@durusu/theming/component';
-
-/// Bands a judged meter's fill can take, each with its own `<band>-fill-color`.
-$bands: (
-    optimum: success,
-    caution: warning,
-    critical: danger
-);
 
 /// Returns the meter's tokens. Theme them with `meter-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
 
-    $tokens: (
+    @return (
         height: 8px,
         // Ends of the track and the fill.
         border-radius: component.system-token($system, radius-full),
-        // Space between the label and the value, and between their row and the track.
-        label-gap: 8px,
-        label-font: component.font(label-small, medium),
-        label-letter-spacing: component.system-token($system, label-small-letter-spacing),
-        // Width of a threshold's cut across the fill and the track.
-        threshold-width: 2px,
-        fill-duration: component.system-token($system, duration-250),
-        fill-easing: component.system-token($system, easing-move),
-        value-font: component.font(body-small),
-        value-letter-spacing: component.system-token($system, body-small-letter-spacing)
-    );
-
-    @return map.merge($tokens, _color($system));
-}
-
-/// Returns the colour tokens.
-/// @param {Map} $system The system tokens.
-@function _color($system) {
-    $tokens: (
         track-color: component.system-token($system, surface-strong),
         // Image over the track's colour, such as a gradient. It spans the whole track.
         track-image: none,
         fill-color: component.system-token($system, primary),
+        // A judged meter's fill, by the band its value is in.
+        optimum-fill-color: component.system-token($system, success),
+        caution-fill-color: component.system-token($system, warning),
+        critical-fill-color: component.system-token($system, danger),
         // Image over the fill's colour, and its band's. It spans the whole track, so the fill
         // uncovers it.
         fill-image: none,
+        fill-duration: component.system-token($system, duration-250),
+        fill-easing: component.system-token($system, easing-move),
+        // Width of a threshold's cut across the fill and the track.
+        threshold-width: 2px,
         // In the surface's colour, so a cut reads on the fill and the track alike.
         threshold-color: component.system-token($system, surface),
+        // Space between the label and the value, and between their row and the track.
+        label-gap: 8px,
         label-text-color: component.system-token($system, on-surface),
-        value-text-color: component.system-token($system, on-surface-muted)
+        label-font: component.font(label-small, medium),
+        label-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        value-text-color: component.system-token($system, on-surface-muted),
+        value-font: component.font(body-small),
+        value-letter-spacing: component.system-token($system, body-small-letter-spacing)
     );
-    @each $band, $role in $bands {
-        $tokens: map.set($tokens, '#{$band}-fill-color', component.system-token($system, $role));
-    }
-    @return $tokens;
 }

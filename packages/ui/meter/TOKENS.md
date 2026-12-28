@@ -8,21 +8,21 @@ Set them with `meter-overrides()`. Each is the custom property `--duc-meter-<tok
 | --- | --- |
 | `height` | `8px` |
 | `border-radius` | `radius-full` (system) |
-| `label-gap` | `8px` |
-| `label-font` | `font-weight-medium label-small-font-size/label-small-line-height font-family` (system) |
-| `label-letter-spacing` | `label-small-letter-spacing` (system) |
-| `threshold-width` | `2px` |
-| `fill-duration` | `duration-250` (system) |
-| `fill-easing` | `easing-move` (system) |
-| `value-font` | `font-weight-normal body-small-font-size/body-small-line-height font-family` (system) |
-| `value-letter-spacing` | `body-small-letter-spacing` (system) |
 | `track-color` | `surface-strong` (system) |
 | `track-image` | `none` |
 | `fill-color` | `primary` (system) |
-| `fill-image` | `none` |
-| `threshold-color` | `surface` (system) |
-| `label-text-color` | `on-surface` (system) |
-| `value-text-color` | `on-surface-muted` (system) |
 | `optimum-fill-color` | `success` (system) |
 | `caution-fill-color` | `warning` (system) |
 | `critical-fill-color` | `danger` (system) |
+| `fill-image` | `none` |
+| `fill-duration` | `duration-250` (system) |
+| `fill-easing` | `easing-move` (system) |
+| `threshold-width` | `2px` |
+| `threshold-color` | `surface` (system) |
+| `label-gap` | `8px` |
+| `label-text-color` | `on-surface` (system) |
+| `label-font` | `font-weight-medium label-small-font-size/label-small-line-height font-family` (system) |
+| `label-letter-spacing` | `label-small-letter-spacing` (system) |
+| `value-text-color` | `on-surface-muted` (system) |
+| `value-font` | `font-weight-normal body-small-font-size/body-small-line-height font-family` (system) |
+| `value-letter-spacing` | `body-small-letter-spacing` (system) |
