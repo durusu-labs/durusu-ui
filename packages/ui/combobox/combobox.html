@@ -1,0 +1,183 @@
+<div class="duc-combobox__trigger">
+    <!-- Chips of a multiple combobox: a grid that wraps with the input. -->
+    @if (_chips().length) {
+        <div class="duc-combobox__chips" role="grid" [attr.aria-label]="_labels.chips">
+            @for (chip of _chips(); track chip.value) {
+                <durusu-chip
+                    [value]="chip.value"
+                    [removable]="!disabled()"
+                    [attr.title]="chip.label"
+                    (removed)="_remove($event)"
+                    >{{ chip.label }}</durusu-chip
+                >
+            }
+        </div>
+    }
+    <input
+        #input
+        class="duc-combobox__input"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        spellcheck="false"
+        aria-autocomplete="list"
+        aria-haspopup="listbox"
+        [id]="id()"
+        [placeholder]="_chips().length ? '' : placeholder()"
+        [disabled]="disabled()"
+        [attr.aria-expanded]="panelOpen()"
+        [attr.aria-controls]="panelOpen() ? _listId : null"
+        [attr.aria-activedescendant]="_activeId()"
+        [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-labelledby]="_labelledBy()"
+        [attr.aria-describedby]="_describedBy()"
+        [attr.aria-required]="required() || null"
+        [attr.aria-invalid]="errorState() || null"
+        [attr.aria-busy]="loading() || null"
+        (input)="_onInput()"
+        (keydown)="_onKeydown($event)"
+        (focus)="_onInputFocus()"
+        (blur)="_onInputBlur()"
+        (click)="_onInputClick()"
+    />
+</div>
+
+<!-- The buttons at the end: out of the tab order, and pressed without taking focus from the input. -->
+@if (_showClear()) {
+    <button
+        type="button"
+        class="duc-combobox__clear"
+        tabindex="-1"
+        [attr.aria-label]="_labels.clear"
+        (mousedown)="$event.preventDefault()"
+        (click)="_onClearClick()"
+    >
+        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+            <path
+                d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+            />
+        </svg>
+    </button>
+}
+
+<button
+    type="button"
+    class="duc-combobox__toggle"
+    tabindex="-1"
+    [attr.aria-label]="_labels.toggle"
+    [attr.aria-expanded]="panelOpen()"
+    [attr.aria-controls]="panelOpen() ? _listId : null"
+    [disabled]="disabled()"
+    (mousedown)="$event.preventDefault()"
+    (click)="_onToggleClick()"
+>
+    @if (loading()) {
+        <durusu-circular-progress
+            class="duc-combobox__spinner"
+            size="small"
+            color="current"
+            [aria-label]="_labels.loading"
+        />
+    } @else {
+        <svg class="duc-combobox__chevron" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+            <path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+        </svg>
+    }
+</button>
+
+<!-- Row content: the custom template, or the label with the typed part marked. -->
+<ng-template #content let-row>
+    @if (_optionTemplate(); as template) {
+        <ng-container
+            [ngTemplateOutlet]="template.template"
+            [ngTemplateOutletContext]="{
+                $implicit: row.item,
+                label: row.label,
+                query: query(),
+                selected: _isValueSelected(row.value)
+            }"
+        />
+    } @else {
+        <!-- Kept inline, since white space between the runs would show. -->
+        @for (segment of _segments(row.label); track $index) {
+            @if (segment.match) {
+                <mark class="duc-combobox__match">{{ segment.text }}</mark>
+            } @else {
+                <ng-container>{{ segment.text }}</ng-container>
+            }
+        }
+    }
+</ng-template>
+
+<!-- Rendered in the overlay on each open; presses keep focus in the input. -->
+<ng-template #panel>
+    <div
+        class="duc-combobox__panel"
+        [class.duc-combobox__panel--open]="_phase() === 'opening' || _phase() === 'open'"
+        [class.duc-combobox__panel--leaving]="_phase() === 'closing'"
+        [class.duc-combobox__panel--above]="_placement() === 'above'"
+        (mousedown)="$event.preventDefault()"
+    >
+        <div class="duc-combobox__surface">
+            <div
+                class="duc-combobox__list"
+                role="listbox"
+                [class.duc-combobox__list--empty]="!_hasRows()"
+                [id]="_listId"
+                [attr.aria-label]="ariaLabel() || null"
+                [attr.aria-labelledby]="ariaLabel() ? null : _listLabelledBy()"
+                [attr.aria-multiselectable]="multiple()"
+            >
+                @for (group of _groups(); track group.key) {
+                    @if (group.label !== null) {
+                        <durusu-optgroup [label]="group.label">
+                            @for (row of group.rows; track row.key) {
+                                <durusu-option [value]="row.value" [disabled]="row.disabled"
+                                    ><ng-container
+                                        [ngTemplateOutlet]="content"
+                                        [ngTemplateOutletContext]="{ $implicit: row }"
+                                    />
+                                    @if (_descriptionOf(row.item); as description) {
+                                        <span optionDescription>{{ description }}</span>
+                                    }
+                                </durusu-option>
+                            }
+                        </durusu-optgroup>
+                    } @else {
+                        @for (row of group.rows; track row.key) {
+                            <durusu-option [value]="row.value" [disabled]="row.disabled"
+                                ><ng-container
+                                    [ngTemplateOutlet]="content"
+                                    [ngTemplateOutletContext]="{ $implicit: row }"
+                                />
+                                @if (_descriptionOf(row.item); as description) {
+                                    <span optionDescription>{{ description }}</span>
+                                }
+                            </durusu-option>
+                        }
+                    }
+                }
+                @if (_createText(); as text) {
+                    <durusu-option class="duc-combobox__create" [value]="_create">
+                        <svg
+                            optionIcon
+                            class="duc-combobox__create-icon"
+                            viewBox="0 0 24 24"
+                            focusable="false"
+                            aria-hidden="true"
+                        >
+                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" />
+                        </svg>
+                        {{ _labels.create(text) }}
+                    </durusu-option>
+                }
+            </div>
+            <!-- Outside the listbox, whose children must be options. Announced. -->
+            @if (_status(); as status) {
+                <div class="duc-combobox__status">
+                    {{ status === 'loading' ? _labels.loading : _labels.empty(query().trim()) }}
+                </div>
+            }
+        </div>
+    </div>
+</ng-template>
