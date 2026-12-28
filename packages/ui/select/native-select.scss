@@ -1,0 +1,220 @@
+@use '@durusu/theming/component';
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../field/box';
+@use '../field/field-geometry' as geometry;
+@use '../field/field-tokens';
+@use '../input/input-tokens';
+@use './select-tokens';
+
+// A native select that draws the select's box and chevron. The browser draws the list it opens.
+
+$_tokens: select-tokens.all-tokens();
+$_field-tokens: field-tokens.all-tokens();
+$_input-tokens: input-tokens.all-tokens();
+
+/// Returns the CSS value of a select token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, select);
+}
+
+/// Returns the CSS value of a field token, for the box.
+/// @param {String} $name Name of the token.
+@function _field($name) {
+    @return component.slot($name, $_field-tokens, field);
+}
+
+/// Returns the CSS value of an input token, for the value's colour.
+/// @param {String} $name Name of the token.
+@function _input($name) {
+    @return component.slot($name, $_input-tokens, input);
+}
+
+// A select that shows its rows rather than a value and a chevron.
+$_list: ':is([multiple], [size]:not([size="0"], [size="1"]))';
+
+// The chevron is the select's, on its 24-unit grid. A select holds only options, 
+// so it is painted in the background: one stroke for each half, 6 units wide and 7.41 tall.
+$_icon: _slot(icon-size);
+$_unit: calc($_icon / 24);
+$_half: calc($_unit * 6);
+$_chevron-height: calc($_unit * 7.41);
+
+/// Paints half of the chevron: a stroke 2 units wide through a corner of its tile.
+/// @param {Angle} $angle Direction across the stroke, towards its outer side.
+@function _stroke($angle) {
+    $from: calc(50% - $_unit * 0.5);
+    $to: calc(50% + $_unit * 1.5);
+    @return linear-gradient(
+        $angle,
+        transparent calc($from - 0.25px),
+        var(--_duc-native-select-chevron) calc($from + 0.25px) calc($to - 0.25px),
+        transparent calc($to + 0.25px)
+    );
+}
+
+/// Places the two strokes, from the side the box ends at.
+/// @param {String} $side `left` or `right`.
+/// @param {String} $outer Distance from the side to the icon's edge.
+@mixin _place-chevron($side, $outer) {
+    $edge: calc($outer + $_half);
+    $top: calc(50% + $_unit * 0.295);
+    $near: $side $edge top $top;
+    $far: $side calc($edge + $_half) top $top;
+    // The first stroke is the left one.
+    @if $side == right {
+        background-position: $far, $near;
+    } @else {
+        background-position: $near, $far;
+    }
+}
+
+@include component.layer {
+    .duc-native-select--boxed,
+    .duc-native-select--bare {
+        --_duc-native-select-chevron: #{_slot(chevron-color)};
+        @include box.value-type;
+        min-inline-size: 0;
+        margin: 0;
+        outline: 0;
+        color: _input(content-color);
+        text-overflow: ellipsis;
+        cursor: pointer;
+        appearance: none;
+        @include vendor.font-smoothing();
+        @include vendor.prefix('tap-highlight-color', transparent);
+
+        &:not(#{$_list}) {
+            background-image: _stroke(45deg), _stroke(-45deg);
+            background-size: $_half $_chevron-height;
+            background-repeat: no-repeat;
+
+            option,
+            optgroup {
+                background-color: _slot(panel-background-color);
+            }
+        }
+
+        // A disabled option with no value stands in for a placeholder.
+        &:has(option[value='']:disabled:checked) {
+            color: _slot(placeholder-text-color);
+        }
+
+        // The list keeps the panel's colours in the browsers that let a page set them.
+        option,
+        optgroup {
+            color: _input(content-color);
+        }
+
+        option:disabled {
+            color: _slot(disabled-text-color);
+        }
+
+        &:disabled {
+            --_duc-native-select-chevron: #{_field(disabled-content-color)};
+            color: _field(disabled-content-color);
+            opacity: 1;
+            cursor: default;
+        }
+    }
+
+    .duc-native-select--boxed {
+        @include box.rest;
+        @include box.width;
+    }
+
+    @each $size in (medium, small, large) {
+        $outer: calc(geometry.padding($size) - _field(border-width));
+
+        .duc-native-select--#{$size} {
+            @include box.one-line($size);
+
+            &:not(#{$_list}) {
+                padding-inline-end: calc($outer + $_icon + _slot(gap));
+                @include _place-chevron(right, $outer);
+
+                &:dir(rtl) {
+                    @include _place-chevron(left, $outer);
+                }
+            }
+        }
+    }
+
+    // In an input group the select gives up its box and fills the room the group leaves it.
+    .duc-native-select--bare {
+        align-self: stretch;
+        box-sizing: border-box;
+        inline-size: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+
+        &:not(#{$_list}) {
+            // In a divided group the control has the box's padding.
+            $outer: var(--_duc-field-box-inset, 0px);
+            padding-inline-end: calc($outer + $_icon + _slot(gap));
+            @include _place-chevron(right, $outer);
+
+            &:dir(rtl) {
+                @include _place-chevron(left, $outer);
+            }
+        }
+    }
+
+    // A list of rows is as tall as its rows, and scrolls with the library's slim scrollbar.
+    .duc-native-select--boxed#{$_list} {
+        block-size: auto;
+        padding: _slot(panel-padding);
+    }
+
+    .duc-native-select--boxed#{$_list},
+    .duc-native-select--bare#{$_list} {
+        cursor: default;
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+
+        option {
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+    }
+
+    // In order of precedence: hover, then focus, then invalid, then disabled.
+
+    .duc-native-select--boxed:hover:not(:focus, [aria-invalid='true'], :disabled) {
+        @include box.hover;
+    }
+
+    .duc-native-select--boxed:focus {
+        @include box.focus;
+    }
+
+    .duc-native-select--boxed[aria-invalid='true'] {
+        @include box.invalid;
+    }
+
+    .duc-native-select--boxed:disabled {
+        @include box.disabled;
+    }
+
+    @media (forced-colors: active) {
+        // Forced colours drop painted backgrounds, so the browser's own arrow stands in.
+        .duc-native-select--boxed:not(#{$_list}),
+        .duc-native-select--bare:not(#{$_list}) {
+            appearance: auto;
+        }
+
+        .duc-native-select--boxed:focus {
+            @include box.forced-focus;
+        }
+
+        .duc-native-select--boxed:disabled {
+            border-color: GrayText;
+        }
+    }
+}

@@ -1,0 +1,97 @@
+<div class="duc-select__trigger">
+    <div #valueBox class="duc-select__value">
+        @if (_triggerTemplate(); as trigger) {
+            <ng-container
+                [ngTemplateOutlet]="trigger.template"
+                [ngTemplateOutletContext]="_triggerContext()"
+            />
+        } @else if (empty()) {
+            <span class="duc-select__placeholder">{{ placeholder() }}</span>
+        } @else {
+            <!-- The names that fit, then "+n more" for the rest. -->
+            <span class="duc-select__names" [attr.title]="_title()">{{ _namesText() }}</span>
+            @if (_count(); as count) {
+                <span class="duc-select__count" [attr.title]="_title()">{{
+                    _labels.more(count)
+                }}</span>
+            }
+        }
+    </div>
+
+    @if (_showClear()) {
+        <button
+            type="button"
+            class="duc-select__clear"
+            tabindex="-1"
+            [attr.aria-label]="_labels.clear"
+            (click)="_onClear($event)"
+        >
+            <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                <path
+                    d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                />
+            </svg>
+        </button>
+    }
+
+    <span class="duc-select__icon" aria-hidden="true">
+        @if (loading()) {
+            <durusu-circular-progress
+                class="duc-select__spinner"
+                size="small"
+                color="current"
+                [aria-label]="_labels.loading"
+            />
+        } @else {
+            <svg class="duc-select__chevron" viewBox="0 0 24 24" focusable="false">
+                <path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+            </svg>
+        }
+    </span>
+</div>
+
+<!-- Rendered in the overlay at each open. The static class lets the entry transition run. -->
+<ng-template #panel>
+    <div
+        class="duc-select__panel"
+        [class.duc-select__panel--open]="_phase() === 'opening' || _phase() === 'open'"
+        [class.duc-select__panel--leaving]="_phase() === 'closing'"
+        [class.duc-select__panel--above]="_placement() === 'above'"
+    >
+        <div class="duc-select__surface">
+            <!-- Always in the DOM, so projection stays out of control flow. Hidden when empty. -->
+            <div class="duc-select__header">
+                @if (_showSelectAll()) {
+                    <durusu-checkbox
+                        class="duc-select__select-all"
+                        clickAction="noop"
+                        [checked]="_allChosen()"
+                        [indeterminate]="_someChosen()"
+                        [disabled]="disabled() || !_choosable().length"
+                        [aria-controls]="_listId"
+                        (toggleChange)="_onSelectAll()"
+                        >{{ _labels.selectAll }}</durusu-checkbox
+                    >
+                }
+                <ng-content select="[selectHeader]" />
+            </div>
+            <div
+                class="duc-select__list"
+                role="listbox"
+                tabindex="-1"
+                [id]="_listId"
+                [attr.aria-label]="ariaLabel() || null"
+                [attr.aria-labelledby]="_labelledBy()"
+                [attr.aria-multiselectable]="multiple()"
+            >
+                <ng-content select="durusu-option, durusu-optgroup" />
+                @if (loading()) {
+                    <div class="duc-select__status">{{ _labels.loading }}</div>
+                } @else if (!_options().length) {
+                    <div class="duc-select__status">{{ _labels.empty }}</div>
+                }
+            </div>
+            <div class="duc-select__footer"><ng-content select="[selectFooter]" /></div>
+        </div>
+    </div>
+</ng-template>
