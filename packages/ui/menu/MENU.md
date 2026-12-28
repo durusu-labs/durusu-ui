@@ -51,13 +51,13 @@ Methods: `isOpen()`, `close()`. Property: `id`, the menu element's ID.
 
 `menuItem` goes on a `<button>` or an `<a>`, so activation is the browser's own. A button gets `type="button"`, so it never submits a form.
 
-| Input      | Type                                | Default    | Notes                                                                                                                                     |
-| ---------- | ----------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `kind`     | `'action' \| 'checkbox' \| 'radio'` | `'action'` | The role: `menuitem`, `menuitemcheckbox` or `menuitemradio`.                                                                              |
-| `checked`  | `boolean`                           | `false`    | A checkbox or radio item's state: `aria-checked`, primary on a primary tint, and a check at the end. Ignored on an action.                |
-| `keepOpen` | `boolean`                           | by kind    | Choosing it leaves the menu open. Unset, a checkbox item does, so several settings can be toggled in one visit; any other item closes it. |
-| `disabled` | `boolean`                           | `false`    | Skipped by the arrows, never chosen. A link gets `aria-disabled` and its clicks are stopped.                                              |
-| `danger`   | `boolean`                           | `false`    | A destructive action, in the danger colour. Put it last, after a separator.                                                               |
+| Input          | Type                                | Default    | Notes                                                                                                                                     |
+| -------------- | ----------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `menuItemType` | `'action' \| 'checkbox' \| 'radio'` | `'action'` | The role: `menuitem`, `menuitemcheckbox` or `menuitemradio`.                                                                              |
+| `checked`      | `boolean`                           | `false`    | A checkbox or radio item's state: `aria-checked`, primary on a primary tint, and a check at the end. Ignored on an action.                |
+| `keepOpen`     | `boolean`                           | by type    | Choosing it leaves the menu open. Unset, a checkbox item does, so several settings can be toggled in one visit; any other item closes it. |
+| `disabled`     | `boolean`                           | `false`    | Skipped by the arrows, never chosen. A link gets `aria-disabled` and its clicks are stopped.                                              |
+| `danger`       | `boolean`                           | `false`    | A destructive action, in the danger colour. Put it last, after a separator.                                                               |
 
 Parts of an item, by attribute:
 
@@ -67,13 +67,13 @@ Parts of an item, by attribute:
 
 ```html
 <durusu-menu #view aria-label="View">
-  <button menuItem kind="checkbox" [checked]="grid()" (click)="grid.set(!grid())">
+  <button menuItem menuItemType="checkbox" [checked]="grid()" (click)="grid.set(!grid())">
     Show grid
   </button>
   <durusu-menu-separator />
   <durusu-menu-group label="Sort by">
     @for (key of keys; track key) {
-      <button menuItem kind="radio" [checked]="sort() === key" (click)="sort.set(key)">
+      <button menuItem menuItemType="radio" [checked]="sort() === key" (click)="sort.set(key)">
         {{ key }}
       </button>
     }

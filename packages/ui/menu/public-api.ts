@@ -1,6 +1,6 @@
 export { Menu, MenuBase } from './menu';
 export { MenuContent } from './menu-content';
-export { MenuGroup, MenuItem, type MenuItemKind, MenuSeparator } from './menu-item';
+export { MenuGroup, MenuItem, type MenuItemType, MenuSeparator } from './menu-item';
 export { MenuTrigger, MenuTriggerBase, type MenuBarRef } from './menu-trigger';
 export { provideMenuConfig, type MenuConfig } from './menu-config';
 export { MenuModule } from './menu-module';

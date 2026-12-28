@@ -17,15 +17,15 @@ import { MenuTriggerBase } from './menu-trigger';
 import { DURUSU_MENU, DURUSU_MENU_ITEM_CHOICE } from './menu-types';
 import { injectRippleMode } from '@durusu/ui/ripple';
 
-/** Possible kinds of menu item: an action, a setting on or off, or one choice of a set. */
-export type MenuItemKind = 'action' | 'checkbox' | 'radio';
+/** Possible types of menu item: an action, a setting on or off, or one choice of a set. */
+export type MenuItemType = 'action' | 'checkbox' | 'radio';
 
-/** The role each kind of item takes. */
+/** The role each type of item takes. */
 const ROLES = {
     action: 'menuitem',
     checkbox: 'menuitemcheckbox',
     radio: 'menuitemradio'
-} as const satisfies Record<MenuItemKind, string>;
+} as const satisfies Record<MenuItemType, string>;
 
 /** Component for an action in a menu, on a native `<button>` or `<a>`. */
 @Component({
@@ -100,8 +100,8 @@ export class MenuItem {
     /** The trigger on the item, when it opens a submenu. @docs-private */
     readonly _submenu = signal<MenuTriggerBase | null>(null);
 
-    /** Kind of item, which sets its role. Defaults to `'action'`. */
-    readonly kind = input<MenuItemKind>('action');
+    /** Type of item, which sets its role. Defaults to `'action'`. */
+    readonly menuItemType = input<MenuItemType>('action');
 
     /** Whether a `checkbox` or `radio` item is on. Ignored on an action. */
     readonly checked = input(false, { transform: booleanAttribute });
@@ -120,14 +120,14 @@ export class MenuItem {
     /** A directive on the item that makes it one choice of a set. */
     private readonly _choice = inject(DURUSU_MENU_ITEM_CHOICE, { optional: true, self: true });
 
-    /** The item's kind: a radio item when a directive keeps its choice. */
-    private readonly _kind = computed(() => (this._choice ? 'radio' : this.kind()));
+    /** The type in effect: a radio item when a directive keeps its choice. */
+    private readonly _itemType = computed(() => (this._choice ? 'radio' : this.menuItemType()));
 
-    /** The item's role, from its kind. */
-    protected readonly _role = computed(() => ROLES[this._kind()]);
+    /** The item's role, from its type. */
+    protected readonly _role = computed(() => ROLES[this._itemType()]);
 
     /** Whether the item has a checked state, and a check when on. */
-    protected readonly _checkable = computed(() => this._kind() !== 'action');
+    protected readonly _checkable = computed(() => this._itemType() !== 'action');
 
     /** Whether the item is on. */
     protected readonly _checked = computed(
@@ -138,7 +138,7 @@ export class MenuItem {
      * Whether choosing the item leaves the menu open.
      * @docs-private
      */
-    readonly _keepOpen = computed(() => this.keepOpen() ?? this._kind() === 'checkbox');
+    readonly _keepOpen = computed(() => this.keepOpen() ?? this._itemType() === 'checkbox');
 
     /**
      * Focuses the item. The origin decides whether it shows as the keyboard position.

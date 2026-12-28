@@ -728,7 +728,7 @@ describe('panel class', () => {
             <button
                 id="grid"
                 menuItem
-                kind="checkbox"
+                menuItemType="checkbox"
                 [checked]="grid()"
                 (click)="grid.set(!grid())"
             >
@@ -737,7 +737,7 @@ describe('panel class', () => {
             <button
                 id="rulers"
                 menuItem
-                kind="checkbox"
+                menuItemType="checkbox"
                 [checked]="rulers()"
                 (click)="rulers.set(!rulers())"
             >
@@ -746,7 +746,7 @@ describe('panel class', () => {
             <button
                 id="once"
                 menuItem
-                kind="checkbox"
+                menuItemType="checkbox"
                 [keepOpen]="false"
                 [checked]="once()"
                 (click)="once.set(!once())"
@@ -758,7 +758,7 @@ describe('panel class', () => {
                 <button
                     id="name"
                     menuItem
-                    kind="radio"
+                    menuItemType="radio"
                     [checked]="sort() === 'name'"
                     (click)="sort.set('name')"
                 >
@@ -767,7 +767,7 @@ describe('panel class', () => {
                 <button
                     id="size"
                     menuItem
-                    kind="radio"
+                    menuItemType="radio"
                     [checked]="sort() === 'size'"
                     (click)="sort.set('size')"
                 >
@@ -787,7 +787,7 @@ class CheckableHost {
 }
 
 describe('checkable items', () => {
-    it('set aria-checked from checked, and draw a tick, by kind', () => {
+    it('set aria-checked from checked, and draw a tick, by type', () => {
         setup(CheckableHost);
         click(byId('view'));
         expect(byId('grid').getAttribute('role')).toBe('menuitemcheckbox');
