@@ -6,18 +6,24 @@ import { FieldLegend, FieldSet } from './field-slots';
 import { FieldHint } from './hint';
 import { FieldLabel } from './label';
 
-const FIELD_DIRECTIVES = [
-    Field,
-    FieldGroup,
-    FieldSet,
-    FieldLegend,
-    FieldLabel,
-    FieldHint,
-    FieldError
-];
-
 @NgModule({
-    imports: FIELD_DIRECTIVES,
-    exports: FIELD_DIRECTIVES
+    imports: [
+        Field,
+        FieldGroup,
+        FieldSet,
+        FieldLegend,
+        FieldLabel,
+        FieldHint,
+        FieldError
+    ],
+    exports: [
+        Field,
+        FieldGroup,
+        FieldSet,
+        FieldLegend,
+        FieldLabel,
+        FieldHint,
+        FieldError
+    ]
 })
 export class FieldModule {}

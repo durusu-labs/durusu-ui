@@ -70,8 +70,7 @@ $_tokens: chip-tokens.all-tokens();
 
     // In an input group it gives up its box and fills the room the group leaves it.
     .duc-chip-grid--bare {
-        flex: 1 1 0;
-        align-self: center;
+        @include box.grouped-growing;
     }
 
     // A grid for assistive technology only; for layout, the chips are the parent's items.

@@ -1,11 +1,8 @@
 # Durusu UI — Chips
 
-A chip is a compact element: a tag, a filter, a person, an entry in a field,
-a suggestion. Its container decides what it is, and its element decides what
-it does. On a `<button>` it acts, and on an `<a>` it goes somewhere.
+A chip is a compact element: a tag, a filter, a person, an entry in a field, a suggestion. Its container decides what it is, and its element decides what it does. On a `<button>` it acts, and on an `<a>` it goes somewhere.
 
-Something that is only read, such as a status, is not a chip. Use a badge,
-`<durusu-badge>`, from `@durusu/ui/badge`.
+Something that is only read, such as a status, is not a chip. Use a badge, `<durusu-badge>`, from `@durusu/ui/badge`.
 
 | Container             | It is                                                       | Its chips are                                                                          | Its value                                            |
 | --------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -31,8 +28,7 @@ import { ChipsModule } from '@durusu/ui/chips';
 </durusu-field>
 ```
 
-`ChipsModule` brings the chip, its slots, the set, the listbox, the grid and
-its input, and the filter chip. Each one is standalone too.
+`ChipsModule` brings the chip, its slots, the set, the listbox, the grid and its input, and the filter chip. Each one is standalone too.
 
 ## What it is built on
 
@@ -49,10 +45,7 @@ its input, and the filter chip. Each one is standalone too.
 | Colour roles                                                                   | `color-variants()`, `@durusu/theming`                                                       |
 | A chip's entry and exit                                                        | Angular's `animate.enter` and `animate.leave`                                               |
 
-The set, the listbox and the grid share one base, `ChipContainerBase`. It
-holds the inputs their chips fall back to, the keyboard, where focus goes
-as a chip is removed, and keeping chips back. A chip reaches its container
-through the `DURUSU_CHIP_CONTAINER` token, so it pulls in none of their code.
+The set, the listbox and the grid share one base, `ChipContainerBase`. It holds the inputs their chips fall back to, the keyboard, where focus goes as a chip is removed, and keeping chips back. A chip reaches its container through the `DURUSU_CHIP_CONTAINER` token, so it pulls in none of their code.
 
 ## Parts
 
@@ -61,15 +54,10 @@ through the `DURUSU_CHIP_CONTAINER` token, so it pulls in none of their code.
 One component on three elements.
 
 - `durusu-chip` shows, or is picked, removed or held by its container.
-- `button[durusuChip]` is an action chip, such as a suggested search. It
-  keeps its button's semantics: `type="button"` unless you write another, and
-  natively disabled. Bound to `[(selected)]` it is a toggle, said with
-  `aria-pressed`, and shows a leading check while selected.
-- `a[durusuChip]` goes somewhere. Disabled, it leaves the tab order and
-  swallows the click before any handler of yours.
+- `button[durusuChip]` is an action chip, such as a suggested search. It keeps its button's semantics: `type="button"` unless you write another, and natively disabled. Bound to `[(selected)]` it is a toggle, said with `aria-pressed`, and shows a leading check while selected.
+- `a[durusuChip]` goes somewhere. Disabled, it leaves the tab order and swallows the click before any handler of yours.
 
-Button and link chips belong on their own or in a set. A listbox picks its
-chips and a grid holds entries, so either one warns in development.
+Button and link chips belong on their own or in a set. A listbox picks its chips and a grid holds entries, so either one warns in development.
 
 ```html
 <button durusuChip (click)="search('weather')">Weather this weekend</button>
@@ -92,11 +80,9 @@ chips and a grid holds entries, so either one warns in development.
 | `removed`        | `unknown` | The remove button, Delete or Backspace: take the chip out of your list. Emits its value. In a grid the grid has already done so. |
 | `selectedChange` | `boolean` | A toggle chip was pressed.                                                                                                       |
 
-`selected()` is set by its listbox, or is a toggle's own. Methods: `focus()`,
-`remove()`, `edit()`. `exportAs: 'durusuChip'`.
+`selected()` is set by its listbox, or is a toggle's own. Methods: `focus()`, `remove()`, `edit()`. `exportAs: 'durusuChip'`.
 
-Chips have one size. A chip is 28px tall (1.75rem), padded 12px with 16px icons and
-`radius-lg` corners; inside a field it is 24px, as tall as the field's line of text.
+Chips have one size. A chip is 28px tall (1.75rem), padded 12px with 16px icons and `radius-lg` corners; inside a field it is 24px, as tall as the field's line of text.
 
 | Slot               |                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------ |
@@ -105,9 +91,7 @@ Chips have one size. A chip is 28px tall (1.75rem), padded 12px with 16px icons 
 | `durusu-badge`     | A count at the end.                                                                                    |
 | `[chipRemoveIcon]` | Your own icon in the remove button, in place of the ✕.                                                 |
 
-A selected chip's check takes the place of the start graphic. An icon's side
-is the attribute's static value, read once as the chip is created, so
-`chipIcon="end"` works and a binding is a template error.
+A selected chip's check takes the place of the start graphic. An icon's side is the attribute's static value, read once as the chip is created, so `chipIcon="end"` works and a binding is a template error.
 
 ### Every container: keeping chips back
 
@@ -120,18 +104,12 @@ The set, the listbox and the grid take these.
 | `expanded`                        | `boolean` | `false` | Two-way: whether the chips kept back show. The button flips it, says `aria-expanded`, and focuses the first chip it shows. |
 | `appearance`, `color`, `disabled` |           |         | Its chips' defaults.                                                                                                       |
 
-The button sits outside the list, whose children are its items: the set and
-the listbox draw a list inside their element, which carries the role and the
-name. Name it with `aria-label` or `aria-labelledby`, as inputs. Chips kept
-back are hidden, and the arrows pass them by. Rendered on the server,
-`maxVisible` holds its chips back already; `maxRows` counts lines, so it
-applies once the page is in the browser.
+The button sits outside the list, whose children are its items: the set and the listbox draw a list inside their element, which carries the role and the name. Name it with `aria-label` or `aria-labelledby`, as inputs. Chips kept
+back are hidden, and the arrows pass them by. Rendered on the server, `maxVisible` holds its chips back already; `maxRows` counts lines, so it applies once the page is in the browser.
 
 ### `durusu-chip-set`
 
-`role="list"`; name it with `aria-label`. Removable chips share one tab stop.
-Chips that only show text take no focus. Button or link chips make it a
-`role="group"` of buttons and links that keep their own roles, with one tab
+`role="list"`; name it with `aria-label`. Removable chips share one tab stop. Chips that only show text take no focus. Button or link chips make it a `role="group"` of buttons and links that keep their own roles, with one tab
 stop and the arrows between them.
 
 Its chips can come from data, after the ones written in:
@@ -151,8 +129,7 @@ Its chips can come from data, after the ones written in:
 
 ### `durusu-chip-listbox`
 
-`role="listbox"`, `aria-orientation="horizontal"`; name it with `aria-label`.
-A picked chip takes the selected colours and a leading check.
+`role="listbox"`, `aria-orientation="horizontal"`; name it with `aria-label`. A picked chip takes the selected colours and a leading check.
 
 | Input                                                     | Type                         | Default                |                                                                                                                                               |
 | --------------------------------------------------------- | ---------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -175,9 +152,7 @@ Signal, reactive and template-driven forms. `exportAs: 'durusuChipListbox'`.
 
 ### `durusu-chip-grid`
 
-A field's control. Its chips are rows of a `role="grid"`, named by the
-field's label, and the label is `for` the input. Its chips are the 24px
-in-field chips.
+A field's control. Its chips are rows of a `role="grid"`, named by the field's label, and the label is `for` the input. Its chips are the 24px in-field chips.
 
 | Input                           | Type                         | Default                |                                                                                                                  |
 | ------------------------------- | ---------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -201,32 +176,14 @@ in-field chips.
 did it. Also `invalidEntries()`, `atLimit()` and `focus()`.
 `exportAs: 'durusuChipGrid'`.
 
-**Editing.** A double-click, Enter or F2 on an editable chip turns it into a
-text field holding its text, named "Edit …". Enter keeps the change, Escape
-drops it, and focus leaving keeps it if it can. The text goes through the
-input's `parse`. If it is refused, or is the same as another entry, it stays
-to be mended, with `aria-invalid`. Emptied, the entry goes. The entry is
-replaced where it was, and focus goes back to its chip.
+**Editing.** A double-click, Enter or F2 on an editable chip turns it into a text field holding its text, named "Edit …". Enter keeps the change, Escape drops it, and focus leaving keeps it if it can. The text goes through the input's `parse`. If it is refused, or is the same as another entry, it stays to be mended, with `aria-invalid`. Emptied, the entry goes. The entry is replaced where it was, and focus goes back to its chip.
 
-**Ordering.** Drag a chip past another and a bar shows where it will land.
-Alt with ← or → moves the focused chip one place, as drawn; ↑ and ↓ work too.
-"Ada moved to 2 of 4" is announced, and focus stays with the chip.
+**Ordering.** Drag a chip past another and a bar shows where it will land. Alt with ← or → moves the focused chip one place, as drawn; ↑ and ↓ work too. "Ada moved to 2 of 4" is announced, and focus stays with the chip.
 
-**Limit and faults.** `maxLength` refuses an entry past it, with `chipEnd`'s
-`reason: 'limit'`, and announces "No more than 4.". `entryError` keeps an
-entry it faults: its chip takes the danger container and edge, its cell is
-`aria-invalid` and described by the fault, and adding one announces it. To a
-reactive or template-driven form, the grid is a validator: `chipEntries`
-(`[{ value, error }]`), and `maxEntries` (`{ max, actual }`) for a list
-written in past `maxLength`. With no form, a faulted entry makes the grid show as
-invalid. For a signal form, put the same check in a `validate()` rule on the
-list.
+**Limit and faults.** `maxLength` refuses an entry past it, with `chipEnd`'s `reason: 'limit'`, and announces "No more than 4.". `entryError` keeps an entry it faults: its chip takes the danger container and edge, its cell is
+`aria-invalid` and described by the fault, and adding one announces it. To a reactive or template-driven form, the grid is a validator: `chipEntries` (`[{ value, error }]`), and `maxEntries` (`{ max, actual }`) for a list written in past `maxLength`. With no form, a faulted entry makes the grid show as invalid. For a signal form, put the same check in a `validate()` rule on the list.
 
-A reactive form's `Validators.required` and `maxLength(n)` work on the list
-as on any array. To a signal form an empty list is still a value: its
-`required` rule marks the field, and `minLength(path, 1)` refuses an empty
-list. Its `maxLength(path, n)` rule sets the grid's `maxLength`, so the input
-stops at it.
+A reactive form's `Validators.required` and `maxLength(n)` work on the list as on any array. To a signal form an empty list is still a value: its `required` rule marks the field, and `minLength(path, 1)` refuses an empty list. Its `maxLength(path, n)` rule sets the grid's `maxLength`, so the input stops at it.
 
 ### `input[chipInput]`
 
@@ -248,29 +205,13 @@ Goes inside a grid. Outside one, it throws an error that says so.
 
 `focus()`, `clear()`. `exportAs: 'chipInput'`.
 
-The input is on a line of its own under the chips. Set the `input-min-width`
-token to a length, such as `8rem`, and it sits beside the last chip while its
-line has that much room.
+The input is on a line of its own under the chips. Set the `input-min-width` token to a length, such as `8rem`, and it sits beside the last chip while its line has that much room.
 
-**Pasting.** Text with a line break or a one-character separator in it
-becomes one entry a piece, joined to what is typed at the caret: `lm; news`
-pasted after a typed `fi` adds "film" and "news". Entries refused stay in the
-input. Text with neither is pasted as into any input.
+**Pasting.** Text with a line break or a one-character separator in it becomes one entry a piece, joined to what is typed at the caret: `lm; news` pasted after a typed `fi` adds "film" and "news". Entries refused stay in the input. Text with neither is pasted as into any input.
 
-**Suggestions.** Typing filters them, leaving out the entries the grid holds
-unless `allowDuplicates` is set. ↓ opens the list, and ↑ opens it on its last
-row. The input is `role="combobox"` with `aria-expanded`, `aria-controls` on
-the list, and the active row as its `aria-activedescendant`, so focus never
-leaves it. Enter adds the active row and empties the input. With no row
-active, Enter adds what is typed. Escape closes the list and goes no further.
-The list is the select's panel, with the typed text marked in each row.
+**Suggestions.** Typing filters them, leaving out the entries the grid holds unless `allowDuplicates` is set. ↓ opens the list, and ↑ opens it on its last row. The input is `role="combobox"` with `aria-expanded`, `aria-controls` on the list, and the active row as its `aria-activedescendant`, so focus never leaves it. Enter adds the active row and empties the input. With no row active, Enter adds what is typed. Escape closes the list and goes no further. The list is the select's panel, with the typed text marked in each row.
 
-**With an autocomplete.** For suggestions you filter or fetch yourself, or
-rows of your own, put `[autocompleteTriggerFor]` from `@durusu/ui/autocomplete`
-on the input instead of `suggestions`. A suggestion taken is added as a chip,
-with `chipEnd` as for any entry, and the input empties. Enter adds the
-suggestion arrowed to; with none, what is typed, as usual. Leaving out the
-entries the grid holds is yours, as the filter is.
+**With an autocomplete.** For suggestions you filter or fetch yourself, or rows of your own, put `[autocompleteTriggerFor]` from `@durusu/ui/autocomplete` on the input instead of `suggestions`. A suggestion taken is added as a chip, with `chipEnd` as for any entry, and the input empties. Enter adds the suggestion arrowed to; with none, what is typed, as usual. Leaving out the entries the grid holds is yours, as the filter is.
 
 ```html
 <durusu-chip-grid [formControl]="reviewers">
@@ -286,13 +227,11 @@ entries the grid holds is yours, as the filter is.
 </durusu-autocomplete>
 ```
 
-`DURUSU_CHIP_INPUT` provides the input to the other directives on its element,
-which is how the autocomplete reaches it.
+`DURUSU_CHIP_INPUT` provides the input to the other directives on its element, which is how the autocomplete reaches it.
 
 ### `durusu-chip-filter`
 
-A chip in a filter bar that opens a list. It reads "Status" with a chevron,
-then "Status: Open" in the selected colours once something is chosen.
+A chip in a filter bar that opens a list. It reads "Status" with a chevron, then "Status: Open" in the selected colours once something is chosen.
 
 ```html
 <durusu-chip-filter label="Status" [options]="statuses" [(value)]="status" />
@@ -315,16 +254,7 @@ then "Status: Open" in the selected colours once something is chosen.
 
 `open()`, `close()`, `toggle()`, `focus()`. `exportAs: 'durusuChipFilter'`.
 
-It is a button that opens a listbox: `aria-haspopup="listbox"`,
-`aria-expanded` and `aria-controls`. A click, ↓ or ↑ opens it, with focus on
-the choice or the first row. The arrows, Home, End and typing move, and Enter
-or Space picks. A single choice closes as it is picked; a multiple one stays
-open. A Clear button under the list takes the choice back. Escape and Tab
-close it, and focus comes back to the chip. Several choices read
-"Ada Lovelace +1 more", worded by the `filterValue` label. Works with reactive,
-template-driven and signal forms, which it tells it was touched once focus
-leaves the chip with its list closed. Inside a chip set it is a tab stop of
-its own, apart from the set's chips.
+It is a button that opens a listbox: `aria-haspopup="listbox"`, `aria-expanded` and `aria-controls`. A click, ↓ or ↑ opens it, with focus on the choice or the first row. The arrows, Home, End and typing move, and Enter or Space picks. A single choice closes as it is picked; a multiple one stays open. A Clear button under the list takes the choice back. Escape and Tab close it, and focus comes back to the chip. Several choices read "Ada Lovelace +1 more", worded by the `filterValue` label. Works with reactive, template-driven and signal forms, which it tells it was touched once focus leaves the chip with its list closed. Inside a chip set it is a tab stop of its own, apart from the set's chips.
 
 ## Keyboard
 
@@ -356,14 +286,11 @@ its own, apart from the set's chips.
 |                                  | Enter, Space                  | Pick.                                                                                                        |
 |                                  | Escape, Tab                   | Close, with focus back on the chip.                                                                          |
 
-When the last chip in a grid is removed, focus goes back to the input. A chip
-whose `removed` handler keeps it keeps focus.
+When the last chip in a grid is removed, focus goes back to the input. A chip whose `removed` handler keeps it keeps focus.
 
 ## Motion
 
-A chip that is added grows in, and a chip that is removed fades and shrinks,
-both in 150ms. The chips after it close the gap on `easing-move`.
-With reduced motion, or with animations off, chips come and go at once.
+A chip that is added grows in, and a chip that is removed fades and shrinks, both in 150ms. The chips after it close the gap on `easing-move`. With reduced motion, or with animations off, chips come and go at once.
 
 ## Configuration
 
@@ -399,9 +326,7 @@ providers: [
 
 ## Theming
 
-Overrides apply to the subtree they are written in. A grid's suggestions and
-a filter chip's list are in the overlay, so theme their `panel-` tokens at
-the root.
+Overrides apply to the subtree they are written in. A grid's suggestions and a filter chip's list are in the overlay, so theme their `panel-` tokens at the root.
 
 ```scss
 .brand-chips {
@@ -419,13 +344,6 @@ The stylesheet bakes neutral:
 - `outlined` is `surface` with `on-surface` text and an `outline-subtle` edge, lighter than an outlined button's `outline`.
 - `tonal` is `surface-subtle` with `on-surface` text.
 - `filled` is `surface-inverse` with `on-surface-inverse` text.
-- Selected is `primary-container` with `on-primary-container`, a leading
-  check and no edge. A selected tonal chip takes `primary` with `on-primary`.
+- Selected is `primary-container` with `on-primary-container`, a leading check and no edge. A selected tonal chip takes `primary` with `on-primary`.
 
-Each colour role is a `.duc-chip--{role}` modifier that points those pairs at
-the role: outlined text in the role, tonal in its container pair, filled in
-its solid pair. Hover, focus and press lay a state layer in the content's
-colour at `opacity-hover` (hover and focus) and `opacity-press`. Focus shows a
-2px `primary` ring. Disabled is `on-surface` at `opacity-disabled-content`, with
-the edge at `opacity-disabled-container`. Focus and disabled are the same in every
-role.
+Each colour role is a `.duc-chip--{role}` modifier that points those pairs at the role: outlined text in the role, tonal in its container pair, filled in its solid pair. Hover, focus and press lay a state layer in the content's colour at `opacity-hover` (hover and focus) and `opacity-press`. Focus shows a 2px `primary` ring. Disabled is `on-surface` at `opacity-disabled-content`, with the edge at `opacity-disabled-container`. Focus and disabled are the same in every role.

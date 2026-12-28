@@ -65,19 +65,20 @@ Selector `[inputGroupAddon]`. An icon, text, a small button, a spinner, a checkb
 ### Also exported
 
 - `provideInputGroupConfig({ size, labelPosition, floatLabel })` sets the defaults. Nested providers merge with their parents.
-- `connectToInputGroup(control)` connects a control of your own to the group round it, and returns the group's context, or `null` outside a group. `InputGroupControl` is what the control reports, and `InputGroupContext` what it gets back.
+- `connectToInputGroup(control)` connects a control of your own to the group round it, and returns the group's context, or `null` outside a group. The group places the value of a control written directly in it, and leaves room for a label inside the box. `InputGroupControl` is what the control reports, and `InputGroupContext` what it gets back.
 - `InputGroupModule`, and the types `InputGroupAddonAlign`, `InputGroupLabelPosition` and `InputGroupFloatLabel`.
 
 ## What the group holds
 
 Everything is a direct child of the group, written in the order it should show.
 
-| Child                                 | What it is                                                          |
-| ------------------------------------- | ------------------------------------------------------------------- |
-| `<input durusuInput>`, `<textarea>`   | A control. It gives up its own box and takes the room that is left. |
-| `[inputGroupAddon]`                   | An icon, text or a small button beside the control.                 |
-| `<button durusuButton>` with no addon | A full-size button that fills its end of the box.                   |
-| `<label fieldLabel>`                  | A label that floats, written just before the control it names.      |
+| Child                                                                         | What it is                                                          |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `<input durusuInput>`, `<textarea>`                                           | A control. It gives up its own box and takes the room that is left. |
+| `<durusu-select>`, `<durusu-combobox>` and the library's other field controls | The same.                                                           |
+| `[inputGroupAddon]`                                                           | An icon, text or a small button beside the control.                 |
+| `<button durusuButton>` with no addon                                         | A full-size button that fills its end of the box.                   |
+| `<label fieldLabel>`                                                          | A label that floats, written just before the control it names.      |
 
 An addon written before the control sits at the start of the box, and one written after it at the end. Tab order is the order written. A press on an addon that only shows something, such as an icon or a unit, focuses the control.
 

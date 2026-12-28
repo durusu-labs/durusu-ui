@@ -6,7 +6,10 @@ interface MaskSlot {
     readonly uppercase: boolean;
 }
 
-/** A mask, read into its places. @docs-private */
+/** 
+ * A mask, read into its places. 
+ * @docs-private 
+ */
 export interface Mask {
     /** Every place in order: a character of the mask's own, or a slot for a typed one. */
     readonly parts: readonly (string | MaskSlot)[];
@@ -16,7 +19,10 @@ export interface Mask {
     readonly slotParts: readonly number[];
 }
 
-/** Text shown through a mask. @docs-private */
+/** 
+ * Text shown through a mask. 
+ * @docs-private 
+ */
 export interface MaskedText {
     /** The text, with the mask's own characters. */
     readonly value: string;
@@ -229,7 +235,10 @@ export function editMasked(
     };
 }
 
-/** Gets the caret's offset after a number of typed characters. @docs-private */
+/** 
+ * Gets the caret's offset after a number of typed characters. 
+ * @docs-private 
+ */
 export function caretOffset(text: MaskedText, caretChars: number): number {
     if (caretChars >= text.chars.length) return text.value.length;
     if (caretChars <= 0) return text.starts[0] ?? 0;

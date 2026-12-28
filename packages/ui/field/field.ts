@@ -233,7 +233,10 @@ export class Field implements FieldHost, AfterViewInit {
         );
     }
 
-    /** Implemented as part of `FieldHost`. @docs-private */
+    /** 
+     * Implemented as part of `FieldHost`. 
+     * @docs-private 
+     */
     connect(control: FieldControl | BoxedFieldControl): void {
         this._controls.update(controls => [...controls, control]);
         if (
@@ -246,12 +249,18 @@ export class Field implements FieldHost, AfterViewInit {
         }
     }
 
-    /** Implemented as part of `FieldHost`. @docs-private */
+    /** 
+     * Implemented as part of `FieldHost`. 
+     * @docs-private 
+     */
     disconnect(control: FieldControl | BoxedFieldControl): void {
         this._controls.update(controls => controls.filter(each => each !== control));
     }
 
-    /** Implemented as part of `FieldHost`. @docs-private */
+    /** 
+     * Implemented as part of `FieldHost`. 
+     * @docs-private 
+     */
     focusControl(): void {
         const control = this.control();
         if (control && !control.disabled()) control.focus?.();

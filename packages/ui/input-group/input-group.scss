@@ -77,11 +77,11 @@ $_ease: _field(transition-easing);
 $_line: _field(value-line-height);
 $_floated-line: calc($_line * $_label-scale);
 // A control in the box that has focus, before script says so.
-$_control-focus: ':has(> .duc-input:focus)';
+$_control-focus: ':has(> .duc-input-group__control:focus)';
 // A label at rest: one that floats, with no autofill and no focus to float it before script does.
-$_resting: '.duc-input-group--resting:where(:not(:has(> .duc-input:autofill, > .duc-input:focus)))';
-// What stands in the row and is no label.
-$_cell: ':not(.duc-field-label)';
+$_resting: '.duc-input-group--resting:where(:not(:has(> .duc-input-group__control:autofill, > .duc-input-group__control:focus)))';
+// What stands in the row and is no label, nor anything a browser extension adds.
+$_cell: ':is(.duc-input-group__control, .duc-input-group__addon, .duc-button)';
 // An addon that only shows something, which a press passes through to the control.
 $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, input))';
 
@@ -133,17 +133,20 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
     &.duc-input-group--label-inside {
         min-block-size: $inside-height;
         --duc-field-box-height: #{$inside-height};
+        // How far the box's middle is above the value's, for icons that centre in the box.
+        --_duc-field-box-shift: #{calc(($inside-text-bottom - $inside-text-top) / 2)};
     }
 
-    &.duc-input-group--label-inside > .duc-input {
+    &.duc-input-group--label-inside > .duc-input-group__control {
         padding-block: $inside-text-top $inside-text-bottom;
         line-height: $inside-line;
     }
 
-    // A textarea's text sits below a label inside its box.
-    &.duc-input-group--label-inside > textarea.duc-input {
-        padding-block: calc($_textarea-padding - $_edge + $_floated-line)
-            calc($_textarea-padding - $_edge);
+    // A textarea's text sits below a label inside its box, and never scrolls under it: the space
+    // round the text is the textarea's edge.
+    &.duc-input-group--label-inside > textarea.duc-input-group__control {
+        padding-block: 0;
+        border-block-start-width: calc($_textarea-padding - $_edge + $_floated-line);
     }
 
     & > .duc-field-label {
@@ -175,7 +178,11 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
     }
 
     &.duc-input-group--textarea.duc-input-group--label-inside#{$_resting} > .duc-field-label {
-        translate: 0 round(calc($_textarea-padding - $_edge + $_floated-line), 1px);
+        translate: 0
+            round(
+                calc($_textarea-padding - $_edge + $_floated-line - ($_line - $inside-line) / 2),
+                1px
+            );
     }
 
     & > .duc-input-group__addon {
@@ -246,7 +253,17 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         border-end-end-radius: calc($radius - $_edge);
     }
 
-    &.duc-input-group--divided > .duc-input,
+    &.duc-input-group--divided {
+        // The padding a control has in its cell, for one that paints an icon at its end.
+        --_duc-field-box-inset: #{$padding};
+    }
+
+    // A label starts where the value does, past the padding of its control.
+    &.duc-input-group--divided > .duc-field-label {
+        inset-inline-start: $padding;
+    }
+
+    &.duc-input-group--divided > .duc-input-group__control,
     &.duc-input-group--divided > .duc-input-group__addon {
         padding-inline: $padding;
     }
@@ -277,6 +294,7 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         // The edge's colour and width, which each state sets and the box or its cut edge draws.
         --_duc-input-group-edge-color: #{_field(border-color)};
         --_duc-input-group-edge-width: #{$_edge};
+        --_duc-input-group-gap: #{$_gap};
         @include box.rest;
         @include _edge;
         position: relative;
@@ -284,6 +302,9 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         isolation: isolate;
         display: inline-flex;
         align-items: center;
+        // A gap rather than margins between siblings: it passes over what is out of the row, such
+        // as the element a browser extension adds beside a focused control.
+        column-gap: var(--_duc-input-group-gap);
         vertical-align: top;
         inline-size: _field(width);
         max-inline-size: 100%;
@@ -324,17 +345,13 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         flex: none;
     }
 
-    .duc-input-group > .duc-input {
+    .duc-input-group > .duc-input-group__control {
         flex: 1 1 0;
     }
 
-    .duc-input-group:not(.duc-input-group--divided) > * + * {
-        margin-inline-start: $_gap;
-    }
-
-    // A label takes no room, so what follows it starts where the label does.
-    .duc-input-group > .duc-field-label + * {
-        margin-inline-start: 0;
+    // The value's colour rather than the addons'. Without weight, so a control's own states win.
+    :where(.duc-input-group:not(.duc-input-group--disabled) > .duc-input-group__control) {
+        color: _input(content-color);
     }
 
     .duc-input-group__addon {
@@ -381,6 +398,8 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         z-index: 1;
         align-self: flex-start;
         inline-size: 0;
+        // Takes back the gap after it, so its control starts where it does.
+        margin-inline-end: calc(-1 * var(--_duc-input-group-gap));
         block-size: $_line;
         font-weight: _field(value-font-weight);
         white-space: nowrap;
@@ -444,7 +463,7 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
     }
 
     // Hidden while a label rests over it.
-    #{$_resting} > .duc-input::placeholder {
+    #{$_resting} > .duc-input-group__control::placeholder {
         opacity: 0;
     }
 
@@ -464,7 +483,6 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         // A hair wider than the box, so that nothing shares its line, then shrunk to fit.
         flex: 0 1 calc(100% + 1px);
         box-sizing: border-box;
-        margin-inline-start: 0;
     }
 
     .duc-input-group > .duc-input-group__addon--block-start {
@@ -477,18 +495,26 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         padding-block: _slot(row-padding-block);
     }
 
-    .duc-input-group > .duc-input-group__addon--block-start + * {
-        margin-inline-start: 0;
-    }
-
     // Divided: a line between what the group holds, and a tinted ground under what only shows.
 
     .duc-input-group--divided {
         padding-inline: 0;
+        --_duc-input-group-gap: 0px;
     }
 
     .duc-input-group--divided > #{$_cell} ~ #{$_cell} {
         border-inline-start: $_edge solid _field(border-color);
+    }
+
+    // A textarea's edge is the space round its text, so its line is drawn beside it.
+    .duc-input-group--divided > #{$_cell} ~ textarea.duc-input-group__control {
+        border-inline-start: 0;
+        margin-inline-start: $_edge;
+        box-shadow: calc(-1 * $_edge) 0 0 _field(border-color);
+    }
+
+    .duc-input-group--divided > #{$_cell} ~ textarea.duc-input-group__control:dir(rtl) {
+        box-shadow: $_edge 0 0 _field(border-color);
     }
 
     .duc-input-group--divided > .duc-input-group__addon {
@@ -590,14 +616,14 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
     .duc-input-group--label-sized > .duc-field-label {
         box-sizing: border-box;
         inline-size: $_floated-width;
-        margin-inline-end: calc(-1 * $_floated-width);
+        margin-inline-end: calc(-1 * $_floated-width - var(--_duc-input-group-gap));
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
     #{$_resting}.duc-input-group--label-sized > .duc-field-label {
         inline-size: $_resting-width;
-        margin-inline-end: calc(-1 * $_resting-width);
+        margin-inline-end: calc(-1 * $_resting-width - var(--_duc-input-group-gap));
     }
 
     // The asterisk keeps the label's end, so an ellipsis never takes it.

@@ -164,8 +164,9 @@ $_disabled: ':is(:disabled, [aria-disabled="true"])';
         background: transparent;
     }
 
+    // The space above and below the text is an edge, not padding, which text would scroll into.
     textarea.duc-input--bare {
-        padding-block: calc($_textarea-padding - _field(border-width));
+        border-block: calc($_textarea-padding - _field(border-width)) solid transparent;
     }
 
     textarea.duc-input--bare:not(.dub-textarea-autosize) {
@@ -182,6 +183,11 @@ $_disabled: ':is(:disabled, [aria-disabled="true"])';
 
         .duc-input--boxed#{$_disabled} {
             border-color: GrayText;
+        }
+
+        // Forced colours would show the space round a text area's text.
+        textarea.duc-input--bare {
+            border-block-color: Canvas;
         }
     }
 }

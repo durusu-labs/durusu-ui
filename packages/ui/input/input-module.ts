@@ -5,8 +5,6 @@ import { InputMask } from './input-mask';
 import { InputPasswordToggle } from './input-password-toggle';
 
 const INPUT_DIRECTIVES = [TextInput, InputClear, InputMask, InputPasswordToggle];
-
-/** The input, its mask and its buttons, for templates that use them all. */
 @NgModule({
     imports: INPUT_DIRECTIVES,
     exports: INPUT_DIRECTIVES

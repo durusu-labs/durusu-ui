@@ -32,5 +32,8 @@ const inputConfig = defineConfig<InputConfig>('InputConfig', {
 /** Provides the default options for inputs. Nested providers merge with their parents. */
 export const provideInputConfig = inputConfig.provide;
 
-/** Injects the current input config. @docs-private */
+/** 
+ * Injects the current input config. 
+ * @docs-private 
+ */
 export const injectInputConfig = inputConfig.inject;

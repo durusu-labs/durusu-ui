@@ -37,6 +37,8 @@ function layOut(layout: {
     label: [left: number, width: number];
     text: number;
     control: number;
+    /** Left of the control, which starts where its label does unless the box is divided. */
+    controlLeft?: number;
 }): void {
     const rect = (left: number, width: number, height: number) =>
         ({ left, right: left + width, width, height, top: 0, bottom: height }) as DOMRect;
@@ -46,7 +48,7 @@ function layOut(layout: {
     ) {
         if (this.matches('durusu-input-group')) return rect(...layout.box, 36);
         if (this.matches('label')) return rect(...layout.label, 24);
-        return rect(0, layout.control, 24);
+        return rect(layout.controlLeft ?? layout.label[0], layout.control, 24);
     });
     // The test DOM's ranges measure nothing, so the label's text is given one to measure with.
     Range.prototype.getBoundingClientRect = () => rect(0, layout.text, 24);
@@ -354,13 +356,36 @@ describe('InputGroup', () => {
             expect(value('rest-room')).toBe('236px');
         });
 
+        it('keeps a resting label inside the padding a divided box gives its control', () => {
+            layOut({
+                box: [100, 262],
+                label: [113, 0],
+                text: 400,
+                control: 260,
+                controlLeft: 101
+            });
+            const { group } = render(Floating);
+            expect(group().style.getPropertyValue('--_duc-input-group-label-rest-room')).toBe(
+                '236px'
+            );
+        });
+
         it('measures from the box’s other side right to left', () => {
-            layOut({ box: [100, 260], label: [348, 0], text: 40, control: 236 });
+            layOut({
+                box: [100, 260],
+                label: [348, 0],
+                text: 40,
+                control: 236,
+                controlLeft: 112
+            });
             document.documentElement.dir = 'rtl';
             try {
                 const { group } = render(Floating);
                 expect(group().style.getPropertyValue('--_duc-input-group-label-start')).toBe(
                     '12px'
+                );
+                expect(group().style.getPropertyValue('--_duc-input-group-label-rest-room')).toBe(
+                    '236px'
                 );
             } finally {
                 document.documentElement.removeAttribute('dir');
