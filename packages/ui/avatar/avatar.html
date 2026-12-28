@@ -1,0 +1,34 @@
+<!-- Presentational unless labelled, in which case it's an image. -->
+<span
+    class="duc-avatar__content"
+    [class.duc-avatar__content--loading]="_image() === 'loading'"
+    [class.duc-avatar__content--loaded]="_image() === 'loaded'"
+    [class.duc-avatar__content--empty]="_empty()"
+    [attr.role]="ariaLabel() ? 'img' : null"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-hidden]="ariaLabel() ? null : 'true'"
+>
+    <!-- Shown until the image loads, and if it fails. -->
+    <span #fallback class="duc-avatar__fallback"><ng-content /></span>
+    <!-- Placeholder figure when there's no content. -->
+    <svg class="duc-avatar__placeholder" viewBox="0 0 24 24" focusable="false">
+        <path
+            d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.34 0-8 1.67-8 5v1h16v-1c0-3.33-4.66-5-8-5Z"
+        />
+    </svg>
+    @if (_showImage()) {
+        <!-- `loading` is bound before `src` so lazy images aren't fetched right away. -->
+        <img
+            class="duc-avatar__image"
+            alt=""
+            [attr.loading]="imageLoading()"
+            [attr.src]="imageUrl()"
+            (load)="_onImageLoad()"
+            (error)="_onImageError($event)"
+        />
+    }
+</span>
+
+@if (status()) {
+    <span aria-hidden="true" [class]="_statusClasses()"></span>
+}
