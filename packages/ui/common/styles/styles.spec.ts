@@ -336,3 +336,21 @@ describe('every component stylesheet that uses the common styles', () => {
         }
     );
 });
+
+describe('custom properties in component stylesheets', () => {
+    // Sass writes a custom property's value as it stands, so a bare `$name` reaches the browser and
+    // the declaration is dropped without an error.
+    it('read Sass variables only through #{}', () => {
+        const failures = readdirSync(UI_ROOT, { withFileTypes: true, recursive: true })
+            .filter(entry => entry.isFile() && entry.name.endsWith('.scss'))
+            .map(entry => join(entry.parentPath, entry.name))
+            .filter(file => !file.includes('node_modules'))
+            .flatMap(file => {
+                const source = readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, '');
+                return [...source.matchAll(/(--[\w-]+)\s*:([^;{}]*(?:#\{[^}]*\}[^;{}]*)*);/g)]
+                    .filter(([, , value = '']) => value.replace(/#\{[^}]*\}/g, '').includes('$'))
+                    .map(([, name = '']) => `${file}: ${name}`);
+            });
+        expect(failures).toEqual([]);
+    });
+});
