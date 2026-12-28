@@ -354,3 +354,28 @@ describe('custom properties in component stylesheets', () => {
         expect(failures).toEqual([]);
     });
 });
+
+describe('component token files', () => {
+    // `all-tokens()` holds a component's tokens in one flat map. A private function earns its place
+    // only by looping over sizes or roles, so a name it spells out belongs in the map instead.
+    it('spell out every token in `all-tokens()`, and call each private function', () => {
+        const failures = readdirSync(UI_ROOT, { withFileTypes: true, recursive: true })
+            .filter(entry => entry.isFile() && /^_.*-tokens\.scss$/.test(entry.name))
+            .map(entry => join(entry.parentPath, entry.name))
+            .filter(file => !file.includes('node_modules'))
+            .flatMap(file => {
+                const source = readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, '');
+                return [...source.matchAll(/^@function (_[\w-]+)\([\s\S]*?^\}/gm)].flatMap(
+                    ([body, name = '']) => [
+                        ...[...body.matchAll(/^\s+['"]?([a-z][\w-]*)['"]?:/gm)].map(
+                            ([, token]) => `${file}: ${name}() spells out ${token}`
+                        ),
+                        ...(source.split(`${name}(`).length > 2
+                            ? []
+                            : [`${file}: ${name}() is never called`])
+                    ]
+                );
+            });
+        expect(failures).toEqual([]);
+    });
+});

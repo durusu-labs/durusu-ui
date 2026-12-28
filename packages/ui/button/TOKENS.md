@@ -32,6 +32,9 @@ The per-size tokens below, side by side.
 | `disabled-background-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
 | `disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
 | `disabled-border-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
+| `outlined-border-color` | `outline` (system) |
+| `raised-background-color` | `surface` (system) |
+| `raised-border-color` | `transparent` |
 | `raised-elevation-shadow` | `(0 2px 1px -1px color-mix(in oklch, var(--durusu-sys-shadow-color) 30%, transparent), 0 1px 1px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 21%, transparent), 0 1px 3px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 18%, transparent))` |
 | `raised-hover-elevation-shadow` | `(0 3px 3px -2px color-mix(in oklch, var(--durusu-sys-shadow-color) 30%, transparent), 0 3px 4px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 21%, transparent), 0 1px 8px 0 color-mix(in oklch, var(--durusu-sys-shadow-color) 18%, transparent))` |
 | `fab-border-radius` | `radius-full` (system) |
@@ -78,6 +81,3 @@ The per-size tokens below, side by side.
 | `tonal-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) 10%, var(--durusu-sys-surface))` |
 | `fab-background-color` | `primary` (system) |
 | `fab-text-color` | `on-primary` (system) |
-| `raised-background-color` | `surface` (system) |
-| `outlined-border-color` | `outline` (system) |
-| `raised-border-color` | `transparent` |

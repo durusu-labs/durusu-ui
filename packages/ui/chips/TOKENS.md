@@ -12,6 +12,19 @@ Set them with `chip-overrides()`. Each is the custom property `--duc-chip-<token
 | `set-gap` | `8px` |
 | `border-radius` | `radius-lg` (system) |
 | `border-width` | `1px` |
+| `outlined-background-color` | `surface` (system) |
+| `outlined-text-color` | `on-surface` (system) |
+| `outlined-border-color` | `outline-subtle` (system) |
+| `tonal-background-color` | `surface-subtle` (system) |
+| `tonal-text-color` | `on-surface` (system) |
+| `filled-background-color` | `surface-inverse` (system) |
+| `filled-text-color` | `on-surface-inverse` (system) |
+| `disabled-background-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
+| `disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
+| `disabled-border-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
+| `invalid-background-color` | `danger-container` (system) |
+| `invalid-border-color` | `danger` (system) |
+| `invalid-text-color` | `on-danger-container` (system) |
 | `icon-size` | `16px` |
 | `avatar-size` | `24px` |
 | `coarse-touch-target-size` | `2.75rem` |
@@ -19,6 +32,7 @@ Set them with `chip-overrides()`. Each is the custom property `--duc-chip-<token
 | `input-min-width` | `100%` |
 | `editor-min-width` | `4ch` |
 | `drop-indicator-width` | `2px` |
+| `drop-indicator-color` | `primary` (system) |
 | `divider-color` | `outline-subtle` (system) |
 | `match-font-weight` | `font-weight-semibold` (system) |
 | `in-field-height` | `24px` |
@@ -53,21 +67,7 @@ Set them with `chip-overrides()`. Each is the custom property `--duc-chip-<token
 | `move-easing` | `easing-move` (system) |
 | `font` | `font-weight-medium label-small-font-size/label-small-line-height font-family` (system) |
 | `letter-spacing` | `label-small-letter-spacing` (system) |
-| `outlined-text-color` | `on-surface` (system) |
-| `tonal-background-color` | `surface-subtle` (system) |
-| `tonal-text-color` | `on-surface` (system) |
-| `filled-background-color` | `surface-inverse` (system) |
-| `filled-text-color` | `on-surface-inverse` (system) |
 | `selected-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
 | `selected-text-color` | `light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `tonal-selected-background-color` | `primary` (system) |
 | `tonal-selected-text-color` | `on-primary` (system) |
-| `outlined-background-color` | `surface` (system) |
-| `outlined-border-color` | `outline-subtle` (system) |
-| `disabled-background-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
-| `disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
-| `disabled-border-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
-| `invalid-background-color` | `danger-container` (system) |
-| `invalid-border-color` | `danger` (system) |
-| `invalid-text-color` | `on-danger-container` (system) |
-| `drop-indicator-color` | `primary` (system) |

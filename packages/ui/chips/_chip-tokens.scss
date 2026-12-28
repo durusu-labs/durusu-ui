@@ -24,6 +24,7 @@ $appearances: (
 /// Returns the chip's tokens. Theme them with `chip-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
 
     $tokens: (
         height: sizes.$height-chip,
@@ -36,6 +37,31 @@ $appearances: (
         border-radius: component.system-token($system, radius-lg),
         // Drawn transparent on every appearance, so all are one size and forced colours show it.
         border-width: 1px,
+        // Neutral colours; a role repoints the text and fills, but not the outlined ground or edge.
+        outlined-background-color: component.system-token($system, surface),
+        outlined-text-color: $on-surface,
+        outlined-border-color: component.system-token($system, outline-subtle),
+        tonal-background-color: component.system-token($system, surface-subtle),
+        tonal-text-color: $on-surface,
+        filled-background-color: component.system-token($system, surface-inverse),
+        filled-text-color: component.system-token($system, on-surface-inverse),
+        // Disabled matches the button: faded text, and a faded fill or edge.
+        disabled-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        disabled-border-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        // Faulted grid entry: danger edge on the danger container.
+        invalid-background-color: component.system-token($system, danger-container),
+        invalid-border-color: component.system-token($system, danger),
+        invalid-text-color: component.system-token($system, on-danger-container),
         // Leading or trailing icon, and the check.
         icon-size: 16px,
         avatar-size: 24px,
@@ -48,6 +74,7 @@ $appearances: (
         editor-min-width: 4ch,
         // Bar showing where a dragged chip will land.
         drop-indicator-width: 2px,
+        drop-indicator-color: component.system-token($system, primary),
         divider-color: component.system-token($system, outline-subtle),
         match-font-weight: component.system-token($system, font-weight-semibold),
         in-field-height: 24px,
@@ -89,9 +116,9 @@ $appearances: (
         font: component.font(label-small, medium),
         letter-spacing: component.system-token($system, label-small-letter-spacing)
     );
-    $tokens: map.merge($tokens, palette-colors($system));
 
-    @return map.merge($tokens, _fixed-colors($system));
+    // Merged back last, so the neutral colours win over the role's.
+    @return map.merge(map.merge($tokens, palette-colors($system)), $tokens);
 }
 
 /// Returns the colours one colour role sets; `color-variants()` calls it per role.
@@ -123,41 +150,5 @@ $appearances: (
             tonal-selected-background-color: component.system-token($system, primary),
             tonal-selected-text-color: component.system-token($system, on-primary)
         )
-    );
-}
-
-/// Returns the neutral colours and the colours no role changes.
-/// @param {Map} $system The system tokens.
-@function _fixed-colors($system) {
-    $on-surface: component.system-token($system, on-surface);
-    $primary: component.system-token($system, primary);
-
-    @return (
-        // Neutral colours; a role repoints the text and fills, but not the outlined ground or edge.
-        outlined-background-color: component.system-token($system, surface),
-        outlined-text-color: $on-surface,
-        outlined-border-color: component.system-token($system, outline-subtle),
-        tonal-background-color: component.system-token($system, surface-subtle),
-        tonal-text-color: $on-surface,
-        filled-background-color: component.system-token($system, surface-inverse),
-        filled-text-color: component.system-token($system, on-surface-inverse),
-        // Disabled matches the button: faded text, and a faded fill or edge.
-        disabled-background-color: component.color-with-opacity(
-                $on-surface,
-                component.system-token($system, opacity-disabled-container)
-            ),
-        disabled-text-color: component.color-with-opacity(
-                $on-surface,
-                component.system-token($system, opacity-disabled-content)
-            ),
-        disabled-border-color: component.color-with-opacity(
-                $on-surface,
-                component.system-token($system, opacity-disabled-container)
-            ),
-        // Faulted grid entry: danger edge on the danger container.
-        invalid-background-color: component.system-token($system, danger-container),
-        invalid-border-color: component.system-token($system, danger),
-        invalid-text-color: component.system-token($system, on-danger-container),
-        drop-indicator-color: $primary
     );
 }

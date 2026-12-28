@@ -46,6 +46,7 @@ The per-size tokens below, side by side.
 | `label-start-gap` | `16px` |
 | `label-start-max-width` | `16rem` |
 | `label-floating-scale` | `0.75` |
+| `label-inside-value-line-height` | `1.25rem` |
 | `label-text-color` | `on-surface` (system) |
 | `label-font-weight` | `font-weight-medium` (system) |
 | `label-font-size` | `label-medium-font-size` (system) |
@@ -64,7 +65,6 @@ The per-size tokens below, side by side.
 | `value-font-size` | `body-medium-font-size` (system) |
 | `value-line-height` | `body-medium-line-height` (system) |
 | `value-letter-spacing` | `body-medium-letter-spacing` (system) |
-| `label-inside-value-line-height` | `1.25rem` |
 | `small-height` | `2rem` |
 | `small-padding-inline` | `12px` |
 | `small-icon-size` | `1rem` |

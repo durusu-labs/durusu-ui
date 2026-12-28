@@ -140,6 +140,11 @@ $neutral-appearances: (
                 component.system-token($system, opacity-disabled-content)
             ),
         disabled-border-color: $fill,
+        outlined-border-color: component.system-token($system, outline),
+        // Lighter in dark mode, at the raised shadow's level.
+        raised-background-color: component.system-token($system, surface),
+        // Raised has no edge, only a shadow.
+        raised-border-color: transparent,
         // The raised shadow. The first layer is inset at the sides so no edge rings the
         // button. Hover raises it a step and pressing sets it back.
         raised-elevation-shadow: (
@@ -165,9 +170,8 @@ $neutral-appearances: (
             )
     );
     $tokens: map.merge($tokens, _size());
-    $tokens: map.merge($tokens, palette-colors($system));
 
-    @return map.merge($tokens, _fixed-colors($system));
+    @return map.merge($tokens, palette-colors($system));
 }
 
 /// Returns the size tokens of buttons, icon buttons and FABs.
@@ -238,16 +242,4 @@ $neutral-appearances: (
         }
     }
     @return $tokens;
-}
-
-/// Returns the colors that don't depend on the color role.
-/// @param {Map} $system The system tokens.
-@function _fixed-colors($system) {
-    @return (
-        // Lighter in dark mode, at the raised shadow's level.
-        raised-background-color: component.system-token($system, surface),
-        outlined-border-color: component.system-token($system, outline),
-        // Raised has no edge, only a shadow.
-        raised-border-color: transparent
-    );
 }

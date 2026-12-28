@@ -80,6 +80,8 @@ $sizes: (
         label-start-max-width: 16rem,
         // Size of a floated label, as a share of the value's.
         label-floating-scale: 0.75,
+        // Line of the value in a box with its label inside, which fits two lines.
+        label-inside-value-line-height: 1.25rem,
         label-text-color: $on-surface,
         label-font-weight: component.system-token($system, font-weight-medium),
         label-font-size: component.system-token($system, label-medium-font-size),
@@ -110,9 +112,7 @@ $sizes: (
 /// height, inline padding and icon size at each size,
 /// and the height of a box with its label inside, which fits two lines.
 @function _size() {
-    $tokens: (
-        label-inside-value-line-height: 1.25rem
-    );
+    $tokens: ();
     @each $size, $properties in $sizes {
         @each $property in (height, padding-inline, icon-size, label-inside-height) {
             $tokens: map.set($tokens, '#{$size}-#{$property}', map.get($properties, $property));

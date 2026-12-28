@@ -1,25 +1,22 @@
 @use 'sass:map';
 @use '@durusu/theming/component';
 
-/// Dial, stroke, thumb and type step of each graphic size. The small dial's thumb is 12px.
+/// Dial, stroke and thumb of each graphic size. The small dial's thumb is 12px.
 $sizes: (
     small: (
         size: 4rem,
         stroke-width: 6px,
-        thumb-size: 12px,
-        type-step: small
+        thumb-size: 12px
     ),
     medium: (
         size: 6rem,
         stroke-width: 6px,
-        thumb-size: 20px,
-        type-step: medium
+        thumb-size: 20px
     ),
     large: (
         size: 9rem,
         stroke-width: 6px,
-        thumb-size: 20px,
-        type-step: large
+        thumb-size: 20px
     )
 );
 
@@ -115,18 +112,4 @@ $sizes: (
         );
     }
     @return $tokens;
-}
-
-/// Returns the system token for one type property of a style.
-/// @param {String} $style Type style, such as `title-medium`.
-/// @param {String} $property Property, such as `font-size`.
-/// @param {String} $weight Step of the weight scale, such as `semibold`.
-@function _style-token($style, $property, $weight) {
-    @if $property == font-family {
-        @return font-family;
-    }
-    @if $property == font-weight {
-        @return 'font-weight-#{$weight}';
-    }
-    @return '#{$style}-#{$property}';
 }
