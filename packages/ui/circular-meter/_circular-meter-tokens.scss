@@ -1,29 +1,36 @@
-@use 'sass:map';
 @use '@durusu/theming/component';
-
-/// Bands a judged ring's fill can take, each with its own `<band>-fill-color`.
-$bands: (
-    optimum: success,
-    caution: warning,
-    critical: danger
-);
 
 /// Returns the circular meter's tokens. Theme them with
 /// `circular-meter-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
 
-    $tokens: (
+    @return (
         // Fill ends. The track is a whole ring, so it has none.
         stroke-linecap: round,
-        // Width of a threshold cut across the band.
-        threshold-width: 2px,
-        // Gap between the ring and its label, or the text beside a small ring.
-        label-gap: 8px,
-        label-font: component.font(label-medium, medium),
-        label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        track-color: component.system-token($system, surface-strong),
+        // Images over the track's colour, and over the fill's and its band's, such as a conic
+        // gradient. Each spans the whole ring, so the fill uncovers its own.
+        track-image: none,
+        fill-color: component.system-token($system, primary),
+        // A judged meter's fill, by the band its value is in.
+        optimum-fill-color: component.system-token($system, success),
+        caution-fill-color: component.system-token($system, warning),
+        critical-fill-color: component.system-token($system, danger),
+        fill-image: none,
         fill-duration: component.system-token($system, duration-400),
         fill-easing: component.system-token($system, easing-move),
+        // Width of a threshold cut across the band.
+        threshold-width: 2px,
+        // Surface colour, so a cut reads on the fill and track alike.
+        threshold-color: component.system-token($system, surface),
+        // Gap between the ring and its label, or the text beside a small ring.
+        label-gap: 8px,
+        // Label, and the band's word under the value.
+        label-text-color: component.system-token($system, on-surface-muted),
+        label-font: component.font(label-medium, medium),
+        label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        value-text-color: component.system-token($system, on-surface),
         // Ring, stroke and written value of each size.
         small-size: 4rem,
         small-stroke-width: 6px,
@@ -38,28 +45,4 @@ $bands: (
         large-value-font: component.font(title-large, semibold),
         large-value-letter-spacing: component.system-token($system, title-large-letter-spacing)
     );
-
-    @return map.merge($tokens, _color($system));
-}
-
-/// Returns the colour tokens. Unjudged, the fill is `primary`; judged, its band's.
-/// @param {Map} $system The system tokens.
-@function _color($system) {
-    $tokens: (
-        track-color: component.system-token($system, surface-strong),
-        // Images over the track's colour, and over the fill's and its band's, such as a conic
-        // gradient. Each spans the whole ring, so the fill uncovers its own.
-        track-image: none,
-        fill-color: component.system-token($system, primary),
-        fill-image: none,
-        // Surface colour, so a cut reads on the fill and track alike.
-        threshold-color: component.system-token($system, surface),
-        value-text-color: component.system-token($system, on-surface),
-        // Label, and the band's word under the value.
-        label-text-color: component.system-token($system, on-surface-muted)
-    );
-    @each $band, $role in $bands {
-        $tokens: map.set($tokens, '#{$band}-fill-color', component.system-token($system, $role));
-    }
-    @return $tokens;
 }

@@ -20,12 +20,22 @@ The per-size tokens below, side by side.
 | Token | Default |
 | --- | --- |
 | `stroke-linecap` | `round` |
-| `threshold-width` | `2px` |
-| `label-gap` | `8px` |
-| `label-font` | `font-weight-medium label-medium-font-size/label-medium-line-height font-family` (system) |
-| `label-letter-spacing` | `label-medium-letter-spacing` (system) |
+| `track-color` | `surface-strong` (system) |
+| `track-image` | `none` |
+| `fill-color` | `primary` (system) |
+| `optimum-fill-color` | `success` (system) |
+| `caution-fill-color` | `warning` (system) |
+| `critical-fill-color` | `danger` (system) |
+| `fill-image` | `none` |
 | `fill-duration` | `duration-400` (system) |
 | `fill-easing` | `easing-move` (system) |
+| `threshold-width` | `2px` |
+| `threshold-color` | `surface` (system) |
+| `label-gap` | `8px` |
+| `label-text-color` | `on-surface-muted` (system) |
+| `label-font` | `font-weight-medium label-medium-font-size/label-medium-line-height font-family` (system) |
+| `label-letter-spacing` | `label-medium-letter-spacing` (system) |
+| `value-text-color` | `on-surface` (system) |
 | `small-size` | `4rem` |
 | `small-stroke-width` | `6px` |
 | `small-value-font` | `font-weight-semibold title-small-font-size/title-small-line-height font-family` (system) |
@@ -38,13 +48,3 @@ The per-size tokens below, side by side.
 | `large-stroke-width` | `8px` |
 | `large-value-font` | `font-weight-semibold title-large-font-size/title-large-line-height font-family` (system) |
 | `large-value-letter-spacing` | `title-large-letter-spacing` (system) |
-| `track-color` | `surface-strong` (system) |
-| `track-image` | `none` |
-| `fill-color` | `primary` (system) |
-| `fill-image` | `none` |
-| `threshold-color` | `surface` (system) |
-| `value-text-color` | `on-surface` (system) |
-| `label-text-color` | `on-surface-muted` (system) |
-| `optimum-fill-color` | `success` (system) |
-| `caution-fill-color` | `warning` (system) |
-| `critical-fill-color` | `danger` (system) |
