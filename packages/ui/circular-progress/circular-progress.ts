@@ -2,16 +2,19 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    contentChild,
     inject,
     input,
     ViewEncapsulation
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { IdGenerator } from '@durusu/base/a11y';
 import { ProgressBase, ProgressIndicator } from '@durusu/base/progress';
 import { Size, classMap, colorAttribute, sizeAttribute } from '@durusu/ui/common';
 import { injectCircularProgressConfig } from './circular-progress-config';
 import { unnamedCircularProgressWarning } from './circular-progress-errors';
 import { CircularProgressColor } from './circular-progress-types';
+import { CircularProgressTrack, CircularProgressTrackContext } from './circular-progress-slots';
 
 /** Transforms an input value to a circular progress colour: `'current'` or a colour role. */
 function circularProgressColorAttribute(
@@ -26,6 +29,7 @@ const TRACK_OVERLAP = 1;
 /** Component that shows loading as a turning arc, or progress as an arc filling clockwise. */
 @Component({
     selector: 'durusu-circular-progress',
+    imports: [NgTemplateOutlet],
     exportAs: 'durusuCircularProgress',
     templateUrl: './circular-progress.html',
     styleUrl: './circular-progress.scss',
@@ -39,10 +43,14 @@ const TRACK_OVERLAP = 1;
 })
 export class CircularProgress extends ProgressBase {
     protected readonly _config = injectCircularProgressConfig();
-    protected readonly _indicator: ProgressIndicator = {
-        className: 'duc-circular-progress__arc',
-        property: 'stroke-dashoffset'
-    };
+    protected get _indicator(): ProgressIndicator {
+        return this._trackTemplate()
+            ? {
+                  className: 'duc-circular-progress__custom-track',
+                  property: '--duc-circular-progress-fill'
+              }
+            : { className: 'duc-circular-progress__arc', property: 'stroke-dashoffset' };
+    }
 
     /** IDs of the shapes that cut the track, the arc and the turning arc out of their paint. */
     private readonly _id = inject(IdGenerator).nextId('duc-circular-progress');
@@ -60,6 +68,20 @@ export class CircularProgress extends ProgressBase {
         CircularProgressColor | undefined,
         CircularProgressColor | null | undefined
     >(undefined, { transform: circularProgressColorAttribute });
+
+    /** Track drawn by the page, in place of the track and its fill. */
+    protected readonly _trackTemplate = contentChild(CircularProgressTrack, {
+        // Not that of a ring placed inside this one.
+        descendants: false
+    });
+
+    /** What the track's template is given. */
+    protected readonly _trackContext = computed<CircularProgressTrackContext>(() => ({
+        $implicit: {
+            fill: this._value(),
+            indeterminate: this._indeterminate()
+        }
+    }));
 
     /** Whether the determinate arc has come to rest. On its way, it is drawn as it travels. */
     private readonly _atRest = computed(() => !this._indeterminate() && !this._moving());

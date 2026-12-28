@@ -89,6 +89,35 @@ A conic gradient starts at 12 o'clock and runs clockwise, as the arc does, so th
 
 Forced colours drop both images.
 
+### Custom track
+
+```html
+<durusu-circular-progress size="large" aria-label="Time used" [value]="64">
+    <ng-template circularProgressTrack><span class="pie"></span></ng-template>
+</durusu-circular-progress>
+```
+
+`<ng-template circularProgressTrack>` draws the whole track, in place of the track and its fill. As
+`$implicit` it is given:
+
+| Field           | Is                                                                    |
+| --------------- | --------------------------------------------------------------------- |
+| `fill`          | The filled share, from 0 to 100.                                      |
+| `indeterminate` | Whether progress is unknown, which the template draws in its own way. |
+
+`--duc-circular-progress-fill` holds the same share as a percentage, and moves to a new value as the built-in
+fill does. Use it for lengths, places and gradient stops, and `fill` for parts that turn on one by one.
+
+The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's
+states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden
+from assistive technology, which reads the component. The box is the ring's, as a
+grid, so a single element fills it. `animationEnd` follows the property.
+
+While progress is unknown the template draws its own motion, such as an arc that changes colour as it
+turns. Slow it or stop it under `prefers-reduced-motion`.
+
+For a gradient alone, the image tokens above are simpler: they keep the cut and the states.
+
 ### Inside the ring
 
 What you put between the tags is centred in the ring: the value, an icon or an emoji. It is `label-small` in `on-surface`, set by the `content-font` and `content-text-color` tokens, and takes the content's colour with `color="current"`.
@@ -185,6 +214,7 @@ With `@durusu/ui/tailwind` loaded, utilities resolve to Durusu tokens, so utilit
 | `circular-progress.scss`         | Its styles, in `@layer durusu.components`                   |
 | `_circular-progress-tokens.scss` | `all-tokens()`, from the design's spec                      |
 | `_circular-progress-theme.scss`  | `overrides()`, forwarded as `circular-progress-overrides()` |
+| `circular-progress-slots.ts`     | `CircularProgressTrack` and its context                     |
 | `circular-progress-types.ts`     | Modes, colours, `animationEnd`'s event                      |
 | `circular-progress-config.ts`    | `provideCircularProgressConfig()`                           |
 | `circular-progress-errors.ts`    | Development messages                                        |

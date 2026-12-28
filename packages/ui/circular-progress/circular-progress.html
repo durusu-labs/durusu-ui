@@ -1,69 +1,82 @@
-<!--
-    Determinate track and arc: paint cut to 100-long paths from 12 o'clock, so each takes a gradient
-    as well as a colour. Kept, hidden, while turning.
--->
-<svg class="duc-circular-progress__graphic" focusable="false" aria-hidden="true">
-    <mask class="duc-circular-progress__shape" [attr.id]="_trackMaskId">
-        <rect
-            class="duc-circular-progress__track"
-            rx="50%"
-            pathLength="100"
-            [attr.stroke-dasharray]="_trackDashArray()"
-            [attr.stroke-dashoffset]="_trackDashOffset()"
-        />
-    </mask>
-    <mask class="duc-circular-progress__shape" [attr.id]="_arcMaskId">
-        <rect
-            class="duc-circular-progress__arc"
-            rx="50%"
-            pathLength="100"
-            [attr.stroke-dashoffset]="_dashOffset()"
-            [attr.stroke-opacity]="_arcOpacity()"
-            [style.stroke-dasharray]="_arcDashArray()"
-        />
-    </mask>
-    <foreignObject
-        class="duc-circular-progress__paint duc-circular-progress__paint--track"
-        width="100%"
-        height="100%"
-        [attr.mask]="'url(#' + _trackMaskId + ')'"
+@if (_trackTemplate(); as custom) {
+    <div
+        class="duc-circular-progress__custom-track"
+        aria-hidden="true"
+        [style.--duc-circular-progress-fill.%]="_value()"
     >
-        <div class="duc-circular-progress__ink"></div>
-    </foreignObject>
-    <foreignObject
-        class="duc-circular-progress__paint duc-circular-progress__paint--arc"
-        width="100%"
-        height="100%"
-        [attr.mask]="'url(#' + _arcMaskId + ')'"
-    >
-        <div class="duc-circular-progress__ink"></div>
-    </foreignObject>
-</svg>
-
-@if (_indeterminate()) {
-    <!-- The indeterminate arc, one vector circle turned and dashed each frame. -->
-    <svg class="duc-circular-progress__indeterminate" focusable="false" aria-hidden="true">
-        <mask class="duc-circular-progress__shape" [attr.id]="_sweepMaskId">
-            <g class="duc-circular-progress__rotator">
-                <g class="duc-circular-progress__stepper">
-                    <circle
-                        class="duc-circular-progress__sweep"
-                        cx="50%"
-                        cy="50%"
-                        pathLength="100"
-                    />
-                </g>
-            </g>
+        <ng-container
+            [ngTemplateOutlet]="custom.template"
+            [ngTemplateOutletContext]="_trackContext()"
+        />
+    </div>
+} @else {
+    <!--
+        Determinate track and arc: paint cut to 100-long paths from 12 o'clock, so each takes a gradient
+        as well as a colour. Kept, hidden, while turning.
+    -->
+    <svg class="duc-circular-progress__graphic" focusable="false" aria-hidden="true">
+        <mask class="duc-circular-progress__shape" [attr.id]="_trackMaskId">
+            <rect
+                class="duc-circular-progress__track"
+                rx="50%"
+                pathLength="100"
+                [attr.stroke-dasharray]="_trackDashArray()"
+                [attr.stroke-dashoffset]="_trackDashOffset()"
+            />
         </mask>
+        <mask class="duc-circular-progress__shape" [attr.id]="_arcMaskId">
+            <rect
+                class="duc-circular-progress__arc"
+                rx="50%"
+                pathLength="100"
+                [attr.stroke-dashoffset]="_dashOffset()"
+                [attr.stroke-opacity]="_arcOpacity()"
+                [style.stroke-dasharray]="_arcDashArray()"
+            />
+        </mask>
+        <foreignObject
+            class="duc-circular-progress__paint duc-circular-progress__paint--track"
+            width="100%"
+            height="100%"
+            [attr.mask]="'url(#' + _trackMaskId + ')'"
+        >
+            <div class="duc-circular-progress__ink"></div>
+        </foreignObject>
         <foreignObject
             class="duc-circular-progress__paint duc-circular-progress__paint--arc"
             width="100%"
             height="100%"
-            [attr.mask]="'url(#' + _sweepMaskId + ')'"
+            [attr.mask]="'url(#' + _arcMaskId + ')'"
         >
             <div class="duc-circular-progress__ink"></div>
         </foreignObject>
     </svg>
+
+    @if (_indeterminate()) {
+        <!-- The indeterminate arc, one vector circle turned and dashed each frame. -->
+        <svg class="duc-circular-progress__indeterminate" focusable="false" aria-hidden="true">
+            <mask class="duc-circular-progress__shape" [attr.id]="_sweepMaskId">
+                <g class="duc-circular-progress__rotator">
+                    <g class="duc-circular-progress__stepper">
+                        <circle
+                            class="duc-circular-progress__sweep"
+                            cx="50%"
+                            cy="50%"
+                            pathLength="100"
+                        />
+                    </g>
+                </g>
+            </mask>
+            <foreignObject
+                class="duc-circular-progress__paint duc-circular-progress__paint--arc"
+                width="100%"
+                height="100%"
+                [attr.mask]="'url(#' + _sweepMaskId + ')'"
+            >
+                <div class="duc-circular-progress__ink"></div>
+            </foreignObject>
+        </svg>
+    }
 }
 
 <!-- What sits inside the ring, such as the value or an icon. -->

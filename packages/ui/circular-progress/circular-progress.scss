@@ -179,6 +179,16 @@ $_arc-easing: cubic-bezier(0.4, 0, 0.2, 1);
         @include _slowed(0.85);
     }
 
+    // A ring the page draws, in the arc's colour. It reads the arc's end from the property, which
+    // moves as the arc would.
+    .duc-circular-progress__custom-track {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        transition: --duc-circular-progress-fill _slot(arc-duration) _slot(arc-easing);
+    }
+
     // What you put inside the ring, centred. Nothing by default.
     .duc-circular-progress__content {
         position: absolute;
@@ -214,6 +224,7 @@ $_arc-easing: cubic-bezier(0.4, 0, 0.2, 1);
         &,
         .duc-circular-progress__track,
         .duc-circular-progress__arc,
+        .duc-circular-progress__custom-track,
         .duc-circular-progress__rotator,
         .duc-circular-progress__stepper,
         .duc-circular-progress__sweep {
@@ -234,6 +245,11 @@ $_arc-easing: cubic-bezier(0.4, 0, 0.2, 1);
 
         .duc-circular-progress__ink {
             forced-color-adjust: none;
+        }
+
+        .duc-circular-progress__custom-track {
+            forced-color-adjust: none;
+            color: Highlight;
         }
 
         .duc-circular-progress .duc-circular-progress__paint--arc > .duc-circular-progress__ink {
@@ -298,4 +314,11 @@ $_arc-easing: cubic-bezier(0.4, 0, 0.2, 1);
             stroke-dasharray: 77.778 100;
         }
     }
+}
+
+// Registered, so the fill a track template reads moves on the fill's own transition.
+@property --duc-circular-progress-fill {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
 }
