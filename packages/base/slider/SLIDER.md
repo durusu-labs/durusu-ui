@@ -1,9 +1,6 @@
 # Durusu Base — Slider
 
-`@durusu/base/slider` is the entry point for picking a number from a range by
-dragging: what every slider shares, with no drawing. The slider and the radial slider each draw
-over it and read the pointer their own way, one along a track and one round a dial, so neither
-depends on the other.
+`@durusu/base/slider` is the entry point for picking a number from a range by dragging: what every slider shares, with no drawing. The slider and the radial slider each draw over it and read the pointer their own way, one along a track and one round a dial, so neither depends on the other.
 
 It is for building a slider. Apps use the sliders themselves.
 
@@ -17,15 +14,14 @@ import { SliderBase, SliderPress } from '@durusu/base/slider';
 | `SliderPress<T>`                        | One pointer's press: capture, release, and the layout measured for it, kept until the page scrolls or resizes.                       |
 | `keyedSliderValue()`, `isKeyboardUse()` | The value a key moves to, and whether a key press is keyboard use.                                                                   |
 | `SLIDER_PAGE_STEPS`                     | The steps Page Up and Page Down move: `10`.                                                                                          |
+| `[durusuCentredGlyph]`                  | Centres an emoji or a short text, such as a custom thumb, by what is drawn.                                                          |
 | `WheelStepper`                          | Turns wheel events into whole steps.                                                                                                 |
 
-Snapping a value to its step is `snapToStep()`, and where it sits along the range is
-`fractionOf()`, both in `@durusu/base/utils`.
+Snapping a value to its step is `snapToStep()`, and where it sits along the range is `fractionOf()`, both in `@durusu/base/utils`.
 
 ## `SliderBase`
 
-A slider extends it, sets `_selector` for its warnings, and declares its `value` model, its
-`_press` and `writeValue()`.
+A slider extends it, sets `_selector` for its warnings, and declares its `value` model, its `_press` and `writeValue()`.
 
 | Input                                               | Default    |                                                                                                |
 | --------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
@@ -45,8 +41,7 @@ It also declares the `valueCommit` output, and is the control value accessor but
 | `_cancelPress()`          | Abstract. Ends a press under way. Called when the slider is disabled or made read-only. |
 | `_onChange`, `_onTouched` | The form's callbacks.                                                                   |
 
-In development it warns of a `min` not less than `max` and of a step that never moves. When the
-slider is destroyed under a press, the press ends and nothing is emitted.
+In development it warns of a `min` not less than `max` and of a step that never moves. When the slider is destroyed under a press, the press ends and nothing is emitted.
 
 ## `SliderPress`
 
@@ -87,3 +82,11 @@ A drag so reads the layout once, not at every move, and still follows a slider t
 | `slider-press.ts`  | `SliderPress`                             |
 | `slider-keys.ts`   | The key functions and `SLIDER_PAGE_STEPS` |
 | `wheel-stepper.ts` | `WheelStepper`                            |
+
+## `[durusuCentredGlyph]`
+
+```html
+<span class="thumb" durusuCentredGlyph>🌙</span>
+```
+
+A font sets each glyph a little off the middle of its line, and each font by its own measure. The directive measures the glyph and moves the element by the difference, again when the text, the size or the font changes. The element centres its line, with a `line-height` of 1 and no letter spacing. An element inside it, such as an icon or a picture, has no such offset and is left alone.
