@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './meter-tokens';
+
+/// Emits validated token overrides for the meters under the selector it is in.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, meter-tokens.all-tokens(), meter);
+}

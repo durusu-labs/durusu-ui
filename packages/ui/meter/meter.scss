@@ -1,0 +1,177 @@
+@use '@durusu/theming/component';
+@use './meter-tokens';
+
+$_tokens: meter-tokens.all-tokens();
+
+/// Returns the CSS value of a meter token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, meter);
+}
+
+/// Applies a token's typography to a part of the row.
+/// @param {String} $part Part of the row, `label` or `value`.
+@mixin _type($part) {
+    font: _slot($part + '-font');
+    letter-spacing: _slot($part + '-letter-spacing');
+}
+
+@include component.layer {
+    // The host sets `--_fraction`, the value's share of the range, from 0 to 1.
+    .duc-meter {
+        display: block;
+        min-inline-size: 0;
+    }
+
+    // The row above the track: the label at the start, the value and its band at the end. Without
+    // room for both, the value takes a line of its own.
+    .duc-meter__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: _slot(label-gap);
+        margin-block-end: _slot(label-gap);
+    }
+
+    .duc-meter__label {
+        @include _type(label);
+        min-inline-size: 0;
+        color: _slot(label-text-color);
+        overflow-wrap: anywhere;
+    }
+
+    // Tabular figures, so a changing value doesn't shift.
+    .duc-meter__value {
+        @include _type(value);
+        min-inline-size: 0;
+        margin-inline-start: auto;
+        color: _slot(value-text-color);
+        font-variant-numeric: tabular-nums;
+        text-align: end;
+        overflow-wrap: anywhere;
+    }
+
+    .duc-meter__track {
+        position: relative;
+        block-size: _slot(height);
+        overflow: hidden;
+        border-radius: _slot(border-radius);
+        background-color: _slot(track-color);
+        background-image: _slot(track-image);
+
+        // Mirrored as a whole, so the fill grows from the right and the images turn with it.
+        .duc-meter:dir(rtl) > & {
+            transform: scaleX(-1);
+        }
+    }
+
+    // The fill slides in from its start by translation, which keeps its leading end round, and cuts
+    // its image to its own ends.
+    .duc-meter__fill {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border-radius: inherit;
+        background-color: _slot(fill-color);
+        transform: translateX(calc((var(--_fraction, 0) - 1) * 100%));
+        transition-property: transform, background-color;
+        transition-duration: _slot(fill-duration);
+        transition-timing-function: _slot(fill-easing);
+    }
+
+    // As wide as the track, and moved against the fill on the same clock, so it stays put.
+    .duc-meter__image {
+        position: absolute;
+        inset: 0;
+        background-image: _slot(fill-image);
+        transform: translateX(calc((1 - var(--_fraction, 0)) * 100%));
+        transition: transform _slot(fill-duration) _slot(fill-easing);
+    }
+
+    // A judged meter's fill takes its band's colour.
+    :where(.duc-meter--optimum) .duc-meter__fill {
+        background-color: _slot(optimum-fill-color);
+    }
+
+    :where(.duc-meter--caution) .duc-meter__fill {
+        background-color: _slot(caution-fill-color);
+    }
+
+    :where(.duc-meter--critical) .duc-meter__fill {
+        background-color: _slot(critical-fill-color);
+    }
+
+    // A track the page draws, in the fill's colour. It reads the fill's end from the property, which
+    // moves as the fill would.
+    .duc-meter__custom-track {
+        position: relative;
+        min-block-size: _slot(height);
+        color: _slot(fill-color);
+        transition-property: --duc-meter-fill, color;
+        transition-duration: _slot(fill-duration);
+        transition-timing-function: _slot(fill-easing);
+    }
+
+    :where(.duc-meter--optimum) .duc-meter__custom-track {
+        color: _slot(optimum-fill-color);
+    }
+
+    :where(.duc-meter--caution) .duc-meter__custom-track {
+        color: _slot(caution-fill-color);
+    }
+
+    :where(.duc-meter--critical) .duc-meter__custom-track {
+        color: _slot(critical-fill-color);
+    }
+
+    // `--_at` places a threshold along the range, from 0 to 1.
+    .duc-meter__threshold {
+        position: absolute;
+        inset-block: 0;
+        // Physical, as the track mirrors.
+        left: calc(var(--_at, 0) * 100%);
+        inline-size: _slot(threshold-width);
+        margin-left: calc(_slot(threshold-width) / -2);
+        background-color: _slot(threshold-color);
+    }
+
+    :root[data-durusu-motion='disabled'] .duc-meter__fill,
+    :root[data-durusu-motion='disabled'] .duc-meter__image,
+    :root[data-durusu-motion='disabled'] .duc-meter__custom-track {
+        transition: none;
+    }
+
+    // Forced colours: an outlined track, a Highlight fill and CanvasText thresholds.
+    @media (forced-colors: active) {
+        .duc-meter__track {
+            forced-color-adjust: none;
+            outline: 1px solid CanvasText;
+            background-color: Canvas;
+            background-image: none;
+        }
+
+        .duc-meter__image {
+            background-image: none;
+        }
+
+        .duc-meter .duc-meter__fill {
+            background-color: Highlight;
+        }
+
+        .duc-meter .duc-meter__custom-track {
+            forced-color-adjust: none;
+            color: Highlight;
+        }
+
+        .duc-meter__threshold {
+            background-color: CanvasText;
+        }
+    }
+}
+
+// Registered, so the fill a track template reads moves on the fill's own transition.
+@property --duc-meter-fill {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
+}
