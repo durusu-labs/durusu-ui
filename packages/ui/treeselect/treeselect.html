@@ -1,0 +1,150 @@
+<div class="duc-treeselect__trigger">
+    <!-- A grid of input chips: the arrows move between them, and on to the combobox. -->
+    @if (_chips().length) {
+        <div class="duc-treeselect__chips" role="grid" [attr.aria-label]="_labels.chips">
+            @for (chip of _chips(); track chip.key) {
+                <durusu-chip
+                    [value]="chip.key"
+                    [removable]="chip.removable"
+                    [attr.title]="chip.label"
+                    (removed)="_removeChip(chip)"
+                    >{{ chip.label }}</durusu-chip
+                >
+            }
+        </div>
+    }
+
+    <!-- Takes focus, and is named by the field's label. -->
+    <div
+        #combobox
+        class="duc-treeselect__combobox"
+        role="combobox"
+        aria-haspopup="tree"
+        [id]="id()"
+        [attr.tabindex]="disabled() ? -1 : 0"
+        [attr.aria-expanded]="panelOpen()"
+        [attr.aria-controls]="panelOpen() ? _treeId : null"
+        [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-labelledby]="_labelledBy()"
+        [attr.aria-describedby]="_describedBy()"
+        [attr.aria-required]="required() || null"
+        [attr.aria-disabled]="disabled() || null"
+        [attr.aria-invalid]="errorState() || null"
+        [attr.aria-busy]="loading() || null"
+        (keydown)="_onKeydown($event)"
+    >
+        @if (empty()) {
+            <span class="duc-treeselect__placeholder">{{ placeholder() }}</span>
+        } @else if (multiple()) {
+            <span class="duc-treeselect__summary">{{ _summary() }}</span>
+        } @else {
+            <span class="duc-treeselect__text" [attr.title]="_text()">{{ _text() }}</span>
+        }
+    </div>
+</div>
+
+@if (_showClear()) {
+    <button
+        type="button"
+        class="duc-treeselect__clear"
+        tabindex="-1"
+        [attr.aria-label]="_labels.clear"
+        (click)="_onClear($event)"
+    >
+        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+            <path
+                d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+            />
+        </svg>
+    </button>
+}
+
+<span class="duc-treeselect__icon" aria-hidden="true">
+    @if (loading()) {
+        <durusu-circular-progress
+            class="duc-treeselect__spinner"
+            size="small"
+            color="current"
+            [aria-label]="_labels.loading"
+        />
+    } @else {
+        <svg class="duc-treeselect__chevron" viewBox="0 0 24 24" focusable="false">
+            <path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+        </svg>
+    }
+</span>
+
+<!-- The static class draws the closed style from the first frame, so the entry can run. -->
+<ng-template #panel>
+    <div
+        class="duc-treeselect__panel"
+        [class.duc-treeselect__panel--open]="_phase() === 'opening' || _phase() === 'open'"
+        [class.duc-treeselect__panel--leaving]="_phase() === 'closing'"
+        [class.duc-treeselect__panel--above]="_placement() === 'above'"
+    >
+        <div class="duc-treeselect__surface">
+            @if (loading() && !nodes().length) {
+                <div class="duc-treeselect__status">{{ _labels.loading }}</div>
+            } @else {
+                <durusu-treeview
+                    class="duc-treeselect__list"
+                    [nodes]="nodes()"
+                    [trackBy]="trackBy()"
+                    [selectionMode]="multiple() ? 'multiple' : 'single'"
+                    [selectedKeys]="_keys()"
+                    [(expandedKeys)]="expandedKeys"
+                    [disabled]="disabled()"
+                    [showFilter]="showFilter()"
+                    showCheckmark
+                    [filterWith]="filterWith()"
+                    [filterMode]="filterMode()"
+                    [aria-label]="ariaLabel()"
+                    [aria-labelledby]="_treeLabelledBy()"
+                    (selectedKeysChange)="_onTreeKeys($event)"
+                    (nodeExpand)="nodeExpand.emit($event)"
+                    (nodeCollapse)="nodeCollapse.emit($event)"
+                    (click)="_onTreeClick($event)"
+                >
+                    @if (_icon(); as icon) {
+                        <ng-template
+                            treeviewIcon
+                            let-node
+                            let-level="level"
+                            let-expanded="expanded"
+                            let-selected="selected"
+                        >
+                            <ng-container
+                                [ngTemplateOutlet]="icon.template"
+                                [ngTemplateOutletContext]="{
+                                    $implicit: node,
+                                    level,
+                                    expanded,
+                                    selected
+                                }"
+                            />
+                        </ng-template>
+                    }
+                    @if (_label(); as label) {
+                        <ng-template
+                            treeviewLabel
+                            let-node
+                            let-level="level"
+                            let-expanded="expanded"
+                            let-selected="selected"
+                        >
+                            <ng-container
+                                [ngTemplateOutlet]="label.template"
+                                [ngTemplateOutletContext]="{
+                                    $implicit: node,
+                                    level,
+                                    expanded,
+                                    selected
+                                }"
+                            />
+                        </ng-template>
+                    }
+                </durusu-treeview>
+            }
+        </div>
+    </div>
+</ng-template>
