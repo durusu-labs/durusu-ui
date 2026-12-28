@@ -1,0 +1,66 @@
+<!-- Track and fill, 100-long circles turned to start at the top, with threshold cuts. -->
+<div class="duc-circular-meter__ring" aria-hidden="true">
+    @if (_trackTemplate(); as custom) {
+        <div
+            class="duc-circular-meter__custom-track"
+            [style.--duc-circular-meter-fill.%]="_drawnFraction() * 100"
+        >
+            <ng-container
+                [ngTemplateOutlet]="custom.template"
+                [ngTemplateOutletContext]="_trackContext()"
+            />
+        </div>
+    } @else {
+        <svg class="duc-circular-meter__drawing" focusable="false">
+            <circle class="duc-circular-meter__track" cx="50%" cy="50%" pathLength="100" />
+            <circle
+                class="duc-circular-meter__fill"
+                [class.duc-circular-meter__fill--empty]="_empty()"
+                cx="50%"
+                cy="50%"
+                pathLength="100"
+            />
+        </svg>
+        <!-- Over them their images, such as gradients, cut to the same arcs. -->
+        <svg class="duc-circular-meter__drawing duc-circular-meter__images" focusable="false">
+            <mask class="duc-circular-meter__shape" [attr.id]="_trackMaskId">
+                <circle class="duc-circular-meter__track" cx="50%" cy="50%" pathLength="100" />
+            </mask>
+            <mask class="duc-circular-meter__shape" [attr.id]="_fillMaskId">
+                <circle
+                    class="duc-circular-meter__fill"
+                    [class.duc-circular-meter__fill--empty]="_empty()"
+                    cx="50%"
+                    cy="50%"
+                    pathLength="100"
+                />
+            </mask>
+            <foreignObject width="100%" height="100%" [attr.mask]="'url(#' + _trackMaskId + ')'">
+                <div class="duc-circular-meter__image duc-circular-meter__image--track"></div>
+            </foreignObject>
+            <foreignObject width="100%" height="100%" [attr.mask]="'url(#' + _fillMaskId + ')'">
+                <div class="duc-circular-meter__image duc-circular-meter__image--fill"></div>
+            </foreignObject>
+        </svg>
+        @for (threshold of _thresholds(); track threshold.name) {
+            <span class="duc-circular-meter__threshold" [style.--_at]="threshold.at"></span>
+        }
+    }
+</div>
+<!-- Value, words and label, hidden from readers, which get the name and value text. -->
+<div class="duc-circular-meter__text" aria-hidden="true">
+    <span class="duc-circular-meter__value"
+        ><bdi>{{ _writtenValue() }}</bdi></span
+    >
+    @if (_stateWord(); as word) {
+        <span class="duc-circular-meter__caption"
+            ><bdi>{{ word }}</bdi></span
+        >
+    }
+    @if (_labelWithValue() && label(); as label) {
+        <span class="duc-circular-meter__label" [id]="_labelId">{{ label }}</span>
+    }
+</div>
+@if (!_labelWithValue() && label(); as label) {
+    <span class="duc-circular-meter__label" aria-hidden="true" [id]="_labelId">{{ label }}</span>
+}
