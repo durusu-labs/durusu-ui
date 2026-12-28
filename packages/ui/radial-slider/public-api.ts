@@ -3,7 +3,10 @@ export { RadialSliderModule } from './radial-slider-module';
 export {
     RadialSliderThumb,
     type RadialSliderThumbContext,
-    RadialSliderThumbIcon
+    RadialSliderThumbIcon,
+    RadialSliderTrack,
+    type RadialSliderTrackContext,
+    type RadialSliderTrackState
 } from './radial-slider-slots';
 export { provideRadialSliderConfig, type RadialSliderConfig } from './radial-slider-config';
 export type { RadialSliderDisplayFn } from './radial-slider-types';

@@ -136,7 +136,7 @@ Nested providers merge over the ones above them, and a radial slider's own input
 </durusu-radial-slider>
 ```
 
-`radialSliderThumb` replaces the disc and its shadow. The template is drawn centred on the thumb's place on the arc, in a box as large as the size's `thumb-size`, with that font size, so an emoji is as tall as the thumb. `radialSliderThumbIcon` keeps the disc and draws on it, in `thumb-icon-color` at `thumb-icon-size`, three fifths of the thumb unless set. When both are given, `radialSliderThumb` wins. The drawing is hidden from assistive technology, which reads the dial. A disabled radial slider fades the page's thumb to `disabled-thumb-opacity`.
+`radialSliderThumb` replaces the disc and its shadow. The template is drawn centred on the thumb's place on the arc, in a box as large as the size's `thumb-size`, with that font size, so an emoji is as tall as the thumb. An emoji or a text written straight into the template is centred by what is drawn, whatever the font, and an element by its box, also when it is larger than the thumb. `radialSliderThumbIcon` keeps the disc and draws on it, in `thumb-icon-color` at `thumb-icon-size`, three fifths of the thumb unless set. When both are given, `radialSliderThumb` wins. The drawing is hidden from assistive technology, which reads the dial. A disabled radial slider fades the page's thumb to `disabled-thumb-opacity`.
 
 ## Gradients
 
@@ -156,6 +156,78 @@ Nested providers merge over the ones above them, and a radial slider's own input
 A conic gradient follows the arc. It starts at the sweep's start, `from 225deg` for the default 270° sweep, and its colours end at the sweep, `270deg`. The rest of the circle is the gap: hold the last colour for the first half of it and the first colour for the second, as above, so that each round end of the arc keeps its own colour. The images follow round ends; with a `stroke-linecap` of `butt`, keep to the colours.
 
 A disabled or invalid radial slider drops the image for the state's colour, as does forced colours.
+
+## Custom track
+
+```html
+<durusu-radial-slider label="Focus" [(value)]="focus">
+    <ng-template radialSliderTrack let-track>
+        @for (at of marks; track at) {
+            <span class="mark" [class.on]="at <= track.end" [style.--at]="at / 100"></span>
+        }
+    </ng-template>
+</durusu-radial-slider>
+```
+
+```scss
+// A layer over the box, turned to its angle, with a line at the top.
+.mark {
+    position: absolute;
+    inset: 0;
+    opacity: 0.2;
+    rotate: calc(
+        var(--duc-radial-slider-start-angle) + var(--at) * var(--duc-radial-slider-sweep-angle)
+    );
+
+    &.on {
+        opacity: 1;
+    }
+
+    &::before {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        inline-size: 3px;
+        block-size: 1rem;
+        background: currentColor;
+        translate: -50% -50%;
+        content: '';
+    }
+}
+```
+
+`<ng-template radialSliderTrack>` draws the whole track, in place of the track and its fill. As
+`$implicit` it is given:
+
+| Field      | Is                                     |
+| ---------- | -------------------------------------- |
+| `start`    | Where the fill starts, from 0 to 100.  |
+| `end`      | Where it ends, from 0 to 100.          |
+| `disabled` | Whether the radial slider is disabled. |
+| `invalid`  | Whether it shows as invalid.           |
+
+`--duc-radial-slider-fill-start` and `--duc-radial-slider-fill-end` hold the same places as percentages, and
+follow the thumb through a drag and a transition. Use them for lengths, places and gradient stops, and
+the numbers for parts that turn on one by one.
+
+The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's
+states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden
+from assistive technology, which reads the component.
+
+The centre of the thumb runs along the edge of the box's circle, at every size, so what is centred on
+that edge is under the thumb. The box also holds the angles, clockwise from twelve o'clock as
+`rotate()` counts them, for any `sweep`:
+
+| Property                               | Is                                      |
+| -------------------------------------- | --------------------------------------- |
+| `--duc-radial-slider-start-angle`      | Where the track starts.                 |
+| `--duc-radial-slider-sweep-angle`      | How far it runs.                        |
+| `--duc-radial-slider-fill-start-angle` | Where the fill starts.                  |
+| `--duc-radial-slider-fill-end-angle`   | Where it ends, both moving with a drag. |
+
+The thumb, the text, the keys and the drag stay the radial slider's.
+
+For a gradient alone, the image tokens above are simpler: they keep the cut and the states.
 
 ## Theming
 

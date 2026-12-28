@@ -22,7 +22,13 @@ import {
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IdGenerator } from '@durusu/base/a11y';
 import { MeterFormat, numberWriter } from '@durusu/base/meter';
-import { keyedSliderValue, SliderBase, SliderPress, WheelStepper } from '@durusu/base/slider';
+import {
+    CentredGlyph,
+    keyedSliderValue,
+    SliderBase,
+    SliderPress,
+    WheelStepper
+} from '@durusu/base/slider';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Size, classMap, sizeAttribute } from '@durusu/ui/common';
 import {
@@ -30,14 +36,17 @@ import {
     devWarning,
     fractionOf,
     resolveStyle,
-    optionalBooleanAttribute
+    optionalBooleanAttribute,
+    roundTo
 } from '@durusu/base/utils';
 import { injectRadialSliderConfig } from './radial-slider-config';
 import { unnamedRadialSliderWarning } from './radial-slider-errors';
 import {
     RadialSliderThumb,
     RadialSliderThumbContext,
-    RadialSliderThumbIcon
+    RadialSliderThumbIcon,
+    RadialSliderTrack,
+    RadialSliderTrackContext
 } from './radial-slider-slots';
 import { RadialSliderDisplayFn } from './radial-slider-types';
 
@@ -70,7 +79,7 @@ interface RadialSliderDrag {
 /** Component that picks a bounded number on a dial. */
 @Component({
     selector: 'durusu-radial-slider',
-    imports: [NgTemplateOutlet],
+    imports: [CentredGlyph, NgTemplateOutlet],
     exportAs: 'durusuRadialSlider',
     templateUrl: './radial-slider.html',
     styleUrl: './radial-slider.scss',
@@ -206,6 +215,19 @@ export class RadialSlider extends SliderBase<number> {
         const from = origin === undefined ? 0 : fractionOf(origin, range.min, range.max);
         return { from: Math.min(from, at), to: Math.max(from, at), at };
     });
+
+    /** Track drawn by the page, in place of the track and its fill. */
+    protected readonly _trackTemplate = contentChild(RadialSliderTrack);
+
+    /** What the track's template is given. */
+    protected readonly _trackContext = computed<RadialSliderTrackContext>(() => ({
+        $implicit: {
+            start: roundTo(this._fill().from * 100, 2),
+            end: roundTo(this._fill().to * 100, 2),
+            disabled: this._disabled(),
+            invalid: this.errorState()
+        }
+    }));
 
     protected readonly _hostClasses = computed(() => {
         const size = this.size() ?? this._config.size;

@@ -25,23 +25,32 @@
     <!-- Track before and after the fill, then the fill, as dashes of one circle. Over them their images, such as gradients, cut to the same arcs. Thumb on top. -->
     <div class="duc-radial-slider__ring" aria-hidden="true">
         <span class="duc-radial-slider__shadow" #thumb></span>
-        <svg class="duc-radial-slider__drawing" focusable="false">
-            <circle
-                class="duc-radial-slider__track duc-radial-slider__track--before"
-                cx="50%"
-                cy="50%"
-                pathLength="100"
-            />
-            <circle
-                class="duc-radial-slider__track duc-radial-slider__track--after"
-                cx="50%"
-                cy="50%"
-                pathLength="100"
-            />
-            <circle class="duc-radial-slider__fill" cx="50%" cy="50%" pathLength="100" />
-        </svg>
-        <span class="duc-radial-slider__image duc-radial-slider__image--track"></span>
-        <span class="duc-radial-slider__image duc-radial-slider__image--fill"></span>
+        @if (_trackTemplate(); as custom) {
+            <span class="duc-radial-slider__custom-track">
+                <ng-container
+                    [ngTemplateOutlet]="custom.template"
+                    [ngTemplateOutletContext]="_trackContext()"
+                />
+            </span>
+        } @else {
+            <svg class="duc-radial-slider__drawing" focusable="false">
+                <circle
+                    class="duc-radial-slider__track duc-radial-slider__track--before"
+                    cx="50%"
+                    cy="50%"
+                    pathLength="100"
+                />
+                <circle
+                    class="duc-radial-slider__track duc-radial-slider__track--after"
+                    cx="50%"
+                    cy="50%"
+                    pathLength="100"
+                />
+                <circle class="duc-radial-slider__fill" cx="50%" cy="50%" pathLength="100" />
+            </svg>
+            <span class="duc-radial-slider__image duc-radial-slider__image--track"></span>
+            <span class="duc-radial-slider__image duc-radial-slider__image--fill"></span>
+        }
         <svg class="duc-radial-slider__drawing" focusable="false">
             @if (!_thumbTemplate()) {
                 <circle class="duc-radial-slider__thumb" />
@@ -49,14 +58,17 @@
             <circle class="duc-radial-slider__focus-ring" />
         </svg>
         @if (_thumbTemplate(); as custom) {
-            <span class="duc-radial-slider__thumb-content">
+            <span class="duc-radial-slider__thumb-content" durusuCentredGlyph>
                 <ng-container
                     [ngTemplateOutlet]="custom.template"
                     [ngTemplateOutletContext]="_thumbContext()"
                 />
             </span>
         } @else if (_thumbIconTemplate(); as icon) {
-            <span class="duc-radial-slider__thumb-content duc-radial-slider__thumb-icon">
+            <span
+                class="duc-radial-slider__thumb-content duc-radial-slider__thumb-icon"
+                durusuCentredGlyph
+            >
                 <ng-container
                     [ngTemplateOutlet]="icon.template"
                     [ngTemplateOutletContext]="_thumbContext()"

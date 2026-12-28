@@ -89,13 +89,6 @@ $_ring-offset: focus-ring.token(offset);
 // Transition of the thumb and fill to a value set other than by drag.
 $_transition: _slot(transition-duration) _slot(transition-easing);
 
-/// Returns the radius of the arc's centre line, keeping the thumb within the dial.
-/// @param {String} $stroke Width of the arc's stroke.
-/// @param {String} $thumb Size of the thumb.
-@function _radius($stroke, $thumb) {
-    @return calc(50% - max($thumb, $stroke) / 2);
-}
-
 /// Returns the thumb's fill with its state layer.
 /// @param {Number} $opacity Strength of the state layer.
 /// @param {String} $color Fill at rest.
@@ -116,7 +109,10 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         block-size: $dial;
     }
 
-    $radius: _radius($stroke, $thumb);
+    // From the dial's edge to the arc's centre line, which keeps the thumb within the dial. A thumb
+    // larger than its dial stays in the middle.
+    $inset: min(calc(max($thumb, $stroke) / 2), calc($dial / 2));
+    $radius: calc(50% - $inset);
     // Circle inside the thumb's or track's inner edge, which the text keeps to.
     $inside: calc($dial - 2 * max($thumb, $stroke));
 
@@ -135,6 +131,9 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
     .duc-radial-slider__thumb-content {
         inline-size: $thumb;
         block-size: $thumb;
+    }
+
+    .duc-radial-slider__shadow {
         margin-top: calc($thumb / -2);
         margin-left: calc($thumb / -2);
     }
@@ -149,7 +148,12 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
     }
 
     .duc-radial-slider__image {
-        @include _arc-mask-size(calc(max($thumb, $stroke) / 2), $stroke);
+        @include _arc-mask-size($inset, $stroke);
+    }
+
+    // The thumb's centre runs along the edge of the box's circle.
+    .duc-radial-slider__custom-track {
+        inset: $inset;
     }
 
     .duc-radial-slider__track,
@@ -166,10 +170,20 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
     }
 
     // The same place on the unturned ring, from the left: a dial doesn't mirror.
-    .duc-radial-slider__shadow,
-    .duc-radial-slider__thumb-content {
+    .duc-radial-slider__shadow {
         left: calc(50% + $radius * cos(($_start + var(--_radial-slider-at) * $_sweep) * 1deg));
         top: calc(50% + $radius * sin(($_start + var(--_radial-slider-at) * $_sweep) * 1deg));
+    }
+
+    // Moved by a transform: a position would be rounded to a whole pixel, off the arc.
+    .duc-radial-slider__thumb-content {
+        $middle: calc(($dial - $thumb) / 2);
+        $from-centre: calc($dial / 2 - $inset);
+        $angle: calc(($_start + var(--_radial-slider-at) * $_sweep) * 1deg);
+        transform: translate(
+            calc($middle + $from-centre * cos($angle)),
+            calc($middle + $from-centre * sin($angle))
+        );
     }
 
     .duc-radial-slider__value {
@@ -386,6 +400,26 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         background-image: _slot(fill-image);
     }
 
+    // A track the page draws, in the fill's colour. It reads the fill's ends from the properties,
+    // which move with the thumb. Angles run clockwise from twelve o'clock, as `rotate()` does.
+    .duc-radial-slider__custom-track {
+        --duc-radial-slider-fill-start: calc(var(--_radial-slider-from) * 100%);
+        --duc-radial-slider-fill-end: calc(var(--_radial-slider-to) * 100%);
+        --duc-radial-slider-start-angle: calc((#{$_start} + 90) * 1deg);
+        --duc-radial-slider-sweep-angle: calc(#{$_sweep} * 1deg);
+        --duc-radial-slider-fill-start-angle: calc(
+            (#{$_start} + 90 + var(--_radial-slider-from) * #{$_sweep}) * 1deg
+        );
+        --duc-radial-slider-fill-end-angle: calc(
+            (#{$_start} + 90 + var(--_radial-slider-to) * #{$_sweep}) * 1deg
+        );
+        position: absolute;
+        display: grid;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        color: _slot(fill-color);
+        pointer-events: none;
+    }
+
     // An invalid or disabled dial drops its images, which would hide the state's colour, and an
     // empty fill has no arc to cut.
     .duc-radial-slider--invalid .duc-radial-slider__image,
@@ -394,12 +428,19 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         display: none;
     }
 
-    // A thumb or an icon the page draws, centred on the thumb's place.
+    // A thumb or an icon the page draws, centred on the thumb's place. Emoji are wider than they are
+    // tall, so what is larger than its one cell overhangs it evenly.
     .duc-radial-slider__thumb-content {
         position: absolute;
+        top: 0;
+        left: 0;
         display: grid;
+        grid-template: 100% / 100%;
         place-items: center;
         line-height: 1;
+        // Space after the last letter, or before the first, would push it aside.
+        letter-spacing: normal;
+        text-indent: 0;
         pointer-events: none;
     }
 
@@ -470,6 +511,10 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
             stroke: _slot(invalid-fill-color);
         }
 
+        .duc-radial-slider__custom-track {
+            color: _slot(invalid-fill-color);
+        }
+
         .duc-radial-slider__thumb {
             fill: $thumb;
         }
@@ -496,6 +541,10 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
 
         .duc-radial-slider__fill {
             stroke: _slot(disabled-fill-color);
+        }
+
+        .duc-radial-slider__custom-track {
+            color: _slot(disabled-fill-color);
         }
 
         .duc-radial-slider__thumb {
@@ -558,6 +607,10 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
             stroke: Highlight;
         }
 
+        .duc-radial-slider .duc-radial-slider__custom-track {
+            color: Highlight;
+        }
+
         // Over hover and press.
         .duc-radial-slider .duc-radial-slider__dial .duc-radial-slider__thumb {
             fill: Highlight;
@@ -579,6 +632,10 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         .duc-radial-slider--disabled .duc-radial-slider__dial .duc-radial-slider__fill,
         .duc-radial-slider--disabled .duc-radial-slider__value {
             stroke: GrayText;
+            color: GrayText;
+        }
+
+        .duc-radial-slider--disabled .duc-radial-slider__dial .duc-radial-slider__custom-track {
             color: GrayText;
         }
 

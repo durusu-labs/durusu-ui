@@ -882,6 +882,15 @@ describe('the radial slider stylesheet', () => {
         expect(css.trimStart().startsWith('@layer durusu')).toBe(true);
     });
 
+    it('moves the page’s thumb to the arc by a transform, never by a rounded position', () => {
+        const contents = [...css.matchAll(/__thumb-content \{([^}]*)\}/g)].map(match => match[1]);
+        expect(contents.filter(rule => rule?.includes('transform: translate('))).toHaveLength(3);
+        expect(contents.some(rule => /(?:top|left): calc/.test(rule ?? ''))).toBe(false);
+        // One cell as large as the thumb: what is larger, as a wide emoji is, overhangs it evenly,
+        // and what is as wide as its box fills it.
+        expect(contents.some(rule => rule?.includes('grid-template: 100%/100%'))).toBe(true);
+    });
+
     it('paints an image over the track’s and the fill’s arcs, none by default', () => {
         expect(css).toMatch(
             /\.duc-radial-slider__image--track \{[^}]*background-image: var\(--duc-radial-slider-track-image, none\)/
