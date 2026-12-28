@@ -1,0 +1,296 @@
+@use '@durusu/theming/component';
+@use './meter-group-tokens';
+
+$_tokens: meter-group-tokens.all-tokens();
+
+/// Returns the CSS value of a meter group token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, meter-group);
+}
+
+/// Applies a token's typography to a part of the group.
+/// @param {String} $part Part of the group: `label`, `value` or `legend`.
+@mixin _type($part) {
+    font: _slot($part + '-font');
+    letter-spacing: _slot($part + '-letter-spacing');
+}
+
+/// Applies the segments' move, which the dimming shares.
+/// @param {List} $properties Properties that move.
+@mixin _move($properties...) {
+    transition-property: $properties;
+    transition-duration: _slot(segment-duration);
+    transition-timing-function: _slot(segment-easing);
+}
+
+/// Paints a legend entry's swatch and icon in its part's colour.
+/// @param {Color} $paint Colour of the part.
+@mixin _entry($paint) {
+    .duc-meter-group__swatch {
+        background-color: $paint;
+    }
+
+    .duc-meter-group__icon {
+        color: $paint;
+    }
+}
+
+@include component.layer {
+    // The label's row over the bar and its legend. Vertical, the legend stands beside the bar.
+    .duc-meter-group {
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+    }
+
+    // Without room for both, the total takes a line of its own.
+    .duc-meter-group__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: _slot(label-gap);
+        margin-block-end: _slot(label-gap);
+    }
+
+    .duc-meter-group__label {
+        @include _type(label);
+        min-inline-size: 0;
+        color: _slot(label-text-color);
+        overflow-wrap: anywhere;
+    }
+
+    // Tabular figures, so a changing total doesn't shift.
+    .duc-meter-group__value {
+        @include _type(value);
+        min-inline-size: 0;
+        margin-inline-start: auto;
+        color: _slot(value-text-color);
+        font-variant-numeric: tabular-nums;
+        text-align: end;
+        overflow-wrap: anywhere;
+    }
+
+    .duc-meter-group__body {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: _slot(bar-legend-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-meter-group--legend-start .duc-meter-group__body {
+        flex-direction: column-reverse;
+    }
+
+    // Segments grow by their share. The bar clips them to its round ends, so joins stay square.
+    .duc-meter-group__bar {
+        position: relative;
+        display: flex;
+        flex: none;
+        block-size: _slot(height);
+        overflow: hidden;
+        border-radius: _slot(border-radius);
+    }
+
+    .duc-meter-group__segment,
+    .duc-meter-group__rest {
+        flex-basis: 0;
+        flex-shrink: 1;
+        min-inline-size: 0;
+        min-block-size: 0;
+        @include _move(flex-grow, opacity);
+    }
+
+    // A part with nothing to draw keeps its meter, but takes no place.
+    .duc-meter-group__segment--empty {
+        position: absolute;
+        inline-size: 0;
+        block-size: 0;
+        overflow: hidden;
+    }
+
+    .duc-meter-group__rest {
+        background-color: _slot(rest-color);
+    }
+
+    // Each part's colour, by place or as "Other", on its segment, swatch and icon.
+    @for $index from 1 through 8 {
+        .duc-meter-group__segment--#{$index} {
+            background-color: component.token(data-#{$index});
+        }
+    }
+
+    .duc-meter-group__segment--other {
+        background-color: _slot(other-color);
+    }
+
+    @for $index from 1 through 8 {
+        :where(.duc-meter-group__entry--#{$index}) {
+            @include _entry(component.token(data-#{$index}));
+        }
+    }
+
+    :where(.duc-meter-group__entry--other) {
+        @include _entry(_slot(other-color));
+    }
+
+    // Hovering a part, on its segment or its legend entry, dims the others.
+    .duc-meter-group--hovering .duc-meter-group__segment:not(.duc-meter-group__segment--active),
+    .duc-meter-group--hovering .duc-meter-group__entry:not(.duc-meter-group__entry--active) {
+        opacity: _slot(dimmed-opacity);
+    }
+
+    .duc-meter-group__legend {
+        @include _type(legend);
+        display: flex;
+        flex-wrap: wrap;
+        gap: _slot(legend-row-gap) _slot(legend-column-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .duc-meter-group--legend-vertical .duc-meter-group__legend {
+        flex-direction: column;
+        flex-wrap: nowrap;
+    }
+
+    .duc-meter-group__entry {
+        display: flex;
+        align-items: center;
+        gap: _slot(entry-gap);
+        min-inline-size: 0;
+        @include _move(opacity);
+    }
+
+    .duc-meter-group__swatch {
+        flex: none;
+        inline-size: _slot(swatch-size);
+        block-size: _slot(swatch-size);
+        border-radius: _slot(swatch-border-radius);
+    }
+
+    .duc-meter-group__icon {
+        display: inline-flex;
+        flex: none;
+
+        > * {
+            inline-size: _slot(icon-size);
+            block-size: _slot(icon-size);
+        }
+    }
+
+    // Without room for both, an entry's value takes a line under its label.
+    .duc-meter-group__entry-text {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: _slot(entry-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-meter-group__entry-label {
+        min-inline-size: 0;
+        color: _slot(legend-label-text-color);
+        overflow-wrap: anywhere;
+    }
+
+    .duc-meter-group__entry-value {
+        min-inline-size: 0;
+        color: _slot(legend-value-text-color);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    // In a column, the values line up at the end.
+    .duc-meter-group--legend-vertical .duc-meter-group__entry-text {
+        flex: 1;
+    }
+
+    .duc-meter-group--legend-vertical .duc-meter-group__entry-value {
+        margin-inline-start: auto;
+        padding-inline-start: _slot(legend-column-gap);
+    }
+
+    // Vertical: the bar is a column that fills from the bottom, and the legend stands beside it.
+    .duc-meter-group--vertical {
+        min-block-size: _slot(vertical-min-height);
+    }
+
+    .duc-meter-group--vertical .duc-meter-group__body {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .duc-meter-group--vertical.duc-meter-group--legend-start .duc-meter-group__body {
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+    }
+
+    .duc-meter-group--vertical .duc-meter-group__bar {
+        flex-direction: column-reverse;
+        inline-size: _slot(height);
+        block-size: auto;
+    }
+
+    .duc-meter-group--vertical .duc-meter-group__legend {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+    }
+
+    :root[data-durusu-motion='disabled'] {
+        .duc-meter-group__segment,
+        .duc-meter-group__rest,
+        .duc-meter-group__entry {
+            transition: none;
+        }
+    }
+
+    // Forced colours: Highlight parts, GrayText "Other", an outlined bar, and Canvas joins.
+    @media (forced-colors: active) {
+        .duc-meter-group__bar,
+        .duc-meter-group__swatch,
+        .duc-meter-group__icon {
+            forced-color-adjust: none;
+        }
+
+        .duc-meter-group__bar {
+            outline: 1px solid CanvasText;
+        }
+
+        .duc-meter-group__segment,
+        .duc-meter-group__swatch {
+            background-color: Highlight;
+        }
+
+        // Each drawn part after the first drawn one starts with a line. An empty part has none.
+        .duc-meter-group__segment:not(.duc-meter-group__segment--empty)
+            ~ .duc-meter-group__segment:not(.duc-meter-group__segment--empty) {
+            box-sizing: border-box;
+            border-inline-start: 2px solid Canvas;
+
+            .duc-meter-group--vertical & {
+                border-inline-start: 0;
+                border-block-end: 2px solid Canvas;
+            }
+        }
+
+        .duc-meter-group__icon {
+            color: Highlight;
+        }
+
+        .duc-meter-group__segment--other,
+        .duc-meter-group__entry--other .duc-meter-group__swatch {
+            background-color: GrayText;
+        }
+
+        .duc-meter-group__entry--other .duc-meter-group__icon {
+            color: GrayText;
+        }
+
+        .duc-meter-group__rest {
+            background-color: Canvas;
+        }
+    }
+}

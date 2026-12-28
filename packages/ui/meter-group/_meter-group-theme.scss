@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './meter-group-tokens';
+
+/// Emits validated token overrides for the meter groups under the selector it is in.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        meter-group-tokens.all-tokens(),
+        meter-group
+    );
+}

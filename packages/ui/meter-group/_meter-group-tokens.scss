@@ -1,0 +1,43 @@
+@use '@durusu/theming/component';
+
+/// Returns the meter group's tokens. Theme them with `meter-group-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Thickness of the bar, either way.
+        height: 8px,
+        // Outer ends of the bar. Where parts meet, they stay square.
+        border-radius: component.system-token($system, radius-full),
+        // Space between the bar and the legend.
+        bar-legend-gap: 12px,
+        // Space between an entry's swatch, label and value.
+        entry-gap: 8px,
+        // Icon of an entry, drawn in place of its swatch.
+        icon-size: 16px,
+        // Length of a vertical bar, unless the group is given a height.
+        vertical-min-height: 10rem,
+        // Parts take the system's data colours by place.
+        other-color: component.system-token($system, outline),
+        rest-color: component.system-token($system, surface-strong),
+        value-text-color: component.system-token($system, on-surface-muted),
+        value-font: component.font(body-small),
+        value-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        dimmed-opacity: component.system-token($system, opacity-disabled-content),
+        // Space between the label and the total, and between their row and the bar.
+        label-gap: 8px,
+        label-text-color: component.system-token($system, on-surface),
+        label-font: component.font(label-small, medium),
+        label-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        legend-row-gap: 8px,
+        legend-column-gap: 16px,
+        legend-label-text-color: component.system-token($system, on-surface),
+        legend-value-text-color: component.system-token($system, on-surface-muted),
+        legend-font: component.font(label-small, medium),
+        legend-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        swatch-size: 8px,
+        swatch-border-radius: component.system-token($system, radius-full),
+        segment-duration: component.system-token($system, duration-250),
+        segment-easing: component.system-token($system, easing-move)
+    );
+}
