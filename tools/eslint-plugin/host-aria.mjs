@@ -16,6 +16,7 @@ export const HOST_ARIA = [
     ['durusu-chip-set', ['aria-label', 'aria-labelledby']],
     ['durusu-chip, button[durusuChip], a[durusuChip]', ['aria-disabled', 'aria-pressed', 'aria-selected']],
     ['durusu-circular-progress', ['aria-label', 'aria-labelledby', 'aria-valuenow', 'aria-valuetext']],
+    ['durusu-combobox', ['aria-describedby', 'aria-label', 'aria-labelledby']],
     ['durusu-icon', ['aria-hidden', 'aria-label', 'aria-labelledby']],
     ['durusu-input-group', ['aria-disabled', 'aria-labelledby']],
     ['durusu-menu', ['aria-label', 'aria-labelledby']],
@@ -26,11 +27,17 @@ export const HOST_ARIA = [
     ['durusu-radial-slider', ['aria-describedby', 'aria-label', 'aria-labelledby']],
     ['durusu-radio-button', ['aria-describedby', 'aria-label', 'aria-labelledby']],
     ['durusu-radio-group', ['aria-describedby', 'aria-disabled', 'aria-invalid', 'aria-labelledby', 'aria-required']],
+    ['durusu-rating', ['aria-describedby', 'aria-disabled', 'aria-invalid', 'aria-label', 'aria-labelledby', 'aria-required']],
     ['durusu-segment', ['aria-label']],
     ['durusu-segment-group', ['aria-describedby', 'aria-disabled', 'aria-labelledby', 'aria-orientation']],
+    ['durusu-select', ['aria-busy', 'aria-controls', 'aria-describedby', 'aria-disabled', 'aria-expanded', 'aria-invalid', 'aria-label', 'aria-labelledby', 'aria-required']],
     ['durusu-slider', ['aria-describedby', 'aria-label', 'aria-labelledby']],
     ['durusu-switch', ['aria-describedby', 'aria-label', 'aria-labelledby']],
     ['durusu-toggle-group', ['aria-describedby', 'aria-disabled', 'aria-invalid', 'aria-labelledby', 'aria-required']],
+    ['durusu-treeselect', ['aria-describedby', 'aria-label', 'aria-labelledby']],
+    ['durusu-treeview', ['aria-label', 'aria-labelledby']],
+    ['input[autocompleteTriggerFor], textarea[autocompleteTriggerFor]', ['aria-activedescendant', 'aria-autocomplete', 'aria-busy', 'aria-controls', 'aria-expanded', 'aria-haspopup']],
     ['input[chipInput]', ['aria-activedescendant', 'aria-autocomplete', 'aria-controls', 'aria-describedby', 'aria-expanded', 'aria-invalid', 'aria-required']],
-    ['input[durusuInput], textarea[durusuInput]', ['aria-describedby', 'aria-disabled', 'aria-invalid', 'aria-required']]
+    ['input[durusuInput], textarea[durusuInput]', ['aria-describedby', 'aria-disabled', 'aria-invalid', 'aria-required']],
+    ['select[nativeSelect]', ['aria-describedby', 'aria-invalid', 'aria-required']]
 ];
