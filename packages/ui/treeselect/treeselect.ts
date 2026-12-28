@@ -81,23 +81,17 @@ interface ChosenChip {
     styleUrl: './treeselect.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [
-        NgTemplateOutlet, 
-        Chip, 
-        CircularProgress, 
-        Treeview, 
-        TreeviewIcon, 
-        TreeviewLabel
-    ],
+    imports: [NgTemplateOutlet, Chip, CircularProgress, Treeview, TreeviewIcon, TreeviewLabel],
     providers: [
         // Its chips are a grid, reached by the arrows from the field.
         {
-            provide: DURUSU_CHIP_CONTAINER, 
-            useFactory: () => inject(Treeselect)._chipContainer 
+            provide: DURUSU_CHIP_CONTAINER,
+            useFactory: () => inject(Treeselect)._chipContainer
         },
-        { 
-            provide: NG_VALUE_ACCESSOR, 
-            useExisting: forwardRef(() => Treeselect), multi: true 
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => Treeselect),
+            multi: true
         }
     ],
     host: {
@@ -217,45 +211,45 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
     /** Emits when the panel has closed, with the reason. */
     readonly closed = output<TreeselectCloseReason>();
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly boxed = true;
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly boxElement = this._host;
 
-    /** 
-     * Size of the treeselect's own box: its field's, or else the config's. 
-     * @docs-private 
+    /**
+     * Size of the treeselect's own box: its field's, or else the config's.
+     * @docs-private
      */
     readonly size = computed<Size>(() => this._field?.size() ?? this._config.size);
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly controlType = 'treeselect';
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly labelable = false;
 
-    /** 
-     * Row icon template, handed to the panel's tree. 
-     * @docs-private 
+    /**
+     * Row icon template, handed to the panel's tree.
+     * @docs-private
      */
     protected readonly _icon = contentChild(TreeviewIcon);
 
-    /** 
-     * Row label template, handed to the panel's tree. 
-     * @docs-private 
+    /**
+     * Row label template, handed to the panel's tree.
+     * @docs-private
      */
     protected readonly _label = contentChild(TreeviewLabel);
 
@@ -285,39 +279,39 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
     /** Whether the panel is open. */
     readonly panelOpen = this._panelOpen.asReadonly();
 
-    /** 
-     * Whether focus is in the treeselect. 
-     * @docs-private 
+    /**
+     * Whether focus is in the treeselect.
+     * @docs-private
      */
     readonly _focused = signal(false);
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly focused = computed(() => this._focused() || this._panelOpen());
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly disabled = computed(() => this._form.disabled() ?? this.disabledInput());
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly required = computed(() => this.requiredInput() || this._form.required());
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly errorState = this._form.errorState;
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly errors = this._form.errors;
 
@@ -366,9 +360,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
             .filter((node): node is TreeNode<T> => node !== undefined);
     });
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly empty = computed(() => this.selected().length === 0);
 
@@ -477,12 +471,12 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         })
     );
 
-    /** 
-     * Container of the chips, a grid reached by the arrows. 
-     * @docs-private 
+    /**
+     * Container of the chips, a grid reached by the arrows.
+     * @docs-private
      */
     readonly _chipContainer: ChipContainer = {
-        kind: 'grid',
+        type: 'grid',
         disabled: this.disabled,
         appearance: NO_CHIP_STYLE,
         color: NO_CHIP_STYLE,
@@ -637,42 +631,42 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         if (this._keys().length) this._commit([]);
     }
 
-    /** 
-     * Implemented as part of `ControlValueAccessor`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
      */
     writeValue(value: unknown): void {
         this.value.set(value);
     }
 
-    /** 
-     * Implemented as part of `ControlValueAccessor`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
      */
     registerOnChange(callback: (value: unknown) => void): void {
         this._onChange = callback;
     }
 
-    /** 
-     * Implemented as part of `ControlValueAccessor`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
      */
     registerOnTouched(callback: () => void): void {
         this._onTouched = callback;
     }
 
-    /** 
-     * Handles a change of the chosen keys in the tree. 
-     * @docs-private 
+    /**
+     * Handles a change of the chosen keys in the tree.
+     * @docs-private
      */
     protected _onTreeKeys(keys: readonly unknown[]): void {
         this._justChose = true;
         this._commit(keys);
     }
 
-    /** 
-     * Handles a click in the tree. 
-     * @docs-private 
+    /**
+     * Handles a click in the tree.
+     * @docs-private
      */
     protected _onTreeClick(event: MouseEvent): void {
         const chose = this._takeChoice();
@@ -844,9 +838,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         onStop(() => pane.removeEventListener('focusout', onFocusOut));
     }
 
-    /** 
-     * Toggles the panel on a press in the box. 
-     * @docs-private 
+    /**
+     * Toggles the panel on a press in the box.
+     * @docs-private
      */
     protected _onClick(event: MouseEvent): void {
         if (this.disabled()) return;
@@ -857,9 +851,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         this.toggle();
     }
 
-    /** 
-     * Handles the clear button's click event. 
-     * @docs-private 
+    /**
+     * Handles the clear button's click event.
+     * @docs-private
      */
     protected _onClear(event: Event): void {
         // The field's own click would open it.
@@ -868,9 +862,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         this.focus();
     }
 
-    /** 
-     * Handles the focusout event. 
-     * @docs-private 
+    /**
+     * Handles the focusout event.
+     * @docs-private
      */
     protected _onFocusout(event: FocusEvent): void {
         const next = event.relatedTarget as Node | null;
@@ -879,9 +873,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         if (!this._panelOpen()) this._onTouched();
     }
 
-    /** 
-     * Unchecks a removed chip's nodes. 
-     * @docs-private 
+    /**
+     * Unchecks a removed chip's nodes.
+     * @docs-private
      */
     protected _removeChip(chip: ChosenChip): void {
         if (this.disabled() || !chip.removable) return;
@@ -891,9 +885,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         this._commit(this._keys().filter(key => !gone.has(key)));
     }
 
-    /** 
-     * Handles the combobox's keys. 
-     * @docs-private 
+    /**
+     * Handles the combobox's keys.
+     * @docs-private
      */
     protected _onKeydown(event: KeyboardEvent): void {
         if (this.disabled()) return;
@@ -937,9 +931,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         }
     }
 
-    /** 
-     * Handles keys passed on by the overlay. 
-     * @docs-private 
+    /**
+     * Handles keys passed on by the overlay.
+     * @docs-private
      */
     private _onPanelKeydown(event: KeyboardEvent): void {
         // Leaves keys to an input method editor while it composes.
@@ -977,9 +971,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         if (key === 'Tab' && !hasModifierKey(event, 'shiftKey')) this._onPanelTab(event, target);
     }
 
-    /** 
-     * Moves Tab out of the panel, via the filter when there is one. 
-     * @docs-private 
+    /**
+     * Moves Tab out of the panel, via the filter when there is one.
+     * @docs-private
      */
     private _onPanelTab(event: KeyboardEvent, target: Element): void {
         const inFilter = !!target.closest('.duc-treeview__filter');
@@ -991,9 +985,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         this.focus({ preventScroll: true });
     }
 
-    /** 
-     * Handles a chip's keys that it leaves to its container. 
-     * @docs-private 
+    /**
+     * Handles a chip's keys that it leaves to its container.
+     * @docs-private
      */
     private _onChipKeydown(event: KeyboardEvent, chip: Chip): void {
         if (hasModifierKey(event)) return;
@@ -1023,9 +1017,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         if (handled) event.preventDefault();
     }
 
-    /** 
-     * Moves focus on as a chip is removed. 
-     * @docs-private 
+    /**
+     * Moves focus on as a chip is removed.
+     * @docs-private
      */
     private _chipRemoving(chip: Chip, key: 'Delete' | 'Backspace' | null): void {
         const index = this._chipViews().indexOf(chip);
@@ -1044,9 +1038,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         this._chipViews()[index]?.focus();
     }
 
-    /** 
-     * Checks if the component is in right-to-left mode. 
-     * @docs-private 
+    /**
+     * Checks if the component is in right-to-left mode.
+     * @docs-private
      */
     private _isRtl(): boolean {
         return getDirection(this._host) === 'rtl';

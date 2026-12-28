@@ -68,7 +68,7 @@ import { DURUSU_CHIP_CONTAINER } from './chips-types';
     providers: [{ provide: DURUSU_CHIP_CONTAINER, useExisting: forwardRef(() => ChipSet) }]
 })
 export class ChipSet<T = unknown> extends ChipContainerBase {
-    readonly kind = 'set';
+    readonly type = 'set';
 
     /** Whether every chip is disabled. */
     readonly disabled = this.disabledInput;

@@ -138,8 +138,8 @@ export class Chip {
         return value === undefined ? this._text() : value;
     });
 
-    protected readonly _inGrid = this._container?.kind === 'grid';
-    protected readonly _inListbox = this._container?.kind === 'listbox';
+    protected readonly _inGrid = this._container?.type === 'grid';
+    protected readonly _inListbox = this._container?.type === 'listbox';
 
     /** Whether the chip is a button chip bound to `selected`. */
     protected readonly _isToggle = computed(
@@ -256,7 +256,7 @@ export class Chip {
                 if (this.removable() && (this._inListbox || this._isAction)) {
                     devWarning(unremovableChipWarning(), this._host);
                 }
-                if (this._isAction && this._container && this._container.kind !== 'set') {
+                if (this._isAction && this._container && this._container.type !== 'set') {
                     devWarning(actionChipInContainerWarning(), this._host);
                 }
             });

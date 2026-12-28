@@ -23,7 +23,7 @@ import { Color, classMap } from '@durusu/ui/common';
 import { optionalNumberAttribute } from '@durusu/base/utils';
 import { Chip } from './chip';
 import { injectChipsConfig, injectChipsLabels } from './chips-config';
-import { ChipAppearance, ChipContainer, ChipContainerKind } from './chips-types';
+import { ChipAppearance, ChipContainer, ChipContainerType } from './chips-types';
 import { getDirection } from '@durusu/base/bidi';
 
 /** Base of the chip set, listbox and grid: shared inputs, keyboard and overflow. @docs-private */
@@ -37,7 +37,7 @@ export abstract class ChipContainerBase implements ChipContainer {
     protected readonly _config = injectChipsConfig();
     protected readonly _labels = injectChipsLabels();
 
-    abstract readonly kind: ChipContainerKind;
+    abstract readonly type: ChipContainerType;
 
     /** Whether every chip is disabled. */
     // eslint-disable-next-line @angular-eslint/no-input-rename
@@ -90,7 +90,7 @@ export abstract class ChipContainerBase implements ChipContainer {
     readonly _moreClasses = computed(() => {
         return classMap({
             block: 'duc-chip',
-            modifiers: ['interactive', 'more', this.kind === 'grid' && 'in-field']
+            modifiers: ['interactive', 'more', this.type === 'grid' && 'in-field']
         });
     });
 
@@ -112,9 +112,9 @@ export abstract class ChipContainerBase implements ChipContainer {
             orientation: 'horizontal',
             direction: () => this._direction(),
             homeAndEnd: true,
-            wrap: this.kind !== 'grid',
+            wrap: this.type !== 'grid',
             // In a grid, typing belongs to the input.
-            ...(this.kind === 'grid' ? {} : { label: (chip: Chip) => chip._text() })
+            ...(this.type === 'grid' ? {} : { label: (chip: Chip) => chip._text() })
         });
         return this._keys;
     }

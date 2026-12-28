@@ -160,7 +160,7 @@ export class ChipGrid<T = unknown>
     private readonly _ownId = this._ids.nextId('duc-chip-grid');
     private readonly _announcer = inject(LiveAnnouncer);
 
-    readonly kind = 'grid';
+    readonly type = 'grid';
 
     /** Entries shown by the chips, in order. Supports two-way binding. */
     readonly value = model<readonly T[]>([]);

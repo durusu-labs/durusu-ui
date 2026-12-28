@@ -289,7 +289,7 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
 
     /** @docs-private Chip container: a grid whose chips are never tab stops. */
     readonly _chipContainer: ChipContainer = {
-        kind: 'grid',
+        type: 'grid',
         disabled: this.disabled,
         appearance: NO_CHIP_STYLE,
         color: NO_CHIP_STYLE,

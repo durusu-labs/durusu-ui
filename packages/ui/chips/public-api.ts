@@ -18,7 +18,7 @@ export {
     type ChipAppearance,
     type ChipCompareFn,
     type ChipContainer,
-    type ChipContainerKind,
+    type ChipContainerType,
     type ChipEntryErrors,
     type ChipInputEnd,
     type ChipListboxChange,

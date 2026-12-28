@@ -48,16 +48,16 @@ export interface ChipEntryErrors {
     readonly chipEntries: readonly { readonly value: unknown; readonly error: string }[];
 }
 
-/** Possible kinds of chip container. */
-export type ChipContainerKind = 'set' | 'listbox' | 'grid';
+/** Possible types of chip container. */
+export type ChipContainerType = 'set' | 'listbox' | 'grid';
 
 /**
  * Container API used by its chips. Read inside `computed`, so hooks read signals only.
  * @docs-private
  */
 export interface ChipContainer {
-    /** Kind of container, which decides the chips' role, look and keys. */
-    readonly kind: ChipContainerKind;
+    /** Type of container, which decides the chips' role, look and keys. */
+    readonly type: ChipContainerType;
 
     /** Whether the container disables every chip. */
     readonly disabled: Signal<boolean>;

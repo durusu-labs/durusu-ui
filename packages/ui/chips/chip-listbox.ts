@@ -87,7 +87,7 @@ export class ChipListbox<V = unknown, T = unknown>
     extends ChipContainerBase
     implements ControlValueAccessor
 {
-    readonly kind = 'listbox';
+    readonly type = 'listbox';
 
     /** Selected value, or `null`; with `multiple`, the selected values in pick order. Two-way. */
     readonly value = model<V>(null as V);
