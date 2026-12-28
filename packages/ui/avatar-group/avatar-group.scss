@@ -1,0 +1,242 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../avatar/avatar-tokens';
+@use './avatar-group-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+$_tokens: avatar-group-tokens.all-tokens();
+$_avatar-tokens: avatar-tokens.all-tokens();
+
+/// Returns the CSS value of an avatar group token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, avatar-group);
+}
+
+/// Returns the CSS value of an avatar token, so "+N" follows the avatars' theming.
+/// @param {String} $name Name of the token.
+@function _avatar-slot($name) {
+    @return component.slot($name, $_avatar-tokens, avatar);
+}
+
+/// Sizes a pair: two scaled-down avatars sharing one avatar's box.
+/// @param {String} $size `small`, `medium` or `large`.
+@mixin _pair($size) {
+    $box: _avatar-slot($size + '-size');
+    $avatar: calc($box * _slot(pair-scale));
+    inline-size: $box;
+    block-size: $box;
+
+    > .duc-avatar {
+        inline-size: $avatar;
+        block-size: $avatar;
+        font-size: calc($avatar * 0.4);
+
+        .duc-avatar__fallback > :is(svg, durusu-icon, .duc-icon) {
+            inline-size: calc($avatar * 0.6);
+            block-size: calc($avatar * 0.6);
+            font-size: calc($avatar * 0.6);
+        }
+
+        .duc-avatar__placeholder {
+            inline-size: calc($avatar * 0.6);
+            block-size: calc($avatar * 0.6);
+        }
+    }
+}
+
+/// Sizes "+N" like the first avatar.
+/// @param {String} $size `small`, `medium` or `large`.
+@mixin _overflow($size) {
+    // Grows past a circle for a count too long for one.
+    min-inline-size: _avatar-slot($size + '-size');
+    block-size: _avatar-slot($size + '-size');
+    font: _avatar-slot($size + '-font');
+    letter-spacing: _avatar-slot($size + '-letter-spacing');
+}
+
+@include component.layer {
+    .duc-avatar-group {
+        // Draw the base's forced focus ring with the group's own tokens.
+        --dub-focus-ring-width: #{focus-ring.token(width)};
+        --dub-focus-ring-color: #{focus-ring.token(color)};
+        --dub-focus-ring-offset: #{focus-ring.token(offset)};
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        vertical-align: middle;
+    }
+
+    // Overlapping avatars, ringed in the surface color. Neutral avatars get an opaque backing.
+    .duc-avatar-group--stack {
+        isolation: isolate;
+        flex-wrap: nowrap;
+
+        // Also covers wrapped avatars, e.g. inside a link.
+        > .duc-avatar,
+        > :not(.duc-avatar) > .duc-avatar {
+            isolation: auto;
+        }
+
+        > * + * {
+            margin-inline-start: calc(-1 * _slot(overlap));
+        }
+
+        > .duc-avatar,
+        > :not(.duc-avatar) > .duc-avatar,
+        > .duc-avatar-group__overflow {
+            box-shadow: 0 0 0 _slot(ring-width) _slot(ring-color);
+        }
+    }
+
+    .duc-avatar-group--stack.duc-avatar-group--small > * + * {
+        margin-inline-start: calc(-1 * _slot(small-overlap));
+    }
+
+    .duc-avatar-group--grid {
+        gap: _slot(gap);
+    }
+
+    // Two avatars in one box: the first at the top start, the second over it at the bottom end.
+    .duc-avatar-group--pair {
+        position: relative;
+        isolation: isolate;
+        flex-wrap: nowrap;
+
+        > .duc-avatar {
+            position: absolute;
+            inset-block-start: 0;
+            inset-inline-start: 0;
+        }
+
+        > .duc-avatar ~ .duc-avatar {
+            inset-block-start: auto;
+            inset-inline-start: auto;
+            inset-block-end: 0;
+            inset-inline-end: 0;
+            box-shadow: 0 0 0 _slot(ring-width) _slot(ring-color);
+        }
+    }
+
+    // Opaque backing behind translucent avatars where they overlap.
+    :is(.duc-avatar-group--stack, .duc-avatar-group--pair) > .duc-avatar,
+    .duc-avatar-group--stack > :not(.duc-avatar) > .duc-avatar,
+    .duc-avatar-group--stack > .duc-avatar-group__overflow {
+        background-color: _slot(ring-color);
+    }
+
+    :is(.duc-avatar-group--stack, .duc-avatar-group--pair) > .duc-avatar,
+    .duc-avatar-group--stack > :not(.duc-avatar) > .duc-avatar {
+        $wash: _avatar-slot(background-color);
+        background-image: linear-gradient($wash, $wash);
+    }
+
+    // Pair boxes and "+N" match the first avatar's size, type and shape.
+    .duc-avatar-group--pair:where(.duc-avatar-group--small) {
+        @include _pair(small);
+    }
+
+    .duc-avatar-group--pair:where(.duc-avatar-group--medium) {
+        @include _pair(medium);
+    }
+
+    .duc-avatar-group--pair:where(.duc-avatar-group--large) {
+        @include _pair(large);
+    }
+
+    .duc-avatar-group--small > .duc-avatar-group__overflow {
+        @include _overflow(small);
+    }
+
+    .duc-avatar-group--medium > .duc-avatar-group__overflow {
+        @include _overflow(medium);
+    }
+
+    .duc-avatar-group--large > .duc-avatar-group__overflow {
+        @include _overflow(large);
+    }
+
+    // "+N", either the built-in span or a custom button or link.
+    .duc-avatar-group__overflow {
+        $wash: _slot(overflow-background-color);
+        @include vendor.prefix('appearance', none);
+        // Positioned so it paints over the last avatar in DOM order.
+        position: relative;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        margin-block: 0;
+        padding-block: 0;
+        padding-inline: 2px;
+        border: 0;
+        border-radius: _avatar-slot(border-radius);
+        background-image: linear-gradient($wash, $wash);
+        color: _slot(overflow-text-color);
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        // Keep "+3" left to right in RTL.
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+
+    .duc-avatar-group--square > .duc-avatar-group__overflow {
+        border-radius: _avatar-slot(square-border-radius);
+    }
+
+    // Interactive "+N" with a state layer and focus ring.
+    :is(button, a).duc-avatar-group__overflow {
+        cursor: pointer;
+        @include vendor.prefix('tap-highlight-color', transparent);
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background-color: currentColor;
+            opacity: 0;
+            transition: opacity component.token(duration-80) component.token(easing-linear);
+            pointer-events: none;
+        }
+
+        &:hover::before {
+            opacity: component.token(opacity-hover);
+        }
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: focus-ring.token(offset);
+
+            &::before {
+                opacity: component.token(opacity-hover);
+            }
+        }
+
+        // Pressed, and while its menu or popover is open.
+        &:active::before,
+        &[aria-expanded='true']::before {
+            opacity: component.token(opacity-press);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .duc-avatar-group__overflow {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+
+        :is(button, a).duc-avatar-group__overflow:focus-visible {
+            outline: focus-ring.token(width) solid Highlight;
+            outline-offset: focus-ring.token(offset);
+        }
+    }
+
+    @media print {
+        .duc-avatar-group__overflow {
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+    }
+}

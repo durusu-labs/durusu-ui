@@ -1,0 +1,23 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+/// Returns the avatar group's tokens. Theme them with `avatar-group-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Overlap between stacked avatars.
+        overlap: 8px,
+        // Smaller for small avatars so their initials aren't cut off.
+        small-overlap: 4px,
+        // Gap between avatars in a grid.
+        gap: 8px,
+        // Size of each avatar in a pair, relative to the shared box.
+        pair-scale: 0.7,
+        // Ring that separates overlapping avatars.
+        ring-width: 2px,
+        ring-color: component.system-token($system, surface),
+        overflow-background-color: component.system-token($system, surface-strong),
+        overflow-text-color: component.system-token($system, on-surface)
+    );
+}
