@@ -907,7 +907,7 @@ describe('the radial slider stylesheet', () => {
         );
         // A disabled, invalid or forced-colours dial shows its state's colour, not the image.
         expect(css).toMatch(
-            /\.duc-radial-slider--invalid \.duc-radial-slider__image--track,\s*\.duc-radial-slider--empty \.duc-radial-slider__image--fill,\s*\.duc-radial-slider--disabled \.duc-radial-slider__image \{\s*display: none/
+            /\.duc-radial-slider--invalid \.duc-radial-slider__image,\s*\.duc-radial-slider--empty \.duc-radial-slider__image--fill,\s*\.duc-radial-slider--disabled \.duc-radial-slider__image \{\s*display: none/
         );
         const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
         expect(forced).toMatch(/\.duc-radial-slider__image \{\s*display: none/);
@@ -961,7 +961,10 @@ describe('the radial slider stylesheet', () => {
             '--duc-radial-slider-small-thumb-size, 12px',
             '--duc-radial-slider-thumb-color, var(--durusu-sys-primary)',
             '--duc-radial-slider-thumb-elevation-shadow, var(--durusu-sys-elevation-1)',
-            '--duc-radial-slider-invalid-track-color, var(--durusu-sys-danger)',
+            '--duc-radial-slider-invalid-track-color, var(--durusu-sys-danger-container)',
+            '--duc-radial-slider-invalid-fill-color, var(--durusu-sys-danger)',
+            '--duc-radial-slider-invalid-thumb-color, var(--durusu-sys-danger)',
+            '--duc-radial-slider-invalid-content-color, var(--durusu-sys-on-danger)',
             '--duc-radial-slider-transition-duration, var(--durusu-sys-duration-250)',
             '--duc-radial-slider-transition-easing, var(--durusu-sys-easing-move)'
         ]) {

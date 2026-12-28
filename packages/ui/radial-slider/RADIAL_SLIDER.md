@@ -82,7 +82,7 @@ A value set by a key, the wheel, a press off the thumb or a binding moves the th
 - The thumb is the slider's: a 20px `primary` disc (12px on `small`) with `elevation-1`. The text inside keeps within the thumb's path, and a value too wide for it is cut short.
 - Hover over the dial lays a state layer of `on-primary` at `opacity-hover` on the thumb; a press, at `opacity-press`. Not on a disabled or read-only radial slider.
 - Keyboard focus rings the thumb, as the slider's. A press that focuses it shows no ring, until a key.
-- Invalid turns the track `danger`, as the slider's.
+- Invalid turns the fill and the thumb `danger` on a `danger-container` track, as the slider's.
 - Disabled turns the track, the fill and the thumb `on-surface` at `opacity-disabled-container` and `opacity-disabled-content`, takes the thumb's shadow, and fades the value, `displayWith`'s words and the label.
 
 ## Forms

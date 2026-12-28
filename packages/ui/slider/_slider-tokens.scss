@@ -26,8 +26,11 @@
         track-image: none,
         // Image over the fill's colour. It spans the whole track, and the fill uncovers it.
         fill-image: none,
-        // Track of an invalid slider. The fill keeps its role.
-        track-invalid-color: component.system-token($system, danger),
+        // Invalid, whatever the role: the track, the fill, the thumb, and what sits on them.
+        track-invalid-color: component.system-token($system, danger-container),
+        invalid-fill-color: component.system-token($system, danger),
+        invalid-thumb-color: component.system-token($system, danger),
+        invalid-content-color: component.system-token($system, on-danger),
         // The thumb is opaque, so the track never shows through.
         disabled-track-color: component.color-with-opacity(
                 $on-surface,

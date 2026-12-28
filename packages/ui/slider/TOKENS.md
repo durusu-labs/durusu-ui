@@ -17,7 +17,10 @@ Set them with `slider-overrides()`. Each is the custom property `--duc-slider-<t
 | `track-color` | `surface-strong` (system) |
 | `track-image` | `none` |
 | `fill-image` | `none` |
-| `track-invalid-color` | `danger` (system) |
+| `track-invalid-color` | `danger-container` (system) |
+| `invalid-fill-color` | `danger` (system) |
+| `invalid-thumb-color` | `danger` (system) |
+| `invalid-content-color` | `on-danger` (system) |
 | `disabled-track-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
 | `thumb-size` | `20px` |
 | `thumb-border-radius` | `radius-full` (system) |

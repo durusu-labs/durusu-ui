@@ -98,12 +98,10 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
 
 /// Returns the thumb's fill with its state layer.
 /// @param {Number} $opacity Strength of the state layer.
-@function _thumb-state($opacity) {
-    @return color-mix(
-        in srgb,
-        _slot(thumb-color),
-        _slot(thumb-overlay-color) calc($opacity * 100%)
-    );
+/// @param {String} $color Fill at rest.
+/// @param {String} $overlay Colour washed over it.
+@function _thumb-state($opacity, $color: _slot(thumb-color), $overlay: _slot(thumb-overlay-color)) {
+    @return color-mix(in srgb, $color, $overlay calc($opacity * 100%));
 }
 
 /// Sets a size's dial, stroke, thumb and value type. Used inside a context selector.
@@ -299,10 +297,6 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         stroke: _slot(track-color);
     }
 
-    .duc-radial-slider--invalid .duc-radial-slider__track {
-        stroke: _slot(invalid-track-color);
-    }
-
     .duc-radial-slider__track--before {
         stroke-dasharray: calc(var(--_radial-slider-from) * $_arc) 100;
     }
@@ -394,7 +388,7 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
 
     // An invalid or disabled dial drops its images, which would hide the state's colour, and an
     // empty fill has no arc to cut.
-    .duc-radial-slider--invalid .duc-radial-slider__image--track,
+    .duc-radial-slider--invalid .duc-radial-slider__image,
     .duc-radial-slider--empty .duc-radial-slider__image--fill,
     .duc-radial-slider--disabled .duc-radial-slider__image {
         display: none;
@@ -461,6 +455,38 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
     .duc-radial-slider__label {
         color: _slot(label-text-color);
         overflow-wrap: anywhere;
+    }
+
+    // Invalid, at the weight of the rules above, so disabled and forced colours win.
+    :where(.duc-radial-slider--invalid) {
+        $thumb: _slot(invalid-thumb-color);
+        $content: _slot(invalid-content-color);
+
+        .duc-radial-slider__track {
+            stroke: _slot(invalid-track-color);
+        }
+
+        .duc-radial-slider__fill {
+            stroke: _slot(invalid-fill-color);
+        }
+
+        .duc-radial-slider__thumb {
+            fill: $thumb;
+        }
+
+        &:where(:not(.duc-radial-slider--disabled, .duc-radial-slider--readonly))
+            .duc-radial-slider__dial:hover
+            .duc-radial-slider__thumb {
+            fill: _thumb-state(component.token(opacity-hover), $thumb, $content);
+        }
+
+        &.duc-radial-slider--pressed .duc-radial-slider__dial .duc-radial-slider__thumb {
+            fill: _thumb-state(component.token(opacity-press), $thumb, $content);
+        }
+
+        .duc-radial-slider__thumb-icon {
+            color: $content;
+        }
     }
 
     .duc-radial-slider--disabled {

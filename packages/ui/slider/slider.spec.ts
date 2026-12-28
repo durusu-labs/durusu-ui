@@ -1045,7 +1045,10 @@ describe('the stylesheet', () => {
             'var(--duc-slider-coarse-touch-target-size, 2.75rem)',
             'var(--duc-focus-ring-width, 2px)',
             'var(--duc-focus-ring-color, var(--durusu-sys-primary))',
-            'var(--duc-slider-track-invalid-color, var(--durusu-sys-danger))',
+            'var(--duc-slider-track-invalid-color, var(--durusu-sys-danger-container))',
+            'var(--duc-slider-invalid-fill-color, var(--durusu-sys-danger))',
+            'var(--duc-slider-invalid-thumb-color, var(--durusu-sys-danger))',
+            'var(--duc-slider-invalid-content-color, var(--durusu-sys-on-danger))',
             'var(--duc-slider-transition-duration, var(--durusu-sys-duration-250))',
             'var(--duc-slider-transition-easing, var(--durusu-sys-easing-move))',
             'var(--duc-slider-mark-label-text-color, var(--durusu-sys-on-surface-muted))',
@@ -1125,13 +1128,19 @@ describe('the stylesheet', () => {
         );
     });
 
-    it('turns only the track danger when invalid', () => {
-        expect(
-            rule(
-                '.duc-slider--invalid:not(.duc-slider--disabled) .duc-slider__track .duc-slider__paint'
-            )
-        ).toContain('background-color: var(--duc-slider-track-invalid-color');
-        expect(css).not.toMatch(/--invalid[^{]*__(fill|knob|value-label|mark-label)/);
+    it('turns the track, the fill and the thumb danger when invalid', () => {
+        const invalid = ':where(.duc-slider--invalid:not(.duc-slider--disabled))';
+        for (const [part, property, token] of [
+            ['.duc-slider__track .duc-slider__paint', 'background-color', 'track-invalid-color'],
+            ['.duc-slider__fill .duc-slider__paint', 'background-color', 'invalid-fill-color'],
+            ['.duc-slider__knob', 'fill', 'invalid-thumb-color'],
+            ['.duc-slider__thumb-icon', 'color', 'invalid-content-color']
+        ]) {
+            expect(rule(`${invalid} ${part}`), part).toContain(
+                `${property}: var(--duc-slider-${token}`
+            );
+        }
+        expect(css).not.toMatch(/--invalid[^{]*__(value-label|mark-label)/);
     });
 
     // Laid-out boxes snap to the pixel grid one by one; shapes in one drawing cannot drift.
@@ -1209,11 +1218,13 @@ describe('the stylesheet', () => {
         expect(rule('.duc-slider--disabled .duc-slider__fill .duc-slider__paint')).toContain(
             'background-image: none'
         );
-        expect(
-            rule(
-                '.duc-slider--invalid:not(.duc-slider--disabled) .duc-slider__track .duc-slider__paint'
-            )
-        ).toContain('background-image: none');
+        for (const part of ['track', 'fill']) {
+            expect(
+                rule(
+                    `:where(.duc-slider--invalid:not(.duc-slider--disabled)) .duc-slider__${part} .duc-slider__paint`
+                )
+            ).toContain('background-image: none');
+        }
     });
 
     it('centres the page’s thumb on the thumb’s place, an emoji as tall as the thumb', () => {
@@ -1231,7 +1242,7 @@ describe('the stylesheet', () => {
     it('keeps system colours in forced colours', () => {
         const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
         expect(forced).toMatch(
-            /\.duc-slider__track \.duc-slider__paint,[^{]*\{\s*background-color: GrayText/
+            /\.duc-slider__track \.duc-slider__paint \{\s*background-color: GrayText/
         );
         expect(forced).toMatch(
             /\.duc-slider__fill \.duc-slider__paint \{\s*background-color: Highlight/

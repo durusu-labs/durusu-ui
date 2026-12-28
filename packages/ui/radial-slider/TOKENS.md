@@ -30,7 +30,10 @@ The per-size tokens below, side by side.
 | `fill-color` | `primary` (system) |
 | `track-image` | `none` |
 | `fill-image` | `none` |
-| `invalid-track-color` | `danger` (system) |
+| `invalid-track-color` | `danger-container` (system) |
+| `invalid-fill-color` | `danger` (system) |
+| `invalid-thumb-color` | `danger` (system) |
+| `invalid-content-color` | `on-danger` (system) |
 | `value-text-color` | `on-surface` (system) |
 | `unit-text-color` | `on-surface-muted` (system) |
 | `disabled-track-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), var(--durusu-sys-surface))` |

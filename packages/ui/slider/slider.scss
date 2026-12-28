@@ -1,11 +1,11 @@
 @use 'sass:meta';
 @use 'sass:string';
+@use '@durusu/base' as base;
 @use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
 @use '../common/styles/layers';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './slider-tokens';
-@use '@durusu/base' as base;
-@use '../common/focus-ring-tokens' as focus-ring;
 
 $_tokens: slider-tokens.all-tokens();
 
@@ -132,12 +132,10 @@ $_tuck: 1px;
 
 /// Returns the thumb's fill with its state layer.
 /// @param {Number} $opacity Strength of the state layer.
-@function _knob-state($opacity) {
-    @return color-mix(
-        in srgb,
-        _slot(thumb-color),
-        _slot(thumb-overlay-color) calc($opacity * 100%)
-    );
+/// @param {String} $color Fill at rest.
+/// @param {String} $overlay Colour washed over it.
+@function _knob-state($opacity, $color: _slot(thumb-color), $overlay: _slot(thumb-overlay-color)) {
+    @return color-mix(in srgb, $color, $overlay calc($opacity * 100%));
 }
 
 @include component.layer {
@@ -647,10 +645,42 @@ $_tuck: 1px;
         }
     }
 
-    // An invalid or disabled track drops its image, which would hide the state's colour.
-    .duc-slider--invalid:not(.duc-slider--disabled) .duc-slider__track .duc-slider__paint {
-        background-color: _slot(track-invalid-color);
-        background-image: none;
+    // An invalid or disabled slider drops its images, which would hide the state's colour. At the
+    // weight of the rules above, so forced colours win.
+    :where(.duc-slider--invalid:not(.duc-slider--disabled)) {
+        $thumb: _slot(invalid-thumb-color);
+        $content: _slot(invalid-content-color);
+
+        .duc-slider__track .duc-slider__paint {
+            background-color: _slot(track-invalid-color);
+            background-image: none;
+        }
+
+        .duc-slider__fill .duc-slider__paint {
+            background-color: _slot(invalid-fill-color);
+            background-image: none;
+        }
+
+        .duc-slider__tick,
+        .duc-slider__mark {
+            fill: color-mix(in oklab, $content calc(_reached() * 100%), _slot(tick-color));
+        }
+
+        .duc-slider__knob {
+            fill: $thumb;
+        }
+
+        .duc-slider__thumb--hovered .duc-slider__knob {
+            fill: _knob-state(component.token(opacity-hover), $thumb, $content);
+        }
+
+        .duc-slider__thumb--pressed .duc-slider__knob {
+            fill: _knob-state(component.token(opacity-press), $thumb, $content);
+        }
+
+        .duc-slider__thumb-icon {
+            color: $content;
+        }
     }
 
     .duc-slider--disabled {
@@ -701,8 +731,7 @@ $_tuck: 1px;
             background-image: none;
         }
 
-        .duc-slider__track .duc-slider__paint,
-        .duc-slider--invalid:not(.duc-slider--disabled) .duc-slider__track .duc-slider__paint {
+        .duc-slider__track .duc-slider__paint {
             background-color: GrayText;
         }
 

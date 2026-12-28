@@ -1,4 +1,3 @@
-import { SharedResizeObserver } from '@durusu/base/observers';
 import {
     afterNextRender,
     booleanAttribute,
@@ -29,6 +28,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { getDirection } from '@durusu/base/bidi';
+import { SharedResizeObserver } from '@durusu/base/observers';
 import { keyedSliderValue, SliderBase, SliderPress } from '@durusu/base/slider';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Color, Orientation, classMap } from '@durusu/ui/common';
@@ -241,7 +241,10 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
         return Math.min(gap, Math.floor(span / step + 1e-9) * step);
     });
 
-    /** Value as held: snapped, in bounds and ordered. @docs-private */
+    /** 
+     * Value as held: snapped, in bounds and ordered. 
+     * @docs-private 
+     */
     readonly _values: Signal<number[]> = computed(
         () =>
             normalizeValue(
@@ -333,7 +336,10 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
         return [Math.min(from, first), Math.max(from, first)];
     });
 
-    /** Index of the thumb being pressed. @docs-private */
+    /** 
+     * Index of the thumb being pressed. 
+     * @docs-private 
+     */
     readonly _pressed = signal<number | null>(null);
 
     /** Whether the pointer moved since the press, turning transitions off. */
@@ -402,7 +408,10 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
         });
     }
 
-    /** Implemented as part of `ControlValueAccessor`. @docs-private */
+    /** 
+     * Implemented as part of `ControlValueAccessor`. 
+     * @docs-private 
+     */
     writeValue(value: unknown): void {
         this.value.set(value as T);
     }
