@@ -1,0 +1,272 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../field/box';
+@use './treeselect-tokens';
+
+$_tokens: treeselect-tokens.all-tokens();
+$_system: component.system-tokens();
+
+/// Returns the CSS value of a treeselect token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, treeselect);
+}
+
+@include component.layer {
+    // Chips wrap onto more lines; the clear button and the chevron stay on the first.
+    .duc-treeselect {
+        @include box.value-type;
+        display: flex;
+        flex: 1 1 auto;
+        align-items: flex-start;
+        gap: _slot(gap);
+        box-sizing: border-box;
+        min-inline-size: 0;
+        min-block-size: 1lh;
+        cursor: pointer;
+        @include vendor.prefix('user-select', none);
+        @include vendor.prefix('tap-highlight-color', transparent);
+    }
+
+    .duc-treeselect--disabled {
+        color: _slot(disabled-text-color);
+        cursor: default;
+    }
+
+    // The treeselect draws its own box, as wide as a field's box, which grows as its chips wrap.
+
+    .duc-treeselect--boxed {
+        @include box.rest;
+        @include box.width;
+        // A field stretched beside a taller one leaves the box its height.
+        flex-grow: 0;
+        @include box.growing(medium);
+    }
+
+    .duc-treeselect--boxed.duc-treeselect--small {
+        @include box.growing(small);
+    }
+
+    .duc-treeselect--boxed.duc-treeselect--large {
+        @include box.growing(large);
+    }
+
+    // In order of precedence: hover, then focus, then invalid, then disabled.
+
+    .duc-treeselect--boxed:hover:not(
+            .duc-treeselect--focused,
+            .duc-treeselect--invalid,
+            .duc-treeselect--disabled
+        ) {
+        @include box.hover;
+    }
+
+    .duc-treeselect--boxed.duc-treeselect--focused {
+        @include box.focus;
+    }
+
+    .duc-treeselect--boxed.duc-treeselect--invalid {
+        @include box.invalid;
+    }
+
+    .duc-treeselect--boxed.duc-treeselect--disabled {
+        @include box.disabled;
+    }
+
+    // In an input group it gives up its box and fills the room the group leaves it.
+    .duc-treeselect--bare {
+        @include box.grouped-growing;
+    }
+
+    @media (forced-colors: active) {
+        .duc-treeselect--boxed.duc-treeselect--focused {
+            @include box.forced-focus;
+        }
+
+        .duc-treeselect--boxed.duc-treeselect--disabled {
+            border-color: GrayText;
+        }
+    }
+
+    .duc-treeselect__trigger {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(chip-set-gap);
+        min-inline-size: 0;
+    }
+
+    // The chips and the combobox wrap as one line of items.
+    .duc-treeselect__chips {
+        display: contents;
+    }
+
+    // One line of the field's type. The field draws the focus.
+    .duc-treeselect__combobox {
+        flex: 1 1 0;
+        min-inline-size: 0;
+        block-size: 1lh;
+        outline: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        // Keeps a sliver of the line beside chips, to open the panel from.
+        .duc-treeselect--multiple:not(.duc-treeselect--empty) & {
+            min-inline-size: 1ch;
+        }
+    }
+
+    .duc-treeselect__text {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    // Hidden while a label rests over it.
+    .duc-treeselect__placeholder {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: _slot(placeholder-text-color);
+        transition: opacity component.token(duration-150) component.token(easing-move);
+
+        .duc-input-group--resting & {
+            opacity: 0;
+        }
+
+        .duc-treeselect--disabled & {
+            color: inherit;
+        }
+    }
+
+    .duc-treeselect__summary {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    // Centred in the box, not on the text's line.
+    .duc-treeselect__icon,
+    .duc-treeselect__clear {
+        @include box.centred-icon;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(icon-size);
+        block-size: max(_slot(icon-size), 1lh);
+    }
+
+    .duc-treeselect__icon {
+        color: _slot(chevron-color);
+
+        .duc-treeselect--disabled & {
+            color: inherit;
+        }
+    }
+
+    .duc-treeselect__chevron {
+        inline-size: 100%;
+        block-size: _slot(icon-size);
+        fill: currentColor;
+        shape-rendering: geometricPrecision;
+        transition: rotate component.token(duration-150) component.token(easing-move);
+
+        .duc-treeselect--open & {
+            rotate: _slot(chevron-open-rotation);
+        }
+    }
+
+    .duc-treeselect__clear {
+        @include vendor.interactive-reset();
+        // `1lh` is the value's line, not the button's own.
+        line-height: inherit;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: _slot(clear-color);
+        cursor: pointer;
+
+        > svg {
+            inline-size: 100%;
+            block-size: _slot(icon-size);
+            fill: currentColor;
+        }
+    }
+
+    // No background: hover turns the button ink, and a press primary.
+    .duc-treeselect__clear:hover {
+        color: _slot(icon-button-hover-color);
+    }
+
+    .duc-treeselect__clear:active {
+        color: _slot(icon-button-press-color);
+    }
+
+    @include panel.option-panel(
+        '.duc-treeselect',
+        panel.option-panel-slots(meta.get-function('_slot'))
+    );
+
+    // The filter stays put while the rows scroll. Rows look like the select's options.
+    .duc-treeselect__list.duc-treeview {
+        overflow: hidden;
+        --duc-treeview-focus-overlay-opacity: #{component.system-token($_system, opacity-hover)};
+        --duc-focus-ring-width: 0px;
+    }
+
+    .duc-treeselect__list .duc-treeview__tree {
+        flex: 1 1 auto;
+        min-block-size: 0;
+        max-block-size: none;
+        overscroll-behavior: contain;
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+    }
+
+    .duc-treeselect__list .duc-treeview__filter {
+        flex: none;
+    }
+
+    // Shown while the first nodes load.
+    .duc-treeselect__status {
+        @include panel.status(
+            _slot(status-padding-block),
+            _slot(status-padding-inline),
+            _slot(status-text-color),
+            _slot(status-font),
+            _slot(status-letter-spacing)
+        );
+    }
+
+    @media (forced-colors: active) {
+        .duc-treeselect__icon,
+        .duc-treeselect__clear {
+            color: CanvasText;
+        }
+
+        .duc-treeselect--disabled .duc-treeselect__icon {
+            color: GrayText;
+        }
+
+        // Forced colours drop the focus layer, so the keyboard's row keeps a ring.
+        .duc-treeselect__list.duc-treeview {
+            --duc-focus-ring-width: 2px;
+        }
+    }
+}

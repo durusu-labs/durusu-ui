@@ -1,0 +1,56 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+
+/// Returns the treeselect's tokens. 
+/// Theme them with `treeselect-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+
+    @return (
+        // Space between the value, the clear button and the chevron.
+        gap: 8px,
+        // Space between chips, and before the combobox.
+        chip-set-gap: 8px,
+        placeholder-text-color: $muted,
+        // Disabled outside a field; inside one, the field fades its content.
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        clear-color: $muted,
+        // Chevron, loading spinner and clear icon.
+        icon-size: 20px,
+        // Icon buttons have no background: hover turns them ink, a press primary.
+        icon-button-hover-color: component.system-token($system, on-surface),
+        icon-button-press-color: component.system-token($system, primary),
+        chevron-open-rotation: 180deg,
+        chevron-color: $muted,
+        panel-border-radius: panel.surface-token($system, border-radius),
+        panel-elevation-shadow: panel.surface-token($system, box-shadow),
+        // Inset of the rows, which their concentric radius derives from.
+        panel-padding: 4px,
+        // Space between the filter and the rows.
+        panel-gap: 8px,
+        // Height before the rows scroll. Shrinks to the available room.
+        panel-max-height: 18rem,
+        // Space between the field and the panel.
+        panel-offset: panel.surface-token($system, offset),
+        panel-background-color: panel.surface-token($system, background-color),
+        panel-border-color: panel.surface-token($system, border-color),
+        panel-font-family: component.system-token($system, font-family),
+        // Status shown while the first nodes load.
+        status-padding-block: 12px,
+        status-padding-inline: 12px,
+        status-text-color: $muted,
+        status-font: component.font(body-medium),
+        status-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        // How far the panel rises as it enters.
+        enter-distance: 4px,
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit)
+    );
+}

@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './treeselect-tokens';
+
+/// Emits validated token overrides for the treeselect. 
+/// Unscoped, as the panel is in the overlay.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        treeselect-tokens.all-tokens(),
+        treeselect,
+        $scope-in-component: false
+    );
+}
