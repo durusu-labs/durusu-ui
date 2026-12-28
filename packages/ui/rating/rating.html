@@ -1,0 +1,126 @@
+<!-- One drawing for every star, placed from one origin so they're evenly spaced. -->
+<span class="duc-rating__stars">
+    <svg class="duc-rating__drawing" aria-hidden="true" focusable="false">
+        @if (!_template()) {
+            <defs>
+                @for (star of _stars(); track star.index) {
+                    @if (star.state === 'partial') {
+                        <!-- Hard stop, so the edge is a clean line at any density. -->
+                        <linearGradient
+                            gradientUnits="userSpaceOnUse"
+                            [attr.id]="_gradient(star)"
+                            [attr.x1]="_starStart"
+                            [attr.x2]="_starEnd"
+                        >
+                            <stop
+                                class="duc-rating__stop duc-rating__stop--on"
+                                [class.duc-rating__stop--previewed]="star.previewed"
+                                [attr.offset]="star.fill + '%'"
+                            />
+                            <stop
+                                class="duc-rating__stop duc-rating__stop--off"
+                                [attr.offset]="star.fill + '%'"
+                            />
+                        </linearGradient>
+                        <linearGradient
+                            gradientUnits="userSpaceOnUse"
+                            [attr.id]="_gradient(star) + '-fill'"
+                            [attr.x1]="_starStart"
+                            [attr.x2]="_starEnd"
+                        >
+                            <stop
+                                class="duc-rating__stop duc-rating__stop--on duc-rating__stop--fill"
+                                [class.duc-rating__stop--previewed]="star.previewed"
+                                [attr.offset]="star.fill + '%'"
+                            />
+                            <stop
+                                class="duc-rating__stop duc-rating__stop--none"
+                                [attr.offset]="star.fill + '%'"
+                            />
+                        </linearGradient>
+                    }
+                }
+            </defs>
+            @for (star of _stars(); track star.index) {
+                <!-- Moved to its place; a 24-unit box scaled by the drawing's height. -->
+                <g
+                    class="duc-rating__star"
+                    [class.duc-rating__star--full]="star.state === 'full'"
+                    [class.duc-rating__star--partial]="star.state === 'partial'"
+                    [class.duc-rating__star--empty]="star.state === 'empty'"
+                    [class.duc-rating__star--previewed]="star.previewed"
+                    [style.--_star-index]="star.index"
+                >
+                    <svg
+                        class="duc-rating__star-box"
+                        viewBox="0 0 24 24"
+                        width="100%"
+                        height="100%"
+                        preserveAspectRatio="xMinYMid meet"
+                    >
+                        <path
+                            class="duc-rating__icon"
+                            [attr.d]="_starPath"
+                            [style.fill]="
+                                star.state === 'partial'
+                                    ? 'url(#' + _gradient(star) + '-fill)'
+                                    : null
+                            "
+                            [style.stroke]="
+                                star.state === 'partial' ? 'url(#' + _gradient(star) + ')' : null
+                            "
+                        />
+                    </svg>
+                </g>
+            }
+        }
+        <rect class="duc-rating__focus-ring" [style.--_star-index]="_focused() ?? 0" />
+    </svg>
+
+    @if (_template(); as template) {
+        <!-- A custom star in its box. Visual only; the radios take the pointer. -->
+        @for (star of _stars(); track star.index) {
+            <span
+                class="duc-rating__glyph"
+                aria-hidden="true"
+                [class.duc-rating__glyph--full]="star.state === 'full'"
+                [class.duc-rating__glyph--partial]="star.state === 'partial'"
+                [class.duc-rating__glyph--previewed]="star.previewed"
+                [style.--_star-index]="star.index"
+            >
+                <ng-template
+                    [ngTemplateOutlet]="template"
+                    [ngTemplateOutletContext]="star.context"
+                />
+            </span>
+        }
+    }
+
+    <!-- The radios: one per star or half star, each its part's hit area. -->
+    @for (radio of _radios(); track radio.index) {
+        <span
+            #item
+            class="duc-rating__item"
+            [class.duc-rating__item--first]="radio.first"
+            [class.duc-rating__item--last]="radio.last"
+            [style.--_star-index]="radio.star"
+            [style.--_part-index]="radio.part"
+            [attr.data-index]="radio.index"
+            [attr.role]="_readonly() ? null : 'radio'"
+            [attr.aria-checked]="_readonly() ? null : radio.checked"
+            [attr.aria-label]="_readonly() ? null : radio.label"
+            [attr.aria-disabled]="(!_readonly() && _disabled()) || null"
+            [attr.tabindex]="_readonly() || _disabled() ? null : radio.tabbable ? 0 : -1"
+            (click)="_onRadioClick(radio.index)"
+            (keydown)="_onKeydown($event)"
+        ></span>
+    }
+</span>
+
+@if (_showValue()) {
+    <!-- Visual only: the stars or the text alternative carry the value. -->
+    <span class="duc-rating__value" aria-hidden="true">{{ _valueNumber() }}</span>
+}
+@if (_readonly() && _labelledBy()) {
+    <span class="duc-rating__value-words" [id]="_id + '-value'">{{ _valueWords() }}</span>
+}
