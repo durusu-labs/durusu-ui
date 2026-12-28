@@ -1,0 +1,148 @@
+@if (_filterOn()) {
+    <durusu-input-group class="duc-treeview__filter">
+        <svg inputGroupAddon viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+                d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
+            />
+        </svg>
+        <input
+            durusuInput
+            type="search"
+            autocomplete="off"
+            [attr.aria-label]="_labels.filter(_treeName())"
+            [placeholder]="_labels.filter(_treeName())"
+            [value]="query()"
+            (input)="_onFilterInput($event)"
+            (keydown)="_onFilterKeydown($event)"
+        />
+    </durusu-input-group>
+}
+
+<!-- One level of rows; a parent's group is built on first open. -->
+<ng-template #level let-rows>
+    @for (row of rows; track row.key) {
+        <div
+            class="duc-treeview__item"
+            role="treeitem"
+            [id]="row.id"
+            [attr.tabindex]="row.node === _tabStop() ? 0 : -1"
+            [attr.aria-labelledby]="row.id + '-label'"
+            [attr.aria-level]="row.level"
+            [attr.aria-setsize]="row.setSize"
+            [attr.aria-posinset]="row.posInSet"
+            [attr.aria-expanded]="row.expandable ? row.expanded : null"
+            [attr.aria-selected]="_ariaSelected(row)"
+            [attr.aria-checked]="_ariaChecked(row)"
+            [attr.aria-disabled]="_isDisabled(row.node) || null"
+            [attr.aria-busy]="row.node.loading || null"
+        >
+            <div
+                class="duc-treeview__node"
+                [attr.data-duc-ripple]="_rippleMode()"
+                [class.duc-treeview__node--selected]="_isSelected(row)"
+                [class.duc-treeview__node--checkbox]="_mode() === 'multiple'"
+                [class.duc-treeview__node--disabled]="_isDisabled(row.node)"
+                [style.--_level]="row.level - 1"
+            >
+                <!-- The item's aria-expanded carries the state; the chevron is decoration. -->
+                <span
+                    class="duc-treeview__toggle"
+                    [class.duc-treeview__toggle--open]="row.expanded"
+                    aria-hidden="true"
+                >
+                    @if (row.node.loading) {
+                        <durusu-circular-progress
+                            size="small"
+                            color="current"
+                            [aria-label]="_labels.loading"
+                        />
+                    } @else if (row.expandable) {
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M9 6l6 6-6 6" /></svg>
+                    }
+                </span>
+                @if (_mode() === 'multiple') {
+                    <durusu-pseudo-checkbox
+                        class="duc-treeview__checkbox"
+                        [state]="_checkState(row.node)"
+                        [disabled]="_isDisabled(row.node)"
+                    />
+                }
+                @if (_icon(); as icon) {
+                    <span class="duc-treeview__icon" aria-hidden="true">
+                        <ng-container
+                            [ngTemplateOutlet]="icon.template"
+                            [ngTemplateOutletContext]="_context(row)"
+                        />
+                    </span>
+                }
+                <span class="duc-treeview__label" [id]="row.id + '-label'">
+                    @if (_label(); as label) {
+                        <ng-container
+                            [ngTemplateOutlet]="label.template"
+                            [ngTemplateOutletContext]="_context(row)"
+                        />
+                    } @else {
+                        <span class="duc-treeview__text">{{ row.node.label }}</span>
+                    }
+                </span>
+                @if (_showCheckmarkOn(row)) {
+                    <span class="duc-treeview__checkmark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                        </svg>
+                    </span>
+                }
+            </div>
+            @if (row.expandable) {
+                <div
+                    #group="durusuDisclosure"
+                    class="duc-treeview__group"
+                    role="group"
+                    durusuDisclosure
+                    [expanded]="row.expanded"
+                    (expandedChange)="_onFound(row, $event)"
+                >
+                    <div
+                        class="duc-treeview__group-body"
+                        [attr.hidden]="group.state.hidden()"
+                        (beforematch)="group.state.onBeforeMatch()"
+                    >
+                        @if (group.state.rendered() && row.children.length) {
+                            <div class="duc-treeview__children">
+                                <ng-container
+                                    [ngTemplateOutlet]="level"
+                                    [ngTemplateOutletContext]="{ $implicit: row.children }"
+                                />
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</ng-template>
+
+<!-- With no rows, the tree itself is the tab stop. -->
+<div
+    #tree
+    class="duc-treeview__tree"
+    role="tree"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabelledby() || null"
+    [attr.aria-multiselectable]="_mode() === 'multiple' || null"
+    [attr.aria-disabled]="disabled() || null"
+    [attr.aria-describedby]="_rows().length ? null : _emptyId"
+    [attr.tabindex]="_rows().length ? null : 0"
+    (keydown)="_onKeydown($event)"
+    (focusin)="_onFocusin($event)"
+    (click)="_onClick($event)"
+    (dblclick)="_onDblclick($event)"
+>
+    <ng-container [ngTemplateOutlet]="level" [ngTemplateOutletContext]="{ $implicit: _tree() }" />
+</div>
+
+@if (!_rows().length) {
+    <p class="duc-treeview__empty" [id]="_emptyId">
+        {{ _filtering() ? _labels.noMatches : _labels.empty }}
+    </p>
+}
