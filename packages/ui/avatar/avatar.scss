@@ -1,0 +1,320 @@
+@use 'sass:math';
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './avatar-tokens';
+
+$_tokens: avatar-tokens.all-tokens();
+
+/// Returns the CSS value of an avatar token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, avatar);
+}
+
+/// Inset of a rounded corner's midpoint, as a fraction of its radius: 1 − cos 45°.
+$_corner-factor: 1 - math.div(math.sqrt(2), 2);
+
+// Distance from the avatar's edge to the ring's outer edge.
+$_ring-outset: calc(_slot(ring-offset) + _slot(ring-width));
+
+/// Returns the rendered radius, since `border-radius` is capped at half the box.
+@function _drawn-radius($radius) {
+    @return min($radius, 50%);
+}
+
+/// Places the status on the corner's curve, or on the ring's outer edge when ringed.
+/// @param {Number} $radius The avatar's radius.
+/// @param {Boolean} $ringed Whether a ring is drawn round it.
+@mixin _status-place($radius, $ringed: false) {
+    $inset: calc(_drawn-radius($radius) * $_corner-factor);
+
+    @if $ringed {
+        $inset: calc((_drawn-radius($radius) + $_ring-outset) * $_corner-factor - $_ring-outset);
+    }
+
+    $edge: calc($inset - _slot(status-size) / 2 - _slot(status-ring-width));
+
+    // Logical insets so `start` and `end` follow the text direction.
+    .duc-avatar__status--top-start {
+        inset-block-start: $edge;
+        inset-inline-start: $edge;
+    }
+
+    .duc-avatar__status--top-end {
+        inset-block-start: $edge;
+        inset-inline-end: $edge;
+    }
+
+    .duc-avatar__status--bottom-start {
+        inset-block-end: $edge;
+        inset-inline-start: $edge;
+    }
+
+    .duc-avatar__status--bottom-end {
+        inset-block-end: $edge;
+        inset-inline-end: $edge;
+    }
+}
+
+/// Sets a status's colors. Offline and do-not-disturb also differ by shape.
+@mixin _status-colors($cut, $online, $away, $busy, $do-not-disturb, $offline) {
+    .duc-avatar__status {
+        border-color: $cut;
+    }
+
+    .duc-avatar__status--online {
+        background-color: $online;
+    }
+
+    .duc-avatar__status--away {
+        background-color: $away;
+    }
+
+    .duc-avatar__status--busy {
+        background-color: $busy;
+    }
+
+    .duc-avatar__status--do-not-disturb {
+        background-color: $do-not-disturb;
+    }
+
+    .duc-avatar__status--do-not-disturb::after {
+        background-color: $cut;
+    }
+
+    .duc-avatar__status--offline {
+        background-color: $cut;
+        box-shadow: inset 0 0 0 calc(_slot(status-size) / 4) $offline;
+    }
+}
+
+/// Sets the box, initials type and icon size for a size.
+@mixin _size($size) {
+    inline-size: _slot($size + '-size');
+    block-size: _slot($size + '-size');
+    font: _slot($size + '-font');
+    letter-spacing: _slot($size + '-letter-spacing');
+
+    .duc-avatar__fallback > :is(svg, durusu-icon, .duc-icon) {
+        inline-size: _slot($size + '-icon-size');
+        block-size: _slot($size + '-icon-size');
+        font-size: _slot($size + '-icon-size');
+    }
+
+    .duc-avatar__placeholder {
+        inline-size: _slot($size + '-icon-size');
+        block-size: _slot($size + '-icon-size');
+    }
+}
+
+@include component.layer {
+    .duc-avatar {
+        position: relative;
+        // Keeps status and badge stacking inside the avatar.
+        isolation: isolate;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        box-sizing: border-box;
+        vertical-align: middle;
+        border-radius: _slot(border-radius);
+        background-color: _slot(background-color);
+        color: _slot(text-color);
+        line-height: 1;
+    }
+
+    .duc-avatar--square {
+        border-radius: _slot(square-border-radius);
+    }
+
+    .duc-avatar--small {
+        @include _size(small);
+    }
+
+    .duc-avatar--medium {
+        @include _size(medium);
+    }
+
+    .duc-avatar--large {
+        @include _size(large);
+    }
+
+    // Status position by shape and ring. Later rules win at equal specificity.
+    :where(.duc-avatar) {
+        @include _status-place(_slot(border-radius));
+    }
+
+    :where(.duc-avatar--square) {
+        @include _status-place(_slot(square-border-radius));
+    }
+
+    :where(.duc-avatar--ring) {
+        @include _status-place(_slot(border-radius), $ringed: true);
+    }
+
+    :where(.duc-avatar--square.duc-avatar--ring) {
+        @include _status-place(_slot(square-border-radius), $ringed: true);
+    }
+
+    // Tells `durusuBadge` how far the ring extends past the box.
+    .duc-avatar--ring {
+        --duc-badge-host-outset: #{calc($_ring-outset * (1 - $_corner-factor))};
+    }
+
+    // The image fades in over the content and placeholder once loaded.
+    .duc-avatar__content {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: hidden;
+        border-radius: inherit;
+        white-space: nowrap;
+    }
+
+    .duc-avatar__fallback {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+
+        // Icons, icon fonts and SVGs are sized like the placeholder.
+        > :is(svg, durusu-icon, .duc-icon) {
+            fill: currentColor;
+        }
+    }
+
+    // Placeholder figure. `--empty` covers whitespace-only text, which `:empty` misses.
+    .duc-avatar__placeholder {
+        display: none;
+        fill: currentColor;
+    }
+
+    .duc-avatar__fallback:empty,
+    .duc-avatar__content--empty > .duc-avatar__fallback {
+        display: none;
+    }
+
+    .duc-avatar__fallback:empty ~ .duc-avatar__placeholder,
+    .duc-avatar__content--empty > .duc-avatar__placeholder {
+        display: block;
+    }
+
+    // Delay the fallback so quick images never flash the initials first.
+    .duc-avatar__content--loading > :is(.duc-avatar__fallback, .duc-avatar__placeholder) {
+        animation: duc-avatar-fallback-wait 0s _slot(fallback-delay) both;
+    }
+
+    @keyframes duc-avatar-fallback-wait {
+        from {
+            visibility: hidden;
+        }
+    }
+
+    .duc-avatar__image {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity _slot(image-fade-duration) _slot(image-fade-easing);
+    }
+
+    // Hide the fallback after the fade so transparent images show the background.
+    .duc-avatar__content--loaded {
+        > .duc-avatar__image {
+            opacity: 1;
+        }
+
+        > :is(.duc-avatar__fallback, .duc-avatar__placeholder) {
+            visibility: hidden;
+            transition: visibility 0s linear _slot(image-fade-duration);
+        }
+    }
+
+    // An outline follows the corners without changing the size.
+    .duc-avatar--ring {
+        outline: _slot(ring-width) solid _slot(ring-color);
+        outline-offset: _slot(ring-offset);
+    }
+
+    // Dot on a corner's curve, ringed in the surface color.
+    .duc-avatar__status {
+        position: absolute;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: content-box;
+        inline-size: _slot(status-size);
+        block-size: _slot(status-size);
+        border: _slot(status-ring-width) solid;
+        border-radius: 50%;
+        pointer-events: none;
+
+        &--do-not-disturb::after {
+            content: '';
+            inline-size: 60%;
+            block-size: 20%;
+            border-radius: 1px;
+        }
+    }
+
+    @include _status-colors(
+        _slot(status-ring-color),
+        _slot(status-online-color),
+        _slot(status-away-color),
+        _slot(status-busy-color),
+        _slot(status-do-not-disturb-color),
+        _slot(status-offline-color)
+    );
+
+    // Badges paint over the status on the same corner.
+    .duc-avatar > .duc-badge--pinned {
+        z-index: 2;
+    }
+
+    @media (prefers-contrast: more) {
+        .duc-avatar__content {
+            outline: 1px solid currentColor;
+            outline-offset: -1px;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .duc-avatar__content {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+
+        // Forced colors would otherwise flatten every status to Canvas.
+        .duc-avatar__status {
+            forced-color-adjust: none;
+        }
+
+        @include _status-colors(Canvas, Highlight, CanvasText, Mark, Mark, GrayText);
+
+        .duc-avatar--ring {
+            outline-color: Highlight;
+        }
+    }
+
+    @media print {
+        .duc-avatar {
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+    }
+
+    // Color role modifiers. Neutral is the base.
+    @include component.color-variants(
+        avatar,
+        meta.get-function('role-colors', $module: 'avatar-tokens'),
+        $base: null
+    );
+}

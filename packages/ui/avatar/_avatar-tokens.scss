@@ -1,0 +1,116 @@
+@use 'sass:map';
+@use 'sass:string';
+@use '@durusu/theming/component';
+
+/// Box, icon and type of each size. Also read by the avatar group so its "+N" matches.
+$sizes: (
+    small: (
+        size: 32px,
+        icon: 16px,
+        type: label-small,
+        font-weight: medium,
+        font-size: 0.75rem
+    ),
+    medium: (
+        size: 40px,
+        icon: 20px,
+        type: label-medium,
+        font-weight: medium,
+        font-size: 0.875rem
+    ),
+    large: (
+        size: 48px,
+        icon: 24px,
+        type: label-large,
+        font-weight: medium,
+        font-size: 1rem
+    )
+) !default;
+
+/// System color of each status. Mirrors `AVATAR_STATUSES`.
+$statuses: (
+    online: success,
+    away: warning,
+    busy: danger,
+    do-not-disturb: danger,
+    offline: outline
+) !default;
+
+/// Returns the avatar's tokens. Theme them with `avatar-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $background: component.system-token($system, surface-strong);
+
+    $tokens: (
+        border-radius: component.system-token($system, radius-full),
+        square-border-radius: component.system-token($system, radius-lg),
+        background-color: $background,
+        text-color: component.system-token($system, on-surface),
+        ring-width: 2px,
+        ring-offset: 2px,
+        ring-color: component.system-token($system, on-surface-muted),
+        image-fade-duration: component.system-token($system, duration-150),
+        image-fade-easing: component.system-token($system, easing-linear),
+        // Delay before the fallback shows while the image loads.
+        fallback-delay: 300ms,
+        status-size: 10px,
+        // Separates the dot from the photo and cuts the offline status's hole.
+        status-ring-width: 2px,
+        status-ring-color: component.system-token($system, surface)
+    );
+    $tokens: map.merge($tokens, _size($system));
+
+    @return map.merge($tokens, _status($system));
+}
+
+/// Returns the size, icon size, `font` shorthand and letter spacing of each size.
+/// @param {Map} $system The system tokens.
+@function _size($system) {
+    $tokens: ();
+    @each $size, $stops in $sizes {
+        $weight: component.system-token($system, 'font-weight-#{map.get($stops, font-weight)}');
+        $family: component.system-token($system, font-family);
+        $tokens: map.merge(
+            $tokens,
+            (
+                '#{$size}-size': map.get($stops, size),
+                '#{$size}-icon-size': map.get($stops, icon),
+                '#{$size}-letter-spacing': component.system-token(
+                        $system,
+                        '#{map.get($stops, type)}-letter-spacing'
+                    ),
+                // Fixed per size so the initials always fit, whatever the type scale.
+                '#{$size}-font': string.unquote(
+                        '#{$weight} #{map.get($stops, font-size)}/1 #{$family}'
+                    )
+            )
+        );
+    }
+    @return $tokens;
+}
+
+/// Returns the color of each status.
+/// @param {Map} $system The system tokens.
+@function _status($system) {
+    $tokens: ();
+    @each $status, $role in $statuses {
+        $tokens: map.set(
+            $tokens,
+            'status-#{$status}-color',
+            component.system-token($system, $role)
+        );
+    }
+    @return $tokens;
+}
+
+/// Returns one color role's tokens. Public so that `meta.get-function` can reach it.
+/// @param {Map} $system The system tokens, with `primary` mapped to the role.
+@function role-colors($system) {
+    $container: component.system-token($system, primary-container);
+
+    @return (
+        background-color: $container,
+        text-color: component.system-token($system, on-primary-container),
+        ring-color: component.system-token($system, primary)
+    );
+}
