@@ -1,14 +1,27 @@
 <!-- Length the thumbs' centres travel, which the pointer is read against. -->
 <div class="duc-slider__rail" aria-hidden="true" #rail></div>
 
+@if (_trackTemplate(); as custom) {
+    <!-- As long as the thumbs' centres travel, so its ends meet them. -->
+    <div class="duc-slider__custom-track" aria-hidden="true">
+        <ng-container
+            [ngTemplateOutlet]="custom.template"
+            [ngTemplateOutletContext]="_trackContext()"
+        />
+    </div>
+}
+
 <!-- One drawing over the host's box, so nothing snaps to the pixel grid on its own. -->
 <svg class="duc-slider__drawing" aria-hidden="true" focusable="false">
     <!-- Track and fill: boxes cut to their shapes, so each takes a gradient as well as a colour. -->
-    <foreignObject class="duc-slider__track" width="100%" height="100%">
-        <div class="duc-slider__paint"></div>
-    </foreignObject>
+    @if (!_trackTemplate()) {
+        <foreignObject class="duc-slider__track" width="100%" height="100%">
+            <div class="duc-slider__paint"></div>
+        </foreignObject>
+    }
+    <!-- Under a track the page draws, the fill is only what a range is dragged by. -->
     <foreignObject class="duc-slider__fill" width="100%" height="100%">
-        <div class="duc-slider__paint"></div>
+        <div [class]="_trackTemplate() ? 'duc-slider__grip' : 'duc-slider__paint'"></div>
     </foreignObject>
     @for (tick of _ticks(); track $index) {
         <rect class="duc-slider__tick" [style.--_fraction]="tick" />
@@ -76,14 +89,18 @@
             <rect class="duc-slider__focus-ring" />
         </svg>
         @if (_thumbTemplate(); as custom) {
-            <span class="duc-slider__thumb-content" aria-hidden="true">
+            <span class="duc-slider__thumb-content" durusuCentredGlyph aria-hidden="true">
                 <ng-container
                     [ngTemplateOutlet]="custom.template"
                     [ngTemplateOutletContext]="_thumbContexts()[thumb.index]"
                 />
             </span>
         } @else if (_thumbIconTemplate(); as icon) {
-            <span class="duc-slider__thumb-content duc-slider__thumb-icon" aria-hidden="true">
+            <span
+                class="duc-slider__thumb-content duc-slider__thumb-icon"
+                durusuCentredGlyph
+                aria-hidden="true"
+            >
                 <ng-container
                     [ngTemplateOutlet]="icon.template"
                     [ngTemplateOutletContext]="_thumbContexts()[thumb.index]"

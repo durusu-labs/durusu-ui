@@ -43,3 +43,37 @@ export class SliderThumbIcon {
         return true;
     }
 }
+
+/** What a slider's track template draws from. */
+export interface SliderTrackState {
+    /** Start of the fill along the track, from 0 to 100. */
+    readonly start: number;
+    /** End of the fill along the track, from 0 to 100. */
+    readonly end: number;
+    /** Whether the slider stands upright, filling from the bottom. */
+    readonly vertical: boolean;
+    /** Whether the slider is disabled. */
+    readonly disabled: boolean;
+    /** Whether the slider shows as invalid. */
+    readonly invalid: boolean;
+}
+
+/** Data the track's template is given. */
+export interface SliderTrackContext {
+    readonly $implicit: SliderTrackState;
+}
+
+/** Template that draws the whole track, in place of the track and its fill. */
+@Directive({ selector: 'ng-template[sliderTrack]' })
+export class SliderTrack {
+    /** @docs-private */
+    readonly template = inject<TemplateRef<SliderTrackContext>>(TemplateRef);
+
+    /** Types the template's context. */
+    static ngTemplateContextGuard(
+        _directive: SliderTrack,
+        _context: unknown
+    ): _context is SliderTrackContext {
+        return true;
+    }
+}

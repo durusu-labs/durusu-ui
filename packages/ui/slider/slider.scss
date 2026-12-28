@@ -47,16 +47,20 @@ $_reach: calc($_thumb-size / 2 + _slot(value-label-offset) + $_arrow-height);
 // Tucks the arrow under the label, so no seam shows at fractional offsets.
 $_tuck: 1px;
 
+// Distance from the slider's ends to the thumbs' centres there. A thumb longer than its slider stays
+// in the middle.
+$_inset: min(calc($_thumb-size / 2), 50%);
+
 /// Returns the offset of a fraction of the track, keeping a thumb at either end inside.
 /// @param {String} $fraction Number from 0 to 1.
 @function _along($fraction) {
-    @return calc($_thumb-size / 2 + $fraction * (100% - $_thumb-size));
+    @return calc($_inset + $fraction * (100% - 2 * $_inset));
 }
 
 /// Returns `_along()` measured from the bottom, for a vertical slider.
 /// @param {String} $fraction Number from 0 to 1.
 @function _along-up($fraction) {
-    @return calc(100% - $_thumb-size / 2 - $fraction * (100% - $_thumb-size));
+    @return calc(100% - $_inset - $fraction * (100% - 2 * $_inset));
 }
 
 /// Returns 1 when the fill's animated ends cover `--_fraction`, else 0.
@@ -210,12 +214,12 @@ $_tuck: 1px;
 
         .duc-slider--horizontal & {
             inset-block: 0;
-            inset-inline: calc($_thumb-size / 2);
+            inset-inline: $_inset;
         }
 
         .duc-slider--vertical & {
             inset-inline: 0;
-            inset-block: calc($_thumb-size / 2);
+            inset-block: $_inset;
         }
     }
 
@@ -263,6 +267,38 @@ $_tuck: 1px;
     .duc-slider__fill .duc-slider__paint {
         background-color: _slot(fill-color);
         background-image: _slot(fill-image);
+    }
+
+    // A track the page draws, in the fill's colour and as long as the thumbs' centres travel. It
+    // reads the fill's ends from the properties, which move with the thumbs.
+    .duc-slider__custom-track {
+        --duc-slider-fill-start: calc(var(--_slider-start) * 100%);
+        --duc-slider-fill-end: calc(var(--_slider-end) * 100%);
+        position: absolute;
+        display: grid;
+        color: _slot(fill-color);
+        pointer-events: none;
+
+        .duc-slider--horizontal & {
+            inset-block: 0;
+            inset-inline: $_inset;
+            // Never longer than the thumbs' travel, and centred even when taller than the slider.
+            grid-template-columns: minmax(0, 1fr);
+            align-content: center;
+        }
+
+        .duc-slider--vertical & {
+            inset-block: $_inset;
+            inset-inline: 0;
+            grid-template-rows: minmax(0, 1fr);
+            justify-content: center;
+        }
+    }
+
+    // Fills the hidden fill, so a range is still dragged by it.
+    .duc-slider__grip {
+        inline-size: 100%;
+        block-size: 100%;
     }
 
     .duc-slider__track {
@@ -475,10 +511,12 @@ $_tuck: 1px;
         }
     }
 
-    // A thumb the page draws: centred on the thumb's place, an emoji as tall as the thumb.
+    // A thumb the page draws: centred on the thumb's place, an emoji as tall as the thumb. Emoji are
+    // wider than they are tall, so what is larger than its one cell overhangs it evenly.
     .duc-slider__thumb-content {
         position: absolute;
         display: grid;
+        grid-template: 100% / 100%;
         place-items: center;
         inline-size: $_thumb-size;
         block-size: $_thumb-size;
@@ -486,6 +524,9 @@ $_tuck: 1px;
         margin-inline-start: calc($_thumb-size / -2);
         font-size: $_thumb-size;
         line-height: 1;
+        // Space after the last letter, or before the first, would push it aside.
+        letter-spacing: normal;
+        text-indent: 0;
         pointer-events: none;
 
         .duc-slider--horizontal & {
@@ -661,6 +702,10 @@ $_tuck: 1px;
             background-image: none;
         }
 
+        .duc-slider__custom-track {
+            color: _slot(invalid-fill-color);
+        }
+
         .duc-slider__tick,
         .duc-slider__mark {
             fill: color-mix(in oklab, $content calc(_reached() * 100%), _slot(tick-color));
@@ -692,6 +737,10 @@ $_tuck: 1px;
         .duc-slider__fill .duc-slider__paint {
             background-color: _slot(disabled-fill-color);
             background-image: none;
+        }
+
+        .duc-slider__custom-track {
+            color: _slot(disabled-fill-color);
         }
 
         .duc-slider__thumb-icon {
@@ -739,6 +788,11 @@ $_tuck: 1px;
             background-color: Highlight;
         }
 
+        .duc-slider__custom-track {
+            forced-color-adjust: none;
+            color: Highlight;
+        }
+
         .duc-slider__knob {
             fill: Highlight;
         }
@@ -773,6 +827,10 @@ $_tuck: 1px;
         .duc-slider--disabled {
             .duc-slider__fill .duc-slider__paint {
                 background-color: GrayText;
+            }
+
+            .duc-slider__custom-track {
+                color: GrayText;
             }
 
             .duc-slider__knob {

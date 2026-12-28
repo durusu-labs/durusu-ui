@@ -193,7 +193,7 @@ In development the slider:
 </durusu-slider>
 ```
 
-`sliderThumb` replaces the disc and its shadow. The template is drawn once per thumb, centred on the thumb's place in a box `thumb-size` square, with a font size of `thumb-size`, so an emoji is as tall as the thumb. A range tells its thumbs apart by `let-key="key"`. `sliderThumbIcon` keeps the disc and draws on it, in `thumb-icon-color` at `thumb-icon-size`, three fifths of the thumb unless set. When both are given, `sliderThumb` wins.
+`sliderThumb` replaces the disc and its shadow. The template is drawn once per thumb, centred on the thumb's place in a box `thumb-size` square, with a font size of `thumb-size`, so an emoji is as tall as the thumb. An emoji or a text written straight into the template is centred by what is drawn, whatever the font, and an element by its box, also when it is larger than the thumb. A range tells its thumbs apart by `let-key="key"`. `sliderThumbIcon` keeps the disc and draws on it, in `thumb-icon-color` at `thumb-icon-size`, three fifths of the thumb unless set. When both are given, `sliderThumb` wins.
 
 The thumb's drawing is hidden from assistive technology, which reads the thumb's input. The hit circle, the focus ring and the value label stay as they are, and follow `thumb-size`. A disabled slider fades the page's thumb to `disabled-thumb-opacity`.
 
@@ -212,6 +212,45 @@ The thumb's drawing is hidden from assistive technology, which reads the thumb's
 `track-image` and `fill-image` paint any CSS image over `track-color` and `fill-color`. Each spans the whole track, so the fill uncovers its gradient as it grows rather than squeezing it. For a track that is all gradient, set `track-image` and a `fill-color` of `transparent`. A vertical slider's gradient runs `to top`. Right to left the image mirrors with the track, so `to right` still runs from the track's start.
 
 A disabled or invalid slider drops the image for the state's colour, as does forced colours.
+
+## Custom track
+
+```html
+<durusu-slider aria-label="Position" [(value)]="position">
+    <ng-template sliderTrack let-track>
+        @for (bar of bars; track bar.at) {
+            <span class="bar" [class.on]="bar.at <= track.end"></span>
+        }
+    </ng-template>
+</durusu-slider>
+```
+
+`<ng-template sliderTrack>` draws the whole track, in place of the track and its fill. As
+`$implicit` it is given:
+
+| Field      | Is                                                          |
+| ---------- | ----------------------------------------------------------- |
+| `start`    | Where the fill starts, from 0 to 100.                       |
+| `end`      | Where it ends, from 0 to 100.                               |
+| `vertical` | Whether the slider stands upright, filling from the bottom. |
+| `disabled` | Whether it is disabled.                                     |
+| `invalid`  | Whether it shows as invalid.                                |
+
+`--duc-slider-fill-start` and `--duc-slider-fill-end` hold the same places as percentages, and
+follow the thumb through a drag and a transition. Use them for lengths, places and gradient stops, and
+the numbers for parts that turn on one by one.
+
+The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's
+states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden
+from assistive technology, which reads the component.
+
+The box is as long as the thumbs' centres travel, so 0 and 100 are under a thumb at either end, and
+its drawing is centred across the track, and never makes the box longer. Place a mark with
+`inset-inline-start` along a horizontal slider and `inset-block-end` up a vertical one, and take half
+its own length off with a negative margin to centre it under the thumb. The thumbs, the ticks, the marks, the keys and the drag stay
+the slider's. A `draggableRange` is still dragged by the strip between its thumbs.
+
+For a gradient alone, the image tokens above are simpler: they keep the cut, the states and right to left.
 
 ## Theming
 
@@ -241,21 +280,21 @@ Stable classes:
 
 - On the host: `duc-slider`, with `--horizontal`, `--vertical`, `--range`, `--from-edge`, `--ticks`, `--marked`, `--show-value`, `--dragging`, `--fill-pressed`, `--draggable-range`, `--disabled`, `--readonly`, `--invalid` and `--<role>`.
 - On the host too: `--custom-thumb`, while the page draws the thumb.
-- Parts: `__rail`, `__drawing` with `__track`, `__fill` (each holding a `__paint`), `__tick` and `__mark`; `__mark-label`, with `--first` and `--last`.
+- Parts: `__rail`, `__drawing` with `__track`, `__fill` (each holding a `__paint`), `__tick` and `__mark`; `__mark-label`, with `--first` and `--last`. `__custom-track`, in place of the paint, while the page draws the track.
 - A thumb: `__thumb`, with `--single`, `--start`, `--end`, `--pressed`, `--hovered`, `--focus-visible`, `--raised` and `--overlap`. Its parts are `__shadow`, `__thumb-drawing` with `__knob` and `__focus-ring`, `__thumb-content` (with `__thumb-icon` for an icon), `__value-label`, `__handle` and `__input`.
 
 ## Files
 
-| File                  | What it holds                                      |
-| --------------------- | -------------------------------------------------- |
-| `slider.ts`           | `Slider`                                           |
-| `slider.html`         | The drawings, the marks' words and the thumbs      |
-| `slider.scss`         | The styles, in `@layer durusu.components`          |
-| `_slider-tokens.scss` | `all-tokens()`, from the design's spec             |
-| `_slider-theme.scss`  | `overrides()`, forwarded as `slider-overrides()`   |
-| `slider-slots.ts`     | `SliderThumb`, `SliderThumbIcon` and their context |
-| `slider-types.ts`     | Values, ranges, marks, thumb keys, formatters      |
-| `slider-utils.ts`     | The value arithmetic: snapping, bounds, fractions  |
-| `slider-config.ts`    | `provideSliderConfig()`                            |
-| `slider-errors.ts`    | Development messages                               |
-| `slider-module.ts`    | `SliderModule`                                     |
+| File                  | What it holds                                                      |
+| --------------------- | ------------------------------------------------------------------ |
+| `slider.ts`           | `Slider`                                                           |
+| `slider.html`         | The drawings, the marks' words and the thumbs                      |
+| `slider.scss`         | The styles, in `@layer durusu.components`                          |
+| `_slider-tokens.scss` | `all-tokens()`, from the design's spec                             |
+| `_slider-theme.scss`  | `overrides()`, forwarded as `slider-overrides()`                   |
+| `slider-slots.ts`     | `SliderThumb`, `SliderThumbIcon`, `SliderTrack` and their contexts |
+| `slider-types.ts`     | Values, ranges, marks, thumb keys, formatters                      |
+| `slider-utils.ts`     | The value arithmetic: snapping, bounds, fractions                  |
+| `slider-config.ts`    | `provideSliderConfig()`                                            |
+| `slider-errors.ts`    | Development messages                                               |
+| `slider-module.ts`    | `SliderModule`                                                     |

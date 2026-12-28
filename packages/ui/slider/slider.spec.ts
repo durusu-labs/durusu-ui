@@ -1151,7 +1151,7 @@ describe('the stylesheet', () => {
         // Inside the drawing, so the track and the fill share its sub-pixel place.
         expect(css).not.toMatch(/\.duc-slider__(track|fill) \{[^}]*position: absolute/);
         expect(css).toMatch(
-            /\.duc-slider--horizontal \.duc-slider__knob \{\s*x: calc\(var\(--duc-slider-thumb-size[^;]*var\(--_slider-position\)[^;]*;\s*y: calc\(50% - /
+            /\.duc-slider--horizontal \.duc-slider__knob \{\s*x: calc\(min\(var\(--duc-slider-thumb-size[^;]*var\(--_slider-position\)[^;]*;\s*y: calc\(50% - /
         );
         expect(css).toMatch(
             /\.duc-slider--horizontal \.duc-slider__tick \{\s*x: calc\([^;]*var\(--_fraction\)[^;]*;\s*y: calc\(50% - /
@@ -1231,11 +1231,26 @@ describe('the stylesheet', () => {
         const content = rule('.duc-slider__thumb-content');
         expect(content).toContain('font-size: var(--duc-slider-thumb-size, 20px)');
         expect(content).toContain('pointer-events: none');
+        // One cell as large as the thumb: what is larger, as a wide emoji is, overhangs it evenly,
+        // and what is as wide as its box fills it.
+        expect(content).toContain('grid-template: 100%/100%');
+        expect(content).toContain('letter-spacing: normal');
         expect(rule('.duc-slider__thumb-icon')).toContain(
             'color: var(--duc-slider-thumb-icon-color, var(--durusu-sys-on-primary))'
         );
         expect(rule('.duc-slider.duc-slider--success')).toContain(
             '--duc-slider-thumb-icon-color: var(--durusu-sys-on-success)'
+        );
+    });
+
+    it('keeps a thumb longer than its slider in the middle', () => {
+        const inset = 'min(var(--duc-slider-thumb-size, 20px) / 2, 50%)';
+        expect(rule('.duc-slider--horizontal .duc-slider__rail')).toContain(
+            `inset-inline: ${inset}`
+        );
+        expect(rule('.duc-slider--vertical .duc-slider__rail')).toContain(`inset-block: ${inset}`);
+        expect(css).toContain(
+            `inset-inline-start: calc(${inset} + var(--_slider-position) * (100% - 2 * ${inset}))`
         );
     });
 

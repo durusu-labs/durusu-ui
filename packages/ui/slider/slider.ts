@@ -29,7 +29,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { getDirection } from '@durusu/base/bidi';
 import { SharedResizeObserver } from '@durusu/base/observers';
-import { keyedSliderValue, SliderBase, SliderPress } from '@durusu/base/slider';
+import { CentredGlyph, keyedSliderValue, SliderBase, SliderPress } from '@durusu/base/slider';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Color, Orientation, classMap } from '@durusu/ui/common';
 import {
@@ -37,11 +37,18 @@ import {
     devWarning,
     fractionOf,
     snapToStep,
-    optionalBooleanAttribute
+    optionalBooleanAttribute,
+    roundTo
 } from '@durusu/base/utils';
 import { injectSliderConfig } from './slider-config';
 import { marksOffTrackWarning, sliderMinRangeWarning, unnamedSliderWarning } from './slider-errors';
-import { SliderThumb, SliderThumbContext, SliderThumbIcon } from './slider-slots';
+import {
+    SliderThumb,
+    SliderThumbContext,
+    SliderThumbIcon,
+    SliderTrack,
+    SliderTrackContext
+} from './slider-slots';
 import { SliderMark, SliderThumbKey, SliderValue, SliderValueFormatter } from './slider-types';
 import { normalizeValue, sameValues } from './slider-utils';
 
@@ -102,7 +109,7 @@ const MAX_UNMEASURED_TICKS = 200;
 /** Picks a number, or a range, by dragging along a track. */
 @Component({
     selector: 'durusu-slider',
-    imports: [NgTemplateOutlet],
+    imports: [CentredGlyph, NgTemplateOutlet],
     exportAs: 'durusuSlider',
     templateUrl: './slider.html',
     styleUrl: './slider.scss',
@@ -241,9 +248,9 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
         return Math.min(gap, Math.floor(span / step + 1e-9) * step);
     });
 
-    /** 
-     * Value as held: snapped, in bounds and ordered. 
-     * @docs-private 
+    /**
+     * Value as held: snapped, in bounds and ordered.
+     * @docs-private
      */
     readonly _values: Signal<number[]> = computed(
         () =>
@@ -336,9 +343,23 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
         return [Math.min(from, first), Math.max(from, first)];
     });
 
-    /** 
-     * Index of the thumb being pressed. 
-     * @docs-private 
+    /** Track drawn by the page, in place of the track and its fill. */
+    protected readonly _trackTemplate = contentChild(SliderTrack);
+
+    /** What the track's template is given. */
+    protected readonly _trackContext = computed<SliderTrackContext>(() => ({
+        $implicit: {
+            start: roundTo(this._fill()[0] * 100, 2),
+            end: roundTo(this._fill()[1] * 100, 2),
+            vertical: this._vertical(),
+            disabled: this._disabled(),
+            invalid: this.errorState()
+        }
+    }));
+
+    /**
+     * Index of the thumb being pressed.
+     * @docs-private
      */
     readonly _pressed = signal<number | null>(null);
 
@@ -408,9 +429,9 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
         });
     }
 
-    /** 
-     * Implemented as part of `ControlValueAccessor`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
      */
     writeValue(value: unknown): void {
         this.value.set(value as T);
