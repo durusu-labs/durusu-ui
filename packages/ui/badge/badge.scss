@@ -1,0 +1,281 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './badge-tokens';
+
+$_tokens: badge-tokens.all-tokens();
+
+/// Returns the CSS value of a badge token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, badge);
+}
+
+/// Sets a badge's text color and fill.
+/// @param {String} $container The fill.
+/// @param {String} $content The text and icon colour.
+@mixin _paint($container, $content) {
+    color: $content;
+    background-color: $container;
+}
+
+/// Lays a pinned badge's fill over an opaque backing so the host never shows through.
+/// @param {String} $container The fill.
+@mixin _pinned-ground($container) {
+    background: linear-gradient($container, $container) _slot(ring-color);
+}
+
+/// Fades a disabled host's badge over an opaque backing.
+/// @param {String} $container The badge's fill.
+@mixin _disabled-ground($container) {
+    $faded: component.state-layer($container, _slot(disabled-container-opacity));
+    background: linear-gradient($faded, $faded), _slot(disabled-background-color);
+}
+
+/// Returns a pinned badge's inset from the host's edges. Pulled in to the corner's curve, which
+/// the directive writes as `--_badge-corner`, and out by `--duc-badge-host-outset`.
+/// @param {String} $height The pinned badge's height.
+@function _inset($height) {
+    $reach: calc(
+        max($height / 2 - _slot(offset), var(--_badge-corner, 0px)) + $height /
+            2 - var(--duc-badge-host-outset, 0px)
+    );
+    @return calc(100% - $reach);
+}
+
+/// Pins a badge to each corner of its host, using logical insets.
+/// @param {String} $height The pinned badge's height.
+@mixin _corners($height) {
+    $inset: _inset($height);
+
+    &.duc-badge--top-end {
+        inset-block-end: $inset;
+        inset-inline-start: $inset;
+    }
+
+    &.duc-badge--top-start {
+        inset-block-end: $inset;
+        inset-inline-end: $inset;
+    }
+
+    &.duc-badge--bottom-end {
+        inset-block-start: $inset;
+        inset-inline-start: $inset;
+    }
+
+    &.duc-badge--bottom-start {
+        inset-block-start: $inset;
+        inset-inline-end: $inset;
+    }
+}
+
+@include component.layer {
+    .duc-badge {
+        @include vendor.font-smoothing;
+        @include _paint(_slot(background-color), _slot(text-color));
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        vertical-align: middle;
+        max-inline-size: 100%;
+        block-size: _slot(height);
+        padding-inline: _slot(padding-inline);
+        gap: _slot(gap);
+        border-radius: _slot(border-radius);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        // The shorthand resets numerals, so keep the surrounding ones, e.g. tabular figures.
+        font-variant-numeric: inherit;
+        // Not inherited from a heading or a paragraph around it.
+        text-transform: none;
+        text-indent: 0;
+        white-space: nowrap;
+    }
+
+    .duc-badge--filled {
+        @include _paint(_slot(filled-background-color), _slot(filled-text-color));
+    }
+
+    .duc-badge__text {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    // An `end` icon is moved after the text with `order`, so its side can be bound.
+    .duc-badge__icon {
+        flex: none;
+        inline-size: _slot(icon-size);
+        block-size: _slot(icon-size);
+        fill: currentColor;
+
+        &--end {
+            order: 1;
+        }
+    }
+
+    .duc-badge__dot {
+        flex: none;
+        order: -1;
+        inline-size: _slot(dot-size);
+        block-size: _slot(dot-size);
+        border-radius: 50%;
+        background-color: _slot(dot-color);
+    }
+
+    .duc-badge--filled > .duc-badge__dot {
+        background-color: _slot(filled-dot-color);
+    }
+
+    // Icon-only badges are square, or circular with the pill radius.
+    .duc-badge:has(> .duc-badge__text:empty) {
+        inline-size: _slot(height);
+        padding-inline: 0;
+    }
+
+    // A badge with nothing to show, such as no count.
+    .duc-badge:has(> .duc-badge__text:empty):not(:has(> .duc-badge__icon, > .duc-badge__dot)) {
+        display: none;
+    }
+
+    // Zero specificity so hosts with their own positioning keep it.
+
+    :where(.duc-badge-host) {
+        position: relative;
+        // Keeps the badge's `z-index` inside the host.
+        isolation: isolate;
+    }
+
+    // Ring drawn as a box shadow so it doesn't affect the size.
+    .duc-badge--pinned {
+        @include _pinned-ground(_slot(background-color));
+        position: absolute;
+        z-index: 1;
+        block-size: _slot(pinned-size);
+        min-inline-size: _slot(pinned-size);
+        // A count can be wider than its host.
+        max-inline-size: none;
+        padding-inline: _slot(pinned-padding-inline);
+        box-shadow: 0 0 0 _slot(ring-width) _slot(ring-color);
+        pointer-events: none;
+        user-select: none;
+        @include _corners(_slot(pinned-size));
+
+        // Template icon, drawn as a circle.
+        > .duc-badge__template > :is(svg, img, .duc-icon) {
+            flex: none;
+            inline-size: _slot(icon-size);
+            block-size: _slot(icon-size);
+            fill: currentColor;
+        }
+    }
+
+    // A dot has no text to stand out from, so a tonal one takes the status dot's color.
+    .duc-badge--pinned.duc-badge--dot {
+        @include _pinned-ground(_slot(dot-color));
+    }
+
+    .duc-badge--pinned.duc-badge--filled {
+        @include _pinned-ground(_slot(filled-background-color));
+    }
+
+    // Leaves the template's nodes to the badge's own layout.
+    .duc-badge__template {
+        display: contents;
+    }
+
+    .duc-badge--pinned.duc-badge--icon {
+        inline-size: _slot(pinned-size);
+        padding-inline: 0;
+    }
+
+    .duc-badge--pinned.duc-badge--dot {
+        block-size: _slot(pinned-dot-size);
+        inline-size: _slot(pinned-dot-size);
+        min-inline-size: 0;
+        padding: 0;
+        border-radius: 50%;
+        @include _corners(_slot(pinned-dot-size));
+    }
+
+    .duc-badge--hidden {
+        display: none;
+    }
+
+    // Count changes pop the badge by alternating two identical animations, which avoids forcing
+    // layout. The engine caps the duration under reduced motion.
+    .duc-badge--pop {
+        animation: duc-badge-pop _slot(pop-duration) _slot(pop-easing);
+    }
+
+    .duc-badge--pop-again {
+        animation: duc-badge-pop-again _slot(pop-duration) _slot(pop-easing);
+    }
+
+    @keyframes duc-badge-pop {
+        from {
+            scale: 0.6;
+        }
+    }
+
+    @keyframes duc-badge-pop-again {
+        from {
+            scale: 0.6;
+        }
+    }
+
+    // Badges on disabled hosts look disabled. Busy hosts are only temporarily aria-disabled.
+    .duc-badge-host:is(:disabled, [aria-disabled='true']:not([aria-busy='true']))
+        > .duc-badge--pinned {
+        @include _disabled-ground(_slot(background-color));
+        color: _slot(disabled-text-color);
+    }
+
+    .duc-badge-host:is(:disabled, [aria-disabled='true']:not([aria-busy='true']))
+        > .duc-badge--pinned.duc-badge--dot {
+        @include _disabled-ground(_slot(dot-color));
+    }
+
+    .duc-badge-host:is(:disabled, [aria-disabled='true']:not([aria-busy='true']))
+        > .duc-badge--pinned.duc-badge--filled {
+        @include _disabled-ground(_slot(filled-background-color));
+    }
+
+    // Forced colors drop the fills, so draw an edge and paint dots in the text color.
+    @media (forced-colors: active) {
+        .duc-badge {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+
+        .duc-badge > .duc-badge__dot,
+        .duc-badge--pinned.duc-badge--dot {
+            forced-color-adjust: none;
+            background: CanvasText;
+        }
+
+        .duc-badge-host:is(:disabled, [aria-disabled='true']:not([aria-busy='true']))
+            > .duc-badge--pinned.duc-badge--dot {
+            background: GrayText;
+        }
+    }
+
+    @media print {
+        .duc-badge {
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+    }
+
+    // Color role modifiers. Neutral is the base.
+    @include component.color-variants(
+        badge,
+        meta.get-function('role-colors', $module: 'badge-tokens'),
+        $base: null
+    );
+}

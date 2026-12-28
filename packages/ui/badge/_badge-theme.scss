@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './badge-tokens';
+
+/// Emits validated token overrides for the badge.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, badge-tokens.all-tokens(), badge);
+}

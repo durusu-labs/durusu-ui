@@ -1,0 +1,65 @@
+@use 'sass:string';
+@use '@durusu/theming/component';
+
+/// Returns the badge's tokens. Theme them with `badge-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $surface: component.system-token($system, surface);
+    $on-surface: component.system-token($system, on-surface);
+
+    @return (
+        height: 20px,
+        padding-inline: 8px,
+        gap: 4px,
+        border-radius: component.system-token($system, radius-full),
+        icon-size: 12px,
+        // Distance a pinned badge extends past the host's corner.
+        offset: 4px,
+        // Fill opacity of a badge on a disabled host.
+        disabled-container-opacity: component.system-token($system, opacity-disabled-container),
+        background-color: component.system-token($system, surface-subtle),
+        text-color: $on-surface,
+        filled-background-color: component.system-token($system, surface-inverse),
+        filled-text-color: component.system-token($system, on-surface-inverse),
+        // Opaque backing so the host doesn't show through a disabled badge's faded fill.
+        disabled-background-color: $surface,
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Status dot before the text.
+        dot-size: 6px,
+        dot-color: component.system-token($system, on-surface-muted),
+        filled-dot-color: component.system-token($system, on-surface-inverse),
+        // Height and minimum width of a pinned badge.
+        pinned-size: 20px,
+        // Tighter than inline badges, so multi-digit counts stay compact.
+        pinned-padding-inline: 4px,
+        // Empty pinned badge, shown as a dot.
+        pinned-dot-size: 8px,
+        // Ring that separates a pinned badge from its host.
+        ring-width: 2px,
+        ring-color: $surface,
+        pop-duration: component.system-token($system, duration-150),
+        pop-easing: component.system-token($system, easing-overshoot),
+        font: string.unquote(
+                '#{component.token(font-weight-medium)} 0.75rem/1rem #{component.token(font-family)}'
+            ),
+        letter-spacing: component.system-token($system, label-small-letter-spacing)
+    );
+}
+
+/// Returns one color role's tokens. Public so that `meta.get-function` can reach it.
+/// @param {Map} $system The system tokens, with `primary` mapped to the role.
+@function role-colors($system) {
+    $role: component.system-token($system, primary);
+
+    @return (
+        background-color: component.system-token($system, primary-container),
+        text-color: component.system-token($system, on-primary-container),
+        filled-background-color: $role,
+        filled-text-color: component.system-token($system, on-primary),
+        dot-color: $role,
+        filled-dot-color: component.system-token($system, on-primary)
+    );
+}
