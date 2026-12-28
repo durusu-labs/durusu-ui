@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './circular-meter-tokens';
+
+/// Emits validated token overrides for the circular meter.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        circular-meter-tokens.all-tokens(),
+        circular-meter
+    );
+}

@@ -1,0 +1,290 @@
+@use '@durusu/theming/component';
+@use './circular-meter-tokens';
+
+$_tokens: circular-meter-tokens.all-tokens();
+
+/// Returns the CSS value of a circular meter token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, circular-meter);
+}
+
+/// Applies a part's typography tokens.
+/// @param {String} $prefix Prefix of the tokens, such as `label`.
+@mixin _type($prefix) {
+    font: _slot($prefix + '-font');
+    letter-spacing: _slot($prefix + '-letter-spacing');
+}
+
+/// Sets a size's ring, stroke and value type. Used inside a context selector.
+/// @param {String} $size Name of the size.
+@mixin _size($size) {
+    $ring: _slot($size + '-size');
+    $stroke: _slot($size + '-stroke-width');
+
+    .duc-circular-meter__ring {
+        inline-size: $ring;
+        block-size: $ring;
+    }
+
+    .duc-circular-meter__drawing circle {
+        r: calc(50% - $stroke / 2);
+        stroke-width: $stroke;
+    }
+
+    .duc-circular-meter__threshold::before {
+        block-size: $stroke;
+    }
+
+    // Inside the band.
+    .duc-circular-meter__text {
+        max-inline-size: calc(($ring - 2 * $stroke) * 0.8);
+    }
+
+    .duc-circular-meter__value {
+        @include _type($size + '-value');
+        // After the font, which would reset it.
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Under the ring, as wide as the ring or its container.
+    > .duc-circular-meter__label {
+        max-inline-size: max($ring, 100%);
+    }
+}
+
+@include component.layer {
+    // The script sets `--_fraction` on the host. Ring and text share a grid cell; the label gets a
+    // row.
+    .duc-circular-meter {
+        display: inline-grid;
+        grid-template-areas: 'ring' 'label';
+        justify-items: center;
+        row-gap: _slot(label-gap);
+        max-inline-size: 100%;
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    // Small: value and label beside the ring, at its inline end.
+    .duc-circular-meter--small {
+        grid-template-areas: 'ring text';
+        align-items: center;
+        justify-items: start;
+        column-gap: _slot(label-gap);
+        text-align: start;
+    }
+
+    .duc-circular-meter__ring {
+        position: relative;
+        grid-area: ring;
+    }
+
+    // Turned a quarter back to start at the top and run clockwise, in RTL too.
+    .duc-circular-meter__drawing {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+        transform: rotate(-90deg);
+        // Sharp at any size, whatever the page sets for SVGs.
+        shape-rendering: geometricPrecision;
+
+        circle {
+            fill: none;
+            stroke-dasharray: 100 100;
+            transition-duration: _slot(fill-duration);
+            transition-timing-function: _slot(fill-easing);
+        }
+    }
+
+    // Rest of the ring after the fill.
+    .duc-circular-meter__track {
+        stroke: _slot(track-color);
+        stroke-dashoffset: calc(var(--_fraction, 0) * -100);
+        transition-property: stroke-dashoffset;
+    }
+
+    // Dash of the value's share. `visibility` moves with it, so an emptying ring draws to zero.
+    .duc-circular-meter__fill {
+        stroke: _slot(fill-color);
+        stroke-linecap: _slot(stroke-linecap);
+        stroke-dashoffset: calc(100 - var(--_fraction, 0) * 100);
+        transition-property: stroke-dashoffset, stroke, visibility;
+    }
+
+    // Judged fills take their band's colour.
+    .duc-circular-meter--optimum .duc-circular-meter__fill {
+        stroke: _slot(optimum-fill-color);
+    }
+
+    .duc-circular-meter--caution .duc-circular-meter__fill {
+        stroke: _slot(caution-fill-color);
+    }
+
+    .duc-circular-meter--critical .duc-circular-meter__fill {
+        stroke: _slot(critical-fill-color);
+    }
+
+    // Images over the track and the fill. A stroke takes no image, so each circle is drawn again
+    // into a mask, which cuts it out of the image. Alpha, so no colour scheme can blank a shape.
+    .duc-circular-meter__shape {
+        mask-type: alpha;
+
+        .duc-circular-meter & circle {
+            stroke: #000;
+        }
+    }
+
+    // Each spans the whole ring, so the fill uncovers its own. Turned back upright.
+    .duc-circular-meter__image {
+        inline-size: 100%;
+        block-size: 100%;
+        transform: rotate(90deg);
+    }
+
+    .duc-circular-meter__image--track {
+        background-image: _slot(track-image);
+    }
+
+    .duc-circular-meter__image--fill {
+        background-image: _slot(fill-image);
+    }
+
+    .duc-circular-meter__fill--empty {
+        visibility: hidden;
+    }
+
+    // A track the page draws, in the fill's colour. It reads the fill's end from the property, which
+    // moves as the fill would.
+    .duc-circular-meter__custom-track {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        color: _slot(fill-color);
+        transition-property: --duc-circular-meter-fill, color;
+        transition-duration: _slot(fill-duration);
+        transition-timing-function: _slot(fill-easing);
+    }
+
+    :where(.duc-circular-meter--optimum) .duc-circular-meter__custom-track {
+        color: _slot(optimum-fill-color);
+    }
+
+    :where(.duc-circular-meter--caution) .duc-circular-meter__custom-track {
+        color: _slot(caution-fill-color);
+    }
+
+    :where(.duc-circular-meter--critical) .duc-circular-meter__custom-track {
+        color: _slot(critical-fill-color);
+    }
+
+    // The script sets `--_at`, the threshold's place. The box turns about the centre to it.
+    // Physical `left`: a clock face doesn't mirror.
+    .duc-circular-meter__threshold {
+        position: absolute;
+        inset: 0;
+        transform: rotate(calc(var(--_at, 0) * 1turn));
+
+        &::before {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            inline-size: _slot(threshold-width);
+            background-color: _slot(threshold-color);
+            transform: translateX(-50%);
+            content: '';
+        }
+    }
+
+    // In the middle of the ring, or in its own column beside a small one.
+    .duc-circular-meter__text {
+        display: flex;
+        flex-direction: column;
+        grid-area: ring;
+        align-items: center;
+        align-self: center;
+        justify-content: center;
+        min-inline-size: 0;
+
+        .duc-circular-meter--small & {
+            grid-area: text;
+            align-items: flex-start;
+            max-inline-size: none;
+        }
+    }
+
+    // Tabular figures (set with the size's font), so digits don't shift.
+    .duc-circular-meter__value {
+        color: _slot(value-text-color);
+        white-space: nowrap;
+    }
+
+    .duc-circular-meter__caption,
+    .duc-circular-meter__label {
+        @include _type(label);
+        max-inline-size: 100%;
+        color: _slot(label-text-color);
+        overflow-wrap: anywhere;
+    }
+
+    // Under the ring, as wide as the ring or its container.
+    .duc-circular-meter > .duc-circular-meter__label {
+        grid-area: label;
+    }
+
+    // Sizes at one class's weight, so later modifiers win.
+    :where(.duc-circular-meter) {
+        @include _size(medium);
+    }
+
+    :where(.duc-circular-meter--small) {
+        @include _size(small);
+    }
+
+    :where(.duc-circular-meter--large) {
+        @include _size(large);
+    }
+
+    :root[data-durusu-motion='disabled'] .duc-circular-meter__drawing circle,
+    :root[data-durusu-motion='disabled'] .duc-circular-meter__custom-track {
+        transition: none;
+    }
+
+    // Forced colours: GrayText track, Highlight fill and Canvas cuts.
+    @media (forced-colors: active) {
+        .duc-circular-meter__ring {
+            forced-color-adjust: none;
+        }
+
+        .duc-circular-meter__images {
+            display: none;
+        }
+
+        .duc-circular-meter__track {
+            stroke: GrayText;
+        }
+
+        .duc-circular-meter .duc-circular-meter__fill {
+            stroke: Highlight;
+        }
+
+        .duc-circular-meter .duc-circular-meter__custom-track {
+            color: Highlight;
+        }
+
+        .duc-circular-meter__threshold::before {
+            background-color: Canvas;
+        }
+    }
+}
+
+// Registered, so the fill a track template reads moves on the fill's own transition.
+@property --duc-circular-meter-fill {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
+}
