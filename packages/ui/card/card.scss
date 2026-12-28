@@ -1,0 +1,314 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './card-tokens';
+
+$_tokens: card-tokens.all-tokens();
+
+/// Returns the CSS value of a card token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, card);
+}
+
+/// Sets the font of a slot's text, or the card's own when no slot is given.
+/// @param {String} $slot Name of the slot, or `null` for the content.
+@mixin _text($slot: null) {
+    $prefix: '';
+    @if $slot {
+        $prefix: $slot + '-';
+    }
+    font: _slot($prefix + 'font');
+    letter-spacing: _slot($prefix + 'letter-spacing');
+}
+
+/// Fills a card with the state layer mixed into its background, so content is never under it.
+/// @param {String} $container The ground.
+/// @param {Number} $opacity Opacity of the state layer.
+@mixin _ground($container, $opacity: 0) {
+    background-color: component.state-layer(_slot(state-layer-color), $opacity, $container);
+}
+
+/// Fills each appearance at a state layer opacity, the base first.
+/// @param {Number} $opacity Opacity of the state layer.
+@mixin _grounds($opacity) {
+    @include _ground(transparent, $opacity);
+
+    &:where(.duc-card--raised) {
+        @include _ground(_slot(raised-background-color), $opacity);
+    }
+
+    &:where(.duc-card--outlined) {
+        @include _ground(_slot(outlined-background-color), $opacity);
+    }
+
+    &:where(.duc-card--filled) {
+        @include _ground(_slot(filled-background-color), $opacity);
+    }
+}
+
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+$_padding: _slot(padding);
+@include component.layer {
+    .duc-card {
+        @include _text;
+        // Keeps the `z-index` of stretched links and raised content inside the card.
+        isolation: isolate;
+        // Containing block for a stretched title link.
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        // Lets a long word wrap instead of widening a grid column.
+        min-inline-size: 0;
+        gap: _slot(gap);
+        padding: $_padding;
+        border: _slot(border-width) solid transparent;
+        border-radius: _slot(border-radius);
+        color: _slot(text-color);
+        box-shadow: none;
+        // Clips full-bleed images to the corners without creating a scroll container.
+        overflow: clip;
+        overflow-wrap: break-word;
+        // No list marker on an `<li>` host.
+        list-style: none;
+        text-align: start;
+        @include _grounds(0);
+    }
+
+    // Edge and shadow of each appearance. The fills are set above.
+    .duc-card--raised {
+        border-color: _slot(raised-border-color);
+        box-shadow: _slot(raised-elevation-shadow);
+    }
+
+    .duc-card--outlined {
+        border-color: _slot(outlined-border-color);
+    }
+
+    .duc-card__image {
+        display: block;
+        flex-shrink: 0;
+        max-inline-size: none;
+        object-fit: cover;
+        // Elements with a background image cover the same way.
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+    }
+
+    .duc-card__image--small {
+        block-size: _slot(small-image-height);
+    }
+
+    .duc-card__image--medium {
+        block-size: _slot(medium-image-height);
+    }
+
+    .duc-card__image--large {
+        block-size: _slot(large-image-height);
+    }
+
+    // Direct child images span the card edge to edge, past the padding at the top or bottom.
+    .duc-card > .duc-card__image {
+        inline-size: calc(100% + 2 * $_padding);
+        margin-inline: calc(-1 * $_padding);
+
+        &:first-child {
+            margin-block-start: calc(-1 * $_padding);
+        }
+
+        &:last-child {
+            margin-block-end: calc(-1 * $_padding);
+        }
+    }
+
+    // Images inside a `<picture>` fill it.
+    .duc-card__image > img {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+    }
+
+    // Avatar, title and subtitle, then the rest. The avatar and trailing content are centered.
+    .duc-card__header {
+        display: flex;
+        align-items: center;
+        gap: _slot(header-gap);
+
+        > durusu-avatar {
+            flex-shrink: 0;
+        }
+
+        // Square thumbnail at the size's height, like cover art.
+        > .duc-card__image {
+            aspect-ratio: 1;
+            inline-size: auto;
+            border-radius: _slot(thumbnail-border-radius);
+        }
+    }
+
+    .duc-card__header-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: _slot(header-text-gap);
+        min-inline-size: 0;
+    }
+
+    // Image, initials or icon in a round tile.
+    .duc-card__avatar {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        inline-size: _slot(avatar-size);
+        block-size: _slot(avatar-size);
+        border-radius: _slot(avatar-border-radius);
+        background-color: _slot(avatar-background-color);
+        color: _slot(avatar-text-color);
+        object-fit: cover;
+        overflow: clip;
+        @include _text(title);
+    }
+
+    .duc-card__title {
+        margin: 0;
+        color: _slot(title-text-color);
+        @include _text(title);
+    }
+
+    .duc-card__subtitle {
+        margin: 0;
+        color: _slot(subtitle-text-color);
+        @include _text(subtitle);
+    }
+
+    .duc-card__content {
+        margin: 0;
+
+        > :first-child {
+            margin-block-start: 0;
+        }
+
+        > :last-child {
+            margin-block-end: 0;
+        }
+    }
+
+    .duc-card__footer {
+        margin: 0;
+        color: _slot(footer-text-color);
+        @include _text(footer);
+    }
+
+    // Pushed to the bottom, even when a grid row stretches the card.
+    .duc-card__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(actions-gap);
+
+        &:not(:first-child) {
+            margin-block-start: auto;
+            padding-block-start: max(0px, calc(_slot(actions-margin) - _slot(gap)));
+        }
+
+        &--align-center {
+            justify-content: center;
+        }
+
+        &--align-end {
+            justify-content: flex-end;
+        }
+
+        &--align-stretch > * {
+            flex: 1 1 0;
+        }
+    }
+
+    // A link or button wrapping a card adopts its corners and lets the card show the states.
+    // Zero specificity so page styles win.
+    :where(a[href], button):has(> .duc-card) {
+        display: block;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: _slot(border-radius);
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    :where(button:disabled):has(> .duc-card) {
+        cursor: default;
+    }
+
+    :where(button:disabled) > .duc-card {
+        opacity: component.token(opacity-disabled-content);
+    }
+
+    :where(a[href], button:not(:disabled)) > .duc-card {
+        transition:
+            background-color $_duration $_easing,
+            box-shadow $_duration $_easing;
+    }
+
+    :where(a[href], button:not(:disabled)):hover > .duc-card {
+        @include _grounds(component.token(opacity-hover));
+
+        // Raised lifts on hover.
+        &:where(.duc-card--raised) {
+            box-shadow: _slot(raised-hover-elevation-shadow);
+        }
+    }
+
+    :where(a[href], button:not(:disabled)):active > .duc-card {
+        @include _grounds(component.token(opacity-press));
+    }
+
+    :where(a[href], button:not(:disabled)):focus-visible > .duc-card {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: focus-ring.token(offset);
+    }
+
+    // Stronger edge for high contrast.
+    @media (prefers-contrast: more) {
+        .duc-card {
+            border-color: currentColor;
+        }
+    }
+
+    // Forced colors drop the fill, shadow and tint, but keep the edge.
+    @media (forced-colors: active) {
+        .duc-card {
+            border-color: CanvasText;
+        }
+
+        :where(a[href], button:not(:disabled)):focus-visible > .duc-card {
+            outline-color: Highlight;
+        }
+    }
+
+    @media print {
+        .duc-card {
+            box-shadow: none;
+            break-inside: avoid;
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+
+        // Hide buttons when printing.
+        .duc-card__actions {
+            display: none;
+        }
+    }
+}

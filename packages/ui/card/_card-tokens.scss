@@ -1,0 +1,66 @@
+@use '@durusu/theming/component';
+
+/// Returns the card's tokens. Theme them with `card-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $surface: component.system-token($system, surface);
+    $hairline: component.system-token($system, outline-subtle);
+    $muted: component.system-token($system, on-surface-muted);
+
+    @return (
+        border-radius: component.system-token($system, radius-xl),
+        // Full-bleed images extend past it.
+        padding: 24px,
+        // Space between sections.
+        gap: 8px,
+        // Drawn by every appearance so all share one size and forced colors show it.
+        border-width: 1px,
+        // Height of an image band, or side of a header thumbnail.
+        small-image-height: 6rem,
+        medium-image-height: 8rem,
+        large-image-height: 10rem,
+        // Thumbnails don't touch the card's edges, so they need their own radius.
+        thumbnail-border-radius: component.system-token($system, radius-lg),
+        // Lighter in dark mode, at the raised shadow's level.
+        raised-background-color: component.system-token($system, surface),
+        raised-border-color: component.system-token($system, outline-subtle),
+        outlined-background-color: $surface,
+        outlined-border-color: light-dark(
+                color-mix(in oklch, component.system-token($system, on-surface) 7%, transparent),
+                color-mix(in oklch, component.system-token($system, on-surface) 12%, transparent)
+            ),
+        // Wash of the text color, for a card inside another surface.
+        filled-background-color: component.system-token($system, surface-subtle),
+        text-color: $muted,
+        title-text-color: component.system-token($system, on-surface),
+        title-font: component.font(title-medium, semibold),
+        title-letter-spacing: component.system-token($system, title-medium-letter-spacing),
+        subtitle-text-color: $muted,
+        subtitle-font: component.font(body-medium),
+        subtitle-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        footer-text-color: $muted,
+        footer-font: component.font(body-medium),
+        footer-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        // State layer and focus ring of a card wrapped in a link.
+        state-layer-color: component.system-token($system, on-surface),
+        // Only `raised` has one, rising when its wrapping link is hovered.
+        raised-elevation-shadow: component.system-token($system, elevation-1),
+        raised-hover-elevation-shadow: component.system-token($system, elevation-2),
+        // Space above the actions, replacing the gap.
+        actions-margin: 16px,
+        actions-gap: 8px,
+        // Space between the header's avatar, title and trailing content.
+        header-gap: 12px,
+        // Space between the title and subtitle.
+        header-text-gap: 4px,
+        avatar-size: 40px,
+        avatar-border-radius: component.system-token($system, radius-full),
+        // Shown behind avatar initials or icons.
+        avatar-background-color: component.system-token($system, surface-strong),
+        avatar-text-color: component.system-token($system, on-surface),
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        font: component.font(body-medium),
+        letter-spacing: component.system-token($system, body-medium-letter-spacing)
+    );
+}
