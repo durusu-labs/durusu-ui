@@ -29,6 +29,10 @@ Where a class is named apart from its selector, such as `TextInput` and `[durusu
 - A component's slot directives live in `<component>-slots.ts`. That file holds slot directives only: attribute selectors and `ng-template[...]` selectors, no elements.
 - A component's tokens are in `_<component>-tokens.scss`, and the mixin that sets them is in `_<component>-theme.scss`.
 
+## Types
+
+What sort of thing it is takes `type` in inputs, config keys and public types, never `kind`: `menuItemType` with `MenuItemType`, `ChipContainerType`. On a `<button>` or an `<input>`, plain `type` is the native attribute, so there the input carries the directive's name.
+
 ## Sizes
 
 Every `size` input takes exactly `small`, `medium` or `large`.

@@ -18,6 +18,15 @@ function restrictedSyntax(layer, { slots }) {
             message:
                 'Class name shadows a browser global. Qualify it, e.g. ListOption (docs/NAMING.md, Classes).'
         },
+        ...[
+            // Inputs and models, `input.required()` included, and their aliases.
+            'PropertyDefinition[key.name=/(^k|K)ind$/] > CallExpression:matches([callee.name=/^(input|model)$/], [callee.object.name=/^(input|model)$/])',
+            "CallExpression:matches([callee.name=/^(input|model)$/], [callee.object.name=/^(input|model)$/]) Property[key.name='alias'] > Literal[value=/(^k|K)ind$/]",
+            'ExportNamedDeclaration > TSTypeAliasDeclaration[id.name=/Kind$/]'
+        ].map(selector => ({
+            selector,
+            message: 'Public names say type, not kind, e.g. menuItemType (docs/NAMING.md, Types).'
+        })),
         layer === 'ui'
             ? {
                   selector:
