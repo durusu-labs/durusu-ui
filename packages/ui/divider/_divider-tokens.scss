@@ -1,0 +1,21 @@
+@use '@durusu/theming/component';
+
+/// Returns the divider's tokens. Theme them with `divider-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        line-width: 1px,
+        // Indent of a horizontal divider from the start, to a list's text.
+        inset-margin-inline-start: 56px,
+        vertical-height: 24px,
+        // Least length each half of the line keeps when crowded.
+        line-min-width: 16px,
+        line-color: component.system-token($system, outline-subtle),
+        // Space between the line and a label or content beside it.
+        label-gap: 12px,
+        label-text-color: component.system-token($system, on-surface-muted),
+        label-font: component.font(label-small, medium),
+        label-letter-spacing: component.system-token($system, label-small-letter-spacing)
+    );
+}

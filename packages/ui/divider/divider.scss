@@ -1,0 +1,102 @@
+@use '@durusu/theming/component';
+@use './divider-tokens';
+
+$_tokens: divider-tokens.all-tokens();
+
+/// Returns the CSS value of a divider token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, divider);
+}
+
+$_line: _slot(line-width) solid _slot(line-color);
+
+// The divider has no margin of its own: the layout gives it its room.
+@include component.layer {
+    // A rule across its block, as an `<hr>`.
+    .duc-divider {
+        display: block;
+        margin: 0;
+        border-block-start: $_line;
+    }
+
+    // Fills its place in a column or grid that centers its items, where it would shrink to nothing.
+    // In a row it still takes only the room that is left.
+    .duc-divider--horizontal {
+        flex-basis: max-content;
+        inline-size: -moz-available;
+        inline-size: -webkit-fill-available;
+        inline-size: stretch;
+    }
+
+    // Indented to a list's text, from the start only, so it runs to the end.
+    .duc-divider--horizontal.duc-divider--inset {
+        margin-inline-start: _slot(inset-margin-inline-start);
+    }
+
+    // Upright and of a fixed height, centred in a row or on running text's middle.
+    .duc-divider--vertical {
+        display: inline-block;
+        align-self: center;
+        block-size: _slot(vertical-height);
+        vertical-align: middle;
+        border-block-start: 0;
+        border-inline-start: $_line;
+
+        // Has no room for a label or content, though a hidden label still names it.
+        > * {
+            display: none;
+        }
+    }
+
+    // A label or content splits the rule into two lines, with the slots at start, centre or end.
+    .duc-divider--with-content {
+        display: flex;
+        align-items: center;
+        border-block-start: 0;
+    }
+
+    // Each half keeps a minimum length when crowded.
+    .duc-divider--with-content::before,
+    .duc-divider--with-content::after {
+        content: '';
+        flex: 1 1 0;
+        min-inline-size: _slot(line-min-width);
+        border-block-start: $_line;
+    }
+
+    .duc-divider--with-content::before {
+        order: 1;
+    }
+
+    .duc-divider--with-content::after {
+        order: 3;
+    }
+
+    // At the start or the end, flush to the edge, with room only toward the line.
+    .duc-divider__label--start,
+    .duc-divider__content--start {
+        margin-inline-end: _slot(label-gap);
+    }
+
+    .duc-divider__label--center,
+    .duc-divider__content--center {
+        order: 2;
+        margin-inline: _slot(label-gap);
+    }
+
+    .duc-divider__label--end,
+    .duc-divider__content--end {
+        order: 4;
+        margin-inline-start: _slot(label-gap);
+    }
+
+    // Its own type, whatever it sits in. Long text wraps, even at a word with no break.
+    .duc-divider__label {
+        font: _slot(label-font);
+        letter-spacing: _slot(label-letter-spacing);
+        color: _slot(label-text-color);
+        text-transform: none;
+        overflow-wrap: anywhere;
+    }
+}
