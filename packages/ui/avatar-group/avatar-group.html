@@ -1,0 +1,7 @@
+<ng-content />
+<!-- Always rendered after the avatars. -->
+<ng-content select="[avatarGroupOverflow]" />
+@if (_overflowShown() && !_customOverflow()) {
+    <!-- Decorative, since the group's label says who's hidden. -->
+    <span class="duc-avatar-group__overflow" aria-hidden="true">+{{ overflowCount() }}</span>
+}
