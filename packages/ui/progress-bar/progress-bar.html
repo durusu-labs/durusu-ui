@@ -9,16 +9,29 @@
         }
     </div>
 }
-<!-- Buffer and fill keep their place, hidden, while indeterminate. -->
-<div class="duc-progress-bar__track" aria-hidden="true">
-    @if (_buffered()) {
-        <div class="duc-progress-bar__buffer" [style.transform]="_bufferTransform()"></div>
-    }
-    <!-- The fill's image spans the track and is held still, so the fill uncovers it. -->
-    <div class="duc-progress-bar__fill" [style.transform]="_fillTransform()">
-        <div class="duc-progress-bar__image" [style.transform]="_imageTransform()"></div>
+@if (_trackTemplate(); as custom) {
+    <div
+        class="duc-progress-bar__custom-track"
+        aria-hidden="true"
+        [style.--duc-progress-bar-fill.%]="_value()"
+    >
+        <ng-container
+            [ngTemplateOutlet]="custom.template"
+            [ngTemplateOutletContext]="_trackContext()"
+        />
     </div>
-    @if (_indeterminate()) {
-        <div class="duc-progress-bar__segment"></div>
-    }
-</div>
+} @else {
+    <!-- Buffer and fill keep their place, hidden, while indeterminate. -->
+    <div class="duc-progress-bar__track" aria-hidden="true">
+        @if (_buffered()) {
+            <div class="duc-progress-bar__buffer" [style.transform]="_bufferTransform()"></div>
+        }
+        <!-- The fill's image spans the track and is held still, so the fill uncovers it. -->
+        <div class="duc-progress-bar__fill" [style.transform]="_fillTransform()">
+            <div class="duc-progress-bar__image" [style.transform]="_imageTransform()"></div>
+        </div>
+        @if (_indeterminate()) {
+            <div class="duc-progress-bar__segment"></div>
+        }
+    </div>
+}

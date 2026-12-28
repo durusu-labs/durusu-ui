@@ -125,6 +125,15 @@ $_segment-middle: 75%;
         background-color: _slot(fill-color);
     }
 
+    // A track the page draws, as tall as it likes, in the fill's colour. It reads the fill's end from
+    // the property, which moves as the fill would.
+    .duc-progress-bar__custom-track {
+        position: relative;
+        min-block-size: _slot(height);
+        color: _slot(fill-color);
+        transition: --duc-progress-bar-fill _slot(fill-duration) _slot(fill-easing);
+    }
+
     // Indeterminate: the fill hides but keeps its value, and a segment travels on a transform.
     .duc-progress-bar--indeterminate {
         .duc-progress-bar__fill,
@@ -170,6 +179,10 @@ $_segment-middle: 75%;
         .duc-progress-bar__segment {
             background-color: _slot(disabled-fill-color);
         }
+
+        .duc-progress-bar__custom-track {
+            color: _slot(disabled-fill-color);
+        }
     }
 
     :root[data-durusu-motion='disabled'] .duc-progress-bar {
@@ -177,7 +190,8 @@ $_segment-middle: 75%;
 
         .duc-progress-bar__fill,
         .duc-progress-bar__buffer,
-        .duc-progress-bar__image {
+        .duc-progress-bar__image,
+        .duc-progress-bar__custom-track {
             transition: none;
         }
     }
@@ -211,6 +225,11 @@ $_segment-middle: 75%;
             background-color: Highlight;
         }
 
+        .duc-progress-bar .duc-progress-bar__custom-track {
+            forced-color-adjust: none;
+            color: Highlight;
+        }
+
         .duc-progress-bar--disabled {
             .duc-progress-bar__track {
                 outline-color: GrayText;
@@ -224,6 +243,10 @@ $_segment-middle: 75%;
             .duc-progress-bar__fill,
             .duc-progress-bar__segment {
                 background-color: GrayText;
+            }
+
+            .duc-progress-bar__custom-track {
+                color: GrayText;
             }
         }
     }
@@ -242,4 +265,11 @@ $_segment-middle: 75%;
             opacity: _slot(pulse-opacity);
         }
     }
+}
+
+// Registered, so the fill a track template reads moves on the fill's own transition.
+@property --duc-progress-bar-fill {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
 }

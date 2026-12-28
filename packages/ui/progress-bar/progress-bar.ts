@@ -3,17 +3,20 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    contentChild,
     inject,
     input,
     LOCALE_ID,
     ViewEncapsulation
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { IdGenerator } from '@durusu/base/a11y';
 import { ProgressBase, ProgressIndicator } from '@durusu/base/progress';
 import { optionalStringAttribute, percentAttribute } from '@durusu/base/utils';
 import { Color, classMap, colorAttribute } from '@durusu/ui/common';
 import { injectProgressBarConfig } from './progress-bar-config';
 import { unnamedProgressBarWarning } from './progress-bar-errors';
+import { ProgressBarTrack, ProgressBarTrackContext } from './progress-bar-slots';
 
 /** Returns the transform that slides a track-wide part in from its start to `value`. */
 function slideTo(value: number): string {
@@ -23,6 +26,7 @@ function slideTo(value: number): string {
 /** Component that shows a task's progress as a filling track, or activity as a moving segment. */
 @Component({
     selector: 'durusu-progress-bar',
+    imports: [NgTemplateOutlet],
     exportAs: 'durusuProgressBar',
     templateUrl: './progress-bar.html',
     styleUrl: './progress-bar.scss',
@@ -36,10 +40,11 @@ function slideTo(value: number): string {
 })
 export class ProgressBar extends ProgressBase {
     protected readonly _config = injectProgressBarConfig();
-    protected readonly _indicator: ProgressIndicator = {
-        className: 'duc-progress-bar__fill',
-        property: 'transform'
-    };
+    protected get _indicator(): ProgressIndicator {
+        return this._trackTemplate()
+            ? { className: 'duc-progress-bar__custom-track', property: '--duc-progress-bar-fill' }
+            : { className: 'duc-progress-bar__fill', property: 'transform' };
+    }
     private readonly _percent = new Intl.NumberFormat(inject(LOCALE_ID), {
         style: 'percent',
         maximumFractionDigits: 0
@@ -69,6 +74,19 @@ export class ProgressBar extends ProgressBase {
 
     /** Whether the bar is greyed and still. There is no ARIA state for it. */
     readonly disabled = input(false, { transform: booleanAttribute });
+
+    /** Track drawn by the page, in place of the track and its fill. */
+    protected readonly _trackTemplate = contentChild(ProgressBarTrack);
+
+    /** What the track's template is given. */
+    protected readonly _trackContext = computed<ProgressBarTrackContext>(() => ({
+        $implicit: {
+            fill: this._value(),
+            buffer: this._indeterminate() ? undefined : this.bufferValue(),
+            indeterminate: this._indeterminate(),
+            disabled: this.disabled()
+        }
+    }));
 
     protected readonly _fillTransform = computed(() => slideTo(this._value()));
 
