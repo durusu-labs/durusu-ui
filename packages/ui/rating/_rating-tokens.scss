@@ -1,0 +1,65 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Star box of each graphic size.
+$sizes: (
+    small: 16px,
+    medium: 24px,
+    large: 32px
+) !default;
+
+/// Returns the rating's tokens. Theme them with `rating-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+
+    $tokens: (
+        // Gap between two stars' boxes.
+        gap: 4px,
+        // Outline width at the medium size; it scales with the star.
+        stroke-width: 1.5px,
+        // Hit area centred on each star, overhanging without taking space.
+        touch-target-size: sizes.$target-min,
+        coarse-touch-target-size: sizes.$target-min-coarse,
+        focus-ring-border-radius: component.system-token($system, radius-md),
+        empty-color: component.system-token($system, outline),
+        selected-color: $primary,
+        // Previewed star: `primary-container` in a primary stroke. An `opacity-hover` tint is too
+        // faint to show where a half ends.
+        hover-color: component.system-token($system, primary-container),
+        hover-stroke-color: $primary,
+        // Invalid: every star, filled or outlined, and the fill of a previewed one, which
+        // `danger-container` alone is too faint to show.
+        invalid-color: component.system-token($system, danger),
+        invalid-hover-color: color-mix(
+                in srgb,
+                component.system-token($system, danger) 25%,
+                component.system-token($system, danger-container)
+            ),
+        disabled-color: component.color-with-opacity(
+                component.system-token($system, on-surface),
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Gap between the stars and the value.
+        label-gap: 8px,
+        label-text-color: component.system-token($system, on-surface-muted),
+        label-font: component.font(body-small),
+        label-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        // Colour change of a star: a quick linear fade.
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move)
+    );
+
+    @return map.merge($tokens, _size($system));
+}
+
+/// Returns the star box tokens of each size.
+/// @param {Map} $system The system tokens.
+@function _size($system) {
+    $tokens: ();
+    @each $size, $value in $sizes {
+        $tokens: map.set($tokens, '#{$size}-item-size', $value);
+    }
+    @return $tokens;
+}

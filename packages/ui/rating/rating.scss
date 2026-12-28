@@ -1,0 +1,311 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './rating-tokens';
+
+$_tokens: rating-tokens.all-tokens();
+
+/// Returns the CSS value of a rating token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, rating);
+}
+
+$_ring: focus-ring.token(width);
+$_ring-offset: focus-ring.token(offset);
+$_step: _slot(transition-duration);
+$_ease: _slot(transition-easing);
+// Gap between two stars.
+$_gap: _slot(gap);
+
+/// Sets the row's geometry at a star size from the script's `--_star-index`, `--_part-index`,
+/// `--_parts` and `--_rating-count`. Used inside a context selector.
+/// @param {Number} $size Box of a star.
+@mixin _geometry($size) {
+    // Distance from one star to the next, and a radio's share of a star.
+    $pitch: calc($size + $_gap);
+    $part: calc($size / var(--_parts));
+
+    // Box of the stars, with a gap between each two.
+    .duc-rating__stars {
+        inline-size: calc(var(--_rating-count) * $size + (var(--_rating-count) - 1) * $_gap);
+        block-size: $size;
+    }
+
+    // A star, moved to its place.
+    .duc-rating__star {
+        transform: translateX(calc(var(--_star-index) * $pitch));
+    }
+
+    .duc-rating__focus-ring {
+        x: calc(var(--_star-index) * $pitch - $_ring-offset - $_ring / 2);
+        width: calc($size + 2 * $_ring-offset + $_ring);
+    }
+
+    // A radio's part of its star. End parts take half the gap on their side, 
+    // so there's no dead space.
+    .duc-rating__item {
+        inset-inline-start: calc(var(--_star-index) * $pitch + var(--_part-index) * $part);
+        inline-size: $part;
+    }
+
+    .duc-rating__item--first {
+        inset-inline-start: calc(
+            var(--_star-index) * $pitch + var(--_part-index) * $part - $_gap / 2
+        );
+        inline-size: calc($part + $_gap / 2);
+    }
+
+    .duc-rating__item--last {
+        inline-size: calc($part + $_gap / 2);
+    }
+
+    .duc-rating__item--first.duc-rating__item--last {
+        inline-size: calc($part + $_gap);
+    }
+
+    // As tall as the target and centred on the star, never less than the star.
+    @include _target($size, _slot(touch-target-size));
+
+    @media (pointer: coarse) {
+        @include _target($size, _slot(coarse-touch-target-size));
+    }
+
+    .duc-rating__glyph {
+        inset-inline-start: calc(var(--_star-index) * $pitch);
+        inline-size: $size;
+        block-size: $size;
+    }
+}
+
+/// Sets a radio's hit area, as tall as the target and centred on the star.
+@mixin _target($size, $target) {
+    .duc-rating__item {
+        inset-block-start: calc(($size - max($target, $size)) / 2);
+        block-size: max($target, $size);
+    }
+}
+
+/// Paints the stars: filled, empty, and previewed. Omitted arguments keep the lower state's.
+@mixin _paint($filled: null, $empty: null, $tint: null, $tint-stroke: null) {
+    .duc-rating__icon {
+        stroke: $empty;
+    }
+
+    .duc-rating__star--full .duc-rating__icon {
+        fill: $filled;
+        stroke: $filled;
+    }
+
+    .duc-rating__star--previewed .duc-rating__icon {
+        fill: $tint;
+        stroke: $tint-stroke;
+    }
+
+    // A partial star's two sides meet at one offset. `--none` is the filled colour at no opacity,
+    // so an edge pixel blends lighter instead of to a dark seam.
+    .duc-rating__stop--on,
+    .duc-rating__stop--none {
+        stop-color: $filled;
+    }
+
+    .duc-rating__stop--previewed {
+        stop-color: $tint-stroke;
+    }
+
+    .duc-rating__stop--fill.duc-rating__stop--previewed {
+        stop-color: $tint;
+    }
+
+    .duc-rating__stop--off {
+        stop-color: $empty;
+    }
+
+    // A custom star takes `currentColor`.
+    .duc-rating__glyph {
+        color: $empty;
+    }
+
+    .duc-rating__glyph:is(.duc-rating__glyph--full, .duc-rating__glyph--partial) {
+        color: $filled;
+    }
+
+    .duc-rating__glyph.duc-rating__glyph--previewed {
+        color: $tint-stroke;
+    }
+}
+
+@include component.layer {
+    .duc-rating {
+        display: inline-flex;
+        align-items: center;
+        gap: _slot(label-gap);
+        vertical-align: middle;
+        // A double click must not select the value beside the stars.
+        user-select: none;
+        @include vendor.prefix('tap-highlight-color', transparent);
+    }
+
+    // Sizes and states at one class's weight through `:where()`, later winning.
+    :where(.duc-rating) {
+        @include _geometry(_slot(medium-item-size));
+        @include _paint(
+            _slot(selected-color),
+            _slot(empty-color),
+            _slot(hover-color),
+            _slot(hover-stroke-color)
+        );
+    }
+
+    :where(.duc-rating--small) {
+        @include _geometry(_slot(small-item-size));
+    }
+
+    :where(.duc-rating--large) {
+        @include _geometry(_slot(large-item-size));
+    }
+
+    // Invalid: every star, chosen, previewed or still to choose.
+    :where(.duc-rating--invalid) {
+        @include _paint(
+            _slot(invalid-color),
+            _slot(invalid-color),
+            _slot(invalid-hover-color),
+            _slot(invalid-color)
+        );
+    }
+
+    :where(.duc-rating--disabled) {
+        @include _paint($filled: _slot(disabled-color), $empty: _slot(disabled-color));
+    }
+
+    .duc-rating__stars {
+        position: relative;
+        display: block;
+        flex: none;
+    }
+
+    // One drawing for every star, placed from one origin so none snaps to the pixel grid alone.
+    // Mirrored in RTL, so the stars fill from the right.
+    .duc-rating__drawing {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+        pointer-events: none;
+
+        &:dir(rtl) {
+            transform: scaleX(-1);
+        }
+    }
+
+    // A star's box is the drawing's height, so the star scales with it.
+    .duc-rating__star-box {
+        overflow: visible;
+    }
+
+    .duc-rating__icon {
+        fill: transparent;
+        // In the star's own units, so it scales with the star.
+        stroke-width: _slot(stroke-width);
+        stroke-linejoin: round;
+        transition:
+            fill $_step $_ease,
+            stroke $_step $_ease;
+    }
+
+    .duc-rating__stop--none {
+        stop-opacity: 0;
+    }
+
+    // Keyboard focus ring round the star, in the drawing's coordinates.
+    .duc-rating__focus-ring {
+        display: none;
+        fill: none;
+        stroke: focus-ring.token(color);
+        stroke-width: $_ring;
+        y: calc(-1 * $_ring-offset - $_ring / 2);
+        // The drawing's own height, as each star's box is.
+        height: calc(100% + 2 * $_ring-offset + $_ring);
+        rx: _slot(focus-ring-border-radius);
+        ry: _slot(focus-ring-border-radius);
+
+        .duc-rating--focus-visible & {
+            display: block;
+        }
+    }
+
+    // A radio, and its hit area.
+    .duc-rating__item {
+        position: absolute;
+        box-sizing: border-box;
+        // The drawing shows focus.
+        outline: none;
+        cursor: pointer;
+
+        .duc-rating--readonly &,
+        .duc-rating--disabled & {
+            cursor: default;
+            pointer-events: none;
+        }
+    }
+
+    // A custom star, centred in its box.
+    .duc-rating__glyph {
+        position: absolute;
+        inset-block-start: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+    }
+    // The value beside the stars.
+    .duc-rating__value {
+        color: _slot(label-text-color);
+        font: _slot(label-font);
+        letter-spacing: _slot(label-letter-spacing);
+        font-variant-numeric: tabular-nums;
+
+        .duc-rating--disabled & {
+            color: _slot(disabled-color);
+        }
+    }
+
+    // The value in words, read after a visible label that names a read-only rating.
+    .duc-rating__value-words {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    // System colours: Highlight for chosen, the text colour for outlines.
+    @media (forced-colors: active) {
+        .duc-rating {
+            forced-color-adjust: none;
+        }
+
+        // A tint wouldn't show, so the preview fills as the score it previews.
+        :where(.duc-rating) {
+            @include _paint(Highlight, CanvasText, Highlight, Highlight);
+        }
+
+        :where(.duc-rating--disabled) {
+            @include _paint($filled: GrayText, $empty: GrayText);
+        }
+
+        .duc-rating__focus-ring {
+            stroke: Highlight;
+        }
+
+        .duc-rating__value {
+            color: CanvasText;
+
+            .duc-rating--disabled & {
+                color: GrayText;
+            }
+        }
+    }
+}

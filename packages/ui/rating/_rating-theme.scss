@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './rating-tokens';
+
+/// Emits validated token overrides for the rating. 
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        rating-tokens.all-tokens(),
+        rating,
+        $scope-in-component: false
+    );
+}
