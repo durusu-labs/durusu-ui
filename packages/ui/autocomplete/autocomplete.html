@@ -1,0 +1,22 @@
+<!-- Pressing inside keeps focus in the input. The static class lets the entry transition run. -->
+<ng-template #panel>
+    <div
+        class="duc-autocomplete__panel"
+        [class.duc-autocomplete__panel--open]="_phase() === 'opening' || _phase() === 'open'"
+        [class.duc-autocomplete__panel--leaving]="_phase() === 'closing'"
+        [class.duc-autocomplete__panel--above]="_placement() === 'above'"
+        (mousedown)="$event.preventDefault()"
+    >
+        <div class="duc-autocomplete__surface">
+            <div
+                class="duc-autocomplete__list"
+                role="listbox"
+                [id]="id()"
+                [attr.aria-label]="ariaLabel() || null"
+                [attr.aria-labelledby]="_labelledBy()"
+            >
+                <ng-content select="durusu-option, durusu-optgroup" />
+            </div>
+        </div>
+    </div>
+</ng-template>
