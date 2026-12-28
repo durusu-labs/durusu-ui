@@ -1,0 +1,53 @@
+@use '@durusu/theming/component';
+
+/// Returns the circular meter group's tokens. Theme them with
+/// `circular-meter-group-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // The drawing's two ends. Where parts meet, they stay square.
+        stroke-linecap: round,
+        // Gap between the ring and the legend, beside or under it.
+        ring-legend-gap: 24px,
+        // Gap between an entry's swatch and label.
+        entry-gap: 8px,
+        // Size of an entry's icon, drawn in place of its swatch.
+        icon-size: 16px,
+        // Parts take the system's data colours by place; set `data-1` to `data-8` on the group
+        // to change them.
+        other-color: component.system-token($system, outline),
+        rest-color: component.system-token($system, surface-strong),
+        value-text-color: component.system-token($system, on-surface),
+        dimmed-opacity: component.system-token($system, opacity-disabled-content),
+        // Gap between the ring and its label, or the text beside a small ring.
+        label-gap: 8px,
+        label-text-color: component.system-token($system, on-surface-muted),
+        label-font: component.font(label-medium, medium),
+        label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        legend-row-gap: 8px,
+        // Gap between an entry's label and value.
+        legend-column-gap: 16px,
+        legend-label-text-color: component.system-token($system, on-surface),
+        legend-value-text-color: component.system-token($system, on-surface-muted),
+        legend-font: component.font(label-small, medium),
+        legend-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        swatch-size: 8px,
+        swatch-border-radius: component.system-token($system, radius-full),
+        arc-duration: component.system-token($system, duration-400),
+        arc-easing: component.system-token($system, easing-move),
+        // Ring, stroke and written value of each size.
+        small-size: 4rem,
+        small-stroke-width: 6px,
+        small-value-font: component.font(title-small, semibold),
+        small-value-letter-spacing: component.system-token($system, title-small-letter-spacing),
+        medium-size: 6rem,
+        medium-stroke-width: 6px,
+        medium-value-font: component.font(title-medium, semibold),
+        medium-value-letter-spacing: component.system-token($system, title-medium-letter-spacing),
+        large-size: 9rem,
+        large-stroke-width: 8px,
+        large-value-font: component.font(title-large, semibold),
+        large-value-letter-spacing: component.system-token($system, title-large-letter-spacing)
+    );
+}

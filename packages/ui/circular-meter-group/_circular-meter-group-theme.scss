@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './circular-meter-group-tokens';
+
+/// Emits validated token overrides for the circular meter group.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        circular-meter-group-tokens.all-tokens(),
+        circular-meter-group
+    );
+}

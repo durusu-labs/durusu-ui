@@ -1,0 +1,447 @@
+@use '@durusu/theming/component';
+@use './circular-meter-group-tokens';
+
+$_tokens: circular-meter-group-tokens.all-tokens();
+
+/// Hundredths of the ring the ends run past the parts, so the mask's caps always have colour under.
+$_end: 5;
+
+/// Returns the CSS value of a circular meter group token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, circular-meter-group);
+}
+
+/// Applies a part's typography tokens.
+/// @param {String} $prefix Prefix of the tokens, such as `label`.
+@mixin _type($prefix) {
+    font: _slot($prefix + '-font');
+    letter-spacing: _slot($prefix + '-letter-spacing');
+}
+
+/// Applies the arcs' transition, which the dimming shares.
+/// @param {List} $properties Properties that transition.
+@mixin _move($properties...) {
+    transition-property: $properties;
+    transition-duration: _slot(arc-duration);
+    transition-timing-function: _slot(arc-easing);
+}
+
+/// Paints a part's arc, ends, swatch and icon in its colour.
+/// @param {String} $color Colour class of the part, `1` to `8` or `other`.
+/// @param {Color} $paint Colour of the part.
+@mixin _part($color, $paint) {
+    .duc-circular-meter-group__part--#{$color} {
+        stroke: $paint;
+    }
+
+    :where(.duc-circular-meter-group__entry--#{$color}) {
+        .duc-circular-meter-group__swatch {
+            background-color: $paint;
+        }
+
+        .duc-circular-meter-group__icon {
+            color: $paint;
+        }
+    }
+}
+
+/// Sets a size's ring, stroke and total type. Used inside a context selector.
+/// @param {String} $size Name of the size.
+@mixin _size($size) {
+    $ring: _slot($size + '-size');
+    $stroke: _slot($size + '-stroke-width');
+
+    .duc-circular-meter-group__ring {
+        inline-size: $ring;
+        block-size: $ring;
+    }
+
+    // Inner edge of the ring in forced colours.
+    @media (forced-colors: active) {
+        .duc-circular-meter-group__ring::after {
+            inset: $stroke;
+        }
+    }
+
+    .duc-circular-meter-group__drawing circle {
+        r: calc(50% - $stroke / 2);
+        stroke-width: $stroke;
+    }
+
+    .duc-circular-meter-group__join::before,
+    .duc-circular-meter-group__meter {
+        block-size: $stroke;
+    }
+
+    .duc-circular-meter-group__meter {
+        inline-size: $stroke;
+    }
+
+    // Inside the band.
+    .duc-circular-meter-group__text {
+        max-inline-size: calc(($ring - 2 * $stroke) * 0.8);
+    }
+
+    .duc-circular-meter-group__value {
+        @include _type($size + '-value');
+        // After the font, which would reset it.
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Under the ring, as wide as the ring or its container.
+    .duc-circular-meter-group__figure > .duc-circular-meter-group__label {
+        max-inline-size: max($ring, 100%);
+    }
+}
+
+@include component.layer {
+    // The script sets `--_taken` on the host. The legend wraps under the ring when out of room.
+    .duc-circular-meter-group {
+        // Keeps the ring's `z-index` layers inside.
+        isolation: isolate;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(ring-legend-gap);
+        max-inline-size: 100%;
+        vertical-align: middle;
+    }
+
+    // Ring and text share a grid cell; the label gets a row.
+    .duc-circular-meter-group__figure {
+        display: inline-grid;
+        flex: none;
+        grid-template-areas: 'ring' 'label';
+        justify-items: center;
+        row-gap: _slot(label-gap);
+        max-inline-size: 100%;
+        text-align: center;
+    }
+
+    // Small: total and label beside the ring, at its inline end.
+    .duc-circular-meter-group--small .duc-circular-meter-group__figure {
+        grid-template-areas: 'ring text';
+        align-items: center;
+        justify-items: start;
+        column-gap: _slot(label-gap);
+        text-align: start;
+    }
+
+    .duc-circular-meter-group__ring {
+        position: relative;
+        grid-area: ring;
+    }
+
+    // Turned a quarter back to start at the top and run clockwise, in RTL too.
+    .duc-circular-meter-group__drawing {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+        transform: rotate(-90deg);
+        // Sharp at any size, whatever the page sets for SVGs.
+        shape-rendering: geometricPrecision;
+
+        circle {
+            fill: none;
+        }
+    }
+
+    // Rest of the ring after the parts. Under the ends' mask, the whole ring, masked.
+    .duc-circular-meter-group__rest {
+        stroke: _slot(rest-color);
+        stroke-dasharray: 100 100;
+        stroke-dashoffset: calc(var(--_taken, 0) * -100);
+        pointer-events: none;
+        @include _move(stroke-dashoffset);
+    }
+
+    .duc-circular-meter-group__rest--masked {
+        stroke-dasharray: none;
+    }
+
+    // A part's arc: `--_length` long from `--_from`, in hundredths of the ring.
+    .duc-circular-meter-group__arc {
+        stroke-dasharray: var(--_length, 0) 100;
+        stroke-dashoffset: calc(var(--_from, 0) * -1);
+        @include _move(stroke-dasharray, stroke-dashoffset, visibility);
+    }
+
+    // An empty part keeps its meter but draws no dot and ignores the pointer.
+    .duc-circular-meter-group__arc--empty {
+        visibility: hidden;
+    }
+
+    // A part dims as one, so its arc and end never show through each other.
+    .duc-circular-meter-group__part {
+        @include _move(opacity);
+    }
+
+    // Mask of the ends: the parts' whole run with round caps, cut out of the rest's mask.
+    .duc-circular-meter-group__mask {
+        stroke: white;
+        stroke-dasharray: calc(var(--_taken, 0) * 100) 100;
+        stroke-linecap: _slot(stroke-linecap);
+        @include _move(stroke-dasharray);
+    }
+
+    .duc-circular-meter-group__mask--cut {
+        stroke: black;
+    }
+
+    // Short arcs past the parts' run, cut to round caps by the mask. The first is turned half a
+    // turn, so it runs under its part's arc across the top without a dash break.
+    .duc-circular-meter-group__end {
+        pointer-events: none;
+    }
+
+    .duc-circular-meter-group__end--first {
+        transform: rotate(180deg);
+        transform-box: view-box;
+        transform-origin: 50% 50%;
+        stroke-dasharray: #{$_end + 0.5} 100;
+        stroke-dashoffset: #{$_end - 50};
+    }
+
+    .duc-circular-meter-group__end--last {
+        stroke-dasharray: #{$_end} 100;
+        stroke-dashoffset: calc(var(--_taken, 0) * -100);
+        @include _move(stroke-dashoffset);
+    }
+
+    // Each part in its colour, by place or as "Other".
+    @for $index from 1 through 8 {
+        @include _part($index, component.token(data-#{$index}));
+    }
+
+    @include _part(other, _slot(other-color));
+
+    // Hovering a part's arc or legend entry dims the others.
+    .duc-circular-meter-group--hovering {
+        .duc-circular-meter-group__part:not(.duc-circular-meter-group__part--active),
+        .duc-circular-meter-group__entry:not(.duc-circular-meter-group__entry--active) {
+            opacity: _slot(dimmed-opacity);
+        }
+    }
+
+    // The script sets `--_at`, a place round the ring. The box turns about the centre to it.
+    // Physical `left`: a clock face doesn't mirror.
+    .duc-circular-meter-group__place,
+    .duc-circular-meter-group__join {
+        position: absolute;
+        inset: 0;
+        transform: rotate(calc(var(--_at, 0) * 1turn));
+        pointer-events: none;
+    }
+
+    // A part's meter, a square at its arc's middle that its tooltip points to.
+    .duc-circular-meter-group__meter {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    // Joins between parts, in forced colours only.
+    .duc-circular-meter-group__join {
+        display: none;
+
+        &::before {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            inline-size: 2px;
+            background-color: Canvas;
+            transform: translateX(-50%);
+            content: '';
+        }
+    }
+
+    // In the middle of the ring, or in its own column beside a small one.
+    .duc-circular-meter-group__text {
+        display: flex;
+        flex-direction: column;
+        grid-area: ring;
+        align-items: center;
+        align-self: center;
+        justify-content: center;
+        min-inline-size: 0;
+
+        .duc-circular-meter-group--small & {
+            grid-area: text;
+            align-items: flex-start;
+            max-inline-size: none;
+        }
+    }
+
+    // Tabular figures (set with the size's font), so digits don't shift.
+    .duc-circular-meter-group__value {
+        color: _slot(value-text-color);
+        white-space: nowrap;
+    }
+
+    .duc-circular-meter-group__label {
+        @include _type(label);
+        max-inline-size: 100%;
+        color: _slot(label-text-color);
+        overflow-wrap: anywhere;
+    }
+
+    .duc-circular-meter-group__figure > .duc-circular-meter-group__label {
+        grid-area: label;
+    }
+
+    // Sizes at one class's weight, so later modifiers win.
+    :where(.duc-circular-meter-group) {
+        @include _size(medium);
+    }
+
+    :where(.duc-circular-meter-group--small) {
+        @include _size(small);
+    }
+
+    :where(.duc-circular-meter-group--large) {
+        @include _size(large);
+    }
+
+    // Entries stacked, their values aligned at the end.
+    .duc-circular-meter-group__legend {
+        @include _type(legend);
+        display: flex;
+        flex-direction: column;
+        gap: _slot(legend-row-gap);
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .duc-circular-meter-group--legend-start .duc-circular-meter-group__legend {
+        order: -1;
+    }
+
+    .duc-circular-meter-group__entry {
+        display: flex;
+        align-items: center;
+        gap: _slot(entry-gap);
+        min-inline-size: 0;
+        @include _move(opacity);
+    }
+
+    .duc-circular-meter-group__swatch {
+        flex: none;
+        inline-size: _slot(swatch-size);
+        block-size: _slot(swatch-size);
+        border-radius: _slot(swatch-border-radius);
+    }
+
+    .duc-circular-meter-group__icon {
+        display: inline-flex;
+        flex: none;
+
+        > * {
+            inline-size: _slot(icon-size);
+            block-size: _slot(icon-size);
+        }
+    }
+
+    // Without room for both, an entry's value takes a line under its label.
+    .duc-circular-meter-group__entry-text {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        column-gap: _slot(entry-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-circular-meter-group__entry-label {
+        min-inline-size: 0;
+        color: _slot(legend-label-text-color);
+        overflow-wrap: anywhere;
+    }
+
+    .duc-circular-meter-group__entry-value {
+        min-inline-size: 0;
+        margin-inline-start: auto;
+        padding-inline-start: _slot(legend-column-gap);
+        color: _slot(legend-value-text-color);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    :root[data-durusu-motion='disabled'] {
+        .duc-circular-meter-group__rest,
+        .duc-circular-meter-group__arc,
+        .duc-circular-meter-group__part,
+        .duc-circular-meter-group__mask,
+        .duc-circular-meter-group__end,
+        .duc-circular-meter-group__entry {
+            transition: none;
+        }
+    }
+
+    // Forced colours: Highlight parts, GrayText "Other", Canvas rest, both edges outlined, and
+    // Canvas joins between parts.
+    @media (forced-colors: active) {
+        .duc-circular-meter-group__ring,
+        .duc-circular-meter-group__swatch,
+        .duc-circular-meter-group__icon {
+            forced-color-adjust: none;
+        }
+
+        // Outer edge; each size sets the inner edge's inset.
+        .duc-circular-meter-group__ring::before {
+            inset: 0;
+        }
+
+        .duc-circular-meter-group__ring::before,
+        .duc-circular-meter-group__ring::after {
+            position: absolute;
+            border: 1px solid CanvasText;
+            border-radius: 50%;
+            pointer-events: none;
+            content: '';
+        }
+
+        .duc-circular-meter-group__rest {
+            stroke: Canvas;
+        }
+
+        .duc-circular-meter-group__part {
+            stroke: Highlight;
+        }
+
+        .duc-circular-meter-group__swatch {
+            background-color: Highlight;
+        }
+
+        .duc-circular-meter-group__icon {
+            color: Highlight;
+        }
+
+        .duc-circular-meter-group__part--other {
+            stroke: GrayText;
+        }
+
+        .duc-circular-meter-group__entry--other .duc-circular-meter-group__swatch {
+            background-color: GrayText;
+        }
+
+        .duc-circular-meter-group__entry--other .duc-circular-meter-group__icon {
+            color: GrayText;
+        }
+
+        .duc-circular-meter-group__join {
+            display: block;
+        }
+
+        // The outline, over the joins and everything else.
+        .duc-circular-meter-group__ring::before,
+        .duc-circular-meter-group__ring::after {
+            z-index: 1;
+        }
+    }
+}
