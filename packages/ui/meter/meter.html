@@ -1,0 +1,34 @@
+<!-- Hidden from assistive technology, which reads the meter's name and value text instead. -->
+@if (_hasHeader()) {
+    <div class="duc-meter__header" aria-hidden="true">
+        @if (label(); as label) {
+            <span class="duc-meter__label" [id]="_labelId">{{ label }}</span>
+        }
+        @if (_showValue()) {
+            <span class="duc-meter__value"
+                ><bdi>{{ _valueText() }}</bdi></span
+            >
+        }
+    </div>
+}
+@if (_trackTemplate(); as custom) {
+    <div
+        class="duc-meter__custom-track"
+        aria-hidden="true"
+        [style.--duc-meter-fill.%]="_fraction() * 100"
+    >
+        <ng-container
+            [ngTemplateOutlet]="custom.template"
+            [ngTemplateOutletContext]="_trackContext()"
+        />
+    </div>
+} @else {
+    <!-- The track, with the fill sliding in from its start and the thresholds cut across both. -->
+    <div class="duc-meter__track" aria-hidden="true">
+        <!-- The fill's image spans the track and is held still, so the fill uncovers it. -->
+        <div class="duc-meter__fill"><div class="duc-meter__image"></div></div>
+        @for (threshold of _thresholds(); track threshold.name) {
+            <div class="duc-meter__threshold" [style.--_at]="threshold.at"></div>
+        }
+    </div>
+}
