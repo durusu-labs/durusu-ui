@@ -1,0 +1,74 @@
+<!-- Hidden from assistive technology, which hears the group's name and description instead. -->
+@if (_hasHeader()) {
+    <div class="duc-meter-group__header" aria-hidden="true">
+        @if (label(); as label) {
+            <span class="duc-meter-group__label" [id]="_labelId">{{ label }}</span>
+        }
+        @if (_showValue()) {
+            <span class="duc-meter-group__value" [id]="_valueId"
+                ><bdi>{{ _totalText() }}</bdi></span
+            >
+        }
+    </div>
+}
+<div class="duc-meter-group__body">
+    <!-- The bar: a meter per part, laid end to end, then the rest of the range. -->
+    <div class="duc-meter-group__bar">
+        @for (part of _parts(); track part.item) {
+            <div
+                class="duc-meter-group__segment"
+                [class]="'duc-meter-group__segment--' + part.color"
+                [class.duc-meter-group__segment--empty]="!part.share"
+                [class.duc-meter-group__segment--active]="_hovered() === part.item"
+                [style.flex-grow]="part.share"
+                role="meter"
+                [attr.aria-label]="part.label"
+                aria-valuemin="0"
+                [attr.aria-valuemax]="range().max - range().min"
+                [attr.aria-valuenow]="part.now"
+                [attr.aria-valuetext]="part.spoken"
+                [durusuTooltip]="tooltip"
+                [tooltipData]="part.tooltip"
+                tooltipTrigger="hover"
+                tooltipHoverable="false"
+                (mouseenter)="_hoverPart(part.item)"
+                (mouseleave)="_hoverPart(null)"
+            ></div>
+        }
+        @if (_rest()) {
+            <div class="duc-meter-group__rest" [style.flex-grow]="_rest()"></div>
+        }
+    </div>
+    <!-- The legend: the parts' visible text, which their meters already say. -->
+    @if (_legend() !== 'none' && _parts().length) {
+        <ul class="duc-meter-group__legend" aria-hidden="true">
+            @for (part of _parts(); track part.item; let index = $index) {
+                <li
+                    class="duc-meter-group__entry"
+                    [class]="'duc-meter-group__entry--' + part.color"
+                    [class.duc-meter-group__entry--active]="_hovered() === part.item"
+                    (mouseenter)="_hoverWithTooltip(index, part.item)"
+                    (mouseleave)="_hoverWithTooltip(index, null)"
+                >
+                    @if (part.item._icon(); as icon) {
+                        <span class="duc-meter-group__icon"
+                            ><ng-container [ngTemplateOutlet]="icon.template"
+                        /></span>
+                    } @else {
+                        <span class="duc-meter-group__swatch"></span>
+                    }
+                    <span class="duc-meter-group__entry-text">
+                        <span class="duc-meter-group__entry-label">{{ part.label }}</span>
+                        <span class="duc-meter-group__entry-value"
+                            ><bdi>{{ part.text }}</bdi></span
+                        >
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+</div>
+<!-- A template, so the tooltip doesn't add a description to what the meter says. The tooltips let
+     the pointer through, as one may lie over the legend entry that shows it. -->
+<ng-template #tooltip let-text>{{ text }}</ng-template>
+<ng-content />
