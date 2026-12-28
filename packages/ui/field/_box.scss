@@ -112,7 +112,7 @@ $_tokens: field-tokens.all-tokens();
     box-shadow: inset 0 0 0 calc(_slot(focus-border-width) - _slot(border-width)) Highlight;
 }
 
-/// The size of a box that grows with what it holds, such as chips that wrap: 
+/// The size of a box that grows with what it holds, such as chips that wrap:
 /// at least a one-line box, with one line of the value's type centred in it.
 /// @param {String} $size `small`, `medium` or `large`.
 @mixin growing($size) {

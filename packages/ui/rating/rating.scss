@@ -42,7 +42,7 @@ $_gap: _slot(gap);
         width: calc($size + 2 * $_ring-offset + $_ring);
     }
 
-    // A radio's part of its star. End parts take half the gap on their side, 
+    // A radio's part of its star. End parts take half the gap on their side,
     // so there's no dead space.
     .duc-rating__item {
         inset-inline-start: calc(var(--_star-index) * $pitch + var(--_part-index) * $part);

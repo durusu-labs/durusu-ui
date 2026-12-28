@@ -12,7 +12,7 @@ export interface SelectChange {
 }
 
 /**
- * Function that returns whether two values are the same choice. 
+ * Function that returns whether two values are the same choice.
  * Its parameters are `any` so a function typed to your values fits.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

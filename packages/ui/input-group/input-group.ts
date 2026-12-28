@@ -105,9 +105,9 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
     private readonly _config = injectInputGroupConfig();
     private readonly _document = inject(DOCUMENT);
 
-    /** 
-     * Implemented as part of `InputGroupContext`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `InputGroupContext`.
+     * @docs-private
      */
     readonly box = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -130,9 +130,9 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
 
     /** The controls in the box, in the order they connected. @docs-private */
     readonly _controls = signal<readonly InputGroupControl[]>([]);
-    /** 
-     * The labels in the box, in the order they connected. 
-     * @docs-private 
+    /**
+     * The labels in the box, in the order they connected.
+     * @docs-private
      */
     private readonly _labels = contentChildren(FieldLabel);
     private readonly _addons = contentChildren(InputGroupAddon);
@@ -164,22 +164,22 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
             a?.restRoom === b?.restRoom
     });
 
-    /** 
-     * Implemented as part of `InputGroupContext`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `InputGroupContext`.
+     * @docs-private
      */
     readonly size = computed<Size>(
         () => this.sizeInput() ?? this._field?.size() ?? this._config.size
     );
 
-    /** 
-     * Implemented as part of `InputGroupContext`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `InputGroupContext`.
+     * @docs-private
      */
     readonly labelId = computed(() => this._labels()[0]?.id() ?? this._field?.labelId() ?? null);
 
     /**
-     * Whether the group holds several things to operate: more than one control, 
+     * Whether the group holds several things to operate: more than one control,
      * or a control and a button beside it, which the group's name then tells what it acts on.
      */
     protected readonly _isGroup = computed(
@@ -190,21 +190,21 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
                 this._addons().some(addon => addon._operable()))
     );
 
-    /** 
-     * Implemented as part of `InputGroupContext`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `InputGroupContext`.
+     * @docs-private
      */
     readonly describedBy = computed(() => this._field?.describedBy() ?? null);
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly boxElement = this.box;
 
-    /** 
-     * Implemented as part of `FieldLabelBox`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `FieldLabelBox`.
+     * @docs-private
      */
     readonly context: FieldContext = {
         labelId: this.labelId,
@@ -213,54 +213,54 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
         size: this.size
     };
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly boxed = true;
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly labelable = true;
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly controlType = 'input-group';
 
-    /** 
-     * ID of the first control, when a label's `for` can point at it. 
-     * @docs-private 
+    /**
+     * ID of the first control, when a label's `for` can point at it.
+     * @docs-private
      */
     readonly id = computed(() => {
         const first = this._first();
         return first?.labelable ? first.id() : null;
     });
 
-    /** 
-     * Implemented as part of `FieldLabelBox`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `FieldLabelBox`.
+     * @docs-private
      */
     readonly labelFor = this.id;
 
-    /** 
-     * Whether the first control has nothing to show, so a label rests over it. 
-     * @docs-private 
+    /**
+     * Whether the first control has nothing to show, so a label rests over it.
+     * @docs-private
      */
     readonly empty = computed(() => this._first()?.empty() ?? true);
 
-    /** 
-     * Whether a control in the group has focus. 
-     * @docs-private 
+    /**
+     * Whether a control in the group has focus.
+     * @docs-private
      */
     readonly focused = computed(() => this._controls().some(control => control.focused()));
 
-    /** 
-     * Whether the group, or every control in it, is disabled. 
-     * @docs-private 
+    /**
+     * Whether the group, or every control in it, is disabled.
+     * @docs-private
      */
     readonly disabled = computed(() => {
         const controls = this._controls();
@@ -270,30 +270,30 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
         );
     });
 
-    /** 
-     * Whether the first control is required. 
-     * @docs-private 
+    /**
+     * Whether the first control is required.
+     * @docs-private
      */
     readonly required = computed(() => this._first()?.required() ?? false);
 
-    /** 
-     * Whether the first control is read-only. 
-     * @docs-private 
+    /**
+     * Whether the first control is read-only.
+     * @docs-private
      */
     readonly readonly = computed(() => this._first()?.readonly?.() ?? false);
 
-    /** 
-     * Whether a control in the group shows its errors now. 
-     * @docs-private 
+    /**
+     * Whether a control in the group shows its errors now.
+     * @docs-private
      */
     readonly errorState = computed(
         // A disabled group validates nothing, whatever its controls' forms still say.
         () => !this.disabledInput() && this._controls().some(control => control.errorState())
     );
 
-    /** 
-     * Validation errors of the first control that shows them. 
-     * @docs-private 
+    /**
+     * Validation errors of the first control that shows them.
+     * @docs-private
      */
     readonly errors = computed(
         () =>
@@ -302,15 +302,15 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
                 ?.errors?.() ?? []
     );
 
-    /** 
-     * Character count of the first control. 
-     * @docs-private 
+    /**
+     * Character count of the first control.
+     * @docs-private
      */
     readonly characterCount = computed(() => this._first()?.characterCount?.() ?? null);
 
-    /** 
-     * Classes of the host, which carry the group's state to its stylesheet. 
-     * @docs-private 
+    /**
+     * Classes of the host, which carry the group's state to its stylesheet.
+     * @docs-private
      */
     protected readonly _hostClasses = computed(() => {
         const hasLabel = this._labels().length > 0;

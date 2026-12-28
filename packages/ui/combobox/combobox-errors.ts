@@ -1,6 +1,6 @@
-/** 
- * Warning for a combobox without an accessible name. 
- * @docs-private 
+/**
+ * Warning for a combobox without an accessible name.
+ * @docs-private
  */
 export function unnamedComboboxWarning(): string {
     return (

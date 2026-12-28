@@ -74,39 +74,39 @@ export class NativeSelect implements BoxedFieldControl {
         }
     );
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly boxed = true;
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly boxElement = this.element;
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly labelable = true;
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly controlType = 'native-select';
 
-    /** 
-     * Whether the element has focus. 
-     * @docs-private 
+    /**
+     * Whether the element has focus.
+     * @docs-private
      */
     readonly _focused = signal(false);
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly focused = this._focused.asReadonly();
 
@@ -117,9 +117,9 @@ export class NativeSelect implements BoxedFieldControl {
     /** Whether the select shows no text: nothing is chosen, or an option with no label is. */
     readonly empty = this._blank.asReadonly();
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly disabled = computed(() => this._form.disabled() ?? this.disabledInput());
 
@@ -128,21 +128,21 @@ export class NativeSelect implements BoxedFieldControl {
         () => !this._nativeRequired() && this._form.required()
     );
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly required = computed(() => this._nativeRequired() || this._form.required());
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly errorState = computed(() => !this.disabled() && this._form.errorState());
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly errors = this._form.errors;
 
@@ -151,9 +151,9 @@ export class NativeSelect implements BoxedFieldControl {
         joinIds(this.ariaDescribedby(), this._field?.describedBy(), this._group?.describedBy())
     );
 
-    /** 
-     * Size of the select's own box: its field's, or else the config's. 
-     * @docs-private 
+    /**
+     * Size of the select's own box: its field's, or else the config's.
+     * @docs-private
      */
     readonly size = computed<Size>(() => this._field?.size() ?? this._config.size);
 

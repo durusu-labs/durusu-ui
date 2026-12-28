@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Drives the combobox through the real overlay, field and options. 
+// Drives the combobox through the real overlay, field and options.
 // With animations off, each open and close completes at the next render.
 
 import {

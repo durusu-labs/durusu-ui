@@ -1,6 +1,6 @@
-/** 
- * Warning for a treeview with no accessible name. 
- * @docs-private 
+/**
+ * Warning for a treeview with no accessible name.
+ * @docs-private
  */
 export function unnamedTreeviewWarning(): string {
     return (
@@ -9,9 +9,9 @@ export function unnamedTreeviewWarning(): string {
     );
 }
 
-/** 
- * Warning for a tree deeper than four levels. 
- * @docs-private 
+/**
+ * Warning for a tree deeper than four levels.
+ * @docs-private
  */
 export function deepTreeviewWarning(depth: number): string {
     return (

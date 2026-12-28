@@ -5,7 +5,7 @@ import { Treeselect } from './treeselect';
 const TREESELECT_DECLARATIONS = [Treeselect, TreeviewIcon, TreeviewLabel];
 
 @NgModule({
-    imports: TREESELECT_DECLARATIONS, 
-    exports: TREESELECT_DECLARATIONS 
+    imports: TREESELECT_DECLARATIONS,
+    exports: TREESELECT_DECLARATIONS
 })
 export class TreeselectModule {}

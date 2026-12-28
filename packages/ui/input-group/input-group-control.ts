@@ -38,8 +38,8 @@ export interface InputGroupHost extends InputGroupContext {
 export const DURUSU_INPUT_GROUP = new InjectionToken<InputGroupHost>('DURUSU_INPUT_GROUP');
 
 /**
- * Connects a control to the input group round it, which draws the box in its place. 
- * Returns the group's context, or `null` outside a group, where the control draws its own box. 
+ * Connects a control to the input group round it, which draws the box in its place.
+ * Returns the group's context, or `null` outside a group, where the control draws its own box.
  * The control's host gets the class the group's stylesheet lays every control out by.
  */
 export function connectToInputGroup(control: InputGroupControl): InputGroupContext | null {

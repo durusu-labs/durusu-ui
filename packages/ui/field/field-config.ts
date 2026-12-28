@@ -39,8 +39,8 @@ const fieldConfig = defineConfig<FieldConfig>('FieldConfig', {
 /** Provides the default options for fields. Nested providers merge with their parents. */
 export const provideFieldConfig = fieldConfig.provide;
 
-/** 
- * Injects the current field config. 
- * @docs-private 
+/**
+ * Injects the current field config.
+ * @docs-private
  */
 export const injectFieldConfig = fieldConfig.inject;

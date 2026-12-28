@@ -34,7 +34,7 @@ $_input-tokens: input-tokens.all-tokens();
 // A select that shows its rows rather than a value and a chevron.
 $_list: ':is([multiple], [size]:not([size="0"], [size="1"]))';
 
-// The chevron is the select's, on its 24-unit grid. A select holds only options, 
+// The chevron is the select's, on its 24-unit grid. A select holds only options,
 // so it is painted in the background: one stroke for each half, 6 units wide and 7.41 tall.
 $_icon: _slot(icon-size);
 $_unit: calc($_icon / 24);

@@ -1,7 +1,7 @@
 @use '@durusu/theming/component';
 @use '../common/styles/overlay-panel' as panel;
 
-/// Returns the treeselect's tokens. 
+/// Returns the treeselect's tokens.
 /// Theme them with `treeselect-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();

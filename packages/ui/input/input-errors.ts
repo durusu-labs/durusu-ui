@@ -1,6 +1,6 @@
-/** 
- * Error for `durusuInput` on an input type that isn't a text field. 
- * @docs-private 
+/**
+ * Error for `durusuInput` on an input type that isn't a text field.
+ * @docs-private
  */
 export function unsupportedTypeError(type: string): Error {
     return Error(
@@ -9,9 +9,9 @@ export function unsupportedTypeError(type: string): Error {
     );
 }
 
-/** 
- * Warning for a password toggle on an input that isn't a password. 
- * @docs-private 
+/**
+ * Warning for a password toggle on an input that isn't a password.
+ * @docs-private
  */
 export function notAPasswordWarning(type: string): string {
     return (
@@ -20,9 +20,9 @@ export function notAPasswordWarning(type: string): string {
     );
 }
 
-/** 
- * Error for `inputMask` on an input type whose caret can't be placed. 
- * @docs-private 
+/**
+ * Error for `inputMask` on an input type whose caret can't be placed.
+ * @docs-private
  */
 export function unmaskableTypeError(type: string): Error {
     return Error(
@@ -31,8 +31,8 @@ export function unmaskableTypeError(type: string): Error {
     );
 }
 
-/** Warning for a mask that takes no typed character. 
- * @docs-private 
+/** Warning for a mask that takes no typed character.
+ * @docs-private
  */
 export function maskWithoutSlotsWarning(mask: string): string {
     return (

@@ -80,14 +80,14 @@ export const provideComboboxConfig = comboboxConfig.provide;
 /** Provides the combobox's labels. Nested providers merge with their parents. */
 export const provideComboboxLabels = comboboxLabels.provide;
 
-/** 
- * Injects the current combobox config. 
- * @docs-private 
+/**
+ * Injects the current combobox config.
+ * @docs-private
  */
 export const injectComboboxConfig = comboboxConfig.inject;
 
-/** 
- * Injects the current combobox labels. 
- * @docs-private 
+/**
+ * Injects the current combobox labels.
+ * @docs-private
  */
 export const injectComboboxLabels = comboboxLabels.inject;

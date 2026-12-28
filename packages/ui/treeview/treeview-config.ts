@@ -53,14 +53,14 @@ export const provideTreeviewConfig = treeviewConfig.provide;
 /** Provides the treeview labels. Nested providers merge with their parents. */
 export const provideTreeviewLabels = treeviewLabels.provide;
 
-/** 
- * Injects the current treeview config. 
- * @docs-private 
+/**
+ * Injects the current treeview config.
+ * @docs-private
  */
 export const injectTreeviewConfig = treeviewConfig.inject;
 
-/** 
- * Injects the current treeview labels. 
- * @docs-private 
+/**
+ * Injects the current treeview labels.
+ * @docs-private
  */
 export const injectTreeviewLabels = treeviewLabels.inject;

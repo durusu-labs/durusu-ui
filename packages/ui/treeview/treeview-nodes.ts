@@ -1,8 +1,8 @@
 import { TreeNode } from './treeview-types';
 
-/** 
- * Children of a node, or none for a leaf. 
- * @docs-private 
+/**
+ * Children of a node, or none for a leaf.
+ * @docs-private
  */
 export function childrenOf<T>(node: TreeNode<T>): readonly TreeNode<T>[] {
     return node.leaf === true ? [] : (node.children ?? []);
@@ -10,7 +10,7 @@ export function childrenOf<T>(node: TreeNode<T>): readonly TreeNode<T>[] {
 
 /**
  * Checked keys with each parent's key replaced by those of the leaves under it that can be checked.
- * A parent is checked by its own key while its children are still to load. 
+ * A parent is checked by its own key while its children are still to load.
  * @docs-private
  */
 export function checkedLeafKeys<T>(

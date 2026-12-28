@@ -1,6 +1,6 @@
-/** 
- * Warning for a rating that takes input but has no accessible name. 
- * @docs-private 
+/**
+ * Warning for a rating that takes input but has no accessible name.
+ * @docs-private
  */
 export function unnamedRatingWarning(): string {
     return (
@@ -10,9 +10,9 @@ export function unnamedRatingWarning(): string {
     );
 }
 
-/** 
- * Warning for a `max` that isn't a whole number of at least 1. 
- * @docs-private 
+/**
+ * Warning for a `max` that isn't a whole number of at least 1.
+ * @docs-private
  */
 export function ratingMaxWarning(max: unknown, used: number): string {
     return (
@@ -21,9 +21,9 @@ export function ratingMaxWarning(max: unknown, used: number): string {
     );
 }
 
-/** 
- * Warning for `exact` precision on a rating that takes input. 
- * @docs-private 
+/**
+ * Warning for `exact` precision on a rating that takes input.
+ * @docs-private
  */
 export function exactInputWarning(): string {
     return (

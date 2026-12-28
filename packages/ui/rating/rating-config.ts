@@ -40,8 +40,8 @@ const ratingConfig = defineConfig<RatingConfig>('RatingConfig', {
 /** Provides the default options for the rating. Nested providers merge with their parents. */
 export const provideRatingConfig = ratingConfig.provide;
 
-/** 
- * Injects the current rating config. 
- * @docs-private 
+/**
+ * Injects the current rating config.
+ * @docs-private
  */
 export const injectRatingConfig = ratingConfig.inject;

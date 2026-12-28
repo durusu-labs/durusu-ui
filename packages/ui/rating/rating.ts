@@ -259,9 +259,9 @@ export class Rating implements ControlValueAccessor {
 
     private readonly _formDisabled = signal(false);
 
-    /** 
-     * Form control state merged with the inputs. 
-     * @docs-private 
+    /**
+     * Form control state merged with the inputs.
+     * @docs-private
      */
     protected readonly _form = controlForm({
         showErrors: this.showErrors,
@@ -418,9 +418,9 @@ export class Rating implements ControlValueAccessor {
         })
     );
 
-    /** 
-     * ID of a partial star's gradient. 
-     * @docs-private 
+    /**
+     * ID of a partial star's gradient.
+     * @docs-private
      */
     protected _gradient(star: StarView): string {
         return `${this._id}-star-${String(star.index)}`;

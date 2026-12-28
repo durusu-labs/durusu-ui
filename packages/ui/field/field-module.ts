@@ -7,23 +7,7 @@ import { FieldHint } from './hint';
 import { FieldLabel } from './label';
 
 @NgModule({
-    imports: [
-        Field,
-        FieldGroup,
-        FieldSet,
-        FieldLegend,
-        FieldLabel,
-        FieldHint,
-        FieldError
-    ],
-    exports: [
-        Field,
-        FieldGroup,
-        FieldSet,
-        FieldLegend,
-        FieldLabel,
-        FieldHint,
-        FieldError
-    ]
+    imports: [Field, FieldGroup, FieldSet, FieldLegend, FieldLabel, FieldHint, FieldError],
+    exports: [Field, FieldGroup, FieldSet, FieldLegend, FieldLabel, FieldHint, FieldError]
 })
 export class FieldModule {}

@@ -1,6 +1,6 @@
-/** 
- * Warning for a select with no accessible name. 
- * @docs-private 
+/**
+ * Warning for a select with no accessible name.
+ * @docs-private
  */
 export function unnamedSelectWarning(): string {
     return (

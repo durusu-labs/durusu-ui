@@ -1,6 +1,6 @@
-/** 
- * Warning for a treeselect with no accessible name. 
- * @docs-private 
+/**
+ * Warning for a treeselect with no accessible name.
+ * @docs-private
  */
 export function unnamedTreeselectWarning(): string {
     return (

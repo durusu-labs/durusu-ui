@@ -1,6 +1,6 @@
-/** 
- * Warning for a label in a group that isn't written just before its control. 
- * @docs-private 
+/**
+ * Warning for a label in a group that isn't written just before its control.
+ * @docs-private
  */
 export function misplacedLabelWarning(): string {
     return (
@@ -9,9 +9,9 @@ export function misplacedLabelWarning(): string {
     );
 }
 
-/** 
- * Warning for a control after the first with no accessible name. 
- * @docs-private 
+/**
+ * Warning for a control after the first with no accessible name.
+ * @docs-private
  */
 export function unnamedControlWarning(): string {
     return (
@@ -20,9 +20,9 @@ export function unnamedControlWarning(): string {
     );
 }
 
-/** 
- * Warning for a label that floats in a group with a row above its control. 
- * @docs-private 
+/**
+ * Warning for a label that floats in a group with a row above its control.
+ * @docs-private
  */
 export function labelOverBlockRowWarning(): string {
     return (

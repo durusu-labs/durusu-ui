@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// Uses the real overlay, field, input and options. Animations are off, 
+// Uses the real overlay, field, input and options. Animations are off,
 // so opening and closing complete on the next render.
 
 import {

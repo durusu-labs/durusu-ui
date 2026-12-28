@@ -193,33 +193,33 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
     /** Emits once the panel has finished leaving, with the reason it closed. */
     readonly closed = output<SelectCloseReason>();
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly boxed = true;
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly boxElement = this._host;
 
-    /** 
-     * Size of the select's own box: its field's, or else the config's. 
-     * @docs-private 
+    /**
+     * Size of the select's own box: its field's, or else the config's.
+     * @docs-private
      */
     readonly size = computed<Size>(() => this._field?.size() ?? this._config.size);
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly controlType = 'select';
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly labelable = false;
 
@@ -255,33 +255,33 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
     /** Whether the select itself has focus. @docs-private */
     readonly _focused = signal(false);
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly focused = computed(() => this._focused() || this._panelOpen());
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly disabled = computed(() => this._form.disabled() ?? this.disabledInput());
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly required = computed(() => this.requiredInput() || this._form.required());
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly errorState = this._form.errorState;
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
      */
     readonly errors = this._form.errors;
 
@@ -297,9 +297,9 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
     /** Chosen options, in listed order. */
     readonly selected = computed(() => this._options().filter(option => option.selected()));
 
-    /** 
-     * Implemented as part of `BoxedFieldControl`. A value no option has yet shows nothing. 
-     * @docs-private 
+    /**
+     * Implemented as part of `BoxedFieldControl`. A value no option has yet shows nothing.
+     * @docs-private
      */
     readonly empty = computed(() => this.selected().length === 0);
 
@@ -393,9 +393,9 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
         })
     );
 
-    /** 
-     * Implemented as part of `OptionParent`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `OptionParent`.
+     * @docs-private
      */
     readonly useActiveDescendant = false;
 
@@ -411,9 +411,9 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
         onTabOut: () => this._onTabOut()
     });
 
-    /** 
-     * Implemented as part of `OptionParent`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `OptionParent`.
+     * @docs-private
      */
     readonly activeOption = this._cursor.rowActive;
 
@@ -541,41 +541,41 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
         this._host.focus(options);
     }
 
-    /** 
-     * Implemented as part of `ControlValueAccessor`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
      */
     writeValue(value: unknown): void {
         this.value.set(value);
     }
 
-    /** 
-     * Implemented as part of `ControlValueAccessor`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
      */
     registerOnChange(callback: (value: unknown) => void): void {
         this._onChange = callback;
     }
 
-    /** 
-     * Implemented as part of `ControlValueAccessor`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
      */
     registerOnTouched(callback: () => void): void {
         this._onTouched = callback;
     }
 
-    /** 
-     * Implemented as part of `OptionParent`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `OptionParent`.
+     * @docs-private
      */
     _isSelected(option: AnyOption): boolean {
         return this._selection.has(option.value());
     }
 
-    /** 
-     * Implemented as part of `OptionParent`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `OptionParent`.
+     * @docs-private
      */
     _optionPicked(option: AnyOption): void {
         this._selection.pick(option.value());
@@ -584,9 +584,9 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
         this.focus();
     }
 
-    /** 
-     * Implemented as part of `OptionParent`. 
-     * @docs-private 
+    /**
+     * Implemented as part of `OptionParent`.
+     * @docs-private
      */
     _optionHovered(option: AnyOption): void {
         if (!this._panelOpen()) return;

@@ -58,14 +58,14 @@ export const provideSelectConfig = selectConfig.provide;
 /** Provides the select labels. Nested providers merge with their parents. */
 export const provideSelectLabels = selectLabels.provide;
 
-/** 
- * Injects the current select config. 
- * @docs-private 
+/**
+ * Injects the current select config.
+ * @docs-private
  */
 export const injectSelectConfig = selectConfig.inject;
 
-/** 
- * Injects the current select labels. 
- * @docs-private 
+/**
+ * Injects the current select labels.
+ * @docs-private
  */
 export const injectSelectLabels = selectLabels.inject;

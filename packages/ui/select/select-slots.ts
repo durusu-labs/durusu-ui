@@ -5,10 +5,10 @@ import { Directive } from '@angular/core';
 export class SelectHeader {}
 
 /** Content pinned below the list, out of its scroll, such as actions or a count. */
-@Directive({ 
-    selector: '[selectFooter]', 
-    host: { 
-        class: 'duc-select__footer-content' 
-    } 
+@Directive({
+    selector: '[selectFooter]',
+    host: {
+        class: 'duc-select__footer-content'
+    }
 })
 export class SelectFooter {}
