@@ -1,0 +1,202 @@
+@use '@durusu/theming/component';
+@use './skeleton-tokens';
+@use '@durusu/base' as base;
+
+$_tokens: skeleton-tokens.all-tokens();
+
+// Shapes painted whole. Text paints its lines instead.
+$_blocks: '.duc-skeleton--rectangle, .duc-skeleton--circle, .duc-skeleton--ring';
+
+/// Returns the CSS value of a skeleton token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, skeleton);
+}
+
+/// Applies its content while motion is reduced, or always.
+/// @param {Boolean} $reduced Whether to apply only while motion is reduced.
+@mixin _when-reduced($reduced) {
+    @if $reduced {
+        @include base.motion-reduced {
+            @content;
+        }
+    } @else {
+        @content;
+    }
+}
+
+/// Makes the skeletons static, keeping the show delay.
+/// @param {Boolean} $reduced Whether to apply only while motion is reduced.
+@mixin _static($reduced: false) {
+    .duc-skeleton--animation-shimmer .duc-skeleton__line {
+        @include _when-reduced($reduced) {
+            background-image: none;
+            animation: none;
+        }
+    }
+
+    .duc-skeleton--animation-shimmer:is(#{$_blocks}) {
+        @include _when-reduced($reduced) {
+            background-image: none;
+            animation: duc-skeleton-show 0s _slot(show-delay) both;
+        }
+    }
+}
+
+@include component.layer {
+    .duc-skeleton {
+        display: block;
+        box-sizing: border-box;
+        // Shows after `show-delay`, so a quick load shows nothing.
+        animation: duc-skeleton-show 0s _slot(show-delay) both;
+    }
+
+    #{$_blocks},
+    .duc-skeleton__line {
+        background-color: _slot(background-color);
+    }
+
+    // A column, so the lines' margins add up rather than collapse.
+    .duc-skeleton--text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    // Fills its place, even in a flex row, where a block would shrink to nothing.
+    .duc-skeleton--text,
+    .duc-skeleton--rectangle {
+        inline-size: 100%;
+        min-inline-size: _slot(min-width);
+    }
+
+    // Each bar is centred in a line as tall as its text's, so nothing shifts on arrival.
+    .duc-skeleton__line {
+        display: block;
+        block-size: _slot(text-height);
+        margin-block: max(0px, (1lh - _slot(text-height)) / 2);
+        border-radius: _slot(line-border-radius);
+    }
+
+    .duc-skeleton__line:last-child:not(:first-child) {
+        inline-size: _slot(last-line-width);
+    }
+
+    .duc-skeleton--rectangle {
+        block-size: _slot(rectangle-height);
+        border-radius: _slot(border-radius);
+    }
+
+    .duc-skeleton--circle {
+        flex: none;
+        inline-size: _slot(circle-size);
+        // Not `auto`, which a flex or grid row would stretch into an oval.
+        block-size: fit-content;
+        aspect-ratio: 1;
+        border-radius: _slot(circle-border-radius);
+    }
+
+    // Matches an SVG ring's stroke, so the real ring covers it exactly. The hole is a mask.
+    .duc-skeleton--ring {
+        flex: none;
+        inline-size: _slot(ring-size);
+        // Not `auto`, which a flex or grid row would stretch into an oval.
+        block-size: fit-content;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        mask-image: radial-gradient(
+            circle closest-side,
+            transparent calc(100% - _slot(ring-stroke-width) - 0.5px),
+            #000 calc(100% - _slot(ring-stroke-width) + 0.5px)
+        );
+    }
+
+    // The band is fixed to the screen, so it crosses every skeleton at one speed.
+    .duc-skeleton--animation-shimmer:is(#{$_blocks}),
+    .duc-skeleton--animation-shimmer .duc-skeleton__line {
+        background-image: linear-gradient(90deg, transparent, _slot(shimmer-color), transparent);
+        background-size: _slot(shimmer-width) 100%;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    // Text shows by its host's delay and its lines sweep. Blocks run both themselves.
+    .duc-skeleton--animation-shimmer .duc-skeleton__line {
+        animation: duc-skeleton-shimmer _slot(shimmer-duration) _slot(shimmer-easing) infinite;
+    }
+
+    .duc-skeleton--animation-shimmer:is(#{$_blocks}) {
+        animation:
+            duc-skeleton-show 0s _slot(show-delay) both,
+            duc-skeleton-shimmer _slot(shimmer-duration) _slot(shimmer-easing) infinite;
+    }
+
+    // The shimmer sweeps from the line's start.
+    .duc-skeleton--animation-shimmer .duc-skeleton__line:where(:dir(rtl)) {
+        animation-name: duc-skeleton-shimmer-rtl;
+    }
+
+    .duc-skeleton--animation-shimmer:is(#{$_blocks}):where(:dir(rtl)) {
+        animation-name: duc-skeleton-show, duc-skeleton-shimmer-rtl;
+    }
+
+    // Leaves the flow and fades as its content arrives.
+    .duc-skeleton--leaving,
+    .duc-skeleton-group--leaving {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity _slot(exit-duration) _slot(exit-easing);
+    }
+
+    @keyframes duc-skeleton-show {
+        from {
+            visibility: hidden;
+        }
+    }
+
+    // The shorthand takes an edge and an offset; `background-position-x` does not.
+    @keyframes duc-skeleton-shimmer {
+        from {
+            background-position: left calc(-1 * _slot(shimmer-width)) top 0;
+        }
+
+        to {
+            background-position: left 100vw top 0;
+        }
+    }
+
+    @keyframes duc-skeleton-shimmer-rtl {
+        from {
+            background-position: right calc(-1 * _slot(shimmer-width)) top 0;
+        }
+
+        to {
+            background-position: right 100vw top 0;
+        }
+    }
+
+    @include _static($reduced: true);
+
+    .duc-skeleton-group {
+        position: relative;
+        display: block;
+    }
+
+    .duc-skeleton-group__label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    // Forced colours drop the shimmer's gradient, so it stops.
+    @media (forced-colors: active) {
+        #{$_blocks},
+        .duc-skeleton__line {
+            background-color: GrayText;
+        }
+
+        @include _static;
+    }
+}

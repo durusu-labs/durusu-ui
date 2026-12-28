@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './skeleton-tokens';
+
+/// Emits validated token overrides for the skeleton.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, skeleton-tokens.all-tokens(), skeleton);
+}
