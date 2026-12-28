@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './treeview-tokens';
+
+/// Emits validated token overrides for the treeview.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, treeview-tokens.all-tokens(), treeview);
+}

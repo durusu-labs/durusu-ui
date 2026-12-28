@@ -1,0 +1,65 @@
+@use '@durusu/theming/component';
+@use '../common/styles/color';
+@use '../common/styles/sizes';
+
+/// Returns the treeview's tokens. Theme them with `treeview-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $primary: component.system-token($system, primary);
+
+    @return (
+        // Gap between the filter and the rows.
+        gap: 8px,
+        // Max height of the rows before they scroll. None by default.
+        max-height: none,
+        // Indent per level.
+        indent: 24px,
+        // Focus ring of the keyboard's row.
+        focus-ring-offset: -2px,
+        // State-layer opacities. The focused row shows only the ring unless set.
+        focus-overlay-opacity: 0,
+        text-color: $on-surface,
+        // State-layer colour.
+        overlay-color: currentColor,
+        // Selected row colours.
+        selected-text-color: color.chosen-text-color($system),
+        selected-background-color: component.color-with-opacity(
+                $primary,
+                component.system-token($system, opacity-hover)
+            ),
+        // Disabled row colours.
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Check shown by `showCheckmark`.
+        checkmark-color: $primary,
+        empty-text-color: $muted,
+        // A panel row's height, as an option's.
+        row-height: sizes.$height-medium,
+        row-border-radius: var(--duc-panel-inner-radius, component.system-token($system, radius-md)),
+        row-padding-inline: 8px,
+        // Block padding of a row.
+        row-padding-block: 6px,
+        // Gap between the chevron, box, icon and label.
+        row-gap: 8px,
+        // Gap between rows.
+        row-margin: 2px,
+        // Chevron target and glyph sizes.
+        toggle-size: 24px,
+        toggle-icon-size: 20px,
+        toggle-color: $muted,
+        // Size of a `treeviewIcon` icon.
+        icon-size: 20px,
+        icon-color: $muted,
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        expand-duration: component.system-token($system, duration-250),
+        expand-easing: component.system-token($system, easing-move),
+        // Children's fade as they open.
+        content-fade-duration: component.system-token($system, duration-150),
+        font: component.font(body-medium)
+    );
+}

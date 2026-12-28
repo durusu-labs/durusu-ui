@@ -1,0 +1,281 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/sizes';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './treeview-tokens';
+
+$_tokens: treeview-tokens.all-tokens();
+
+/// Returns the CSS value of a treeview token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, treeview);
+}
+
+$_step: _slot(transition-duration);
+$_ease: _slot(transition-easing);
+
+/// Paints a row's hover, focus and press state layers.
+/// @param {Color} $base Background the layer mixes into.
+@mixin _states($base) {
+    &:where(:hover) {
+        background-color: panel.row-tint(
+            _slot(overlay-color),
+            component.token(opacity-hover),
+            $base
+        );
+    }
+
+    :where(.duc-treeview__item:focus-visible) > & {
+        background-color: panel.row-tint(_slot(overlay-color), _slot(focus-overlay-opacity), $base);
+    }
+
+    &:where(:active:not([data-duc-ripple])) {
+        background-color: panel.row-tint(
+            _slot(overlay-color),
+            component.token(opacity-press),
+            $base
+        );
+    }
+}
+
+@include component.layer {
+    .duc-treeview {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(gap);
+        color: _slot(text-color);
+        font: _slot(font);
+    }
+
+    // Sets the box's width token rather than competing with its width rule.
+    .duc-treeview__filter {
+        --duc-field-width: 100%;
+    }
+
+    .duc-treeview__tree {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(row-margin);
+        max-block-size: _slot(max-height);
+        overflow-y: auto;
+        outline: none;
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+
+        // With no rows, the tree is the tab stop.
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: _slot(focus-ring-offset);
+            border-radius: _slot(row-border-radius);
+        }
+    }
+
+    // Holds the row and, for a parent, its group. Its row shows its focus.
+    .duc-treeview__item {
+        display: block;
+        outline: none;
+    }
+
+    .duc-treeview__node {
+        @include vendor.font-smoothing;
+        @include panel.row(
+            component.slot(row-height, $_tokens, treeview),
+            _slot(row-padding-inline),
+            _slot(row-gap),
+            _slot(row-border-radius),
+            _slot(row-padding-block)
+        );
+        padding-inline-start: calc(_slot(row-padding-inline) + _slot(indent) * var(--_level, 0));
+        background-color: transparent;
+        transition:
+            background-color $_step $_ease,
+            color $_step $_ease;
+        @include _states(transparent);
+    }
+
+    // Focus ring inside the row, so the scroller never clips it.
+    .duc-treeview__item:focus-visible > .duc-treeview__node {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: _slot(focus-ring-offset);
+    }
+
+    .duc-treeview__node--selected {
+        color: _slot(selected-text-color);
+    }
+
+    // Selected rows without a box take the tint as the state layer's base.
+    .duc-treeview__node--selected:where(:not(.duc-treeview__node--checkbox)) {
+        background-color: _slot(selected-background-color);
+        @include _states(_slot(selected-background-color));
+    }
+
+    // Last, so it wins at the same specificity.
+    .duc-treeview__node--disabled {
+        background-color: transparent;
+        color: _slot(disabled-text-color);
+        cursor: default;
+
+        .duc-treeview__toggle,
+        .duc-treeview__icon,
+        .duc-treeview__checkmark {
+            color: inherit;
+        }
+    }
+
+    // Chevron slot: a chevron, a spinner or nothing, so labels line up.
+    .duc-treeview__toggle {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(toggle-size);
+        block-size: _slot(toggle-size);
+        color: _slot(toggle-color);
+
+        > svg {
+            inline-size: _slot(toggle-icon-size);
+            block-size: _slot(toggle-icon-size);
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            shape-rendering: geometricPrecision;
+            transition: rotate $_step $_ease;
+        }
+
+        // Coarse target capped at the row's height.
+        @include sizes.touch-target($block-size: sizes.$height-medium);
+    }
+
+    // Points to the inline end when closed, down when open.
+    .duc-treeview__toggle--open > svg {
+        rotate: 90deg;
+    }
+
+    [dir='rtl'] .duc-treeview__toggle > svg,
+    .duc-treeview:dir(rtl) .duc-treeview__toggle > svg {
+        scale: -1 1;
+    }
+
+    [dir='rtl'] .duc-treeview__toggle--open > svg,
+    .duc-treeview:dir(rtl) .duc-treeview__toggle--open > svg {
+        rotate: -90deg;
+    }
+
+    .duc-treeview__checkbox {
+        flex: none;
+    }
+
+    .duc-treeview__icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(icon-size);
+        block-size: _slot(icon-size);
+        color: _slot(icon-color);
+        font-size: _slot(icon-size);
+
+        svg {
+            inline-size: 100%;
+            block-size: 100%;
+            fill: currentColor;
+        }
+    }
+
+    .duc-treeview__label {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: _slot(row-gap);
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Flex containers don't draw an ellipsis for their text.
+    .duc-treeview__text {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    // Check of a selected row, with `showCheckmark`.
+    .duc-treeview__checkmark {
+        display: inline-flex;
+        flex: none;
+        inline-size: _slot(icon-size);
+        block-size: _slot(icon-size);
+        color: _slot(checkmark-color);
+
+        > svg {
+            inline-size: 100%;
+            block-size: 100%;
+            fill: currentColor;
+        }
+    }
+
+    // Opens and closes through the disclosure engine. Filtering skips the motion.
+    .duc-treeview__group {
+        @include base.disclosure-region(
+            _slot(expand-duration),
+            _slot(expand-easing),
+            $static: '&.dub-disclosure--static, .duc-treeview--static &'
+        );
+    }
+
+    .duc-treeview__group-body {
+        @include base.disclosure-body();
+        @include base.disclosure-fade(
+            _slot(content-fade-duration),
+            _slot(expand-easing),
+            $static: '.dub-disclosure--static > &, .duc-treeview--static &'
+        );
+    }
+
+    .duc-treeview__children {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(row-margin);
+        padding-block-start: _slot(row-margin);
+    }
+
+    .duc-treeview__empty {
+        margin: 0;
+        padding-inline: _slot(row-padding-inline);
+        color: _slot(empty-text-color);
+    }
+
+    // An empty tree has no box, so its focus ring goes around the empty text.
+    .duc-treeview__tree:focus-visible + .duc-treeview__empty {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: _slot(focus-ring-offset);
+        border-radius: _slot(row-border-radius);
+    }
+
+    @media (forced-colors: active) {
+        .duc-treeview__node--selected:where(:not(.duc-treeview__node--checkbox)) {
+            forced-color-adjust: none;
+            background-color: SelectedItem;
+            color: SelectedItemText;
+        }
+
+        .duc-treeview__node--disabled {
+            color: GrayText;
+        }
+
+        .duc-treeview__node--selected .duc-treeview__checkmark {
+            color: inherit;
+        }
+    }
+}
