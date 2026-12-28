@@ -1,0 +1,57 @@
+@use '@durusu/theming/component';
+@use 'sass:meta';
+@use '../common/styles/overlay-panel' as panel;
+@use './autocomplete-tokens';
+
+$_tokens: autocomplete-tokens.all-tokens();
+
+/// Returns the CSS value of an autocomplete token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, autocomplete);
+}
+
+$_offset: _slot(panel-offset);
+$_enter-distance: _slot(enter-distance);
+$_spinner-size: _slot(loading-spinner-size);
+
+@include component.layer {
+    // Hidden until the trigger renders the suggestions in the overlay.
+    durusu-autocomplete {
+        display: none;
+    }
+
+    // The spinner stands in for the addons after the input while loading.
+    .duc-input-group
+        > .duc-autocomplete__spinner
+        ~ .duc-input-group__addon:not(
+            .duc-input-group__addon--block-start,
+            .duc-input-group__addon--block-end
+        ) {
+        display: none;
+    }
+
+    .duc-autocomplete__spinner {
+        --duc-circular-progress-small-size: #{$_spinner-size};
+        color: _slot(loading-spinner-color);
+    }
+
+    // Panel shared with the select, combobox and chips.
+    @include panel.option-panel(
+        '.duc-autocomplete',
+        panel.option-panel-slots(meta.get-function('_slot'))
+    );
+
+    // Marked by weight rather than color, so it reads on any row.
+    .duc-autocomplete__match {
+        background: none;
+        color: _slot(match-text-color);
+        font-weight: _slot(match-font-weight);
+    }
+
+    @media (forced-colors: active) {
+        .duc-autocomplete__match {
+            text-decoration: underline;
+        }
+    }
+}

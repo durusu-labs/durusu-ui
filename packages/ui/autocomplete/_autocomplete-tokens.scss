@@ -1,0 +1,34 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+
+/// Returns the autocomplete's tokens. Theme them with `autocomplete-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Spinner that stands in for the addons after the input while loading.
+        loading-spinner-size: 20px,
+        // The typed part is marked by weight so it reads on any row.
+        match-text-color: inherit,
+        match-font-weight: component.system-token($system, font-weight-semibold),
+        loading-spinner-color: component.system-token($system, on-surface-muted),
+        panel-border-radius: panel.surface-token($system, border-radius),
+        panel-elevation-shadow: panel.surface-token($system, box-shadow),
+        // Row inset, from which the rows' concentric radius is derived.
+        panel-padding: 4px,
+        // Keeps the highlights of adjacent rows apart.
+        panel-gap: 2px,
+        // The panel also shrinks to the available space.
+        panel-max-height: 18rem,
+        panel-offset: panel.surface-token($system, offset),
+        panel-background-color: panel.surface-token($system, background-color),
+        panel-border-color: panel.surface-token($system, border-color),
+        panel-font-family: component.system-token($system, font-family),
+        // Distance the panel rises while fading in.
+        enter-distance: 4px,
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit)
+    );
+}
