@@ -1,0 +1,62 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+
+/// Returns the combobox's tokens. Theme them with `combobox-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $primary: component.system-token($system, primary);
+
+    @return (
+        // Space between the chips and input, the clear button and the chevron.
+        gap: 8px,
+        // Minimum width of the input beside chips.
+        input-min-width: 6ch,
+        // Space between chips, and before the input.
+        chip-set-gap: 8px,
+        // Disabled outside a field; inside one, the field fades its content.
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        clear-color: $muted,
+        // Typed part of a label, marked by weight so it reads on any row.
+        match-text-color: inherit,
+        match-font-weight: component.system-token($system, font-weight-semibold),
+        create-icon-color: $primary,
+        // Size of the chevron, the loading spinner and the clear icon.
+        icon-size: 20px,
+        // Bare icon buttons: hover turns them ink, a press primary.
+        icon-button-hover-color: component.system-token($system, on-surface),
+        icon-button-press-color: component.system-token($system, primary),
+        chevron-open-rotation: 180deg,
+        chevron-color: $muted,
+        panel-border-radius: panel.surface-token($system, border-radius),
+        panel-elevation-shadow: panel.surface-token($system, box-shadow),
+        // Inset of the rows, from which their concentric radius derives.
+        panel-padding: 4px,
+        // Space between rows, so neighbouring tints stay apart.
+        panel-gap: 2px,
+        // Maximum height of the panel before it scrolls.
+        panel-max-height: 18rem,
+        // Gap between the field and the panel.
+        panel-offset: panel.surface-token($system, offset),
+        panel-background-color: panel.surface-token($system, background-color),
+        // Hairline over the subtle `elevation-2`.
+        panel-border-color: panel.surface-token($system, border-color),
+        panel-font-family: component.system-token($system, font-family),
+        // Status line shown while loading or with no match.
+        status-padding-block: 12px,
+        status-padding-inline: 12px,
+        status-text-color: $muted,
+        status-font: component.font(body-medium),
+        status-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        // Rise of the panel as it fades in.
+        enter-distance: 4px,
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit)
+    );
+}

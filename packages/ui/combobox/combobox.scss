@@ -1,0 +1,276 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../field/box';
+@use '../input/input-tokens';
+@use './combobox-tokens';
+
+$_tokens: combobox-tokens.all-tokens();
+$_input-tokens: input-tokens.all-tokens();
+
+/// Returns the CSS value of a combobox token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, combobox);
+}
+
+/// Returns the CSS value of an input token, which themes the combobox's text.
+/// @param {String} $name Name of the token.
+@function _input-slot($name) {
+    @return component.slot($name, $_input-tokens, input);
+}
+
+$_offset: _slot(panel-offset);
+$_enter-distance: _slot(enter-distance);
+
+@include component.layer {
+    // In the field's line; chips wrap and grow the box, the buttons at the end stay on the first.
+    .duc-combobox {
+        @include box.value-type;
+        display: flex;
+        flex: 1 1 auto;
+        align-items: flex-start;
+        gap: _slot(gap);
+        box-sizing: border-box;
+        min-inline-size: 0;
+        min-block-size: 1lh;
+        color: _input-slot(content-color);
+    }
+
+    .duc-combobox--disabled {
+        color: _slot(disabled-text-color);
+    }
+
+    // The combobox draws its own box, as wide as a field's box, which grows as its chips wrap.
+
+    .duc-combobox--boxed {
+        @include box.rest;
+        @include box.width;
+        // A field stretched beside a taller one leaves the box its height.
+        flex-grow: 0;
+        @include box.growing(medium);
+    }
+
+    .duc-combobox--boxed.duc-combobox--small {
+        @include box.growing(small);
+    }
+
+    .duc-combobox--boxed.duc-combobox--large {
+        @include box.growing(large);
+    }
+
+    // In order of precedence: hover, then focus, then invalid, then disabled.
+
+    .duc-combobox--boxed:hover:not(
+            .duc-combobox--focused,
+            .duc-combobox--invalid,
+            .duc-combobox--disabled
+        ) {
+        @include box.hover;
+    }
+
+    .duc-combobox--boxed.duc-combobox--focused {
+        @include box.focus;
+    }
+
+    .duc-combobox--boxed.duc-combobox--invalid {
+        @include box.invalid;
+    }
+
+    .duc-combobox--boxed.duc-combobox--disabled {
+        @include box.disabled;
+    }
+
+    // In an input group it gives up its box and fills the room the group leaves it.
+    .duc-combobox--bare {
+        @include box.grouped-growing;
+    }
+
+    @media (forced-colors: active) {
+        .duc-combobox--boxed.duc-combobox--focused {
+            @include box.forced-focus;
+        }
+
+        .duc-combobox--boxed.duc-combobox--disabled {
+            border-color: GrayText;
+        }
+    }
+
+    .duc-combobox__trigger {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(chip-set-gap);
+        min-inline-size: 0;
+    }
+
+    // Bare input: the field draws the box and sets the type.
+    .duc-combobox__input {
+        flex: 1 1 0;
+        min-inline-size: _slot(input-min-width);
+        block-size: 1lh;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        outline: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        caret-color: _input-slot(caret-color);
+        text-overflow: ellipsis;
+        appearance: none;
+
+        &::selection {
+            background-color: _input-slot(selection-color);
+        }
+
+        &::placeholder {
+            color: _input-slot(placeholder-text-color);
+            opacity: 1;
+            transition: opacity component.token(duration-150) component.token(easing-move);
+        }
+
+        // Hidden while an inside label rests over it, like a placeholder.
+        .duc-input-group--resting &::placeholder {
+            opacity: 0;
+        }
+
+        &:disabled {
+            color: inherit;
+            -webkit-text-fill-color: currentColor;
+            cursor: default;
+
+            &::placeholder {
+                color: inherit;
+            }
+        }
+
+        .duc-combobox--invalid & {
+            caret-color: _input-slot(invalid-caret-color);
+        }
+    }
+
+    // The chips' grid has no box, so chips and input wrap as one line of items.
+    .duc-combobox__chips {
+        display: contents;
+    }
+
+    // The buttons at the end centre in the box, not on the text line an inside label pushes down.
+    .duc-combobox__toggle,
+    .duc-combobox__clear {
+        @include vendor.interactive-reset();
+        @include box.centred-icon;
+        // `1lh` is the value's line, not the button's own.
+        line-height: inherit;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(icon-size);
+        block-size: max(_slot(icon-size), 1lh);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+
+        > svg {
+            inline-size: 100%;
+            block-size: _slot(icon-size);
+            fill: currentColor;
+        }
+
+        &:disabled {
+            cursor: default;
+        }
+    }
+
+    .duc-combobox__toggle {
+        color: _slot(chevron-color);
+
+        .duc-combobox--disabled & {
+            color: inherit;
+        }
+    }
+
+    .duc-combobox__clear {
+        color: _slot(clear-color);
+    }
+
+    // No background: hover turns the button ink, a press primary.
+    .duc-combobox__toggle:hover:not(:disabled),
+    .duc-combobox__clear:hover:not(:disabled) {
+        color: _slot(icon-button-hover-color);
+    }
+
+    .duc-combobox__toggle:active:not(:disabled),
+    .duc-combobox__clear:active:not(:disabled) {
+        color: _slot(icon-button-press-color);
+    }
+
+    .duc-combobox__chevron {
+        shape-rendering: geometricPrecision;
+        transition: rotate component.token(duration-150) component.token(easing-move);
+
+        .duc-combobox--open & {
+            rotate: _slot(chevron-open-rotation);
+        }
+    }
+
+    // Panel shared with the select, autocomplete and chips.
+    @include panel.option-panel(
+        '.duc-combobox',
+        panel.option-panel-slots(meta.get-function('_slot'))
+    );
+    // With nothing to list, only the status line shows.
+    .duc-combobox__list--empty {
+        display: none;
+    }
+
+    // Typed part of a label, marked by weight so it reads on any row.
+    .duc-combobox__match {
+        background: none;
+        color: _slot(match-text-color);
+        font-weight: _slot(match-font-weight);
+    }
+
+    .duc-combobox__create-icon {
+        fill: _slot(create-icon-color);
+    }
+
+    // "Add …" is an action, so no checkbox beside it in a multiple list.
+    .duc-combobox__create .duc-option__checkbox {
+        display: none;
+    }
+
+    // Muted status line in place of the rows, or under them while loading more.
+    .duc-combobox__status {
+        @include panel.status(
+            _slot(status-padding-block),
+            _slot(status-padding-inline),
+            _slot(status-text-color),
+            _slot(status-font),
+            _slot(status-letter-spacing)
+        );
+    }
+
+    @media (forced-colors: active) {
+        .duc-combobox__match {
+            text-decoration: underline;
+        }
+
+        .duc-combobox__toggle,
+        .duc-combobox__clear {
+            color: CanvasText;
+        }
+
+        .duc-combobox--disabled .duc-combobox__toggle {
+            color: GrayText;
+            border-color: GrayText;
+        }
+    }
+}
