@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './select-tokens';
+
+/// Emits validated token overrides for the select. 
+/// Unscoped, so they reach the overlay panel.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        select-tokens.all-tokens(),
+        select,
+        $scope-in-component: false
+    );
+}

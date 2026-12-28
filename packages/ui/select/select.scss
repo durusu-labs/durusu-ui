@@ -1,0 +1,262 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../field/box';
+@use '../input/input-tokens';
+@use './select-tokens';
+
+$_tokens: select-tokens.all-tokens();
+
+/// Returns the CSS value of a select token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, select);
+}
+
+$_input-tokens: input-tokens.all-tokens();
+
+/// Returns the CSS value of an input token: a select's value is coloured as an input's is.
+/// @param {String} $name Name of the token.
+@function _input($name) {
+    @return component.slot($name, $_input-tokens, input);
+}
+
+$_offset: _slot(panel-offset);
+$_enter-distance: _slot(enter-distance);
+
+@include component.layer {
+    // The trigger, one line of the value's type tall.
+    .duc-select {
+        @include box.value-type;
+        color: _input(content-color);
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        min-block-size: 1lh;
+        cursor: pointer;
+        outline: none;
+        @include vendor.prefix('user-select', none);
+        @include vendor.prefix('tap-highlight-color', transparent);
+    }
+
+    .duc-select--disabled {
+        color: _slot(disabled-text-color);
+        cursor: default;
+    }
+
+    // A select draws its own box, as wide as a field's box.
+
+    .duc-select--boxed {
+        @include box.rest;
+        @include box.width;
+        // A field stretched beside a taller one leaves the box its height.
+        flex-grow: 0;
+        @include box.one-line(medium);
+    }
+
+    .duc-select--boxed.duc-select--small {
+        @include box.one-line(small);
+    }
+
+    .duc-select--boxed.duc-select--large {
+        @include box.one-line(large);
+    }
+
+    // In order of precedence: hover, then focus, then invalid, then disabled.
+
+    .duc-select--boxed:hover:not(
+            .duc-select--focused,
+            .duc-select--invalid,
+            .duc-select--disabled
+        ) {
+        @include box.hover;
+    }
+
+    .duc-select--boxed.duc-select--focused {
+        @include box.focus;
+    }
+
+    .duc-select--boxed.duc-select--invalid {
+        @include box.invalid;
+    }
+
+    .duc-select--boxed.duc-select--disabled {
+        @include box.disabled;
+    }
+
+    // In an input group the select gives up its box and fills the room the group leaves it.
+    .duc-select--bare {
+        @include box.grouped;
+    }
+
+    .duc-select__trigger {
+        display: flex;
+        align-items: center;
+        gap: _slot(gap);
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
+
+    // The chosen names that fit, then "+n more" for the rest.
+    .duc-select__value {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: baseline;
+        gap: _slot(value-gap);
+        min-inline-size: 0;
+        white-space: nowrap;
+    }
+
+    .duc-select__names {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .duc-select__count {
+        flex: none;
+        color: _slot(count-text-color);
+    }
+
+    // Hidden while a label rests over it, as an input's placeholder is.
+    .duc-select__placeholder {
+        color: _slot(placeholder-text-color);
+        transition: opacity component.token(duration-150) component.token(easing-move);
+
+        .duc-input-group--resting & {
+            opacity: 0;
+        }
+
+        .duc-select--disabled & {
+            color: inherit;
+        }
+    }
+
+    // Chevron or spinner, centred in the box rather than on a text line pushed down by the label.
+    .duc-select__icon {
+        @include box.centred-icon;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(icon-size);
+        block-size: _slot(icon-size);
+        color: _slot(chevron-color);
+
+        .duc-select--disabled & {
+            color: inherit;
+        }
+    }
+
+    .duc-select__chevron {
+        inline-size: 100%;
+        block-size: 100%;
+        fill: currentColor;
+        shape-rendering: geometricPrecision;
+        transition: rotate component.token(duration-150) component.token(easing-move);
+
+        .duc-select--open & {
+            rotate: _slot(chevron-open-rotation);
+        }
+    }
+
+    .duc-select__clear {
+        @include vendor.interactive-reset();
+        @include box.centred-icon;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(icon-size);
+        block-size: _slot(icon-size);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: _slot(clear-color);
+        cursor: pointer;
+
+        > svg {
+            inline-size: 100%;
+            block-size: 100%;
+            fill: currentColor;
+        }
+    }
+
+    // No background: hover turns the button ink, a press primary.
+    .duc-select__clear:hover {
+        color: _slot(icon-button-hover-color);
+    }
+
+    .duc-select__clear:active {
+        color: _slot(icon-button-press-color);
+    }
+
+    // Panel shared by the select, combobox, autocomplete and chips' lists.
+    @include panel.option-panel(
+        '.duc-select',
+        panel.option-panel-slots(meta.get-function('_slot'))
+    );
+
+    // Projected content takes the list's inset and concentric radius, parted by a hairline.
+    .duc-select__header,
+    .duc-select__footer {
+        flex: none;
+        box-sizing: border-box;
+        @include panel.inset(_slot(panel-padding), _slot(panel-border-radius));
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    .duc-select__header {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(header-gap);
+        border-block-end: 1px solid _slot(divider-color);
+    }
+
+    .duc-select__footer {
+        border-block-start: 1px solid _slot(divider-color);
+    }
+
+    // Select-all box aligned with the rows' boxes.
+    .duc-select__select-all {
+        align-self: stretch;
+        padding-inline: var(--duc-option-padding-inline, 12px);
+    }
+
+    // One muted line in place of the rows: loading, or no options.
+    .duc-select__status {
+        @include panel.status(
+            _slot(status-padding-block),
+            _slot(status-padding-inline),
+            _slot(status-text-color),
+            _slot(status-font),
+            _slot(status-letter-spacing)
+        );
+    }
+
+    @media (forced-colors: active) {
+        .duc-select--boxed.duc-select--focused {
+            @include box.forced-focus;
+        }
+
+        .duc-select--boxed.duc-select--disabled {
+            border-color: GrayText;
+        }
+
+        .duc-select__icon,
+        .duc-select__clear {
+            color: CanvasText;
+        }
+
+        .duc-select--disabled .duc-select__icon {
+            color: GrayText;
+        }
+    }
+}
