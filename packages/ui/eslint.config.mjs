@@ -36,6 +36,27 @@ export default [
             Fab: 'button'
         }
     }),
+    // Overlays move focus for the user, which `moveFocus()` does without scrolling the page and
+    // without the key still held pressing what takes focus.
+    {
+        files: [
+            '{alert,alert-dialog,calendar,command-menu,datepicker,dialog,drawer}/**/*.ts',
+            '{floating-panel,mini-calendar,popover,timepicker,toast}/**/*.ts'
+        ],
+        ignores: ['**/*.spec.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    // A call on `this` is the class's own method.
+                    selector:
+                        "CallExpression[callee.property.name='focus'][callee.object.type!='ThisExpression'][arguments.length=0]",
+                    message:
+                        'Move focus with `moveFocus()` from @durusu/base/a11y, which does not scroll.'
+                }
+            ]
+        }
+    },
     // Common sits under the components and never imports one.
     {
         files: ['common/**/*.ts'],

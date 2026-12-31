@@ -19,6 +19,22 @@ export default [
     ...angular.configs.templateAccessibility.map(config => ({ ...config, files: ['**/*.html'] })),
     ...templateAccessibilityOverrides,
     ...durusuNaming({ layer: 'base' }),
+    // Overlays move focus for the user, which `moveFocus()` does without scrolling the page and
+    // without the key still held pressing what takes focus.
+    {
+        files: ['{modal,overlay}/**/*.ts'],
+        ignores: ['**/*.spec.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: "CallExpression[callee.property.name='focus'][arguments.length=0]",
+                    message:
+                        'Move focus with `moveFocus()` from @durusu/base/a11y, which does not scroll.'
+                }
+            ]
+        }
+    },
     // The base sits under the components and never imports them.
     {
         files: ['**/*.ts'],
