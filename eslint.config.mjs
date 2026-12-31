@@ -1,10 +1,10 @@
 // Root flat config. Every project's eslint.config.mjs spreads this first.
-import durusu from '@durusu/eslint-plugin';
 import js from '@eslint/js';
 import nx from '@nx/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import durusu from '@durusu/eslint-plugin';
 
 /**
  * The template accessibility rules as the design system needs them, for each Angular package to

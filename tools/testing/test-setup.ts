@@ -1,8 +1,8 @@
 // Vitest setup shared by the Angular packages: zoneless TestBed, reset after each spec.
 import '@angular/compiler';
 import '@analogjs/vitest-angular/setup-snapshots';
-import { setupTestBed } from '@analogjs/vitest-angular/setup-testbed';
 import { TestBed } from '@angular/core/testing';
+import { setupTestBed } from '@analogjs/vitest-angular/setup-testbed';
 import { afterEach } from 'vitest';
 
 setupTestBed({ zoneless: true });
