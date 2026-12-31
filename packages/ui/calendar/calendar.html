@@ -1,0 +1,219 @@
+<ng-template #previous>
+    <button
+        durusuIconButton
+        type="button"
+        class="duc-calendar__previous"
+        [disabled]="!_canPrevious()"
+        [attr.aria-label]="_previousLabel()"
+        (click)="_turnPage(-1)"
+    >
+        <svg
+            class="duc-calendar__nav-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+            fill="currentColor"
+        >
+            <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+        </svg>
+    </button>
+</ng-template>
+
+<ng-template #next>
+    <button
+        durusuIconButton
+        type="button"
+        class="duc-calendar__next"
+        [disabled]="!_canNext()"
+        [attr.aria-label]="_nextLabel()"
+        (click)="_turnPage(1)"
+    >
+        <svg
+            class="duc-calendar__nav-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+            fill="currentColor"
+        >
+            <path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+        </svg>
+    </button>
+</ng-template>
+
+<ng-template #chevron>
+    <svg
+        class="duc-calendar__period-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+        fill="currentColor"
+    >
+        <path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+    </svg>
+</ng-template>
+
+@let several = view() === 'days' && _grids().length > 1;
+
+@if (several) {
+    <!-- Months side by side carry their own titles; this says where a page turn went. -->
+    <span class="duc-calendar__announcer" aria-live="polite">{{ _periodLabel() }}</span>
+} @else {
+    <!-- Previous, title, next. -->
+    <div class="duc-calendar__header">
+        <ng-container [ngTemplateOutlet]="previous" />
+        <!-- Names the grid or list; polite, so paging announces where it went. -->
+        <button
+            durusuButton="text"
+            type="button"
+            class="duc-calendar__period"
+            [disabled]="disabled()"
+            [attr.aria-label]="_periodButtonLabel()"
+            (click)="_toggleView()"
+        >
+            <span [id]="_periodId" aria-live="polite">{{ _periodLabel() }}</span>
+            <ng-container [ngTemplateOutlet]="chevron" />
+        </button>
+        <ng-container [ngTemplateOutlet]="next" />
+    </div>
+}
+
+@switch (view()) {
+    @case ('days') {
+        <!-- A new page slides in from the side it was turned to. -->
+        <div class="duc-calendar__months" [class]="_slideClass()">
+            <!-- Tracked by position, so paging reuses the cells. -->
+            @for (grid of _grids(); track $index) {
+                <div class="duc-calendar__month">
+                    @if (several) {
+                        <!-- Previous before the first month's title, next after the last one's. -->
+                        <div class="duc-calendar__header">
+                            @if ($first) {
+                                <ng-container [ngTemplateOutlet]="previous" />
+                            }
+                            <button
+                                durusuButton="text"
+                                type="button"
+                                class="duc-calendar__period"
+                                [disabled]="disabled()"
+                                [attr.aria-label]="_labels.chooseMonth(grid.label)"
+                                (click)="_openMonths($index)"
+                            >
+                                <span class="duc-calendar__month-label" [id]="grid.labelId">{{
+                                    grid.label
+                                }}</span>
+                                <ng-container [ngTemplateOutlet]="chevron" />
+                            </button>
+                            @if ($last) {
+                                <ng-container [ngTemplateOutlet]="next" />
+                            }
+                        </div>
+                    }
+                    <div
+                        class="duc-calendar__grid"
+                        role="grid"
+                        [attr.aria-labelledby]="grid.labelId"
+                        [attr.aria-disabled]="disabled() || null"
+                        (mouseleave)="_hover(null)"
+                    >
+                        <div class="duc-calendar__row" role="row">
+                            @for (weekday of _weekdays(); track $index) {
+                                <span
+                                    class="duc-calendar__weekday"
+                                    [class.duc-calendar__weekday--today]="
+                                        $index === grid.todayColumn
+                                    "
+                                    role="columnheader"
+                                    [attr.aria-label]="weekday.long"
+                                >
+                                    {{ weekday.label }}
+                                </span>
+                            }
+                        </div>
+                        @for (row of grid.rows; track $index) {
+                            <div class="duc-calendar__row" role="row">
+                                @for (cell of row; track $index) {
+                                    @if (cell.hidden) {
+                                        <!-- Blank: a day of the month beside, or past the first or last year. -->
+                                        <div class="duc-calendar__column" role="gridcell"></div>
+                                    } @else {
+                                        <!-- aria-disabled keeps one tab stop in the grid. -->
+                                        <div
+                                            [class]="cell.band"
+                                            role="gridcell"
+                                            [attr.aria-selected]="cell.selected"
+                                        >
+                                            <button
+                                                type="button"
+                                                [class]="cell.classes"
+                                                [attr.data-duc-ripple]="_rippleMode()"
+                                                [attr.tabindex]="cell.active ? 0 : -1"
+                                                [attr.aria-label]="cell.ariaLabel"
+                                                [attr.aria-disabled]="!cell.enabled || null"
+                                                [attr.aria-current]="cell.today ? 'date' : null"
+                                                (mousedown)="_onCellPointerDown($event, cell)"
+                                                (click)="_pick(cell)"
+                                                (keydown)="_onKeydown($event)"
+                                                (mouseenter)="_hover(cell)"
+                                            >
+                                                @if (_dayTemplate(); as day) {
+                                                    <ng-container
+                                                        [ngTemplateOutlet]="day"
+                                                        [ngTemplateOutletContext]="cell.context"
+                                                    />
+                                                } @else {
+                                                    <span class="duc-calendar__cell-label">{{
+                                                        cell.label
+                                                    }}</span>
+                                                }
+                                            </button>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    @default {
+        <!-- The year's months, or a page of years; the paging buttons turn it. -->
+        <div
+            class="duc-calendar__choices"
+            [class.duc-calendar__choices--months]="view() === 'months'"
+            role="grid"
+            [attr.aria-label]="_choicesLabel()"
+            [attr.aria-disabled]="disabled() || null"
+        >
+            @for (row of _choiceRows(); track $index) {
+                <div class="duc-calendar__choices-row" role="row">
+                    @for (choice of row; track $index) {
+                        <div
+                            class="duc-calendar__choices-cell"
+                            role="gridcell"
+                            [attr.aria-selected]="choice.selected"
+                        >
+                            @if (!choice.hidden) {
+                                <button
+                                    type="button"
+                                    class="duc-calendar__choice"
+                                    [class.duc-calendar__choice--current]="choice.current"
+                                    [class.duc-calendar__choice--selected]="choice.selected"
+                                    [class.duc-calendar__choice--disabled]="choice.disabled"
+                                    [attr.data-duc-ripple]="_rippleMode()"
+                                    [attr.tabindex]="choice.active ? 0 : -1"
+                                    [attr.aria-disabled]="choice.disabled || null"
+                                    [attr.aria-current]="choice.current ? 'date' : null"
+                                    (click)="_pickChoice(choice)"
+                                    (keydown)="_onChoiceKeydown($event)"
+                                >
+                                    {{ choice.label }}
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+}
