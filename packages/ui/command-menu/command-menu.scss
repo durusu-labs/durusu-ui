@@ -1,0 +1,276 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use './command-menu-tokens';
+
+$_tokens: command-menu-tokens.all-tokens();
+
+/// Returns the CSS value of a command menu token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, command-menu);
+}
+
+@include component.layer {
+    // The element of `<durusu-command-menu-dialog>`, of which nothing shows in the page.
+    .duc-command-menu-dialog-host {
+        display: none;
+    }
+
+    // In the page the menu is a panel of its own, with the pop-up panels' hairline.
+    .duc-command-menu {
+        @include vendor.font-smoothing;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        min-block-size: 0;
+        overflow: hidden;
+        border: 1px solid _slot(border-color);
+        border-radius: _slot(border-radius);
+        background-color: _slot(background-color);
+        color: _slot(item-text-color);
+        font: _slot(item-font);
+        letter-spacing: component.slot(
+            item-letter-spacing,
+            command-menu-tokens.all-tokens(),
+            command-menu
+        );
+    }
+
+    // In its dialog the menu is the dialog's whole surface, which draws the edge and the corners.
+    .duc-command-menu-pane {
+        .duc-dialog__surface {
+            gap: 0;
+            padding-block: 0;
+        }
+
+        .duc-command-menu {
+            flex: 1 1 auto;
+            border: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+    }
+
+    .duc-command-menu__search {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: _slot(search-gap);
+        box-sizing: border-box;
+        min-block-size: _slot(search-height);
+        padding-inline: _slot(search-padding-inline);
+        box-shadow: inset 0 -1px 0 0 _slot(rule-color);
+    }
+
+    .duc-command-menu__search-icon {
+        flex: none;
+        inline-size: _slot(search-icon-size);
+        block-size: _slot(search-icon-size);
+        fill: none;
+        stroke: _slot(search-icon-color);
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+
+    .duc-command-menu__input {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: none;
+        color: _slot(search-text-color);
+        font: _slot(search-font);
+        letter-spacing: component.slot(
+            search-letter-spacing,
+            command-menu-tokens.all-tokens(),
+            command-menu
+        );
+
+        &::placeholder {
+            color: _slot(search-placeholder-color);
+            opacity: 1;
+        }
+    }
+
+    // The rows' column, which scrolls.
+    .duc-command-menu__list {
+        @include panel.list(_slot(gap));
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color),
+            $content-padding: _slot(padding)
+        );
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        min-block-size: 0;
+        max-block-size: _slot(list-max-height);
+        padding: _slot(padding);
+        overflow: auto;
+        overscroll-behavior: contain;
+        // A row the keys reach is not hidden under the list's edge.
+        scroll-padding-block: _slot(padding);
+
+        // With nothing to show, the empty message stands alone.
+        &:not(:has(.duc-command-menu__item:not([hidden]))) {
+            display: none;
+        }
+    }
+
+    .duc-command-menu__group {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(gap);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .duc-command-menu__group-label {
+        @include vendor.prefix('user-select', none);
+        // Its text in line with the items'.
+        padding: _slot(group-label-padding-block) _slot(item-padding-inline);
+        color: _slot(group-label-text-color);
+        font: _slot(group-label-font);
+        letter-spacing: component.slot(
+            group-label-letter-spacing,
+            command-menu-tokens.all-tokens(),
+            command-menu
+        );
+    }
+
+    .duc-command-menu__item {
+        @include vendor.interactive-reset();
+        @include panel.row(
+            _slot(item-height),
+            _slot(item-padding-inline),
+            _slot(item-gap),
+            _slot(item-border-radius),
+            _slot(item-padding-block)
+        );
+        // `flex: none`, so a long list scrolls rather than squeezing its rows.
+        flex: none;
+        margin: 0;
+        border: 0;
+        outline: none;
+        background-color: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        text-align: start;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+
+        &[hidden] {
+            display: none;
+        }
+
+        // One active row, for the keys and the pointer alike, so there is no hover of its own.
+        &--active {
+            background-color: _slot(item-active-background-color);
+        }
+
+        &--disabled {
+            color: _slot(item-disabled-text-color);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        // A leading icon: muted and sized.
+        > .duc-icon,
+        > svg {
+            flex: none;
+            inline-size: _slot(item-icon-size);
+            block-size: _slot(item-icon-size);
+            color: _slot(item-icon-color);
+            font-size: _slot(item-icon-size);
+        }
+
+        &--disabled > .duc-icon,
+        &--disabled > svg {
+            color: inherit;
+        }
+    }
+
+    // The keys that run a command, at the row's end.
+    .duc-command-menu__shortcut {
+        display: inline-flex;
+        flex: none;
+        gap: _slot(shortcut-gap);
+        margin-inline-start: auto;
+        color: _slot(shortcut-text-color);
+        font: _slot(shortcut-font);
+        letter-spacing: component.slot(
+            shortcut-letter-spacing,
+            command-menu-tokens.all-tokens(),
+            command-menu
+        );
+
+        // A `<kbd>` keeps the shortcut's type, not the browser's monospace.
+        kbd {
+            font: inherit;
+        }
+    }
+
+    // Each key in a cap of its own, whether the shortcut is one `<kbd>` or holds several.
+    kbd.duc-command-menu__shortcut:not(:has(kbd)),
+    .duc-command-menu__shortcut kbd {
+        box-sizing: border-box;
+        min-inline-size: 1.5rem;
+        padding-inline: _slot(shortcut-padding-inline);
+        border: 1px solid _slot(shortcut-border-color);
+        border-radius: _slot(shortcut-border-radius);
+        background-color: _slot(shortcut-background-color);
+        text-align: center;
+    }
+
+    .duc-command-menu__empty {
+        flex: none;
+        margin: 0;
+        padding: _slot(empty-padding-block) _slot(search-padding-inline);
+        color: _slot(empty-text-color);
+        text-align: center;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .duc-command-menu__footer {
+        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(item-gap);
+        box-sizing: border-box;
+        padding: _slot(footer-padding-block) _slot(search-padding-inline);
+        box-shadow: inset 0 1px 0 0 _slot(rule-color);
+        color: _slot(footer-text-color);
+        font: _slot(shortcut-font);
+        letter-spacing: component.slot(
+            shortcut-letter-spacing,
+            command-menu-tokens.all-tokens(),
+            command-menu
+        );
+
+        .duc-command-menu__shortcut {
+            margin-inline-start: 0;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .duc-command-menu__item--active {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+
+        .duc-command-menu__item--disabled {
+            color: GrayText;
+        }
+    }
+}

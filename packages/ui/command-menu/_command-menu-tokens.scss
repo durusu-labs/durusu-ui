@@ -1,0 +1,70 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/sizes';
+
+/// Returns the command menu's tokens. Theme them with
+/// `command-menu-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $disabled-opacity: component.system-token($system, opacity-disabled-content);
+
+    @return (
+        // Corner of a menu in the page. One in a dialog takes the dialog's.
+        border-radius: panel.surface-token($system, border-radius),
+        // Tallest the list grows before it scrolls.
+        list-max-height: 20rem,
+        // Inset of the rows, which their concentric radius derives from.
+        padding: 4px,
+        // Space between rows, so the tints of neighbouring rows stay apart.
+        gap: 2px,
+        empty-padding-block: 32px,
+        background-color: panel.surface-token($system, background-color),
+        border-color: panel.surface-token($system, border-color),
+        // Hairline under the search field and over the footer.
+        rule-color: component.system-token($system, outline-subtle),
+        empty-text-color: $muted,
+        // Height of the search field's row.
+        search-height: 48px,
+        search-padding-inline: 16px,
+        search-gap: 12px,
+        search-icon-size: 20px,
+        search-text-color: $on-surface,
+        search-placeholder-color: $muted,
+        search-icon-color: $muted,
+        search-font: component.font(body-large),
+        search-letter-spacing: component.system-token($system, body-large-letter-spacing),
+        // A panel row's height, as a menu item's.
+        item-height: sizes.$height-medium,
+        item-padding-inline: 12px,
+        item-padding-block: 6px,
+        item-gap: 12px,
+        item-border-radius: component.system-token($system, radius-md),
+        item-icon-size: 20px,
+        item-text-color: $on-surface,
+        item-icon-color: $muted,
+        // The row the keys are on, which Enter chooses.
+        item-active-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-hover)
+            ),
+        item-disabled-text-color: component.color-with-opacity($on-surface, $disabled-opacity),
+        item-font: component.font(body-medium),
+        item-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        group-label-padding-block: 8px,
+        group-label-text-color: $muted,
+        group-label-font: component.font(label-medium, semibold),
+        group-label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        shortcut-gap: 4px,
+        shortcut-padding-inline: 6px,
+        shortcut-border-radius: component.system-token($system, radius-sm),
+        shortcut-text-color: $muted,
+        shortcut-background-color: component.system-token($system, surface-subtle),
+        shortcut-border-color: component.system-token($system, outline-subtle),
+        shortcut-font: component.font(label-small, medium),
+        shortcut-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        footer-padding-block: 8px,
+        footer-text-color: $muted
+    );
+}
