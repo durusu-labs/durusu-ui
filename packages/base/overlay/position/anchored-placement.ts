@@ -54,6 +54,8 @@ interface Decision {
     viewport: Viewport;
     /** Whether the panel is pinned by its right edge rather than its left. */
     pinRight: boolean;
+    /** The panel's size the decision was made for. */
+    panel: { width: number; height: number };
     /** Room toward the edges the panel grows to. */
     space: { width: number; height: number };
 }
@@ -358,7 +360,7 @@ export class AnchoredPlacement implements Placement {
         const panel = { width: size.width, height: size.height };
 
         const decided = (position: ConnectedPosition, point: Point): Decision => {
-            const pinRight = this._rtl ? position.overlayX !== 'end' : position.overlayX === 'end';
+            const pinRight = this._pinsRight(position);
             return {
                 position,
                 point,
@@ -366,18 +368,31 @@ export class AnchoredPlacement implements Placement {
                 originFloored,
                 viewport,
                 pinRight,
+                panel,
                 space: this._space(point, panel, position, pinRight, viewport.narrowed)
             };
         };
 
         if (!this._initial && this._locked && this._last) {
-            const position = this._last.position;
+            const last = this._last;
+            const position = last.position;
+            // Where it was placed against its anchor, a push included, it stays as both move with
+            // the page. Placed afresh, a panel that was pushed would leave the viewport again.
+            if (sameSize(last.panel, panel) && sameSize(last.originFloored, originFloored)) {
+                const x = last.point.x + origin.left - last.origin.left;
+                const y = last.point.y + origin.top - last.origin.top;
+                return decided(position, this._snap({ x, y }));
+            }
             const corner = this._panelPoint(
                 this._originPoint(originFloored, position),
                 panel,
                 position
             );
-            return decided(position, this._snap(this._withOffsets(corner, position)));
+            const point = this._withOffsets(corner, position);
+            return decided(
+                position,
+                this._snap(this._push(point, panel, viewport.narrowed, position))
+            );
         }
 
         let fallback: { position: ConnectedPosition; point: Point; visible: number } | null = null;
@@ -395,7 +410,7 @@ export class AnchoredPlacement implements Placement {
             }
         }
         if (!fallback) return null;
-        const pushed = this._push(fallback.point, panel, viewport.narrowed);
+        const pushed = this._push(fallback.point, panel, viewport.narrowed, fallback.position);
         // Most visible is the side with the most room.
         const keepsSide = this._shrinkToFit && fallback.position.overlayY !== 'center';
         const point = keepsSide ? { x: pushed.x, y: fallback.point.y } : pushed;
@@ -492,19 +507,36 @@ export class AnchoredPlacement implements Placement {
         return { fits: area > 0 && visible === area, visible };
     }
 
-    /** Pushes the panel into the viewport. */
-    private _push(point: Point, panel: { width: number; height: number }, viewport: Rect): Point {
+    /**
+     * Pushes the panel into the viewport. One larger than the viewport keeps the edge it is pinned
+     * by inside, so that the room left for it to shrink to is the viewport.
+     */
+    private _push(
+        point: Point,
+        panel: { width: number; height: number },
+        viewport: Rect,
+        position: ConnectedPosition
+    ): Point {
+        const right = viewport.right - panel.width;
+        const bottom = viewport.bottom - panel.height;
         const left =
             panel.width <= viewport.width
-                ? Math.min(Math.max(point.x, viewport.left), viewport.right - panel.width)
-                : this._rtl
-                  ? viewport.right - panel.width
+                ? Math.min(Math.max(point.x, viewport.left), right)
+                : this._pinsRight(position)
+                  ? right
                   : viewport.left;
         const top =
             panel.height <= viewport.height
-                ? Math.min(Math.max(point.y, viewport.top), viewport.bottom - panel.height)
-                : viewport.top;
+                ? Math.min(Math.max(point.y, viewport.top), bottom)
+                : position.overlayY === 'bottom'
+                  ? bottom
+                  : viewport.top;
         return { x: left, y: top };
+    }
+
+    /** Whether a panel in a position is pinned by its right edge, and so grows to the left. */
+    private _pinsRight(position: ConnectedPosition): boolean {
+        return this._rtl ? position.overlayX !== 'end' : position.overlayX === 'end';
     }
 
     /** Gets the viewport, whole and inset by the margin. */
@@ -722,6 +754,14 @@ function toRect(rect: DOMRect | Rect): Rect {
         width: rect.width,
         height: rect.height
     };
+}
+
+/** Whether two boxes are of one size. */
+function sameSize(
+    a: { width: number; height: number },
+    b: { width: number; height: number }
+): boolean {
+    return a.width === b.width && a.height === b.height;
 }
 
 /** Rounds a box down, since differences of a fraction of a pixel under zoom break comparisons. */

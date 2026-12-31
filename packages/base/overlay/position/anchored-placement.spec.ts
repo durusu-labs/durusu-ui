@@ -255,6 +255,25 @@ describe('AnchoredPlacement, in viewport pixels', () => {
             expect(panel.style.left).toBe('0px');
         });
 
+        it('keeps the edge an oversized panel is pinned by inside, and the room to shrink to', () => {
+            const { strategy, panel } = track(
+                rig({
+                    positions: [
+                        { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' }
+                    ],
+                    panelSize: { width: 1400, height: 900 },
+                    configure: strategy => strategy.withViewportMargin(8)
+                })
+            );
+
+            strategy.apply();
+
+            expect(panel.style.right).toBe('8px');
+            expect(panel.style.bottom).toBe('8px');
+            expect(panel.style.getPropertyValue('--dub-overlay-available-width')).toBe('984px');
+            expect(panel.style.getPropertyValue('--dub-overlay-available-height')).toBe('784px');
+        });
+
         // A panel taller than the room on either side would be pushed over its anchor.
         it('keeps a shrinking panel beside its anchor, on the side with most room', () => {
             const { strategy, panel } = track(
@@ -682,6 +701,32 @@ describe('AnchoredPlacement, in viewport pixels', () => {
             strategy.apply();
 
             expect(changes).toEqual([BELOW]);
+        });
+
+        it('keeps a pushed panel in view as it is placed again, and beside its anchor as the page scrolls', () => {
+            const { strategy, origin, panel } = track(
+                rig({
+                    positions: [BELOW],
+                    panelSize: { width: 200, height: 300 },
+                    originBox: { left: 100, top: 600, width: 80, height: 30 },
+                    configure: strategy => strategy.withLockedPosition()
+                })
+            );
+            strategy.apply();
+            expect(panel.style.top).toBe('500px');
+
+            // The overlay places the panel again once its size is observed.
+            strategy.apply();
+            expect(panel.style.top).toBe('500px');
+
+            setRect(origin, { left: 100, top: 550, width: 80, height: 30 });
+            strategy.apply();
+            expect(panel.style.top).toBe('450px');
+
+            // Another size is placed afresh, and pushed as far as it needs.
+            setRect(panel, { left: 0, top: 0, width: 200, height: 100 });
+            strategy.apply();
+            expect(panel.style.top).toBe('580px');
         });
 
         it('re-opens selection on viewport resize', async () => {
