@@ -1,9 +1,11 @@
-// The pre-commit hook: formats what is staged and moves `@docs-private` to a line of its own.
+// The pre-commit hook: formats what is staged, puts its imports in order and moves `@docs-private`
+// to a line of its own.
 // It works on the staged text itself, so the unstaged part of a file is never touched or committed.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import * as prettier from 'prettier';
+import { organizeImports } from './organize-imports.mjs';
 
 const git = (args, input) => execFileSync('git', args, { input, maxBuffer: 1 << 28 });
 const list = (...args) => git(args).toString().split('\0').filter(Boolean);
@@ -54,6 +56,7 @@ async function format(path, text) {
         const [result] = await linter.lintText(text, { filePath: resolve(path) });
         text = result?.output ?? text;
     }
+    text = organizeImports(path, text);
     const options = await prettier.resolveConfig(path, { editorconfig: true });
     return prettier.format(text, { ...options, filepath: path });
 }

@@ -28,6 +28,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - run: pnpm imports:check
       # Every entry point needs its own path in tsconfig.base.json.
       - run: pnpm paths:check
       - run: pnpm host-aria:check

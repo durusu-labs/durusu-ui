@@ -61,6 +61,15 @@ describe('format-staged', () => {
         expect(git('status', '--porcelain')).toBe('');
     });
 
+    it('puts the imports of staged files in order', () => {
+        write('a.ts', "import { a } from './a';\nimport { inject } from '@angular/core';\n");
+        git('add', '.');
+        expect(commit().status).toBe(0);
+        expect(committed('a.ts')).toBe(
+            "import { inject } from '@angular/core';\nimport { a } from './a';\n"
+        );
+    });
+
     it('leaves the unstaged part of a file as it is, and out of the commit', () => {
         write('a.ts', tagged);
         git('add', '.');

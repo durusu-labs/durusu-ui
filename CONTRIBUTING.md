@@ -13,7 +13,7 @@ pnpm check
 
 Node 22.13 or later, or Node 24, and the pnpm version that `package.json` pins.
 
-`pnpm install` also sets up a pre-commit hook. It formats the staged files and moves `@docs-private` to its own line, and leaves unstaged changes alone. It lints nothing else, so a commit is never held up by unfinished work.
+`pnpm install` also sets up a pre-commit hook. It formats the staged files, puts their imports in order and moves `@docs-private` to its own line, and leaves unstaged changes alone. It lints nothing else, so a commit is never held up by unfinished work.
 
 ## Branches
 
@@ -46,6 +46,7 @@ Work on a short-lived branch named after the change, such as `fix/select-arrow-k
 - Screenshots in light and dark for visual changes.
 - Names that follow [docs/NAMING.md](docs/NAMING.md). The lint config enforces them, and rejects non-null assertions (`!`).
 - `@docs-private` on a line of its own, the last of its doc comment. `eslint --fix` moves it.
+- Imports in the order of their layers, with no blank lines between them. `pnpm imports` puts them in order. TypeScript: Angular, other packages, theming, base, ui, `../`, `./`. SCSS: `sass:`, theming, base, `../`, `./`.
 - After adding, moving or removing an entry point, `pnpm paths`. After changing a component's tokens, `pnpm tokens`. After changing the `aria-*` attributes a host writes, `pnpm host-aria`.
 
 ## Labels

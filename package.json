@@ -24,6 +24,8 @@
     "affected": "nx affected -t lint typecheck test build",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
+    "imports": "node tools/scripts/organize-imports.mjs",
+    "imports:check": "node tools/scripts/organize-imports.mjs --check",
     "paths": "node tools/scripts/entry-paths.mjs",
     "paths:check": "node tools/scripts/entry-paths.mjs --check",
     "host-aria": "node tools/scripts/host-aria.mjs",

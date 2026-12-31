@@ -18,7 +18,8 @@ packages/
   ui/<component>/         @durusu/ui/<component>
 tools/
   eslint-plugin/          the naming and accessibility lint rules (docs/NAMING.md)
-  scripts/                entry-paths, prepare-publish, component-tokens, host-aria, build-schematics, format-staged
+  scripts/                entry-paths, prepare-publish, component-tokens, host-aria, build-schematics, format-staged,
+                          organize-imports
   testing/                Vitest setup for the Angular packages
 docs/
   NAMING.md               how classes, selectors, injection tokens and files are named
@@ -61,6 +62,7 @@ pnpm check
 - **Naming.** Classes, selectors and injection tokens follow [docs/NAMING.md](docs/NAMING.md).
 - **No non-null assertions.**
 - **`@docs-private` has its own line**, the last of its doc comment.
+- **Imports follow the layers.** `pnpm imports` puts them in order.
 
 ## Entry points
 
