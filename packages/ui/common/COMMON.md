@@ -59,7 +59,12 @@ The Sass in `common/styles` is used by relative path from inside the package. Th
 | `_layers.scss`          | `$raised` and `$above-raised`, the only `z-index` levels a host may take          |
 | `_overlay-panel.scss`   | The pop-up panel: its surface, rows, status line and `option-panel()`             |
 | `_vendor-prefixes.scss` | `prefix()`, `interactive-reset()`, `scrollbar-style()` and `font-smoothing()`     |
+| `_state-layer.scss`     | `fill()`, a fill with the hover and press tint over it                            |
 | `_fill-container.scss`  | `fill-container()`                                                                |
+
+### Scrollbars
+
+The thumb stands `inset` (4px) from the edge of whatever scrolls. A list of rows ends as far from the thumb on the other side: the list gives `scrollbar-style()` its own padding as `$content-padding`, which is then part of that space. Text, as in a dialog or a textarea, keeps its own margin, and the thumb stands in it. Firefox places its scrollbar itself.
 
 ### Sizes
 

@@ -99,6 +99,16 @@ describe('vendor prefixes', () => {
         );
         expect(states).toMatch(/\.list:hover \{\s*scrollbar-color: black transparent;/);
     });
+
+    it('takes the padding of a list of rows out of the space between the thumb and the rows', () => {
+        const css = compile(
+            `@use 'vendor-prefixes' as vendor; .list { @include vendor.scrollbar-style(gray, $inset: 4px, $thumb-size: 6px, $content-padding: 1px); }`
+        );
+        expect(css).toMatch(/\.list::-webkit-scrollbar:vertical \{\s*width: 13px;/);
+        expect(css).toMatch(
+            /\.list::-webkit-scrollbar-thumb:vertical \{\s*border-inline-width: 3px 4px;/
+        );
+    });
 });
 
 describe('shape', () => {

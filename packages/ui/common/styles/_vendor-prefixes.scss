@@ -74,13 +74,16 @@ $_vendor-prefixes: (
 /// @param {Color} $hover-thumb-color Colour of the thumb with the pointer over the area.
 /// @param {Color} $active-thumb-color Colour of the thumb under the pointer or dragged.
 /// @param {Length} $inset Gap between the thumb and the edges.
+/// @param {Length} $content-padding Padding a list of rows keeps on the scrollbar's side. The thumb
+///     then stands as far from the rows as from the edge.
 @mixin scrollbar-style(
     $thumb-color,
     $track-color: transparent,
     $thumb-size: scrollbar.token(thumb-size),
     $hover-thumb-color: null,
     $active-thumb-color: null,
-    $inset: scrollbar.token(inset)
+    $inset: scrollbar.token(inset),
+    $content-padding: null
 ) {
     // Chromium ignores these pseudo-elements once `scrollbar-color` is set, hence the split.
     @supports selector(::-webkit-scrollbar) {
@@ -105,6 +108,28 @@ $_vendor-prefixes: (
             border-radius: calc($thumb-size / 2 + $inset);
             background-clip: padding-box;
             background-color: $thumb-color;
+        }
+
+        @if $content-padding {
+            // The padding is part of the gap to the rows, so the lane adds only what it lacks.
+            $edge-gap: max($inset, $content-padding);
+            $row-gap: max(0px, $inset - $content-padding);
+
+            &::-webkit-scrollbar:vertical {
+                width: calc($thumb-size + $edge-gap + $row-gap);
+            }
+
+            &::-webkit-scrollbar-thumb:vertical {
+                border-inline-width: $row-gap $edge-gap;
+                border-start-start-radius: calc($thumb-size / 2 + $row-gap)
+                    calc($thumb-size / 2 + $inset);
+                border-end-start-radius: calc($thumb-size / 2 + $row-gap)
+                    calc($thumb-size / 2 + $inset);
+                border-start-end-radius: calc($thumb-size / 2 + $edge-gap)
+                    calc($thumb-size / 2 + $inset);
+                border-end-end-radius: calc($thumb-size / 2 + $edge-gap)
+                    calc($thumb-size / 2 + $inset);
+            }
         }
 
         @if $hover-thumb-color {

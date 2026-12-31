@@ -169,7 +169,8 @@
         @include vendor.scrollbar-style(
             scrollbar.token(thumb-color),
             $hover-thumb-color: scrollbar.token(hover-thumb-color),
-            $active-thumb-color: scrollbar.token(active-thumb-color)
+            $active-thumb-color: scrollbar.token(active-thumb-color),
+            $content-padding: map.get($slots, padding)
         );
         flex: 1 1 auto;
         box-sizing: border-box;
