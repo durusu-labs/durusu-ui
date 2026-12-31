@@ -1,0 +1,332 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use './floating-panel-tokens';
+
+$_tokens: floating-panel-tokens.all-tokens();
+
+/// Returns the CSS value of a floating panel token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, floating-panel);
+}
+
+$_handle: _slot(handle-size);
+$_corner: _slot(corner-handle-size);
+
+@include component.layer {
+    // The element of `<durusu-floating-panel>`, of which nothing shows in the page.
+    .duc-floating-panel-host {
+        display: none;
+    }
+
+    // The overlay pane, which the panel's box is written on. Filling the viewport wins over it.
+    .duc-floating-panel-pane {
+        // The handles reach past the surface's edge.
+        overflow: visible;
+
+        &:has(> .duc-floating-panel--maximized) {
+            inset: 0 !important;
+            width: auto !important;
+            height: auto !important;
+            max-width: none !important;
+            max-height: none !important;
+            margin: 0 !important;
+        }
+    }
+
+    // The host fades and stays still for the overlay to measure; the surface scales.
+    .duc-floating-panel {
+        position: relative;
+        display: flex;
+        width: 100%;
+        height: 100%;
+        outline: none;
+        opacity: 0;
+        transition: opacity _slot(exit-duration) _slot(exit-easing);
+
+        // From `opening`, so the entrance has a transition to run.
+        &--open {
+            opacity: 1;
+            transition: opacity _slot(enter-duration) _slot(enter-easing);
+        }
+
+        // While the pointer moves or resizes it, nothing in it is selected or hovered.
+        &--moving {
+            user-select: none;
+
+            .duc-floating-panel__body {
+                pointer-events: none;
+            }
+        }
+    }
+
+    .duc-floating-panel__surface {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-height: 0;
+        // The content is clipped to the corners.
+        overflow: hidden;
+        box-sizing: border-box;
+        border-radius: _slot(border-radius);
+        background-color: _slot(background-color);
+        // The edge is a ring outside the surface, so that the title bar reaches the corners.
+        box-shadow:
+            0 0 0 1px _slot(border-color),
+            _slot(elevation-shadow);
+        color: _slot(text-color);
+        font: _slot(font);
+        letter-spacing: component.slot(
+            letter-spacing,
+            floating-panel-tokens.all-tokens(),
+            floating-panel
+        );
+        @include vendor.font-smoothing();
+        transform: scale(_slot(enter-scale));
+        transition: transform _slot(exit-duration) _slot(exit-easing);
+
+        .duc-floating-panel--open > & {
+            transform: none;
+            transition: transform _slot(enter-duration) _slot(enter-easing);
+        }
+
+        // Reduced motion keeps the fade and drops the scale.
+        @include base.motion-reduced {
+            transform: none;
+        }
+
+        // The panel itself holds focus after it opens and after a press on its title bar, and
+        // the arrow keys move it then.
+        .duc-floating-panel:focus-visible > & {
+            box-shadow:
+                0 0 0 2px _slot(focus-ring-color),
+                _slot(elevation-shadow);
+        }
+
+        .duc-floating-panel--maximized > & {
+            border-radius: _slot(maximized-border-radius);
+            box-shadow: none;
+        }
+
+        @media print {
+            box-shadow: none;
+        }
+    }
+
+    // The title bar: the title, then the buttons at its end.
+    .duc-floating-panel__header {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: _slot(controls-gap);
+        box-sizing: border-box;
+        min-block-size: _slot(header-height);
+        padding-inline: _slot(header-padding-inline) calc(_slot(header-padding-inline) / 2);
+        background-color: _slot(header-background-color);
+        box-shadow: inset 0 -1px 0 0 _slot(rule-color);
+
+        .duc-floating-panel--minimized & {
+            box-shadow: none;
+        }
+
+        .duc-floating-panel--draggable & {
+            cursor: move;
+            // A touch on the title bar moves the panel, rather than scrolling the page.
+            touch-action: none;
+            user-select: none;
+        }
+    }
+
+    .duc-floating-panel__title {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        margin: 0;
+        overflow: hidden;
+        color: _slot(title-text-color);
+        font: _slot(title-font);
+        letter-spacing: component.slot(
+            title-letter-spacing,
+            floating-panel-tokens.all-tokens(),
+            floating-panel
+        );
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .duc-floating-panel__controls {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: _slot(controls-gap);
+    }
+
+    .duc-floating-panel__control {
+        --duc-button-text-text-color: #{_slot(control-icon-color)};
+        cursor: pointer;
+
+        > svg {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    }
+
+    // The body pads and scrolls what it holds, unless that is the content part, which does both
+    // itself and leaves the footer in place.
+    .duc-floating-panel__body {
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        min-height: 0;
+        padding: _slot(padding);
+        overflow: auto;
+        overscroll-behavior: contain;
+
+        &[hidden] {
+            display: none;
+        }
+
+        &:has(.duc-floating-panel__content, .duc-floating-panel__footer) {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        // Wrappers such as a content component's host or a <form> step out of layout, so the
+        // parts stack in this column.
+        :has(> .duc-floating-panel__content, > .duc-floating-panel__footer) {
+            display: contents;
+        }
+    }
+
+    .duc-floating-panel__content {
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        min-height: 0;
+        margin: 0;
+        padding: _slot(padding);
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    // Flush content drops its padding and scroll, and stacks its children in a column.
+    .duc-floating-panel__content--flush {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .duc-floating-panel__footer {
+        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        padding: calc(_slot(padding) / 2) _slot(padding);
+        box-shadow: inset 0 1px 0 0 _slot(rule-color);
+    }
+
+    // The resize handles: a band along each edge, half of it outside the surface, and a square
+    // at each corner, over the bands.
+    .duc-floating-panel__handle {
+        position: absolute;
+        z-index: 1;
+        touch-action: none;
+
+        &--n,
+        &--s {
+            inset-inline: 0;
+            block-size: $_handle;
+            cursor: ns-resize;
+        }
+
+        &--e,
+        &--w {
+            inset-block: 0;
+            inline-size: $_handle;
+            cursor: ew-resize;
+        }
+
+        &--n {
+            top: calc($_handle / -2);
+        }
+
+        &--s {
+            bottom: calc($_handle / -2);
+        }
+
+        // Physical, as the panel's box is: the east edge is the right one in every direction.
+        &--e {
+            right: calc($_handle / -2);
+        }
+
+        &--w {
+            left: calc($_handle / -2);
+        }
+
+        &--ne,
+        &--se,
+        &--sw,
+        &--nw {
+            z-index: 2;
+            inline-size: $_corner;
+            block-size: $_corner;
+        }
+
+        &--ne,
+        &--sw {
+            cursor: nesw-resize;
+        }
+
+        &--nw,
+        &--se {
+            cursor: nwse-resize;
+        }
+
+        &--ne,
+        &--nw {
+            top: calc($_handle / -2);
+        }
+
+        &--se,
+        &--sw {
+            bottom: calc($_handle / -2);
+        }
+
+        &--ne,
+        &--se {
+            right: calc($_handle / -2);
+        }
+
+        &--nw,
+        &--sw {
+            left: calc($_handle / -2);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .duc-floating-panel__surface {
+            border: 1px solid CanvasText;
+        }
+
+        .duc-floating-panel:focus-visible > .duc-floating-panel__surface {
+            outline: 2px solid Highlight;
+        }
+    }
+}

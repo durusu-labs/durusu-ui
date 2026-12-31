@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './floating-panel-tokens';
+
+/// Emits validated token overrides for the floating panel. Unscoped, so they reach the overlay
+/// panel.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        floating-panel-tokens.all-tokens(),
+        floating-panel,
+        $scope-in-component: false
+    );
+}

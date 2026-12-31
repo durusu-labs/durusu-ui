@@ -1,0 +1,51 @@
+@use '@durusu/theming/component';
+
+/// Returns the floating panel's tokens. Theme them with
+/// `floating-panel-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        border-radius: component.system-token($system, radius-xl),
+        // A box-shadow, since a filter would contain `position: fixed` content.
+        elevation-shadow: component.system-token($system, elevation-4),
+        // Space between the title bar's buttons.
+        controls-gap: 2px,
+        // Space round the content, and round the footer.
+        padding: 16px,
+        // Width of the band along each edge that resizes the panel, half of it outside.
+        handle-size: 8px,
+        // Side of the square at each corner that resizes two edges at once.
+        corner-handle-size: 16px,
+        // Corners while the panel fills the viewport.
+        maximized-border-radius: 0,
+        background-color: component.system-token($system, surface-overlay),
+        // Faint edge of `on-surface`, a little stronger in dark mode.
+        border-color: light-dark(
+                color-mix(in oklch, component.system-token($system, on-surface) 7%, transparent),
+                color-mix(in oklch, component.system-token($system, on-surface) 12%, transparent)
+            ),
+        // Hairline under the title bar and over the footer.
+        rule-color: component.system-token($system, outline-subtle),
+        title-text-color: component.system-token($system, on-surface),
+        title-font: component.font(label-large, semibold),
+        title-letter-spacing: component.system-token($system, label-large-letter-spacing),
+        text-color: component.system-token($system, on-surface),
+        // The title bar's buttons, which also tints their hover and press states.
+        control-icon-color: component.system-token($system, on-surface-muted),
+        // Ring of the panel while it holds focus itself, ready for the arrow keys.
+        focus-ring-color: component.system-token($system, primary),
+        // Height of the title bar, which is all a minimized panel shows.
+        header-height: 40px,
+        header-padding-inline: 12px,
+        header-background-color: component.system-token($system, surface-subtle),
+        // Scale the panel zooms from as it enters and to as it exits.
+        enter-scale: 0.97,
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit),
+        font: component.font(body-medium),
+        letter-spacing: component.system-token($system, body-medium-letter-spacing)
+    );
+}
