@@ -37,7 +37,6 @@ import {
     optionalBooleanAttribute,
     optionalIntegerAttribute
 } from '@durusu/base/utils';
-import { Button } from '@durusu/ui/button';
 import {
     clampPlainDate,
     DateLocale,
@@ -53,6 +52,7 @@ import {
     TimeListItem,
     toPlainDate
 } from '@durusu/base/datetime';
+import { Button } from '@durusu/ui/button';
 import {
     AnyOption,
     DURUSU_OPTION_PARENT,

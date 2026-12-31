@@ -1,6 +1,6 @@
 @use '@durusu/theming/component';
-@use './skeleton-tokens';
 @use '@durusu/base' as base;
+@use './skeleton-tokens';
 
 $_tokens: skeleton-tokens.all-tokens();
 

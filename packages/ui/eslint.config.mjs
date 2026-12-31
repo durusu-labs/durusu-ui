@@ -1,5 +1,5 @@
-import { durusuNaming } from '@durusu/eslint-plugin';
 import angular from 'angular-eslint';
+import { durusuNaming } from '@durusu/eslint-plugin';
 import baseConfig, { templateAccessibilityOverrides } from '../../eslint.config.mjs';
 
 export default [

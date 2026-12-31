@@ -13,8 +13,6 @@ import {
     output,
     ViewEncapsulation
 } from '@angular/core';
-import { IconButton } from '@durusu/ui/button';
-import { CalendarDateFilter, PageSlide, slideClass, turnPage } from '@durusu/ui/calendar';
 import { IdGenerator, moveFocus } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
 import {
@@ -28,6 +26,8 @@ import {
     toPlainDate
 } from '@durusu/base/datetime';
 import { optionalIntegerAttribute } from '@durusu/base/utils';
+import { IconButton } from '@durusu/ui/button';
+import { CalendarDateFilter, PageSlide, slideClass, turnPage } from '@durusu/ui/calendar';
 import { classMap } from '@durusu/ui/common';
 import { injectRippleMode } from '@durusu/ui/ripple';
 import { injectMiniCalendarConfig, injectMiniCalendarLabels } from './mini-calendar-config';

@@ -4,13 +4,13 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { form, FormField as SignalFormField, required } from '@angular/forms/signals';
-import { Size } from '@durusu/ui/common';
-import { FieldModule } from '@durusu/ui/field';
-import { InputGroupModule } from '@durusu/ui/input-group';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile } from 'sass';
 import { afterEach, describe, expect, it } from 'vitest';
+import { Size } from '@durusu/ui/common';
+import { FieldModule } from '@durusu/ui/field';
+import { InputGroupModule } from '@durusu/ui/input-group';
 import { provideSelectConfig } from './select-config';
 import { SelectModule } from './select-module';
 

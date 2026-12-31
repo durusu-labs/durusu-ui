@@ -4,10 +4,9 @@
 
 import { Component, TemplateRef, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IconButton } from '@durusu/ui/button';
-import { MotionService } from '@durusu/base/motion';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-
+import { MotionService } from '@durusu/base/motion';
+import { IconButton } from '@durusu/ui/button';
 import { DialogModule } from './dialog-module';
 import { DialogContext } from './dialog-ref';
 import { DialogService } from './dialog-service';

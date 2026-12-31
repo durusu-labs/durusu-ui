@@ -29,8 +29,8 @@ import {
 } from '@angular/forms';
 import { FocusOrigin, focusVia, IdGenerator } from '@durusu/base/a11y';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
-import { connectToField, joinIds } from '@durusu/ui/field';
 import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { connectToField, joinIds } from '@durusu/ui/field';
 import { classMap } from '@durusu/ui/common';
 import { injectSwitchConfig } from './switch-config';
 import { unnamedSwitchWarning } from './switch-errors';

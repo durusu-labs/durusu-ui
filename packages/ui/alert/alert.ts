@@ -11,8 +11,8 @@ import {
     output,
     ViewEncapsulation
 } from '@angular/core';
-import { IconButton } from '@durusu/ui/button';
 import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { IconButton } from '@durusu/ui/button';
 import { classMap } from '@durusu/ui/common';
 import { injectAlertConfig } from './alert-config';
 import { enterAlert, leaveAlert } from './alert-motion';

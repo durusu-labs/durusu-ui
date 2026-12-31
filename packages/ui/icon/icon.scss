@@ -1,6 +1,6 @@
 @use '@durusu/theming/component';
-@use './icon-tokens';
 @use '@durusu/base' as base;
+@use './icon-tokens';
 
 $_tokens: icon-tokens.all-tokens();
 

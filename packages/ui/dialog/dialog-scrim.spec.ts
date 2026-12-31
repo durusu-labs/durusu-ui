@@ -4,9 +4,8 @@
 
 import { Component, TemplateRef, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MotionService } from '@durusu/base/motion';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-
+import { MotionService } from '@durusu/base/motion';
 import { DialogOptions } from './dialog-config';
 import { DialogModule } from './dialog-module';
 import { DialogContext, DialogRef } from './dialog-ref';

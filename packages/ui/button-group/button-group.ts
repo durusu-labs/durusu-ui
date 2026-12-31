@@ -7,8 +7,8 @@ import {
     input,
     ViewEncapsulation
 } from '@angular/core';
-import { ButtonGroupContext, DURUSU_BUTTON_GROUP } from '@durusu/ui/button';
 import { devWarning } from '@durusu/base/utils';
+import { ButtonGroupContext, DURUSU_BUTTON_GROUP } from '@durusu/ui/button';
 import { ColorWithNeutral, Orientation, Size, classMap } from '@durusu/ui/common';
 import { injectButtonGroupConfig } from './button-group-config';
 import { unsupportedAppearanceWarning } from './button-group-errors';

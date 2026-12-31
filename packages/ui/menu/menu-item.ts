@@ -13,9 +13,9 @@ import {
 } from '@angular/core';
 import { _A11yStylesLoader, FocusOrigin, focusVia, IdGenerator } from '@durusu/base/a11y';
 import { StylesRegistry, optionalBooleanAttribute } from '@durusu/base/utils';
+import { injectRippleMode } from '@durusu/ui/ripple';
 import { MenuTriggerBase } from './menu-trigger';
 import { DURUSU_MENU, DURUSU_MENU_ITEM_CHOICE } from './menu-types';
-import { injectRippleMode } from '@durusu/ui/ripple';
 
 /** Possible types of menu item: an action, a setting on or off, or one choice of a set. */
 export type MenuItemType = 'action' | 'checkbox' | 'radio';

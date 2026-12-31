@@ -5,10 +5,9 @@
 
 import { Component, Provider, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MotionService } from '@durusu/base/motion';
 import { required } from '@durusu/base/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { provideFloatingPanelConfig, provideFloatingPanelLabels } from './floating-panel-config';
 import { FloatingPanelModule } from './floating-panel-module';
 import {

@@ -4,11 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { registerLocaleData } from '@angular/common';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { provideMeterLabels, MeterFormat } from '@durusu/base/meter';
 import { Meter } from './meter';
 import { provideMeterConfig } from './meter-config';
 import { MeterModule } from './meter-module';
-import { fileURLToPath } from 'node:url';
 
 /** Returns `value`, or fails the test naming what was missing. */
 function present<T>(value: T | null | undefined, what: string): T {

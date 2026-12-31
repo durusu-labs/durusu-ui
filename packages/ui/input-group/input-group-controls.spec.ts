@@ -2,14 +2,14 @@
 // Every control that sits in an input group's box, laid out by the group in the same way.
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { compileString } from 'sass';
+import { afterEach, describe, expect, it } from 'vitest';
 import { ChipsModule } from '@durusu/ui/chips';
 import { ComboboxModule } from '@durusu/ui/combobox';
 import { FieldModule } from '@durusu/ui/field';
 import { InputModule } from '@durusu/ui/input';
 import { SelectModule } from '@durusu/ui/select';
 import { TreeselectModule } from '@durusu/ui/treeselect';
-import { compileString } from 'sass';
-import { afterEach, describe, expect, it } from 'vitest';
 import { InputGroupModule } from './input-group-module';
 
 const CONTROL = 'duc-input-group__control';

@@ -4,15 +4,15 @@ import { ChangeDetectionStrategy, Component, signal, Type } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField as SignalFormField } from '@angular/forms/signals';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { required as present } from '@durusu/base/testing';
 import { FieldModule } from '@durusu/ui/field';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { InputGroupModule } from '@durusu/ui/input-group';
 import { TextInput } from './input';
 import { InputClear } from './input-clear';
 import { maskWithoutSlotsWarning } from './input-errors';
 import { InputMask } from './input-mask';
 import { isMaskComplete, maskText, unmaskText } from './input-mask-pattern';
-import { InputGroupModule } from '@durusu/ui/input-group';
 
 const PHONE = '(000) 000-0000';
 

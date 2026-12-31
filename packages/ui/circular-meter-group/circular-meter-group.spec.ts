@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { MeterFormat } from '@durusu/base/meter';
 import { Size } from '@durusu/ui/common';
 import {
@@ -15,7 +16,6 @@ import { Tooltip } from '@durusu/ui/tooltip';
 import { CircularMeterGroup } from './circular-meter-group';
 import { provideCircularMeterGroupConfig } from './circular-meter-group-config';
 import { CircularMeterGroupModule } from './circular-meter-group-module';
-import { fileURLToPath } from 'node:url';
 
 /** Returns `value`, or fails the test naming what was missing. */
 function present<T>(value: T | null | undefined, what: string): T {

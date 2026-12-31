@@ -1,6 +1,6 @@
 @use '@durusu/theming/component';
-@use '../common/styles/fill-container' as *;
 @use '@durusu/base' as base;
+@use '../common/styles/fill-container' as *;
 @use '../common/styles/vendor-prefixes' as vendor;
 @use '../common/scrollbar-tokens' as scrollbar;
 @use './popover-tokens';

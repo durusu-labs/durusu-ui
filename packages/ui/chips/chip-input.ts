@@ -10,11 +10,11 @@ import {
 } from '@angular/core';
 import { IdGenerator, isComposingEvent } from '@durusu/base/a11y';
 import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { getDirection } from '@durusu/base/bidi';
 import { OptionAccessor, OptionFilter } from '@durusu/ui/option';
 import { injectChipsConfig } from './chips-config';
 import { missingChipGridError } from './chips-errors';
 import { ChipInputEnd, ChipRefusal, DURUSU_CHIP_GRID, DURUSU_CHIP_INPUT } from './chips-types';
-import { getDirection } from '@durusu/base/bidi';
 
 /** Matches characters a pattern must escape. */
 const PATTERN_CHARACTERS = /[.*+?^${}()|[\]\\]/g;

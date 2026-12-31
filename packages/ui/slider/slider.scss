@@ -1,7 +1,7 @@
 @use 'sass:meta';
 @use 'sass:string';
-@use '@durusu/base' as base;
 @use '@durusu/theming/component';
+@use '@durusu/base' as base;
 @use '../common/focus-ring-tokens' as focus-ring;
 @use '../common/styles/layers';
 @use '../common/styles/vendor-prefixes' as vendor;

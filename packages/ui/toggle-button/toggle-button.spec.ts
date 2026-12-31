@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Orientation, Size } from '@durusu/ui/common';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { Orientation, Size } from '@durusu/ui/common';
 import { ToggleButton } from './toggle-button';
 import { provideToggleButtonConfig } from './toggle-button-config';
 import {
@@ -16,7 +17,6 @@ import {
 import { ToggleGroup } from './toggle-group';
 import { ToggleButtonChange } from './toggle-button-types';
 import { ToggleButtonModule } from './toggle-button-module';
-import { fileURLToPath } from 'node:url';
 
 afterEach(() => {
     vi.restoreAllMocks();

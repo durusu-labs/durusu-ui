@@ -10,12 +10,11 @@ import {
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
+import { ValueSelection } from '@durusu/base/collections';
 import { ListOption } from './option';
 import { OptionCursor } from './option-cursor';
 import { DURUSU_OPTION_PARENT, OptionParent, AnyOption } from './option-parent';
 import { fold, groupOptionRows, matches, segments, toOptionRows } from './option-filter';
-import { ValueSelection } from '@durusu/base/collections';
 
 /** A parent built on the engine, as the components are: a cursor and a selection. */
 @Component({

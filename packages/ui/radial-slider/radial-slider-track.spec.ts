@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-import { fileURLToPath } from 'node:url';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { required } from '@durusu/base/testing';
+import { fileURLToPath } from 'node:url';
 import { compile } from 'sass';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { required } from '@durusu/base/testing';
 import { RadialSliderModule } from './radial-slider-module';
 
 @Component({

@@ -16,9 +16,10 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
+import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { getDirection } from '@durusu/base/bidi';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Orientation, Size, classMap } from '@durusu/ui/common';
-import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
 import { ToggleButton } from './toggle-button';
 import { injectToggleButtonConfig } from './toggle-button-config';
 import {
@@ -27,7 +28,6 @@ import {
     valuelessToggleButtonWarning
 } from './toggle-button-errors';
 import { DURUSU_TOGGLE_GROUP, ToggleButtonChange } from './toggle-button-types';
-import { getDirection } from '@durusu/base/bidi';
 
 /** Recommended range for the number of toggles in a group. */
 const MIN_TOGGLES = 2;

@@ -3,9 +3,9 @@
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/shape';
 @use '../common/styles/vendor-prefixes' as vendor;
-@use './datepicker-tokens';
 @use '../common/scrollbar-tokens' as scrollbar;
 @use '../field/box';
+@use './datepicker-tokens';
 
 $_tokens: datepicker-tokens.all-tokens();
 

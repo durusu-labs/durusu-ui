@@ -5,8 +5,8 @@
 
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MotionService } from '@durusu/base/motion';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MotionService } from '@durusu/base/motion';
 import { DialogModule } from './dialog-module';
 
 @Component({

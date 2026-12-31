@@ -28,8 +28,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IdGenerator } from '@durusu/base/a11y';
 import { sameValue, UniqueSelectionDispatcher } from '@durusu/base/collections';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
-import { connectToField, joinIds } from '@durusu/ui/field';
 import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { connectToField, joinIds } from '@durusu/ui/field';
 import { classMap } from '@durusu/ui/common';
 import { injectRadioConfig } from './radio-config';
 import {

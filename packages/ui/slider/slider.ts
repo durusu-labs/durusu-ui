@@ -30,8 +30,6 @@ import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { getDirection } from '@durusu/base/bidi';
 import { SharedResizeObserver } from '@durusu/base/observers';
 import { CentredGlyph, keyedSliderValue, SliderBase, SliderPress } from '@durusu/base/slider';
-import { connectToField, joinIds } from '@durusu/ui/field';
-import { Color, Orientation, classMap } from '@durusu/ui/common';
 import {
     clamp,
     devWarning,
@@ -40,6 +38,8 @@ import {
     optionalBooleanAttribute,
     roundTo
 } from '@durusu/base/utils';
+import { connectToField, joinIds } from '@durusu/ui/field';
+import { Color, Orientation, classMap } from '@durusu/ui/common';
 import { injectSliderConfig } from './slider-config';
 import { marksOffTrackWarning, sliderMinRangeWarning, unnamedSliderWarning } from './slider-errors';
 import {

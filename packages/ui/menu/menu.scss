@@ -2,8 +2,8 @@
 @use '@durusu/base' as base;
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/vendor-prefixes' as vendor;
-@use './menu-tokens';
 @use '../common/scrollbar-tokens' as scrollbar;
+@use './menu-tokens';
 
 $_tokens: menu-tokens.all-tokens();
 

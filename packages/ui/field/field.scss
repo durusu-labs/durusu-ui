@@ -1,7 +1,7 @@
 @use '@durusu/theming/component';
+@use '../input/input-tokens';
 @use './field-tokens';
 @use './field-layout' as layout;
-@use '../input/input-tokens';
 @use './field-geometry' as geometry;
 
 // Styles of every field, field group and field set.

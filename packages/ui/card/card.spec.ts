@@ -3,10 +3,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { required } from '@durusu/base/testing';
-import { Size } from '@durusu/ui/common';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { required } from '@durusu/base/testing';
+import { Size } from '@durusu/ui/common';
 import {
     Card,
     CardActions,
@@ -22,7 +23,6 @@ import { provideCardConfig } from './card-config';
 import { nestedRaisedCardWarning } from './card-errors';
 import { CardActionsAlign, CardAppearance } from './card-types';
 import { CardModule } from './card-module';
-import { fileURLToPath } from 'node:url';
 
 // Keyed by type, so a new value has to be added here too.
 const CARD_APPEARANCES = Object.keys({

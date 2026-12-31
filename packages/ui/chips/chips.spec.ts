@@ -11,11 +11,13 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { form, FormField, required } from '@angular/forms/signals';
+import { compile, compileString } from 'sass';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { LiveAnnouncer } from '@durusu/base/a11y';
 import { provideMotionConfig } from '@durusu/base/motion';
 import { FieldModule } from '@durusu/ui/field';
-import { compile, compileString } from 'sass';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { InputGroupModule } from '@durusu/ui/input-group';
 import { Chip } from './chip';
 import { ChipGrid } from './chip-grid';
 import { ChipInput } from './chip-input';
@@ -27,8 +29,6 @@ import { ChipInputEnd, ChipListboxChange } from './chips-types';
 import { ChipsModule } from './chips-module';
 import { ChipFilter } from './chip-filter';
 import * as api from './index';
-import { fileURLToPath } from 'node:url';
-import { InputGroupModule } from '@durusu/ui/input-group';
 
 /** Turns motion off, so removals and panels happen at once. */
 const ANIMATIONS_OFF: EnvironmentProviders = provideMotionConfig({ animationsDisabled: true });

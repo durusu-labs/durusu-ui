@@ -2,9 +2,6 @@
 //
 // Animations are off, so an open completes at the next render and a close at once.
 
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { compile, compileString } from 'sass';
 import {
     Component,
     Directive,
@@ -17,10 +14,12 @@ import {
     viewChild
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compile, compileString } from 'sass';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { required } from '@durusu/base/testing';
 import { MotionService } from '@durusu/base/motion';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { DialogContext, DialogRef, injectDialogData } from './dialog-ref';
 import {
     DialogActions,

@@ -2,9 +2,6 @@
 //
 // Animations are off, so an open completes at the next render and a close at once.
 
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { compile, compileString } from 'sass';
 import {
     Component,
     Directive,
@@ -16,10 +13,13 @@ import {
     viewChild
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compile, compileString } from 'sass';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ModalRef, ModalService } from '@durusu/base/modal';
 import { MotionService } from '@durusu/base/motion';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-
+import { emulateInert } from '@durusu/base/testing';
 import { Drawer } from './drawer';
 import { DrawerOptions, provideDrawerConfig } from './drawer-config';
 import { offAxisLengthWarning } from './drawer-errors';
@@ -34,7 +34,6 @@ import {
 import { DrawerContext, DrawerRef, injectDrawerData } from './drawer-ref';
 import { DRAWER_FLOATING_INSET, DrawerService } from './drawer-service';
 import { DrawerTrigger } from './drawer-trigger';
-import { emulateInert } from '@durusu/base/testing';
 
 const ANIMATIONS_OFF: Provider = {
     provide: MotionService,

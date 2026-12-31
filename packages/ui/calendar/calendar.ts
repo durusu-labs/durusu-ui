@@ -22,7 +22,6 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { IdGenerator, moveFocus } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
-import { Button, IconButton } from '@durusu/ui/button';
 import {
     addPlainDays,
     clampPlainDate,
@@ -34,7 +33,9 @@ import {
     toPlainDate
 } from '@durusu/base/datetime';
 import { optionalIntegerAttribute, clamp, devWarning } from '@durusu/base/utils';
+import { Button, IconButton } from '@durusu/ui/button';
 import { classMap } from '@durusu/ui/common';
+import { injectRippleMode } from '@durusu/ui/ripple';
 import { injectCalendarConfig, injectCalendarLabels } from './calendar-config';
 import { calendarValueShapeWarning } from './calendar-errors';
 import { CalendarDay } from './calendar-slots';
@@ -57,7 +58,6 @@ import {
     isDateRange
 } from './calendar-types';
 import { PageSlide, slideClass, turnPage } from './page-slide';
-import { injectRippleMode } from '@durusu/ui/ripple';
 
 /** Number of columns in the days grid. */
 const DAYS_PER_WEEK = 7;

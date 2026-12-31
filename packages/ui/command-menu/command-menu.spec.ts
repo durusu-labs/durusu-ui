@@ -2,10 +2,9 @@
 
 import { Component, Provider, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MotionService } from '@durusu/base/motion';
 import { required } from '@durusu/base/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-
 import { provideCommandMenuConfig } from './command-menu-config';
 import { CommandMenuItem } from './command-menu-item';
 import { CommandMenuModule } from './command-menu-module';

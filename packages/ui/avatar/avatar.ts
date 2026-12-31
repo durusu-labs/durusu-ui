@@ -15,6 +15,8 @@ import {
     viewChild,
     ViewEncapsulation
 } from '@angular/core';
+import { devWarning, optionalStringAttribute } from '@durusu/base/utils';
+import { observeContent } from '@durusu/base/observers';
 import {
     ColorWithNeutral,
     Size,
@@ -33,8 +35,6 @@ import {
     statusAttribute,
     statusPositionAttribute
 } from './avatar-types';
-import { devWarning, optionalStringAttribute } from '@durusu/base/utils';
-import { observeContent } from '@durusu/base/observers';
 
 /** Possible loading states of the image. */
 type ImageState = 'none' | 'loading' | 'loaded' | 'failed';

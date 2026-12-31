@@ -4,11 +4,10 @@
 
 import { Component, inject, Provider, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MotionService } from '@durusu/base/motion';
 import { required } from '@durusu/base/testing';
 import { DIALOG_MESSAGE_WIDTH } from '@durusu/ui/dialog';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-
 import { AlertDialog } from './alert-dialog';
 import { provideAlertDialogLabels } from './alert-dialog-config';
 import { AlertDialogModule } from './alert-dialog-module';

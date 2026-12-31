@@ -4,18 +4,18 @@
 
 import { Component, Directive, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { compile, compileString } from 'sass';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { _A11yStylesLoader, FORCED_FOCUS_CLASS } from '@durusu/base/a11y';
 import { StylesRegistry } from '@durusu/base/utils';
 import { required } from '@durusu/base/testing';
 import { Avatar, AvatarShape, provideAvatarConfig } from '@durusu/ui/avatar';
 import { Size } from '@durusu/ui/common';
-import { compile, compileString } from 'sass';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AvatarGroup, AvatarGroupOverflow } from './avatar-group';
 import { provideAvatarGroupConfig } from './avatar-group-config';
 import { AvatarGroupLayout } from './avatar-group-types';
 import { AvatarGroupModule } from './avatar-group-module';
-import { fileURLToPath } from 'node:url';
 
 const PEOPLE = [
     'Ada Lovelace',

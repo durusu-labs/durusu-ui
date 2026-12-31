@@ -1,4 +1,3 @@
-import { devWarning, ManagedTimeout } from '@durusu/base/utils';
 import {
     afterNextRender,
     afterRenderEffect,
@@ -23,6 +22,7 @@ import {
     ViewContainerRef
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { devWarning, ManagedTimeout } from '@durusu/base/utils';
 import { hasModifierKey, isComposingEvent, LiveAnnouncer } from '@durusu/base/a11y';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
 import { Platform } from '@durusu/base/platform';

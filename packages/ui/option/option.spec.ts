@@ -2,15 +2,14 @@
 
 import { ChangeDetectionStrategy, Component, forwardRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { required } from '@durusu/base/testing';
 import { compile, compileString } from 'sass';
 import { beforeAll, describe, expect, it } from 'vitest';
-
+import { fileURLToPath } from 'node:url';
+import { required } from '@durusu/base/testing';
 import { ListOption } from './option';
 import { OptionGroup } from './option-group';
 import { OptionModule } from './option-module';
 import { DURUSU_OPTION_PARENT, OptionParent } from './option-parent';
-import { fileURLToPath } from 'node:url';
 
 /** A parent as small as the contract: it records what its options tell it. */
 @Component({

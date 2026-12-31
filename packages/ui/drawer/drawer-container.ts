@@ -12,11 +12,11 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { MODAL_SETTINGS, ModalContainer, ModalSettings } from '@durusu/base/modal';
+import { devicePixelOffset, devWarning } from '@durusu/base/utils';
 import { IconButton } from '@durusu/ui/button';
+import { classMap } from '@durusu/ui/common';
 import { DrawerConfig, DrawerOptions } from './drawer-config';
 import { offAxisLengthWarning } from './drawer-errors';
-import { devicePixelOffset, devWarning } from '@durusu/base/utils';
-import { classMap } from '@durusu/ui/common';
 
 /** Settings a drawer opens with: the modal's, and the drawer's own. */
 type DrawerSettings = ModalSettings &

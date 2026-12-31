@@ -1,5 +1,5 @@
-import { MOTION_STATE_ATTRIBUTE } from '@durusu/base/motion';
 import { compileTheme } from '@durusu/theming';
+import { MOTION_STATE_ATTRIBUTE } from '@durusu/base/motion';
 import { Color, Radius } from './scales';
 
 // Every colour and radius stop, keyed by the types so a word added there must be added here.

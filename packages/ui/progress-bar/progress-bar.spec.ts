@@ -2,16 +2,16 @@
 
 import { Component, LOCALE_ID, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FrameControl, installFrameMock, required, uninstallFrameMock } from '@durusu/base/testing';
-import { Color } from '@durusu/ui/common';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { FrameControl, installFrameMock, required, uninstallFrameMock } from '@durusu/base/testing';
+import { Color } from '@durusu/ui/common';
 import { ProgressBar } from './progress-bar';
 import { provideProgressBarConfig } from './progress-bar-config';
 import { unnamedProgressBarWarning } from './progress-bar-errors';
 import { ProgressBarAnimationEnd, ProgressBarMode } from './progress-bar-types';
 import { ProgressBarModule } from './progress-bar-module';
-import { fileURLToPath } from 'node:url';
 
 @Component({
     selector: 'durusu-bar-host',

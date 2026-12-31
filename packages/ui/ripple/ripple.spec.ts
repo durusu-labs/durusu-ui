@@ -1,6 +1,6 @@
-import { fileURLToPath } from 'node:url';
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { fileURLToPath } from 'node:url';
 import { compileString } from 'sass';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StylesRegistry } from '@durusu/base/utils';

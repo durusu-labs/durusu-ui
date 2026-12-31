@@ -12,10 +12,10 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
-import { MotionService } from '@durusu/base/motion';
-import { Size } from '@durusu/ui/common';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, MockInstance, vi } from 'vitest';
+import { MotionService } from '@durusu/base/motion';
+import { Size } from '@durusu/ui/common';
 import { Icon } from './icon';
 import { provideIconConfig } from './icon-config';
 import {

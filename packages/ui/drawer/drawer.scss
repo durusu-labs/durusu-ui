@@ -1,9 +1,9 @@
 @use '@durusu/theming/component';
+@use '@durusu/base' as base;
 @use '../common/styles/vendor-prefixes' as vendor;
 @use '../button/button-tokens';
-@use './drawer-tokens';
-@use '@durusu/base' as base;
 @use '../common/scrollbar-tokens' as scrollbar;
+@use './drawer-tokens';
 
 $_tokens: drawer-tokens.all-tokens();
 

@@ -1,8 +1,8 @@
 @use 'sass:string';
 @use '@durusu/theming/component';
 @use '../common/styles/vendor-prefixes' as vendor;
-@use './switch-tokens';
 @use '../common/focus-ring-tokens' as focus-ring;
+@use './switch-tokens';
 
 $_tokens: switch-tokens.all-tokens();
 

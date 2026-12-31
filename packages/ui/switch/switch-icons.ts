@@ -1,7 +1,7 @@
 import { afterNextRender, Directive, input, isDevMode } from '@angular/core';
+import { devWarning } from '@durusu/base/utils';
 import { invalidSwitchIconStateWarning } from './switch-errors';
 import { SwitchIconState } from './switch-types';
-import { devWarning } from '@durusu/base/utils';
 
 /** States that an icon can show in. */
 const ICON_STATES = Object.keys({

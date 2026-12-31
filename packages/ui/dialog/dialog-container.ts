@@ -15,11 +15,11 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { ModalContainer } from '@durusu/base/modal';
+import { clamp, devicePixelOffset } from '@durusu/base/utils';
 import { IconButton } from '@durusu/ui/button';
+import { classMap } from '@durusu/ui/common';
 import { injectDialogLabels } from './dialog-config';
 import { DialogFullscreen } from './dialog-types';
-import { clamp, devicePixelOffset } from '@durusu/base/utils';
-import { classMap } from '@durusu/ui/common';
 
 /**
  * Settings the container reads beyond the modal engine's.

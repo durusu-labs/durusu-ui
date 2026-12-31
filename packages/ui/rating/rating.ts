@@ -34,9 +34,9 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { hasModifierKey, IdGenerator, isFocusStranded } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
+import { clamp, devWarning, optionalBooleanAttribute, roundTo } from '@durusu/base/utils';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Size, classMap } from '@durusu/ui/common';
-import { clamp, devWarning, optionalBooleanAttribute, roundTo } from '@durusu/base/utils';
 import { injectRatingConfig } from './rating-config';
 import { exactInputWarning, ratingMaxWarning, unnamedRatingWarning } from './rating-errors';
 import {

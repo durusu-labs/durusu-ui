@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Orientation } from '@durusu/ui/common';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { Orientation } from '@durusu/ui/common';
 import { Divider, DividerContent, DividerLabel } from './divider';
 import { provideDividerConfig } from './divider-config';
 import { DividerModule } from './divider-module';
 import { DividerPosition } from './divider-types';
-import { fileURLToPath } from 'node:url';
 
 // Every value, keyed by its type so a value added there must be added here.
 const DIVIDER_POSITIONS = Object.keys({

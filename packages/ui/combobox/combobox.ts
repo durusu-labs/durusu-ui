@@ -35,12 +35,13 @@ import {
     normalizeClasses,
     optionalBooleanAttribute
 } from '@durusu/base/utils';
-import { Chip, ChipContainer, DURUSU_CHIP_CONTAINER } from '@durusu/ui/chips';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
+import { isNoneValue, sameValue, ValueSelection } from '@durusu/base/collections';
+import { getDirection } from '@durusu/base/bidi';
+import { Chip, ChipContainer, DURUSU_CHIP_CONTAINER } from '@durusu/ui/chips';
 import { classMap, Size } from '@durusu/ui/common';
 import { BoxedFieldControl, connectToField, FieldContext } from '@durusu/ui/field';
 import { connectToInputGroup, InputGroupContext } from '@durusu/ui/input-group';
-import { isNoneValue, sameValue, ValueSelection } from '@durusu/base/collections';
 import {
     AnyOption,
     DURUSU_OPTION_PARENT,
@@ -71,7 +72,6 @@ import {
     ComboboxCreated,
     ComboboxCreateFn
 } from './combobox-types';
-import { getDirection } from '@durusu/base/bidi';
 
 /** Time typing must rest before the match count is announced. */
 const ANNOUNCE_DELAY = 500;

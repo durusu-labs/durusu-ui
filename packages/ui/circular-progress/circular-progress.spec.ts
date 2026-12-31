@@ -2,10 +2,11 @@
 
 import { Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FrameControl, installFrameMock, required, uninstallFrameMock } from '@durusu/base/testing';
-import { Size } from '@durusu/ui/common';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { FrameControl, installFrameMock, required, uninstallFrameMock } from '@durusu/base/testing';
+import { Size } from '@durusu/ui/common';
 import { CircularProgress } from './circular-progress';
 import { provideCircularProgressConfig } from './circular-progress-config';
 import { unnamedCircularProgressWarning } from './circular-progress-errors';
@@ -15,7 +16,6 @@ import {
     CircularProgressMode
 } from './circular-progress-types';
 import { CircularProgressModule } from './circular-progress-module';
-import { fileURLToPath } from 'node:url';
 
 @Component({
     selector: 'durusu-circular-progress-host',

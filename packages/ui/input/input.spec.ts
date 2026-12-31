@@ -4,17 +4,17 @@ import { ChangeDetectionStrategy, Component, signal, Type } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { compileString } from 'sass';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LiveAnnouncer } from '@durusu/base/a11y';
 import { required as present } from '@durusu/base/testing';
 import { FieldModule } from '@durusu/ui/field';
-import { compileString } from 'sass';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { InputGroupModule } from '@durusu/ui/input-group';
 import { TextInput } from './input';
 import { InputClear } from './input-clear';
 import { provideInputConfig } from './input-config';
 import { notAPasswordWarning } from './input-errors';
 import { InputPasswordToggle } from './input-password-toggle';
-import { InputGroupModule } from '@durusu/ui/input-group';
 
 afterEach(() => {
     for (const element of Array.from(document.body.children)) element.remove();

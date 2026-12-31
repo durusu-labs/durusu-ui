@@ -14,8 +14,8 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { MotionService } from '@durusu/base/motion';
-import { Color, classMap, colorAttribute, sizeAttribute } from '@durusu/ui/common';
 import { optionalNumberAttribute, optionalStringAttribute, devWarning } from '@durusu/base/utils';
+import { Color, classMap, colorAttribute, sizeAttribute } from '@durusu/ui/common';
 import { injectIconConfig } from './icon-config';
 import { namelessControlWarning } from './icon-errors';
 import { IconRegistry, parseIconName } from './icon-registry';

@@ -29,8 +29,6 @@ import {
     SliderPress,
     WheelStepper
 } from '@durusu/base/slider';
-import { connectToField, joinIds } from '@durusu/ui/field';
-import { Size, classMap, sizeAttribute } from '@durusu/ui/common';
 import {
     clamp,
     devWarning,
@@ -39,6 +37,8 @@ import {
     optionalBooleanAttribute,
     roundTo
 } from '@durusu/base/utils';
+import { connectToField, joinIds } from '@durusu/ui/field';
+import { Size, classMap, sizeAttribute } from '@durusu/ui/common';
 import { injectRadialSliderConfig } from './radial-slider-config';
 import { unnamedRadialSliderWarning } from './radial-slider-errors';
 import {

@@ -14,6 +14,9 @@ import {
     viewChild
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { compile, compileString } from 'sass';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import {
     installResizeObserverMock,
     observersWatching,
@@ -22,15 +25,12 @@ import {
     uninstallResizeObserverMock
 } from '@durusu/base/testing';
 import { ColorWithNeutral } from '@durusu/ui/common';
-import { compile, compileString } from 'sass';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BadgeComponent } from './badge';
 import { provideBadgeConfig } from './badge-config';
 import { BadgeCountPipe, formatBadgeCount } from './badge-count';
 import { BadgeAppearance, BadgeContent, BadgePosition } from './badge-types';
 import { BadgeModule } from './badge-module';
 import { BadgeDirective } from './badge-directive';
-import { fileURLToPath } from 'node:url';
 
 afterEach(() => {
     vi.restoreAllMocks();

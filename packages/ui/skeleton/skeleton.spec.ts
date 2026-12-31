@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LiveAnnouncer } from '@durusu/base/a11y';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { LiveAnnouncer } from '@durusu/base/a11y';
 import { Skeleton, SkeletonGroup } from './skeleton';
 import { provideSkeletonConfig, provideSkeletonLabels } from './skeleton-config';
 import { SkeletonModule } from './skeleton-module';
 import { SkeletonAnimation, SkeletonShape } from './skeleton-types';
-import { fileURLToPath } from 'node:url';
 
 // Keyed by the type, so a value added there must be added here.
 const SKELETON_SHAPES = Object.keys({

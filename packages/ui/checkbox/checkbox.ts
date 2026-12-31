@@ -30,8 +30,8 @@ import {
 } from '@angular/forms';
 import { IdGenerator } from '@durusu/base/a11y';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
-import { connectToField, joinIds } from '@durusu/ui/field';
 import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { connectToField, joinIds } from '@durusu/ui/field';
 import { classMap } from '@durusu/ui/common';
 import { injectCheckboxConfig } from './checkbox-config';
 import { unnamedCheckboxWarning } from './checkbox-errors';

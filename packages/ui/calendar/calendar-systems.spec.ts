@@ -5,11 +5,10 @@
 
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { provideMotionConfig } from '@durusu/base/motion';
 import { seededRandom } from '@durusu/base/testing';
 import { addPlainDays, DateLocale, PlainDate } from '@durusu/base/datetime';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-
 import { Calendar } from './calendar';
 import { CalendarValue, CalendarView } from './calendar-types';
 

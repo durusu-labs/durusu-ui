@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { createPointerEvent, required } from '@durusu/base/testing';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { createPointerEvent, required } from '@durusu/base/testing';
+import { fractionOf, snapToStep } from '@durusu/base/utils';
 import { Slider } from './slider';
 import { provideSliderConfig } from './slider-config';
 import { SliderMark, SliderRange, SliderValue } from './slider-types';
-import { fractionOf, snapToStep } from '@durusu/base/utils';
 import { normalizeValue } from './slider-utils';
 import { SliderModule } from './slider-module';
-import { fileURLToPath } from 'node:url';
 
 afterEach(() => {
     vi.restoreAllMocks();

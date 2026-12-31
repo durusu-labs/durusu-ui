@@ -10,13 +10,13 @@ import {
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { provideMotionConfig } from '@durusu/base/motion';
-import { FieldModule } from '@durusu/ui/field';
-import { TreeNode } from '@durusu/ui/treeview';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { provideMotionConfig } from '@durusu/base/motion';
+import { FieldModule } from '@durusu/ui/field';
+import { TreeNode } from '@durusu/ui/treeview';
 import { Treeselect } from './treeselect';
 import { provideTreeselectConfig, provideTreeselectLabels } from './treeselect-config';
 import { TreeselectChange, TreeselectCloseReason } from './treeselect-types';

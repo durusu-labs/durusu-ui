@@ -5,8 +5,8 @@ import {
     input,
     ViewEncapsulation
 } from '@angular/core';
-import { IconButton } from '@durusu/ui/button';
 import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { IconButton } from '@durusu/ui/button';
 import { injectDatepickerLabels } from './datepicker-config';
 import { DatepickerHost, injectFieldDatepicker } from './datepicker-host';
 

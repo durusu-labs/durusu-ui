@@ -1,8 +1,8 @@
 @use '@durusu/theming/component';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use '../avatar/avatar-tokens';
-@use './avatar-group-tokens';
 @use '../common/focus-ring-tokens' as focus-ring;
+@use './avatar-group-tokens';
 
 $_tokens: avatar-group-tokens.all-tokens();
 $_avatar-tokens: avatar-tokens.all-tokens();

@@ -4,9 +4,8 @@
 
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MotionService } from '@durusu/base/motion';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
+import { MotionService } from '@durusu/base/motion';
 import { DrawerOptions } from './drawer-config';
 import { DrawerModule } from './drawer-module';
 import { DrawerContext } from './drawer-ref';

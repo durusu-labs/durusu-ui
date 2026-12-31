@@ -3,18 +3,17 @@
 import { Component, Provider, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideDocumentDirection, required } from '@durusu/base/testing';
-import { TransitionPhase, MotionService } from '@durusu/base/motion';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-
+import { fileURLToPath } from 'node:url';
+import { provideDocumentDirection, required } from '@durusu/base/testing';
+import { TransitionPhase, MotionService } from '@durusu/base/motion';
 import { Popover } from './popover';
 import { providePopoverConfig } from './popover-config';
 import { PopoverPanel } from './popover-panel';
 import { PopoverTrigger } from './popover-trigger';
 import { PopoverPosition } from './popover-types';
 import { PopoverModule } from './popover-module';
-import { fileURLToPath } from 'node:url';
 
 afterEach(() => document.documentElement.removeAttribute('dir'));
 

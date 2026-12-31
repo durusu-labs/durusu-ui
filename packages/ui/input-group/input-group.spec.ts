@@ -3,6 +3,7 @@
 import { ChangeDetectionStrategy, Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     installResizeObserverMock,
     observersWatching,
@@ -13,7 +14,6 @@ import {
 import { Size } from '@durusu/ui/common';
 import { FieldModule } from '@durusu/ui/field';
 import { TextInput } from '@durusu/ui/input';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { InputGroup } from './input-group';
 import { provideInputGroupConfig } from './input-group-config';
 import {

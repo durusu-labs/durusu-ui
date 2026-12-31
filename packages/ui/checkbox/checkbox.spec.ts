@@ -1,9 +1,10 @@
 import { ApplicationRef, Component, inject, signal } from '@angular/core';
-import { compile, compileString } from 'sass';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { Checkbox } from './checkbox';
 import { provideCheckboxConfig } from './checkbox-config';
 import { unnamedCheckboxWarning } from './checkbox-errors';
@@ -15,7 +16,6 @@ import {
     CheckboxLabelPosition,
     PseudoCheckboxState
 } from './checkbox-types';
-import { fileURLToPath } from 'node:url';
 
 // Every value, keyed by its type, so new values must be added here.
 const CHECKBOX_LABEL_POSITIONS = Object.keys({

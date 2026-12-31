@@ -1,7 +1,7 @@
 @use '@durusu/theming/component';
 @use '../common/styles/vendor-prefixes' as vendor;
-@use './radio-tokens';
 @use '../common/focus-ring-tokens' as focus-ring;
+@use './radio-tokens';
 
 $_tokens: radio-tokens.all-tokens();
 

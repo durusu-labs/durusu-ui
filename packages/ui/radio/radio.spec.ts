@@ -4,6 +4,7 @@ import { FormControl, FormsModule, NgModel, ReactiveFormsModule } from '@angular
 import { By } from '@angular/platform-browser';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { UniqueSelectionDispatcher } from '@durusu/base/collections';
 import { RadioButton, RadioGroup } from './radio';
 import { provideRadioConfig } from './radio-config';
@@ -16,7 +17,6 @@ import {
     valuelessRadioButtonWarning
 } from './radio-errors';
 import { RadioChange, RadioLabelPosition } from './radio-types';
-import { fileURLToPath } from 'node:url';
 
 // Every value, keyed by its type, so a new value must be added here.
 const RADIO_LABEL_POSITIONS = Object.keys({

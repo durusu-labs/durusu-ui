@@ -5,14 +5,14 @@ import localeDe from '@angular/common/locales/de';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { MeterFormat } from '@durusu/base/meter';
-import { Size } from '@durusu/ui/common';
 import { snapToStep } from '@durusu/base/utils';
+import { Size } from '@durusu/ui/common';
 import { RadialSlider } from './radial-slider';
 import { provideRadialSliderConfig } from './radial-slider-config';
 import { RadialSliderModule } from './radial-slider-module';
 import { RadialSliderDisplayFn } from './radial-slider-types';
-import { fileURLToPath } from 'node:url';
 
 /** Returns `value`, or fails the test naming what was missing. */
 function present<T>(value: T | null | undefined, what: string): T {

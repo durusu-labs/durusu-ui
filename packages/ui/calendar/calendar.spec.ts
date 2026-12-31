@@ -2,13 +2,13 @@
 
 import { ChangeDetectionStrategy, Component, Provider, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideMotionConfig } from '@durusu/base/motion';
-import { DateLocale, plainDate, plainDayOfWeek, PlainDate } from '@durusu/base/datetime';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-
+import { provideMotionConfig } from '@durusu/base/motion';
+import { DateLocale, plainDate, plainDayOfWeek, PlainDate } from '@durusu/base/datetime';
+import { provideDocumentDirection } from '@durusu/base/testing';
 import { Calendar } from './calendar';
 import { CalendarDay } from './calendar-slots';
 import { CalendarModule } from './calendar-module';
@@ -22,7 +22,6 @@ import {
     CalendarView,
     DateRange
 } from './calendar-types';
-import { provideDocumentDirection } from '@durusu/base/testing';
 
 afterEach(() => document.documentElement.removeAttribute('dir'));
 

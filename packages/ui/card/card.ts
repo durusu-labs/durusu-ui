@@ -10,6 +10,7 @@ import {
     isDevMode,
     ViewEncapsulation
 } from '@angular/core';
+import { devWarning } from '@durusu/base/utils';
 import { classMap, Size, sizeAttribute } from '@durusu/ui/common';
 import { injectCardConfig } from './card-config';
 import { nestedRaisedCardWarning } from './card-errors';
@@ -20,7 +21,6 @@ import {
     CardAppearance,
     CardAppearanceAttribute
 } from './card-types';
-import { devWarning } from '@durusu/base/utils';
 
 /** Static surface grouping content about one subject. Takes a link's states when wrapped in one. */
 @Component({

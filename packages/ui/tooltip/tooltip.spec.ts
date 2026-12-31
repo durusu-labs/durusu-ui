@@ -2,16 +2,16 @@
 
 import { Component, Provider, signal, TemplateRef, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { compile, compileString } from 'sass';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { PLATFORM_FLAGS } from '@durusu/base/platform';
 import { provideDocumentDirection, required } from '@durusu/base/testing';
 import { TransitionPhase, MotionService } from '@durusu/base/motion';
-import { compile, compileString } from 'sass';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tooltip, TooltipPanel } from './tooltip';
 import { provideTooltipConfig } from './tooltip-config';
 import { TooltipModule } from './tooltip-module';
 import { TooltipPosition, TooltipTrigger } from './tooltip-types';
-import { fileURLToPath } from 'node:url';
 
 afterEach(() => document.documentElement.removeAttribute('dir'));
 

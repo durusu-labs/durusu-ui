@@ -15,12 +15,12 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { FocusOrigin, focusVia } from '@durusu/base/a11y';
-import { Size, classMap } from '@durusu/ui/common';
 import { optionalBooleanAttribute, optionalNumberAttribute, devWarning } from '@durusu/base/utils';
+import { Size, classMap } from '@durusu/ui/common';
+import { injectRippleMode } from '@durusu/ui/ripple';
 import { injectToggleButtonConfig } from './toggle-button-config';
 import { groupedCheckedWarning, unnamedToggleButtonWarning } from './toggle-button-errors';
 import { DURUSU_TOGGLE_GROUP } from './toggle-button-types';
-import { injectRippleMode } from '@durusu/ui/ripple';
 
 /** Native button that stays pressed, alone or as a segment of a group. */
 @Component({

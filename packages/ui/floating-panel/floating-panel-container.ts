@@ -14,9 +14,9 @@ import {
     untracked,
     ViewEncapsulation
 } from '@angular/core';
-import { IconButton } from '@durusu/ui/button';
 import { ModalContainer } from '@durusu/base/modal';
 import { TopLayer } from '@durusu/base/overlay';
+import { IconButton } from '@durusu/ui/button';
 import { classMap } from '@durusu/ui/common';
 import { injectFloatingPanelLabels } from './floating-panel-config';
 import {

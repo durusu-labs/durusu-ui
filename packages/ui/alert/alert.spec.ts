@@ -2,16 +2,16 @@
 
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { required } from '@durusu/base/testing';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { required } from '@durusu/base/testing';
 import { Alert } from './alert';
 import { provideAlertConfig } from './alert-config';
 import { DURUSU_EMBEDDED_ALERT } from './alert-slots';
 import { AlertAppearance, AlertColor, AlertLive } from './alert-types';
 import { AlertModule } from './alert-module';
 import { ALERT_MOTION_TOKENS } from './alert-motion';
-import { fileURLToPath } from 'node:url';
 
 // Keyed by type, so a new value has to be added here too.
 const ALERT_COLORS = Object.keys({

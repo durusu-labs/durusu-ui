@@ -6,12 +6,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { provideMotionConfig } from '@durusu/base/motion';
 import { DateLocale, PlainDate } from '@durusu/base/datetime';
 import { FieldModule } from '@durusu/ui/field';
 import { InputModule } from '@durusu/ui/input';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-
 import { datePresets } from './date-presets';
 import { DatepickerInput } from './datepicker-input';
 import { Datepicker } from './datepicker';

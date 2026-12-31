@@ -4,13 +4,13 @@ import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { provideMeterLabels, MeterFormat } from '@durusu/base/meter';
 import { Size } from '@durusu/ui/common';
 import { CircularMeter } from './circular-meter';
 import { provideCircularMeterConfig } from './circular-meter-config';
 import { CircularMeterLabelPosition } from './circular-meter-types';
 import { CircularMeterModule } from './circular-meter-module';
-import { fileURLToPath } from 'node:url';
 
 /** Returns `value`, or fails the test naming what was missing. */
 function present<T>(value: T | null | undefined, what: string): T {

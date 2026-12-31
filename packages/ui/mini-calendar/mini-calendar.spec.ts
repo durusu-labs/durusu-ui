@@ -2,15 +2,14 @@
 
 import { ChangeDetectionStrategy, Component, Provider, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CalendarDateFilter } from '@durusu/ui/calendar';
-import { provideMotionConfig } from '@durusu/base/motion';
-import { provideDocumentDirection } from '@durusu/base/testing';
-import { DateLocale, PlainDate, plainDayOfWeek } from '@durusu/base/datetime';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-
+import { provideMotionConfig } from '@durusu/base/motion';
+import { provideDocumentDirection } from '@durusu/base/testing';
+import { DateLocale, PlainDate, plainDayOfWeek } from '@durusu/base/datetime';
+import { CalendarDateFilter } from '@durusu/ui/calendar';
 import { MiniCalendar } from './mini-calendar';
 import { provideMiniCalendarConfig, provideMiniCalendarLabels } from './mini-calendar-config';
 import { MiniCalendarModule } from './mini-calendar-module';

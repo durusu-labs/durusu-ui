@@ -4,8 +4,9 @@
 
 import { Component, Provider, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MotionService } from '@durusu/base/motion';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { MotionService } from '@durusu/base/motion';
+import { provideDocumentDirection } from '@durusu/base/testing';
 import { Menu } from './menu';
 import { MenuContent } from './menu-content';
 import { MenuItem } from './menu-item';
@@ -13,7 +14,6 @@ import { MenuTrigger } from './menu-trigger';
 import { MenuAlign, MenuCloseReason, MenuPosition } from './menu-types';
 import { MenuModule } from './menu-module';
 import { provideMenuConfig } from './menu-config';
-import { provideDocumentDirection } from '@durusu/base/testing';
 
 afterEach(() => document.documentElement.removeAttribute('dir'));
 

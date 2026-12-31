@@ -3,10 +3,10 @@
 import { ChangeDetectionStrategy, Component, Provider, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MockResizeObserver } from '@durusu/base/testing';
 import { fileURLToPath } from 'node:url';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { MockResizeObserver } from '@durusu/base/testing';
 import { Orientation, Size } from '@durusu/ui/common';
 import { FieldModule } from '@durusu/ui/field';
 import { Segment } from './segment';

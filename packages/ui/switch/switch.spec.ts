@@ -4,6 +4,7 @@ import { FormControl, FormsModule, NgModel, ReactiveFormsModule } from '@angular
 import { By } from '@angular/platform-browser';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { Switch } from './switch';
 import { provideSwitchConfig } from './switch-config';
 import { invalidSwitchIconStateWarning, unnamedSwitchWarning } from './switch-errors';
@@ -15,7 +16,6 @@ import {
     SwitchClickAction,
     SwitchLabelPosition
 } from './switch-types';
-import { fileURLToPath } from 'node:url';
 
 // Keyed by the type, so a new value must be added here.
 const SWITCH_LABEL_POSITIONS = Object.keys({

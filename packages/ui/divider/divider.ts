@@ -14,8 +14,8 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
-import { Orientation, classMap, orientationAttribute } from '@durusu/ui/common';
 import { optionalBooleanAttribute, optionalStringAttribute, devWarning } from '@durusu/base/utils';
+import { Orientation, classMap, orientationAttribute } from '@durusu/ui/common';
 import { injectDividerConfig } from './divider-config';
 import {
     namedContentWarning,

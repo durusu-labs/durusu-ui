@@ -1,7 +1,7 @@
 @use '@durusu/theming/component';
 @use '../common/styles/vendor-prefixes' as vendor;
-@use './checkbox-tokens';
 @use '../common/focus-ring-tokens' as focus-ring;
+@use './checkbox-tokens';
 
 $_tokens: checkbox-tokens.all-tokens();
 

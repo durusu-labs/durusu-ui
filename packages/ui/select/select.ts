@@ -38,12 +38,12 @@ import {
 } from '@durusu/base/a11y';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
 import { devWarning, normalizeClasses, optionalBooleanAttribute } from '@durusu/base/utils';
-import { Checkbox } from '@durusu/ui/checkbox';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
+import { isNoneValue, sameValue, ValueSelection } from '@durusu/base/collections';
+import { Checkbox } from '@durusu/ui/checkbox';
 import { classMap, Size } from '@durusu/ui/common';
 import { BoxedFieldControl, connectToField, FieldContext } from '@durusu/ui/field';
 import { connectToInputGroup, InputGroupContext } from '@durusu/ui/input-group';
-import { isNoneValue, sameValue, ValueSelection } from '@durusu/base/collections';
 import {
     AnyOption,
     DURUSU_OPTION_PARENT,

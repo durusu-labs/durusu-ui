@@ -2,8 +2,8 @@
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
 @use '../common/styles/vendor-prefixes' as vendor;
-@use './button-tokens';
 @use '../common/focus-ring-tokens' as focus-ring;
+@use './button-tokens';
 
 // Each property reads its token where it's declared. No interpolation except for custom
 // properties that other components read.

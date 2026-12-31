@@ -3,8 +3,8 @@
 @use '../alert/alert-tokens';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use '../common/scrollbar-tokens' as scrollbar;
-@use './toast-tokens';
 @use '../common/focus-ring-tokens' as focus-ring;
+@use './toast-tokens';
 
 $_tokens: toast-tokens.all-tokens();
 

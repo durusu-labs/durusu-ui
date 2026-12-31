@@ -1,10 +1,10 @@
 @use 'sass:map';
 @use 'sass:meta';
-@use '@durusu/base' as base;
 @use '@durusu/theming/component';
-@use './vendor-prefixes' as vendor;
+@use '@durusu/base' as base;
 @use '../panel-tokens';
 @use '../scrollbar-tokens' as scrollbar;
+@use './vendor-prefixes' as vendor;
 @use './shape';
 
 /// Returns a reference to the inner radius the panel publishes, or `$fallback` outside a panel.

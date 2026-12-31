@@ -19,12 +19,12 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { hasModifierKey, IdGenerator, KeyManager } from '@durusu/base/a11y';
-import { Color, classMap } from '@durusu/ui/common';
 import { optionalNumberAttribute } from '@durusu/base/utils';
+import { getDirection } from '@durusu/base/bidi';
+import { Color, classMap } from '@durusu/ui/common';
 import { Chip } from './chip';
 import { injectChipsConfig, injectChipsLabels } from './chips-config';
 import { ChipAppearance, ChipContainer, ChipContainerType } from './chips-types';
-import { getDirection } from '@durusu/base/bidi';
 
 /**
  * Base of the chip set, listbox and grid: shared inputs, keyboard and overflow.

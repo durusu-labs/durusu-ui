@@ -2,8 +2,8 @@
 
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { required } from '@durusu/base/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { required } from '@durusu/base/testing';
 import { CircularMeterModule } from './circular-meter-module';
 
 @Component({

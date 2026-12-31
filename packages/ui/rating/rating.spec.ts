@@ -1,16 +1,16 @@
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { createPointerEvent, required } from '@durusu/base/testing';
-import { Field, FieldLabel } from '@durusu/ui/field';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { createPointerEvent, required } from '@durusu/base/testing';
+import { Field, FieldLabel } from '@durusu/ui/field';
+import { Size } from '@durusu/ui/common';
 import { Rating, RatingStar } from './rating';
 import { provideRatingConfig } from './rating-config';
-import { Size } from '@durusu/ui/common';
 import { RatingPrecision, RatingStarLabel, RatingValueText } from './rating-types';
 import { RatingModule } from './rating-module';
-import { fileURLToPath } from 'node:url';
 
 afterEach(() => {
     vi.restoreAllMocks();

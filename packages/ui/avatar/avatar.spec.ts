@@ -4,17 +4,17 @@
 
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { compile, compileString } from 'sass';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { required } from '@durusu/base/testing';
 import { BadgeDirective } from '@durusu/ui/badge';
 import { ColorWithNeutral, Size } from '@durusu/ui/common';
-import { compile, compileString } from 'sass';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Avatar } from './avatar';
 import { provideAvatarConfig } from './avatar-config';
 import { AvatarInitialsPipe, formatAvatarInitials } from './avatar-initials';
 import { AvatarShape, AvatarStatus, AvatarStatusPosition } from './avatar-types';
 import { AvatarModule } from './avatar-module';
-import { fileURLToPath } from 'node:url';
 
 @Component({
     imports: [Avatar, AvatarInitialsPipe, BadgeDirective],

@@ -2,8 +2,8 @@
 
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { createPointerEvent, required } from '@durusu/base/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createPointerEvent, required } from '@durusu/base/testing';
 import { SliderModule } from './slider-module';
 import { SliderRange } from './slider-types';
 

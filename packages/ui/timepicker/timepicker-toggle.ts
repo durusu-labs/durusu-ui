@@ -5,8 +5,8 @@ import {
     input,
     ViewEncapsulation
 } from '@angular/core';
-import { IconButton } from '@durusu/ui/button';
 import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { IconButton } from '@durusu/ui/button';
 import { injectTimepickerLabels } from './timepicker-config';
 import { injectFieldTimepicker, TimepickerHost } from './timepicker-host';
 
