@@ -70,6 +70,17 @@ $_chevron-height: calc($_unit * 7.41);
     }
 }
 
+/// Draws the scrollbar of a list of rows.
+/// @param {Length} $padding Padding of the list on the scrollbar's side.
+@mixin _list-scrollbar($padding: null) {
+    @include vendor.scrollbar-style(
+        scrollbar.token(thumb-color),
+        $hover-thumb-color: scrollbar.token(hover-thumb-color),
+        $active-thumb-color: scrollbar.token(active-thumb-color),
+        $content-padding: $padding
+    );
+}
+
 @include component.layer {
     .duc-native-select--boxed,
     .duc-native-select--bare {
@@ -167,16 +178,16 @@ $_chevron-height: calc($_unit * 7.41);
     .duc-native-select--boxed#{$_list} {
         block-size: auto;
         padding: _slot(panel-padding);
+        @include _list-scrollbar(_slot(panel-padding));
+    }
+
+    .duc-native-select--bare#{$_list} {
+        @include _list-scrollbar;
     }
 
     .duc-native-select--boxed#{$_list},
     .duc-native-select--bare#{$_list} {
         cursor: default;
-        @include vendor.scrollbar-style(
-            scrollbar.token(thumb-color),
-            $hover-thumb-color: scrollbar.token(hover-thumb-color),
-            $active-thumb-color: scrollbar.token(active-thumb-color)
-        );
 
         option {
             padding: 4px 8px;
