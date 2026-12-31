@@ -1,0 +1,87 @@
+<div class="duc-floating-panel__surface">
+    <!-- The title bar, which the panel moves by. -->
+    <header
+        class="duc-floating-panel__header"
+        (pointerdown)="_startDrag($event)"
+        (dblclick)="_headerDoubleClick($event)"
+    >
+        <h2 class="duc-floating-panel__title" [id]="_titleId()">{{ _panel.label() }}</h2>
+        <div class="duc-floating-panel__controls">
+            @if (_panel.minimizable() && _stage() !== 'minimized') {
+                <button
+                    durusuIconButton
+                    size="small"
+                    type="button"
+                    class="duc-floating-panel__control duc-floating-panel__minimize"
+                    [attr.aria-label]="_labels.minimize"
+                    (click)="setStage('minimized')"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 18h12" />
+                    </svg>
+                </button>
+            }
+            @if (_stage() !== 'default') {
+                <button
+                    durusuIconButton
+                    size="small"
+                    type="button"
+                    class="duc-floating-panel__control duc-floating-panel__restore"
+                    [attr.aria-label]="_labels.restore"
+                    (click)="setStage('default')"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M9 9h10v10H9zM5 15V5h10" />
+                    </svg>
+                </button>
+            }
+            @if (_panel.maximizable() && _stage() !== 'maximized') {
+                <button
+                    durusuIconButton
+                    size="small"
+                    type="button"
+                    class="duc-floating-panel__control duc-floating-panel__maximize"
+                    [attr.aria-label]="_labels.maximize"
+                    (click)="setStage('maximized')"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6h12v12H6z" />
+                    </svg>
+                </button>
+            }
+            <button
+                durusuIconButton
+                size="small"
+                type="button"
+                class="duc-floating-panel__control duc-floating-panel__close"
+                [attr.aria-label]="_labels.close"
+                (click)="_ref.close()"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+            </button>
+        </div>
+    </header>
+    <!-- Kept while minimized, so that what was typed or scrolled is still there. -->
+    <div class="duc-floating-panel__body" [hidden]="_stage() === 'minimized'">
+        @if (_template(); as template) {
+            <ng-container
+                [ngTemplateOutlet]="template"
+                [ngTemplateOutletContext]="_context()"
+                [ngTemplateOutletInjector]="_injector"
+            />
+        } @else if (_component(); as component) {
+            <ng-container [ngComponentOutlet]="component" />
+        }
+    </div>
+</div>
+@if (_canResize()) {
+    @for (edge of _edges; track edge) {
+        <div
+            class="duc-floating-panel__handle"
+            [class]="'duc-floating-panel__handle--' + edge"
+            (pointerdown)="_startResize($event, edge)"
+        ></div>
+    }
+}
