@@ -1,0 +1,33 @@
+<!-- A press in the panel never blurs the input. -->
+<ng-template #panel>
+    <div
+        class="duc-timepicker__panel"
+        [class.duc-timepicker__panel--open]="_phase() === 'opening' || _phase() === 'open'"
+        [class.duc-timepicker__panel--leaving]="_phase() === 'closing'"
+        [class.duc-timepicker__panel--above]="_placement() === 'above'"
+    >
+        <div class="duc-timepicker__surface" (mousedown)="$event.preventDefault()">
+            @if (_options().length) {
+                <div
+                    class="duc-timepicker__list"
+                    role="listbox"
+                    [id]="listId"
+                    [attr.aria-label]="_listLabel()"
+                    [attr.aria-labelledby]="_labelledBy()"
+                >
+                    @for (option of _options(); track option.key) {
+                        <durusu-option
+                            [id]="_optionId(option)"
+                            [value]="option.value"
+                            [disabled]="option.disabled"
+                            >{{ option.label }}</durusu-option
+                        >
+                    }
+                </div>
+            } @else {
+                <!-- Outside the listbox, whose children must be options. -->
+                <div class="duc-timepicker__status" role="status">{{ _labels.empty }}</div>
+            }
+        </div>
+    </div>
+</ng-template>
