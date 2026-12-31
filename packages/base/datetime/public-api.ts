@@ -2,6 +2,7 @@ export {
     addPlainDays,
     addPlainMonths,
     addPlainYears,
+    clampPlainDate,
     comparePlainDates,
     comparePlainTimes,
     daysInMonth,
@@ -15,9 +16,11 @@ export {
     plainDateTime,
     type PlainDateTime,
     plainDayOfWeek,
+    plainDaysAround,
     type PlainTime,
     plainTimeFromSeconds,
     plainTimeSeconds,
+    plainWeekColumn,
     splitPlainDateTime,
     todayPlainDate,
     toPlainDate,
@@ -39,11 +42,16 @@ export {
     pickerNoInputWarning,
     type PickerAlign,
     type PickerPosition,
+    type PickerControl,
     pickerPositions,
-    pickerTwoInputsError
+    pickerTimes,
+    pickerTwoInputsError,
+    onPickerKeydown,
+    registerWithPicker
 } from './picker';
 export {
     type DateTimeConstraints,
     type DateTimeErrorKeys,
-    DateTimeInputBase
+    DateTimeInputBase,
+    isEmptyFormValue
 } from './date-time-input-base';

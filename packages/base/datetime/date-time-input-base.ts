@@ -9,6 +9,7 @@ import {
     untracked
 } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, ValidationErrors, Validator } from '@angular/forms';
+import { moveFocus } from '@durusu/base/a11y';
 import { rootNodeOf } from '@durusu/base/platform';
 import { DateLocale } from './date-locale';
 
@@ -46,6 +47,9 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
     protected readonly _locale = inject(DateLocale);
     private readonly _document = inject(DOCUMENT);
     private readonly _value = signal<V | null>(null);
+
+    /** What the value was read from: the form's own value, or what was typed or picked. */
+    private _source: unknown = null;
 
     /** The value, or `null` when the input is empty or holds text that is no value. */
     protected readonly _current = this._value.asReadonly();
@@ -99,9 +103,6 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
     /** Runs after a keystroke has been read. */
     protected _afterInput?(value: V | null): void;
 
-    /** Runs after the form disables or enables the input. */
-    protected _afterDisabled?(disabled: boolean): void;
-
     /** Runs after the text is written. */
     protected _afterText?(): void;
 
@@ -137,9 +138,22 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
      * @docs-private
      */
     writeValue(value: unknown): void {
+        this._source = value;
         this._value.set(this._deserialize(value));
         this._unparsed.set(false);
         this._writeText();
+    }
+
+    /**
+     * Reads the value again, as when an input starts to hold a time with its date, and gives the
+     * form the value in its new shape. Text that is no value is left to correct.
+     */
+    protected _reread(): void {
+        if (this._unparsed() || isEmptyFormValue(this._source)) return;
+        const value = this._deserialize(this._source);
+        this._value.set(value);
+        this._writeText();
+        if (value !== null) this._tellForm(value);
     }
 
     /**
@@ -165,7 +179,6 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
     setDisabledState(disabled: boolean): void {
         this._formDisabled.set(disabled);
         if (!this._disabledAppliedElsewhere()) this._element.disabled = disabled;
-        this._afterDisabled?.(disabled);
     }
 
     /**
@@ -178,7 +191,7 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
         const value = this._deserialize(control.value);
         // A form value that is no date or time, such as text in another format, is an error too.
         if (value === null) {
-            return isEmpty(control.value)
+            return isEmptyFormValue(control.value)
                 ? null
                 : { [keys.parse]: { text: String(control.value) } };
         }
@@ -219,7 +232,7 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
     /** Focuses the input with the caret after its text. */
     focusAtEnd(): void {
         const element = this._element;
-        element.focus();
+        moveFocus(element);
         const end = element.value.length;
         // Only a text input has a caret to place.
         if (element.selectionStart !== null) element.setSelectionRange(end, end);
@@ -234,7 +247,7 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
         const value = this._parseText(text);
         this._unparsed.set(text.trim() !== '' && value === null);
         this._value.set(value);
-        this._onChange(value);
+        this._tellForm(value);
         this._afterInput?.(value);
     }
 
@@ -255,12 +268,18 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
         this._value.set(value);
         this._unparsed.set(false);
         this._writeText();
-        this._onChange(value);
+        this._tellForm(value);
         this._onTouched();
     }
 
+    /** Gives the form a value, which the input's own is then read from. */
+    private _tellForm(value: V | null): void {
+        this._source = value;
+        this._onChange(value);
+    }
+
     /** Whether the input has focus, also inside a shadow root. */
-    private _hasFocus(): boolean {
+    protected _hasFocus(): boolean {
         const root = rootNodeOf(this._element) as Partial<DocumentOrShadowRoot>;
         return (root.activeElement ?? this._document.activeElement) === this._element;
     }
@@ -275,7 +294,10 @@ export abstract class DateTimeInputBase<V, L> implements ControlValueAccessor, V
     }
 }
 
-/** Whether a form value means no value: `null`, `undefined` or blank text. */
-function isEmpty(value: unknown): boolean {
+/**
+ * Whether a form value means no value: `null`, `undefined` or blank text.
+ * @docs-private
+ */
+export function isEmptyFormValue(value: unknown): boolean {
     return value == null || (typeof value === 'string' && value.trim() === '');
 }

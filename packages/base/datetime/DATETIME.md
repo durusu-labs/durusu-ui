@@ -49,13 +49,16 @@ second argument that says whether to keep seconds.
 
 ### Arithmetic
 
-| Function                           | Does                                                       |
-| ---------------------------------- | ---------------------------------------------------------- |
-| `addPlainDays(value, days)`        | The date some days later, or earlier for a negative count. |
-| `addPlainMonths(value, months)`    | Some months later. The day is held to the shorter month.   |
-| `addPlainYears(value, years)`      | Some years later. 29 February becomes 28 February.         |
-| `comparePlainDates(first, second)` | Negative, zero or positive, as a sort function wants.      |
-| `comparePlainTimes(first, second)` | Compares by seconds, so `'09:30'` equals `'09:30:00'`.     |
+| Function                                 | Does                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| `addPlainDays(value, days)`              | The date some days later, or earlier for a negative count.           |
+| `addPlainMonths(value, months)`          | Some months later. The day is held to the shorter month.             |
+| `addPlainYears(value, years)`            | Some years later. 29 February becomes 28 February.                   |
+| `comparePlainDates(first, second)`       | Negative, zero or positive, as a sort function wants.                |
+| `clampPlainDate(value, min, max)`        | Holds a date between two limits, either of which may be `null`.      |
+| `plainWeekColumn(value, firstDayOfWeek)` | A day's place in a week that starts on a given day, from 0.          |
+| `plainDaysAround(value, before, after)`  | The days around a day, in order, `null` outside the years 0 to 9999. |
+| `comparePlainTimes(first, second)`       | Compares by seconds, so `'09:30'` equals `'09:30:00'`.               |
 
 A fraction is rounded towards zero, a count that is not finite changes nothing, and results stay within the years 0 to 9999. These count in Gregorian months and years. To count in the locale's calendar, use `DateLocale`.
 
@@ -91,15 +94,17 @@ In `fa-IR` a month is a Persian month, in `ar-SA` a Hijri one, and in `th-TH` th
 | Method                                                | Does                                                                   |
 | ----------------------------------------------------- | ---------------------------------------------------------------------- |
 | `startOfMonth(day)`, `endOfMonth(day)`                | The first and last day of a day's month.                               |
-| `startOfYear(day)`                                    | The first day of a day's year, such as 1 Farvardin.                    |
+| `startOfYear(day)`, `endOfYear(day)`                  | The first and last day of a day's year, such as 1 Farvardin.           |
 | `monthsOfYear(day)`                                   | The first day of each month of the year: 12 of them, or 13.            |
 | `addMonths(day, count)`, `addYears(day, count)`       | Later or earlier, held to the shorter month's last day.                |
 | `sameMonth(first, second)`, `sameYear(first, second)` | Whether two days share a month or a year.                              |
+| `dayInMonth(day, dayOfMonth)`                         | A day of the same month by its number, held to the days it has.        |
+| `dayLabel(day)`                                       | The day's number in its month, in the locale's digits.                 |
 | `dayOfMonth(day)`, `calendarYear(day)`                | The day's number in its month, and its year as the calendar counts it. |
 | `fromCalendar(year, month, day)`                      | The plain date of a calendar's own date, or `null` if it has none.     |
 | `hasGregorianMonths()`                                | Whether the months and days are the Gregorian ones.                    |
 
-`hasGregorianMonths()` is true for the Gregorian, Buddhist, Japanese and Minguo calendars, which differ only in how they count years. It is false for the Persian, Hijri, Hebrew and Chinese calendars. `monthNames()` gives the calendar's own months, its first month first, and 13 of them for the Hebrew calendar. Years of those calendars are found from 700 CE on.
+`hasGregorianMonths()` is true for the Gregorian, Buddhist, Japanese and Minguo calendars, which differ only in how they count years. It is false for the Persian, Hijri, Hebrew and Chinese calendars. `monthNames()` gives the calendar's own months, its first month first, and 13 of them for the Hebrew calendar. The Japanese calendar starts its years again with each era, so `calendarYear()` gives its Gregorian year. Years of those calendars are found from 700 CE on.
 
 ## Reading and writing dates as text
 
@@ -115,6 +120,7 @@ In `fa-IR` a month is a Persian month, in `ar-SA` a Hijri one, and in `th-TH` th
 - A four-digit first number is a year. A two-digit year is in this century.
 - Text with a month name, such as `7 Nov 2026`, is read by the locale's names or the English ones, in any case and with or without accents.
 - Dates are read in the locale's calendar, so `1405/8/16` in `fa-IR` is 7 November 2026.
+- In the Japanese calendar a year may have its era, as `S53/11/18` or `昭和53年11月18日` do. One of one or two digits without an era is in today's.
 - A calendar that writes its months as names, such as the Hebrew or the Chinese, reads them by name only.
 
 `options` are the `Intl.DateTimeFormat` options the date is written with, which give the order of its numbers.
