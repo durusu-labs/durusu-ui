@@ -131,7 +131,10 @@ export class IconRegistry {
         return defer(() => this._find(name));
     }
 
-    /** Copies an icon's `<svg>`, with ids of its own. @docs-private */
+    /**
+     * Copies an icon's `<svg>`, with ids of its own.
+     * @docs-private
+     */
     _copy(svg: SVGElement): SVGElement {
         return copySvg(svg, () => this._ids.nextId('duc-icon'));
     }

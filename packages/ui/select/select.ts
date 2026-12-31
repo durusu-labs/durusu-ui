@@ -252,7 +252,10 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
     /** Whether the panel is open. */
     readonly panelOpen = this._panelOpen.asReadonly();
 
-    /** Whether the select itself has focus. @docs-private */
+    /**
+     * Whether the select itself has focus.
+     * @docs-private
+     */
     readonly _focused = signal(false);
 
     /**

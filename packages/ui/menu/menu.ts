@@ -160,14 +160,20 @@ export abstract class MenuBase {
         return true;
     }
 
-    /** Swaps the open submenu when the pointer moves to another item. @docs-private */
+    /**
+     * Swaps the open submenu when the pointer moves to another item.
+     * @docs-private
+     */
     _itemHovered(item: MenuItem): void {
         const submenu = item._submenu();
         if (this._submenu && this._submenu !== submenu) this._submenu._close(undefined);
         if (submenu && !item.disabled()) submenu._openFromHover();
     }
 
-    /** Keeps the arrow keys moving from wherever focus went. @docs-private */
+    /**
+     * Keeps the arrow keys moving from wherever focus went.
+     * @docs-private
+     */
     _itemFocused(item: MenuItem): void {
         this._keys.updateActiveItem(item);
         // A submenu that a hover left open belongs to another item.

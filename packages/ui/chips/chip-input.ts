@@ -90,7 +90,10 @@ export class ChipInput {
     /** Emits for each typed, pasted or picked entry, with whether it was added. */
     readonly chipEnd = output<ChipInputEnd>();
 
-    /** Text typed in the input. @docs-private */
+    /**
+     * Text typed in the input.
+     * @docs-private
+     */
     readonly _text = signal('');
 
     constructor() {
@@ -110,13 +113,19 @@ export class ChipInput {
         this._grid._typed('');
     }
 
-    /** Returns the entry the text makes, or `null` when rejected. @docs-private */
+    /**
+     * Returns the entry the text makes, or `null` when rejected.
+     * @docs-private
+     */
     _parse(text: string): unknown {
         const parse = this.parse();
         return parse ? parse(text) : text;
     }
 
-    /** Adds a picked suggestion as an entry and clears the input. @docs-private */
+    /**
+     * Adds a picked suggestion as an entry and clears the input.
+     * @docs-private
+     */
     _addSuggestion(value: unknown, label: string): void {
         const reason = this._grid._add(value, label);
         this.chipEnd.emit({ text: label, value, added: reason === null, reason, input: this });

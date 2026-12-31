@@ -57,7 +57,10 @@ const SLOTS: ReadonlyMap<string, MaskSlot> = new Map([
 /** The character that makes the next one the mask's own, such as `\0` for a zero. */
 const ESCAPE = '\\';
 
-/** Reads a mask into its places. @docs-private */
+/**
+ * Reads a mask into its places.
+ * @docs-private
+ */
 export function parseMask(mask: string): Mask {
     const parts: (string | MaskSlot)[] = [];
     const slots: MaskSlot[] = [];

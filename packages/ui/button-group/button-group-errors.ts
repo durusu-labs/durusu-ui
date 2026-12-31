@@ -1,4 +1,7 @@
-/** Warning for an appearance a button group does not take, such as `text`. @docs-private */
+/**
+ * Warning for an appearance a button group does not take, such as `text`.
+ * @docs-private
+ */
 export function unsupportedAppearanceWarning(
     appearance: string,
     fallback: string,

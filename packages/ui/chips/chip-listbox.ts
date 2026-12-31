@@ -211,7 +211,10 @@ export class ChipListbox<V = unknown, T = unknown>
         return this._selection.has(chip._value());
     }
 
-    /** @docs-private At `maxLength`, unselected chips are disabled. */
+    /**
+     * At `maxLength`, unselected chips are disabled.
+     * @docs-private
+     */
     override _isChipDisabled(chip: Chip): boolean {
         return this._selection.atLimit() && !this._selection.has(chip._value());
     }

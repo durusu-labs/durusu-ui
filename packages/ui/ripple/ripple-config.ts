@@ -46,5 +46,8 @@ const rippleConfig = defineConfig<RippleConfig>(
 /** Provides the app's ripple options. Only application-level providers are read. */
 export const provideRippleConfig = rippleConfig.provide;
 
-/** Injects the current ripple config. @docs-private */
+/**
+ * Injects the current ripple config.
+ * @docs-private
+ */
 export const injectRippleConfig = rippleConfig.inject;

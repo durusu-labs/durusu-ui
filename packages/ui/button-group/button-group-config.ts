@@ -20,5 +20,8 @@ const buttonGroupConfig = defineConfig<ButtonGroupConfig>('ButtonGroupConfig', {
 /** Provides the default options for button groups. Nested providers merge with their parents. */
 export const provideButtonGroupConfig = buttonGroupConfig.provide;
 
-/** Injects the current button group config. @docs-private */
+/**
+ * Injects the current button group config.
+ * @docs-private
+ */
 export const injectButtonGroupConfig = buttonGroupConfig.inject;

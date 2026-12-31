@@ -211,7 +211,10 @@ export class Treeview<T = unknown> {
         return { byKey, parentOf, depth };
     });
 
-    /** @docs-private Whether a filter is applied. */
+    /**
+     * Whether a filter is applied.
+     * @docs-private
+     */
     protected readonly _filtering = computed(
         () => this._filterOn() && this.query().trim().length > 0
     );
@@ -244,7 +247,10 @@ export class Treeview<T = unknown> {
         return { visible, opened };
     });
 
-    /** @docs-private Rows shown by the filter, nested like the nodes. */
+    /**
+     * Rows shown by the filter, nested like the nodes.
+     * @docs-private
+     */
     protected readonly _tree = computed<readonly TreeRow<T>[]>(() => {
         const expanded = this._expandedSet();
         const filter = this._filterResult();
@@ -279,7 +285,10 @@ export class Treeview<T = unknown> {
         return rows;
     });
 
-    /** @docs-private Visible rows in reading order. */
+    /**
+     * Visible rows in reading order.
+     * @docs-private
+     */
     protected readonly _rows = computed<readonly TreeRow<T>[]>(() => {
         const rows: TreeRow<T>[] = [];
         const walk = (level: readonly TreeRow<T>[]) => {
@@ -346,7 +355,10 @@ export class Treeview<T = unknown> {
     /** Key of the active row, so it survives a new copy of the data. */
     private _activeKey: unknown = undefined;
 
-    /** @docs-private Row that Tab reaches: the active, first selected or first row. */
+    /**
+     * Row that Tab reaches: the active, first selected or first row.
+     * @docs-private
+     */
     protected readonly _tabStop = computed(() => {
         const active = this._keys.activeItem();
         if (active) return active;
@@ -513,7 +525,10 @@ export class Treeview<T = unknown> {
         this._emitSelection();
     }
 
-    /** @docs-private Whether a row is selected or checked. */
+    /**
+     * Whether a row is selected or checked.
+     * @docs-private
+     */
     protected _isSelected(row: TreeRow<T>): boolean {
         switch (this._mode()) {
             case 'single':
@@ -525,7 +540,10 @@ export class Treeview<T = unknown> {
         }
     }
 
-    /** @docs-private Whether a row shows the check. */
+    /**
+     * Whether a row shows the check.
+     * @docs-private
+     */
     protected _showCheckmarkOn(row: TreeRow<T>): boolean {
         return this._checkmarkOn() && this._isSelected(row);
     }
@@ -568,7 +586,10 @@ export class Treeview<T = unknown> {
         return this.ariaLabel() ?? '';
     }
 
-    /** @docs-private Expands a group whose text find-in-page revealed. */
+    /**
+     * Expands a group whose text find-in-page revealed.
+     * @docs-private
+     */
     protected _onFound(row: TreeRow<T>, expanded: boolean): void {
         if (expanded && !row.expanded) this.expand(row.node);
     }
@@ -578,7 +599,10 @@ export class Treeview<T = unknown> {
         this.query.set((event.target as HTMLInputElement).value);
     }
 
-    /** @docs-private ArrowDown in the filter moves into the rows. */
+    /**
+     * ArrowDown in the filter moves into the rows.
+     * @docs-private
+     */
     protected _onFilterKeydown(event: KeyboardEvent): void {
         // Leave composition keys to the input method editor.
         if (isComposingEvent(event)) return;

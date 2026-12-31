@@ -396,7 +396,10 @@ export abstract class TableBase<T> implements AfterViewChecked {
         return null;
     }
 
-    /** Whether the table is a native `<table>`. @docs-private */
+    /**
+     * Whether the table is a native `<table>`.
+     * @docs-private
+     */
     isNative(): boolean {
         return this._native;
     }

@@ -22,5 +22,8 @@ const switchConfig = defineConfig<SwitchConfig>('SwitchConfig', {
  */
 export const provideSwitchConfig = switchConfig.provide;
 
-/** Injects the current switch config. @docs-private */
+/**
+ * Injects the current switch config.
+ * @docs-private
+ */
 export const injectSwitchConfig = switchConfig.inject;

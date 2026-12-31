@@ -47,10 +47,16 @@ export class Segment {
     /** Name of a segment that shows an icon alone. */
     readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 
-    /** Whether the segment is the chosen one. @docs-private */
+    /**
+     * Whether the segment is the chosen one.
+     * @docs-private
+     */
     readonly _checked = computed(() => this.group._chosen() === this);
 
-    /** Whether the segment is disabled by its input or its group. @docs-private */
+    /**
+     * Whether the segment is disabled by its input or its group.
+     * @docs-private
+     */
     readonly _disabled = computed(() => this.disabled() || this.group._disabled());
 
     /** Native `value` attribute for a form post: strings and numbers only. */

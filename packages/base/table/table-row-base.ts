@@ -24,7 +24,10 @@ export abstract class TableSectionRowBase implements TableRowDef, OnInit {
     /** Whether the row sticks to its edge as the table scrolls. */
     readonly sticky = input(false, { transform: booleanAttribute });
 
-    /** Section rows match every row. @docs-private */
+    /**
+     * Section rows match every row.
+     * @docs-private
+     */
     readonly predicate = signal(undefined).asReadonly();
 
     private readonly _table = inject(TABLE_HOST, { optional: true });
@@ -53,7 +56,10 @@ export abstract class TableBodyRowBase<T = any> implements TableRowDef<T>, OnIni
     /** Names of the columns the rows show, or `undefined` for the table's. */
     abstract readonly columns: Signal<readonly string[] | undefined>;
 
-    /** Body rows never stick by their definition. @docs-private */
+    /**
+     * Body rows never stick by their definition.
+     * @docs-private
+     */
     readonly sticky = signal(false).asReadonly();
 
     private readonly _table = inject(TABLE_HOST, { optional: true });

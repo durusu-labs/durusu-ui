@@ -1,4 +1,7 @@
-/** Warning for a checkbox without an accessible name. @docs-private */
+/**
+ * Warning for a checkbox without an accessible name.
+ * @docs-private
+ */
 export function unnamedCheckboxWarning(): string {
     return (
         '[durusu-checkbox] A checkbox needs a name: project a label, such as "Send me updates", ' +

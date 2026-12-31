@@ -319,7 +319,10 @@ export class SegmentGroup<T = unknown> implements ControlValueAccessor {
         this._formDisabled.set(isDisabled);
     }
 
-    /** Takes the value of the segment the user chose. @docs-private */
+    /**
+     * Takes the value of the segment the user chose.
+     * @docs-private
+     */
     _choose(segment: Segment): void {
         // A segment shown as chosen for want of a match is not yet the value, so it can be taken.
         if (!segment._disabled() && !this.compareWith()(segment.value(), this.value())) {
@@ -332,7 +335,10 @@ export class SegmentGroup<T = unknown> implements ControlValueAccessor {
         for (const each of this._segments()) each._syncInput();
     }
 
-    /** Marks the group touched once focus leaves a segment. @docs-private */
+    /**
+     * Marks the group touched once focus leaves a segment.
+     * @docs-private
+     */
     _markTouched(): void {
         this._onTouched();
     }

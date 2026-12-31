@@ -95,7 +95,10 @@ interface Point {
     y: number;
 }
 
-/** Surface of a tooltip, attached to an overlay by the `Tooltip` directive. @docs-private */
+/**
+ * Surface of a tooltip, attached to an overlay by the `Tooltip` directive.
+ * @docs-private
+ */
 @Component({
     selector: 'durusu-tooltip-panel',
     imports: [NgTemplateOutlet],

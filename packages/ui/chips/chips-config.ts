@@ -95,8 +95,14 @@ export const provideChipsConfig = chipsConfig.provide;
 /** Provides the chips' labels. Nested providers merge with their parents. */
 export const provideChipsLabels = chipsLabels.provide;
 
-/** Injects the current chips config. @docs-private */
+/**
+ * Injects the current chips config.
+ * @docs-private
+ */
 export const injectChipsConfig = chipsConfig.inject;
 
-/** Injects the current chips labels. @docs-private */
+/**
+ * Injects the current chips labels.
+ * @docs-private
+ */
 export const injectChipsLabels = chipsLabels.inject;

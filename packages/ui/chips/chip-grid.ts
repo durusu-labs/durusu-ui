@@ -238,24 +238,42 @@ export class ChipGrid<T = unknown>
         disabled: this.disabledInput
     });
 
-    /** Input inside the grid, once built. @docs-private */
+    /**
+     * Input inside the grid, once built.
+     * @docs-private
+     */
     readonly _input = signal<ChipInput | null>(null);
 
-    /** Whether focus is in the grid. @docs-private */
+    /**
+     * Whether focus is in the grid.
+     * @docs-private
+     */
     readonly _focused = signal(false);
 
     private readonly _panelOpen = signal(false);
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly boxed = true;
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly boxElement = this._host;
 
-    /** Size of the grid's own box: its field's, or else medium. @docs-private */
+    /**
+     * Size of the grid's own box: its field's, or else medium.
+     * @docs-private
+     */
     readonly size = computed<Size>(() => this._field?.size() ?? 'medium');
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly controlType = 'chip-grid';
 
     /**
@@ -264,7 +282,10 @@ export class ChipGrid<T = unknown>
      */
     readonly labelable = true;
 
-    /** Implemented as part of `BoxedFieldControl`. ID of the input. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`. ID of the input.
+     * @docs-private
+     */
     readonly id = computed(() => this._input()?.id() ?? this._ownId);
 
     /**
@@ -288,7 +309,10 @@ export class ChipGrid<T = unknown>
      */
     readonly empty = computed(() => this.value().length === 0 && !this._input()?._text());
 
-    /** IDs of the field's hints or errors, for the input's `aria-describedby`. @docs-private */
+    /**
+     * IDs of the field's hints or errors, for the input's `aria-describedby`.
+     * @docs-private
+     */
     readonly _describedBy = computed(
         () => this._field?.describedBy() ?? this._group?.describedBy() ?? null
     );
@@ -316,15 +340,24 @@ export class ChipGrid<T = unknown>
     private _onTouched: () => void = () => undefined;
     private _onValidatorChange: () => void = () => undefined;
 
-    /** ID of the suggestions' listbox, for the input's `aria-controls`. @docs-private */
+    /**
+     * ID of the suggestions' listbox, for the input's `aria-controls`.
+     * @docs-private
+     */
     readonly _suggestionsId = this._ids.nextId('duc-chip-suggestions');
 
-    /** Whether the input has suggestions, which makes it a combobox. @docs-private */
+    /**
+     * Whether the input has suggestions, which makes it a combobox.
+     * @docs-private
+     */
     readonly _suggesting = computed(() => this._input()?.suggestions() != null);
 
     private readonly _query = signal('');
 
-    /** Whether the suggestions are open. @docs-private */
+    /**
+     * Whether the suggestions are open.
+     * @docs-private
+     */
     readonly _suggestionsOpen = this._panelOpen.asReadonly();
 
     /** Side of the field the suggestions opened on. */
@@ -359,16 +392,28 @@ export class ChipGrid<T = unknown>
         wrap: true
     });
 
-    /** Implemented as part of `OptionParent`. One suggestion is picked at a time. @docs-private */
+    /**
+     * Implemented as part of `OptionParent`. One suggestion is picked at a time.
+     * @docs-private
+     */
     readonly multiple = signal(false).asReadonly();
 
-    /** Implemented as part of `OptionParent`. Focus stays in the input. @docs-private */
+    /**
+     * Implemented as part of `OptionParent`. Focus stays in the input.
+     * @docs-private
+     */
     readonly useActiveDescendant = true;
 
-    /** Implemented as part of `OptionParent`. @docs-private */
+    /**
+     * Implemented as part of `OptionParent`.
+     * @docs-private
+     */
     readonly activeOption = this._cursor.rowActive;
 
-    /** ID of the active suggestion, for `aria-activedescendant`. @docs-private */
+    /**
+     * ID of the active suggestion, for `aria-activedescendant`.
+     * @docs-private
+     */
     readonly _activeSuggestionId = this._cursor.activeId;
 
     private readonly _panel = new ConnectedPanel({
@@ -518,7 +563,10 @@ export class ChipGrid<T = unknown>
         if (this._input() === input) this._input.set(null);
     }
 
-    /** Adds an entry or announces why not. `text` names it. @docs-private */
+    /**
+     * Adds an entry or announces why not. `text` names it.
+     * @docs-private
+     */
     _add(value: unknown, text: string): ChipRefusal | null {
         if (this.disabled()) return 'disabled';
         const entry = value as T;
@@ -540,7 +588,10 @@ export class ChipGrid<T = unknown>
         return null;
     }
 
-    /** Handles the input's keys for the suggestions, first. @docs-private */
+    /**
+     * Handles the input's keys for the suggestions, first.
+     * @docs-private
+     */
     _suggestionKey(event: KeyboardEvent): boolean {
         if (!this._suggesting() || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey'))
             return false;
@@ -590,7 +641,10 @@ export class ChipGrid<T = unknown>
         this._closeSuggestions();
     }
 
-    /** Serves the chips and the suggestions alike: neither is ever selected. @docs-private */
+    /**
+     * Serves the chips and the suggestions alike: neither is ever selected.
+     * @docs-private
+     */
     override _isSelected(): boolean {
         return false;
     }
@@ -605,7 +659,10 @@ export class ChipGrid<T = unknown>
         this._pick(option.value());
     }
 
-    /** Makes the row under the pointer active. @docs-private */
+    /**
+     * Makes the row under the pointer active.
+     * @docs-private
+     */
     _optionHovered(option: AnyOption): void {
         if (this._panelOpen()) this._cursor.mark(option);
     }
@@ -615,7 +672,10 @@ export class ChipGrid<T = unknown>
         return this.editable();
     }
 
-    /** Applies an edited chip's text, replacing or removing its entry. @docs-private */
+    /**
+     * Applies an edited chip's text, replacing or removing its entry.
+     * @docs-private
+     */
     _chipEdited(chip: Chip, text: string): boolean {
         const index = this._indexOf(chip._value() as T);
         if (index < 0) return false;
@@ -829,7 +889,10 @@ export class ChipGrid<T = unknown>
         return this._input()?.suggestionFilter() ?? this._config.suggestionFilter;
     }
 
-    /** @docs-private Splits the label where it matches the typed text. */
+    /**
+     * Splits the label where it matches the typed text.
+     * @docs-private
+     */
     protected _segments(label: string) {
         return segments(label, this._query(), this._filter());
     }

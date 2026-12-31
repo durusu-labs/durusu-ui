@@ -29,5 +29,8 @@ const circularMeterGroupConfig = defineConfig<CircularMeterGroupConfig>(
  */
 export const provideCircularMeterGroupConfig = circularMeterGroupConfig.provide;
 
-/** Injects the current circular meter group config. @docs-private */
+/**
+ * Injects the current circular meter group config.
+ * @docs-private
+ */
 export const injectCircularMeterGroupConfig = circularMeterGroupConfig.inject;

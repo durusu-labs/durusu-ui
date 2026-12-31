@@ -26,7 +26,10 @@ import { injectChipsConfig, injectChipsLabels } from './chips-config';
 import { ChipAppearance, ChipContainer, ChipContainerType } from './chips-types';
 import { getDirection } from '@durusu/base/bidi';
 
-/** Base of the chip set, listbox and grid: shared inputs, keyboard and overflow. @docs-private */
+/**
+ * Base of the chip set, listbox and grid: shared inputs, keyboard and overflow.
+ * @docs-private
+ */
 @Directive()
 export abstract class ChipContainerBase implements ChipContainer {
     protected readonly _host: HTMLElement =
@@ -70,23 +73,35 @@ export abstract class ChipContainerBase implements ChipContainer {
     /** Projected chips, then those made from data. */
     protected readonly _chips = computed(() => [...this._projected(), ...this._ownChips()]);
 
-    /** @docs-private ID of the chips' element, for the button's `aria-controls`. */
+    /**
+     * ID of the chips' element, for the button's `aria-controls`.
+     * @docs-private
+     */
     readonly _listId = inject(IdGenerator).nextId('duc-chip-list');
 
     /** Chips hidden by `maxVisible` or `maxRows`. */
     protected readonly _hidden = signal<ReadonlySet<Chip>>(new Set());
 
-    /** @docs-private Number of hidden chips. */
+    /**
+     * Number of hidden chips.
+     * @docs-private
+     */
     readonly _hiddenCount = computed(() => this._hidden().size);
 
-    /** @docs-private Whether the overflow button shows. */
+    /**
+     * Whether the overflow button shows.
+     * @docs-private
+     */
     readonly _collapsible = computed(
         () =>
             this._hiddenCount() > 0 ||
             (this.expanded() && (this._limitedByCount() || this.maxRows() !== undefined))
     );
 
-    /** Classes of the overflow button, an outlined chip. @docs-private */
+    /**
+     * Classes of the overflow button, an outlined chip.
+     * @docs-private
+     */
     readonly _moreClasses = computed(() => {
         return classMap({
             block: 'duc-chip',
@@ -163,7 +178,10 @@ export abstract class ChipContainerBase implements ChipContainer {
         }
     }
 
-    /** @docs-private Toggles the hidden chips. */
+    /**
+     * Toggles the hidden chips.
+     * @docs-private
+     */
     _toggleExpanded(): void {
         const expanding = !this.expanded();
         this.expanded.set(expanding);
@@ -238,7 +256,10 @@ export abstract class ChipContainerBase implements ChipContainer {
         }
     }
 
-    /** @docs-private Role of each chip; a set's are list items. */
+    /**
+     * Role of each chip; a set's are list items.
+     * @docs-private
+     */
     abstract _chipRole(chip: Chip): string | null;
 
     /** @docs-private */
@@ -247,22 +268,34 @@ export abstract class ChipContainerBase implements ChipContainer {
         return chip === this._tabStop() ? 0 : -1;
     }
 
-    /** @docs-private Whether a chip is selected; only a listbox's are. */
+    /**
+     * Whether a chip is selected; only a listbox's are.
+     * @docs-private
+     */
     _isSelected(_chip: Chip): boolean {
         return false;
     }
 
-    /** @docs-private Whether the container disables a chip; a listbox does at its limit. */
+    /**
+     * Whether the container disables a chip; a listbox does at its limit.
+     * @docs-private
+     */
     _isChipDisabled(_chip: Chip): boolean {
         return false;
     }
 
-    /** @docs-private Whether selected chips show a checkmark; only a listbox's do. */
+    /**
+     * Whether selected chips show a checkmark; only a listbox's do.
+     * @docs-private
+     */
     _showsCheckmark(): boolean {
         return false;
     }
 
-    /** @docs-private Handles a press on a chip; the listbox selects it. */
+    /**
+     * Handles a press on a chip; the listbox selects it.
+     * @docs-private
+     */
     _chipClicked(_chip: Chip): void {
         // A set's and a grid's chips do nothing when pressed.
     }
@@ -272,7 +305,10 @@ export abstract class ChipContainerBase implements ChipContainer {
         this._keyManager.updateActiveItem(chip);
     }
 
-    /** @docs-private Handles keys on a focused chip, other than removal keys. */
+    /**
+     * Handles keys on a focused chip, other than removal keys.
+     * @docs-private
+     */
     _chipKeydown(chip: Chip, event: KeyboardEvent): void {
         if (this._onChipKey(chip, event)) return;
         // Chips wrap, so up and down step back and forward like left and right.
@@ -318,7 +354,10 @@ export abstract class ChipContainerBase implements ChipContainer {
         // A set has nowhere else to send it.
     }
 
-    /** @docs-private Focuses the last reachable chip, for Backspace in a grid's input. */
+    /**
+     * Focuses the last reachable chip, for Backspace in a grid's input.
+     * @docs-private
+     */
     _focusLastChip(): boolean {
         const last = this._reachable().slice(-1)[0];
         if (!last) return false;

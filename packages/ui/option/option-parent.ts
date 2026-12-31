@@ -22,7 +22,10 @@ export interface OptionParent {
     /** The row the keys are on. Without it, the parent marks rows with `_setActive`. */
     readonly activeOption?: Signal<AnyOption | null>;
 
-    /** Whether the option is chosen. @docs-private */
+    /**
+     * Whether the option is chosen.
+     * @docs-private
+     */
     _isSelected(option: AnyOption): boolean;
 
     /**

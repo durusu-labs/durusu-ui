@@ -114,7 +114,10 @@ export class ListOption<T = unknown> {
     /** Emits when the user picks the option, after the parent acted. */
     readonly picked: OutputEmitterRef<ListOption<T>> = output<ListOption<T>>();
 
-    /** Whether the parent hides the row, as a filter does. @docs-private */
+    /**
+     * Whether the parent hides the row, as a filter does.
+     * @docs-private
+     */
     readonly _hidden: Signal<boolean> = computed(
         () => this._parent?._isOptionHidden?.(this) ?? false
     );
@@ -173,12 +176,18 @@ export class ListOption<T = unknown> {
         this._host.scrollIntoView({ block: 'nearest' });
     }
 
-    /** Marks the row as active, for a parent with no `activeOption`. @docs-private */
+    /**
+     * Marks the row as active, for a parent with no `activeOption`.
+     * @docs-private
+     */
     _setActive(active: boolean): void {
         this._marked.set(active);
     }
 
-    /** Picks the row: the parent acts, then `picked` emits. @docs-private */
+    /**
+     * Picks the row: the parent acts, then `picked` emits.
+     * @docs-private
+     */
     _pick(): void {
         if (this.disabled() || this._hidden()) return;
         this._parent?._optionPicked(this);

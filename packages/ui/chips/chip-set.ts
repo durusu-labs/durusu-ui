@@ -114,7 +114,10 @@ export class ChipSet<T = unknown> extends ChipContainerBase {
         this._chips().some(chip => chip._isAction) ? 'group' : 'list'
     );
 
-    /** Role of each chip; buttons and links keep their own. @docs-private */
+    /**
+     * Role of each chip; buttons and links keep their own.
+     * @docs-private
+     */
     _chipRole(chip: Chip): string | null {
         return chip._isAction || this._role() === 'group' ? null : 'listitem';
     }

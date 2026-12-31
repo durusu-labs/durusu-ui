@@ -22,5 +22,8 @@ const circularMeterConfig = defineConfig<CircularMeterConfig>('CircularMeterConf
 /** Provides the default options for the circular meter. Nested providers merge with their parents. */
 export const provideCircularMeterConfig = circularMeterConfig.provide;
 
-/** Injects the current circular meter config. @docs-private */
+/**
+ * Injects the current circular meter config.
+ * @docs-private
+ */
 export const injectCircularMeterConfig = circularMeterConfig.inject;

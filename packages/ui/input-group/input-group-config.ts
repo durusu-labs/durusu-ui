@@ -24,5 +24,8 @@ const inputGroupConfig = defineConfig<InputGroupConfig>('InputGroupConfig', {
 /** Provides the default options for input groups. Nested providers merge with their parents. */
 export const provideInputGroupConfig = inputGroupConfig.provide;
 
-/** Injects the current input group config. @docs-private */
+/**
+ * Injects the current input group config.
+ * @docs-private
+ */
 export const injectInputGroupConfig = inputGroupConfig.inject;

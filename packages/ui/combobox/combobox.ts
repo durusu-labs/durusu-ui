@@ -228,22 +228,40 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
     /** Emits once the panel has finished leaving, with the reason it closed. */
     readonly closed = output<ComboboxCloseReason>();
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly boxed = true;
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly boxElement = this._host;
 
-    /** Size of the combobox's own box: its field's, or else the config's. @docs-private */
+    /**
+     * Size of the combobox's own box: its field's, or else the config's.
+     * @docs-private
+     */
     readonly size = computed<Size>(() => this._field?.size() ?? this._config.size);
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly labelable = true;
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly controlType = 'combobox';
 
-    /** Implemented as part of `OptionParent`. Rows take no focus. @docs-private */
+    /**
+     * Implemented as part of `OptionParent`. Rows take no focus.
+     * @docs-private
+     */
     readonly useActiveDescendant = true;
 
     /** Template that draws each row's content. */
@@ -275,7 +293,10 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
     /** Whether the panel is open. */
     readonly panelOpen = this._panelOpen.asReadonly();
 
-    /** Whether focus is in the input or on a chip. @docs-private */
+    /**
+     * Whether focus is in the input or on a chip.
+     * @docs-private
+     */
     readonly _focused = signal(false);
 
     /**
@@ -284,10 +305,16 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
      */
     readonly focused = computed(() => this._focused() || this._panelOpen());
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly disabled = computed(() => this._form.disabled() ?? this.disabledInput());
 
-    /** @docs-private Chip container: a grid whose chips are never tab stops. */
+    /**
+     * Chip container: a grid whose chips are never tab stops.
+     * @docs-private
+     */
     readonly _chipContainer: ChipContainer = {
         type: 'grid',
         disabled: this.disabled,
@@ -308,13 +335,22 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
         }
     };
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly required = computed(() => this.requiredInput() || this._form.required());
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly errorState = this._form.errorState;
 
-    /** Implemented as part of `BoxedFieldControl`. @docs-private */
+    /**
+     * Implemented as part of `BoxedFieldControl`.
+     * @docs-private
+     */
     readonly errors = this._form.errors;
 
     private readonly _query = signal('');
@@ -462,7 +498,10 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
         wrap: true
     });
 
-    /** Implemented as part of `OptionParent`. Row painted as active. @docs-private */
+    /**
+     * Implemented as part of `OptionParent`. Row painted as active.
+     * @docs-private
+     */
     readonly activeOption = this._cursor.rowActive;
 
     /** ID of the active row, for `aria-activedescendant`. */
@@ -651,29 +690,44 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
         this._selection.clear();
     }
 
-    /** Implemented as part of `ControlValueAccessor`. @docs-private */
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
+     */
     writeValue(value: unknown): void {
         this._typing = false;
         this._query.set('');
         this.value.set(value);
     }
 
-    /** Implemented as part of `ControlValueAccessor`. @docs-private */
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
+     */
     registerOnChange(callback: (value: unknown) => void): void {
         this._onChange = callback;
     }
 
-    /** Implemented as part of `ControlValueAccessor`. @docs-private */
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
+     */
     registerOnTouched(callback: () => void): void {
         this._onTouched = callback;
     }
 
-    /** Implemented as part of `OptionParent`. Whether an option's value is chosen. @docs-private */
+    /**
+     * Implemented as part of `OptionParent`. Whether an option's value is chosen.
+     * @docs-private
+     */
     _isSelected(option: AnyOption): boolean {
         return this._isValueSelected(option.value());
     }
 
-    /** Implemented as part of `OptionParent`. Handles a picked row. @docs-private */
+    /**
+     * Implemented as part of `OptionParent`. Handles a picked row.
+     * @docs-private
+     */
     _optionPicked(option: AnyOption): void {
         const value: unknown = option.value();
         if (value === CREATE) {

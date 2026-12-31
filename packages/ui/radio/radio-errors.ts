@@ -1,4 +1,7 @@
-/** Warning for a radio group with no accessible name. @docs-private */
+/**
+ * Warning for a radio group with no accessible name.
+ * @docs-private
+ */
 export function unnamedRadioGroupWarning(): string {
     return (
         '[durusu-radio-group] A radio group needs a name, which screen readers announce before ' +
@@ -20,7 +23,10 @@ export function sharedRadioNameWarning(name: string): string {
     );
 }
 
-/** Warning for a radio button with no accessible name. @docs-private */
+/**
+ * Warning for a radio button with no accessible name.
+ * @docs-private
+ */
 export function unnamedRadioButtonWarning(): string {
     return (
         '[durusu-radio-button] A radio button needs a name: project a label, such as "Express", ' +
@@ -29,7 +35,10 @@ export function unnamedRadioButtonWarning(): string {
     );
 }
 
-/** Warning for a selected button with no value in a group. @docs-private */
+/**
+ * Warning for a selected button with no value in a group.
+ * @docs-private
+ */
 export function valuelessRadioButtonWarning(): string {
     return (
         '[durusu-radio-button] A button with no [value] was selected in a group. Every button ' +

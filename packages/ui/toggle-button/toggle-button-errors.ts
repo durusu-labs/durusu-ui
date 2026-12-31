@@ -1,4 +1,7 @@
-/** Warning for a toggle group with no accessible name. @docs-private */
+/**
+ * Warning for a toggle group with no accessible name.
+ * @docs-private
+ */
 export function unnamedToggleGroupWarning(): string {
     return (
         '[durusu-toggle-group] A group needs a name, which screen readers announce before ' +
@@ -7,7 +10,10 @@ export function unnamedToggleGroupWarning(): string {
     );
 }
 
-/** Warning for a toggle button with no accessible name. @docs-private */
+/**
+ * Warning for a toggle button with no accessible name.
+ * @docs-private
+ */
 export function unnamedToggleButtonWarning(): string {
     return (
         '[durusuToggleButton] A toggle needs a name: give it a text label, or, for an icon ' +
@@ -15,7 +21,10 @@ export function unnamedToggleButtonWarning(): string {
     );
 }
 
-/** Warning for a toggle with no value, pressed in a group. @docs-private */
+/**
+ * Warning for a toggle with no value, pressed in a group.
+ * @docs-private
+ */
 export function valuelessToggleButtonWarning(): string {
     return (
         '[durusuToggleButton] A toggle with no [value] was pressed in a group. Every toggle ' +
@@ -23,12 +32,18 @@ export function valuelessToggleButtonWarning(): string {
     );
 }
 
-/** Warning for `checked` set on a toggle in a group. @docs-private */
+/**
+ * Warning for `checked` set on a toggle in a group.
+ * @docs-private
+ */
 export function groupedCheckedWarning(): string {
     return "[durusuToggleButton] `checked` does nothing in a group. Set the group's value instead.";
 }
 
-/** Warning for a group with fewer than two or more than five toggles. @docs-private */
+/**
+ * Warning for a group with fewer than two or more than five toggles.
+ * @docs-private
+ */
 export function toggleButtonCountWarning(count: number): string {
     return (
         `[durusu-toggle-group] A group has ${String(count)} toggle` +

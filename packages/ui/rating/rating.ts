@@ -158,7 +158,10 @@ export class Rating implements ControlValueAccessor {
     private readonly _locale = inject(LOCALE_ID);
     private readonly _items = viewChildren<ElementRef<HTMLElement>>('item');
 
-    /** Prefix of this rating's IDs. @docs-private */
+    /**
+     * Prefix of this rating's IDs.
+     * @docs-private
+     */
     protected readonly _id: string = inject(IdGenerator).nextId('duc-rating');
 
     /** Score, from 0 (none) to `max`. Two-way: `[(value)]`. */

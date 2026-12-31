@@ -128,7 +128,10 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
     /** Behaviour of a label written in the group. Defaults to the config's value. */
     readonly floatLabel = input<InputGroupFloatLabel>();
 
-    /** The controls in the box, in the order they connected. @docs-private */
+    /**
+     * The controls in the box, in the order they connected.
+     * @docs-private
+     */
     readonly _controls = signal<readonly InputGroupControl[]>([]);
     /**
      * The labels in the box, in the order they connected.

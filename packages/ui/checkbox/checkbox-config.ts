@@ -19,5 +19,8 @@ const checkboxConfig = defineConfig<CheckboxConfig>('CheckboxConfig', {
 /** Provides the default options for the checkbox. Nested providers merge with their parents. */
 export const provideCheckboxConfig = checkboxConfig.provide;
 
-/** Injects the current checkbox config. @docs-private */
+/**
+ * Injects the current checkbox config.
+ * @docs-private
+ */
 export const injectCheckboxConfig = checkboxConfig.inject;

@@ -72,7 +72,10 @@ const UNSET = Symbol('unset');
     ]
 })
 export class RadioGroup implements ControlValueAccessor {
-    /** Config in effect, shared with the buttons. @docs-private */
+    /**
+     * Config in effect, shared with the buttons.
+     * @docs-private
+     */
     readonly _config = injectRadioConfig();
 
     private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -416,7 +419,10 @@ export class RadioButton {
     /** Whether the button is selected. Two-way: `[(checked)]`. In a group, follows its value. */
     readonly checked = model(false);
 
-    /** `checked` as a boolean, since a bare attribute passes `''`. @docs-private */
+    /**
+     * `checked` as a boolean, since a bare attribute passes `''`.
+     * @docs-private
+     */
     readonly _checked = computed(() => booleanAttribute(this.checked()));
 
     /** Whether the button is disabled. A disabled group disables it too. */
@@ -440,10 +446,16 @@ export class RadioButton {
     // eslint-disable-next-line @angular-eslint/no-output-native
     readonly change = output<RadioChange>();
 
-    /** Whether the button is disabled by its input or its group. @docs-private */
+    /**
+     * Whether the button is disabled by its input or its group.
+     * @docs-private
+     */
     readonly _disabled = computed(() => this.disabled() || (this.group?._disabled() ?? false));
 
-    /** Whether a disabled button stays focusable. @docs-private */
+    /**
+     * Whether a disabled button stays focusable.
+     * @docs-private
+     */
     readonly _disabledInteractive = computed(
         () =>
             this.disabledInteractive() ??
@@ -451,7 +463,10 @@ export class RadioButton {
             this._config.disabledInteractive
     );
 
-    /** Whether the input is natively disabled; if interactive, it's `aria-disabled`. @docs-private */
+    /**
+     * Whether the input is natively disabled; if interactive, it's `aria-disabled`.
+     * @docs-private
+     */
     readonly _inputDisabled = computed(() => this._disabled() && !this._disabledInteractive());
 
     protected readonly _ariaDisabled = computed(

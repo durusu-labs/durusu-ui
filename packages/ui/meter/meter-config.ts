@@ -17,5 +17,8 @@ const meterConfig = defineConfig<MeterConfig>('MeterConfig', {
 /** Provides the default options for meters. Nested providers merge with their parents. */
 export const provideMeterConfig = meterConfig.provide;
 
-/** Injects the current meter config. @docs-private */
+/**
+ * Injects the current meter config.
+ * @docs-private
+ */
 export const injectMeterConfig = meterConfig.inject;

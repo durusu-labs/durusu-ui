@@ -99,7 +99,10 @@ export class Chip {
     /** Emits the chip's value when it is removed. */
     readonly removed = output<unknown>();
 
-    /** Whether the chip is on a `<button>` or `<a>`. @docs-private */
+    /**
+     * Whether the chip is on a `<button>` or `<a>`.
+     * @docs-private
+     */
     readonly _isAction = this._host.tagName === 'BUTTON' || this._host.tagName === 'A';
     protected readonly _isButton = this._host.tagName === 'BUTTON';
     protected readonly _isLink = this._host.tagName === 'A';
@@ -111,16 +114,25 @@ export class Chip {
     private readonly _action = viewChild.required<ElementRef<HTMLElement>>('action');
     private readonly _editor = viewChild<ElementRef<HTMLInputElement>>('editor');
 
-    /** Whether the chip's text is being edited. @docs-private */
+    /**
+     * Whether the chip's text is being edited.
+     * @docs-private
+     */
     readonly _editing = signal(false);
 
     /** Whether the last edit was rejected, so the text stays to be fixed. */
     protected readonly _editRefused = signal(false);
 
-    /** Side of this chip where a dragged chip would land. @docs-private */
+    /**
+     * Side of this chip where a dragged chip would land.
+     * @docs-private
+     */
     readonly _dropSide = signal<'before' | 'after' | null>(null);
 
-    /** Whether the chip is being dragged in its grid. @docs-private */
+    /**
+     * Whether the chip is being dragged in its grid.
+     * @docs-private
+     */
     readonly _dragging = signal(false);
 
     /** ID of the entry error text, for the cell's `aria-describedby`. */
@@ -129,10 +141,16 @@ export class Chip {
     /** Whether the chip is on its way out, when its keys and button remove nothing more. */
     private _leaving = false;
 
-    /** Text of the chip, read after each render. @docs-private */
+    /**
+     * Text of the chip, read after each render.
+     * @docs-private
+     */
     readonly _text = signal('');
 
-    /** Value of the chip, or its text. @docs-private */
+    /**
+     * Value of the chip, or its text.
+     * @docs-private
+     */
     readonly _value = computed(() => {
         const value = this.value();
         return value === undefined ? this._text() : value;
@@ -158,7 +176,10 @@ export class Chip {
         () => this.removable() && !this._inListbox && !this._isAction
     );
 
-    /** Whether the chip is disabled, by itself, its container or a limit. @docs-private */
+    /**
+     * Whether the chip is disabled, by itself, its container or a limit.
+     * @docs-private
+     */
     readonly _disabled = computed(
         () =>
             this.disabled() ||
@@ -174,7 +195,10 @@ export class Chip {
             (this.editable() ?? !!this._container?._isEditable?.(this))
     );
 
-    /** Error of the chip's entry from the grid's `entryError`, or `null`. @docs-private */
+    /**
+     * Error of the chip's entry from the grid's `entryError`, or `null`.
+     * @docs-private
+     */
     readonly _error = computed(() => this._container?._entryError?.(this) ?? null);
 
     protected readonly _editLabel = computed(() => this._labels.edit(this._text()));

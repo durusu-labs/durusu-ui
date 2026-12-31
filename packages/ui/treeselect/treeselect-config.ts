@@ -69,8 +69,14 @@ export const provideTreeselectConfig = treeselectConfig.provide;
 /** Provides the treeselect labels. Nested providers merge with their parents. */
 export const provideTreeselectLabels = treeselectLabels.provide;
 
-/** Injects the current treeselect config. @docs-private */
+/**
+ * Injects the current treeselect config.
+ * @docs-private
+ */
 export const injectTreeselectConfig = treeselectConfig.inject;
 
-/** Injects the current treeselect labels. @docs-private */
+/**
+ * Injects the current treeselect labels.
+ * @docs-private
+ */
 export const injectTreeselectLabels = treeselectLabels.inject;

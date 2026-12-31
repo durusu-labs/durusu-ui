@@ -94,10 +94,16 @@ export class MenuItem {
     /** Keeps an item from submitting a form the menu's content is declared in. */
     protected readonly _type = this._isButton ? 'button' : null;
 
-    /** The menu the item belongs to. @docs-private */
+    /**
+     * The menu the item belongs to.
+     * @docs-private
+     */
     readonly _menu = inject(DURUSU_MENU, { optional: true });
 
-    /** The trigger on the item, when it opens a submenu. @docs-private */
+    /**
+     * The trigger on the item, when it opens a submenu.
+     * @docs-private
+     */
     readonly _submenu = signal<MenuTriggerBase | null>(null);
 
     /** Type of item, which sets its role. Defaults to `'action'`. */

@@ -93,15 +93,24 @@ export class ToggleButton {
         { alias: 'tabindex', transform: optionalNumberAttribute }
     );
 
-    /** Whether the toggle is selected. @docs-private */
+    /**
+     * Whether the toggle is selected.
+     * @docs-private
+     */
     readonly _checked = computed(() =>
         this.group ? this.group._isSelected(this) : this.checked()
     );
 
-    /** Whether the toggle is disabled. @docs-private */
+    /**
+     * Whether the toggle is disabled.
+     * @docs-private
+     */
     readonly _disabled = computed(() => this.disabled() || (this.group?._disabled() ?? false));
 
-    /** Whether the toggle is natively disabled. @docs-private */
+    /**
+     * Whether the toggle is natively disabled.
+     * @docs-private
+     */
     readonly _nativeDisabled = computed(
         () =>
             this._disabled() &&

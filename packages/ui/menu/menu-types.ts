@@ -19,7 +19,10 @@ export type MenuCloseReason = 'click' | 'escape' | 'tab' | 'arrow' | undefined;
  */
 export const DURUSU_MENU = new InjectionToken<MenuBase>('Menu');
 
-/** One choice of a set that a directive on a menu item keeps for it. @docs-private */
+/**
+ * One choice of a set that a directive on a menu item keeps for it.
+ * @docs-private
+ */
 export interface MenuItemChoice {
     /** Whether the item is the chosen one. */
     readonly checked: Signal<boolean>;

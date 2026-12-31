@@ -274,7 +274,10 @@ export class Switch implements ControlValueAccessor, Validator {
         this._commit(!this._checked());
     }
 
-    /** Implemented as part of `ControlValueAccessor`. @docs-private */
+    /**
+     * Implemented as part of `ControlValueAccessor`.
+     * @docs-private
+     */
     writeValue(value: unknown): void {
         this._formValue.set(value);
         this.checked.set(value === this.trueValue());

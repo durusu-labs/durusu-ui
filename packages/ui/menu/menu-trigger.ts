@@ -98,7 +98,10 @@ export abstract class MenuTriggerBase {
     protected abstract readonly _opened: OutputEmitterRef<void>;
     protected abstract readonly _closed: OutputEmitterRef<MenuCloseReason>;
 
-    /** The bar the trigger is an item of, which takes the keys that leave its menu. @docs-private */
+    /**
+     * The bar the trigger is an item of, which takes the keys that leave its menu.
+     * @docs-private
+     */
     _bar: MenuBarRef | null = null;
 
     /** Whether the menu is open or opening. It turns false as soon as a close starts. */
@@ -253,7 +256,10 @@ export abstract class MenuTriggerBase {
         this._close(undefined);
     }
 
-    /** Whether the trigger is an item that opens a submenu. @docs-private */
+    /**
+     * Whether the trigger is an item that opens a submenu.
+     * @docs-private
+     */
     _isSubmenu(): boolean {
         return !!this._item && !!this._parent;
     }

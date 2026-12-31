@@ -147,10 +147,16 @@ export class ToggleGroup<T = unknown> implements ControlValueAccessor {
     /** Whether the group shows as invalid. */
     readonly errorState = this._form.errorState;
 
-    /** Whether a toggle must be selected. @docs-private */
+    /**
+     * Whether a toggle must be selected.
+     * @docs-private
+     */
     readonly _required = this._form.required;
 
-    /** Whether the group is disabled. @docs-private */
+    /**
+     * Whether the group is disabled.
+     * @docs-private
+     */
     readonly _disabled = computed(() => this._form.disabled() || this._formDisabled());
 
     /** Toggles inside, including nested groups' toggles. */
@@ -159,7 +165,10 @@ export class ToggleGroup<T = unknown> implements ControlValueAccessor {
         { descendants: true }
     );
 
-    /** Toggles of this group, in page order. @docs-private */
+    /**
+     * Toggles of this group, in page order.
+     * @docs-private
+     */
     readonly _toggles: Signal<readonly ToggleButton[]> = computed(() =>
         this._descendants().filter(toggle => toggle.group === this)
     );
@@ -174,7 +183,10 @@ export class ToggleGroup<T = unknown> implements ControlValueAccessor {
     /** Toggle the arrow keys last reached in a group of pressed buttons. */
     private readonly _lastFocused = signal<ToggleButton | undefined>(undefined);
 
-    /** The one toggle that Tab reaches. @docs-private */
+    /**
+     * The one toggle that Tab reaches.
+     * @docs-private
+     */
     readonly _tabStop: Signal<ToggleButton | undefined> = computed(() => {
         const focusable = this._toggles().filter(toggle => !toggle._nativeDisabled());
         if (!this._isRadioGroup()) {
@@ -255,14 +267,20 @@ export class ToggleGroup<T = unknown> implements ControlValueAccessor {
         this._formDisabled.set(isDisabled);
     }
 
-    /** Whether a toggle's value is selected. @docs-private */
+    /**
+     * Whether a toggle's value is selected.
+     * @docs-private
+     */
     _isSelected(toggle: ToggleButton): boolean {
         const value = this.value();
         if (this.multiple()) return Array.isArray(value) && value.includes(toggle.value());
         return value === toggle.value();
     }
 
-    /** Updates the value when the user presses a toggle. @docs-private */
+    /**
+     * Updates the value when the user presses a toggle.
+     * @docs-private
+     */
     _press(toggle: ToggleButton): void {
         const pressed = toggle.value();
         if (isDevMode() && pressed === undefined) {

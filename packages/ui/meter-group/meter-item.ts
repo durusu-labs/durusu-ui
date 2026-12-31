@@ -36,6 +36,9 @@ export class MeterItem {
     /** Text said in place of the part's written value. */
     readonly valueText = input<string | undefined>(undefined);
 
-    /** The part's icon, if any. @docs-private */
+    /**
+     * The part's icon, if any.
+     * @docs-private
+     */
     readonly _icon = contentChild(MeterItemIcon);
 }

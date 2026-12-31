@@ -13,5 +13,8 @@ const iconConfig = defineConfig<IconConfig>('IconConfig', { size: undefined });
 /** Provides the default options for icons. Nested providers merge with their parents. */
 export const provideIconConfig = iconConfig.provide;
 
-/** Injects the current icon config. @docs-private */
+/**
+ * Injects the current icon config.
+ * @docs-private
+ */
 export const injectIconConfig = iconConfig.inject;

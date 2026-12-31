@@ -51,8 +51,14 @@ export const provideMeterGroupConfig = meterGroupConfig.provide;
 /** Provides the meter group labels. Nested providers merge with their parents. */
 export const provideMeterGroupLabels = meterGroupLabelsConfig.provide;
 
-/** Injects the current meter group config. @docs-private */
+/**
+ * Injects the current meter group config.
+ * @docs-private
+ */
 export const injectMeterGroupConfig = meterGroupConfig.inject;
 
-/** Injects the current meter group labels. @docs-private */
+/**
+ * Injects the current meter group labels.
+ * @docs-private
+ */
 export const injectMeterGroupLabels = meterGroupLabelsConfig.inject;

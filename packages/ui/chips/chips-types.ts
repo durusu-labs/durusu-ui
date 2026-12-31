@@ -108,7 +108,10 @@ export interface ChipContainer {
 /** Injection token used to provide a chip's container to its chips. */
 export const DURUSU_CHIP_CONTAINER = new InjectionToken<ChipContainer>('DURUSU_CHIP_CONTAINER');
 
-/** Grid API used by its chip input. @docs-private */
+/**
+ * Grid API used by its chip input.
+ * @docs-private
+ */
 export interface ChipGridRef {
     readonly disabled: Signal<boolean>;
     readonly required: Signal<boolean>;
@@ -132,7 +135,10 @@ export interface ChipGridRef {
     _focusLastChip(): boolean;
 }
 
-/** Injection token used to provide a chip grid to its input. @docs-private */
+/**
+ * Injection token used to provide a chip grid to its input.
+ * @docs-private
+ */
 export const DURUSU_CHIP_GRID = new InjectionToken<ChipGridRef>('DURUSU_CHIP_GRID');
 
 /** Injection token used to provide a chip input to other directives on its element. */

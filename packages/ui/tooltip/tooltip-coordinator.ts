@@ -6,7 +6,10 @@ export interface CoordinatedTooltip {
     hide(delay?: number): void;
 }
 
-/** Keeps one tooltip shown at a time, and lets the next skip its show delay. @docs-private */
+/**
+ * Keeps one tooltip shown at a time, and lets the next skip its show delay.
+ * @docs-private
+ */
 @Service()
 export class TooltipCoordinator {
     /** Tooltip shown now. */

@@ -1,4 +1,7 @@
-/** Warning for a switch with no accessible name. @docs-private */
+/**
+ * Warning for a switch with no accessible name.
+ * @docs-private
+ */
 export function unnamedSwitchWarning(): string {
     return (
         '[durusu-switch] A switch needs a name: project a label that names the setting, ' +
@@ -7,7 +10,10 @@ export function unnamedSwitchWarning(): string {
     );
 }
 
-/** Warning for an icon whose state is neither `checked` nor `unchecked`. @docs-private */
+/**
+ * Warning for an icon whose state is neither `checked` nor `unchecked`.
+ * @docs-private
+ */
 export function invalidSwitchIconStateWarning(selector: string, state: unknown): string {
     const allowed =
         selector === 'switchThumbIcon'

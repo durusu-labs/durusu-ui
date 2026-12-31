@@ -67,7 +67,10 @@ export class Field implements FieldHost, AfterViewInit {
     /** Size of the control's box, which matches a button of the same size. Defaults to the config's value. */
     readonly size = input<Size>();
 
-    /** Implemented as part of `FieldHost`. @docs-private */
+    /**
+     * Implemented as part of `FieldHost`.
+     * @docs-private
+     */
     readonly boxSize = computed<Size>(() => this.size() ?? this._config.size);
 
     /** Whether to draw the required marker. Defaults to the config's value. */

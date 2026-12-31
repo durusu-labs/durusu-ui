@@ -1,4 +1,7 @@
-/** Warning for `removable` on a chip that can't show a remove button. @docs-private */
+/**
+ * Warning for `removable` on a chip that can't show a remove button.
+ * @docs-private
+ */
 export function unremovableChipWarning(): string {
     return (
         '[durusu-chip] This chip is an option, a button or a link, which can hold no button, so ' +
@@ -6,7 +9,10 @@ export function unremovableChipWarning(): string {
     );
 }
 
-/** Warning for a button or link chip in a listbox or grid. @docs-private */
+/**
+ * Warning for a button or link chip in a listbox or grid.
+ * @docs-private
+ */
 export function actionChipInContainerWarning(): string {
     return (
         '[durusu-chip] A button or link chip belongs on its own or in a chip set: a listbox picks ' +
@@ -14,14 +20,20 @@ export function actionChipInContainerWarning(): string {
     );
 }
 
-/** Error for a chip input outside a chip grid. @docs-private */
+/**
+ * Error for a chip input outside a chip grid.
+ * @docs-private
+ */
 export function missingChipGridError(): Error {
     return new Error(
         '[chipInput] The input must be inside a <durusu-chip-grid>, because it adds to that grid.'
     );
 }
 
-/** Warning for a chip grid without an accessible name. @docs-private */
+/**
+ * Warning for a chip grid without an accessible name.
+ * @docs-private
+ */
 export function unnamedChipGridWarning(): string {
     return (
         '[durusu-chip-grid] A chip grid needs a name: put it in a durusu-field with a ' +

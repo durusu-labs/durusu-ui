@@ -59,5 +59,8 @@ const tooltipConfig = defineConfig<TooltipConfig>(
 /** Provides the default options for the tooltip. Nested providers merge with their parents. */
 export const provideTooltipConfig = tooltipConfig.provide;
 
-/** Injects the current tooltip config. @docs-private */
+/**
+ * Injects the current tooltip config.
+ * @docs-private
+ */
 export const injectTooltipConfig = tooltipConfig.inject;

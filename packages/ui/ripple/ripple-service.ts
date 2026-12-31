@@ -145,7 +145,10 @@ export class RippleService implements EventListenerObject {
         }
     }
 
-    /** Handles the document's events. @docs-private */
+    /**
+     * Handles the document's events.
+     * @docs-private
+     */
     handleEvent(event: Event): void {
         switch (event.type) {
             case 'pointerdown':

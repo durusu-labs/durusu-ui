@@ -174,7 +174,10 @@ export class ChipFilter<V = unknown, T = unknown> implements ControlValueAccesso
     /** Emits the value when the user chooses or clears. */
     readonly selectionChange = output<V>();
 
-    /** Implemented as part of `OptionParent`. Rows take focus, as in a select. @docs-private */
+    /**
+     * Implemented as part of `OptionParent`. Rows take focus, as in a select.
+     * @docs-private
+     */
     readonly useActiveDescendant = false;
 
     /** ID of the panel's listbox. */
@@ -223,7 +226,10 @@ export class ChipFilter<V = unknown, T = unknown> implements ControlValueAccesso
         homeAndEnd: true
     });
 
-    /** Implemented as part of `OptionParent`. Row the keys are on. @docs-private */
+    /**
+     * Implemented as part of `OptionParent`. Row the keys are on.
+     * @docs-private
+     */
     readonly activeOption = this._cursor.rowActive;
 
     /** Whether anything is chosen. */
