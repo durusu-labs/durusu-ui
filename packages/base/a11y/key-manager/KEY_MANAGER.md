@@ -86,31 +86,24 @@ Keys pressed while an input method editor is composing text are never handled, s
 
 Typing the start of an item's label makes that item active. Typeahead works only when `label` is given, and compares labels without regard to case or leading and trailing spaces.
 
-- **A single character** searches from the item after the active one, so
-  pressing `a` again moves on to the next item starting with "a", wrapping
-  round.
-- **Several characters** typed in quick succession build one search, which
-  starts at the active item, so typing "ab" keeps the "Abbot" that "a" found.
-- **One letter typed again and again** steps through the items it starts, as
-  a native select does, unless a label starts with the repeated letters
-  themselves: "aa" finds "Aaron" before moving on to the next "a".
-- **The search ends** 200 milliseconds after the last character, or after
-  `typeaheadDebounceTime`. Any navigation key the key manager handles ends it too, as does
-  `cancelTypeahead()`. `isTyping()` says whether a search is in progress.
-- **The search runs on every character**, not when the timer fires, so a
-  single letter moves straight away.
+- **A single character** searches from the item after the active one, so pressing `a` again moves on to the next item starting with "a", wrapping round.
+- **Several characters** typed in quick succession build one search, which starts at the active item, so typing "ab" keeps the "Abbot" that "a" found.
+- **One letter typed again and again** steps through the items it starts, as a native select does, unless a label starts with the repeated letters themselves: "aa" finds "Aaron" before moving on to the next "a".
+- **The search ends** 200 milliseconds after the last character, or after `typeaheadDebounceTime`. Any navigation key the key manager handles ends it too, as does `cancelTypeahead()`. `isTyping()` says whether a search is in progress.
+- **The search runs on every character**, not when the timer fires, so a single letter moves straight away.
 
 A Space that would start a search is left alone, because Space is also the key that activates an item, and preventing it would stop the click a menu item depends on. A Space within a search is part of it, as in "de luxe".
 Characters typed with Ctrl, Alt or Meta held are shortcuts, not searches.
 
 ## Key event helpers
 
-| Function                              | Says whether                                                                                                         |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `hasModifierKey(event, ...modifiers)` | any of the modifiers is held, or any modifier at all when none are named                                             |
-| `hasOnlyModifierKeys(event, allowed)` | no modifier is held but the allowed ones                                                                             |
-| `isComposingEvent(event)`             | the key belongs to text an input method editor is composing                                                          |
-| `isEscapeDismissal(event)`            | the key is an Escape an overlay should close on: no modifier held, not already handled, and not ending a composition |
+| Function                              | Says whether                                                                                                                             |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `hasModifierKey(event, ...modifiers)` | any of the modifiers is held, or any modifier at all when none are named                                                                 |
+| `hasOnlyModifierKeys(event, allowed)` | no modifier is held but the allowed ones                                                                                                 |
+| `isComposingEvent(event)`             | the key belongs to text an input method editor is composing                                                                              |
+| `isEscapeDismissal(event)`            | the key is an Escape an overlay should close on: no modifier held, not already handled, and not ending a composition                     |
+| `isCommandShortcut(event, key)`       | the key is pressed with Ctrl or ⌘ alone and not already handled; on a layout with no Latin letters, the key in the letter's place counts |
 
 A modifier, `ModifierKey`, is named as the `KeyboardEvent` property that reports it:
 `'altKey'`, `'shiftKey'`, `'ctrlKey'` and `'metaKey'`. `ALL_MODIFIERS` lists

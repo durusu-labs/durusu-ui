@@ -24,8 +24,8 @@ export function isComposingEvent(event: KeyboardEvent): boolean {
 }
 
 /**
- * Whether a keydown is an Escape that an overlay should close on. An Escape that ends an input
- * method composition is not one.
+ * Whether a keydown is an Escape that an overlay should close on.
+ * An Escape that ends an inpu method composition is not one.
  */
 export function isEscapeDismissal(event: KeyboardEvent): boolean {
     return (
@@ -33,5 +33,20 @@ export function isEscapeDismissal(event: KeyboardEvent): boolean {
         !event.defaultPrevented &&
         !hasModifierKey(event) &&
         !isComposingEvent(event)
+    );
+}
+
+/**
+ * Whether a keydown is Ctrl or ⌘ with a key, which nothing has handled yet.
+ * On a keyboard layout with no Latin letters, the key in the letter's place counts.
+ */
+export function isCommandShortcut(event: KeyboardEvent, shortcut: string): boolean {
+    // The keydown that a browser's autofill sends has no key.
+    const key = (event.key as string | undefined)?.toLowerCase();
+    if (!key || event.defaultPrevented || !(event.ctrlKey || event.metaKey)) return false;
+    if (event.altKey || event.shiftKey) return false;
+    return (
+        key === shortcut.toLowerCase() ||
+        (key.charCodeAt(0) > 127 && event.code === `Key${shortcut.toUpperCase()}`)
     );
 }
