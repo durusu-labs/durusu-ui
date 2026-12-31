@@ -1,0 +1,70 @@
+@use '@durusu/theming/component';
+
+/// Returns the dialog's tokens. Theme them with `dialog-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $viewport-margin: 32px;
+    // Read through its property, so that a themed margin changes the sizes too.
+    $margin: var(--duc-dialog-viewport-margin, #{$viewport-margin});
+
+    @return (
+        // Distance from the viewport's edges. Sizes shrink to keep it.
+        viewport-margin: $viewport-margin,
+        min-width: 17.5rem,
+        // Widest a dialog without a `width` grows to fit its content.
+        max-width: _fit(32rem, $margin),
+        // Width of `alert()`, `confirm()` and `prompt()`.
+        message-width: _fit(24rem, $margin),
+        max-height: calc(100dvh - 2 * #{$margin}),
+        border-radius: component.system-token($system, radius-xl),
+        // A box-shadow, since a filter would contain `position: fixed` content.
+        elevation-shadow: component.system-token($system, elevation-5),
+        padding: 24px,
+        // Space between the header, the title and the content.
+        gap: 16px,
+        maximize-icon-size: 1.25rem,
+        // Corners when filling the screen or maximized.
+        fullscreen-border-radius: 0,
+        background-color: component.system-token($system, surface-overlay),
+        // Faint edge of `on-surface`, a little stronger in dark mode.
+        border-color: light-dark(
+                color-mix(in oklch, component.system-token($system, on-surface) 7%, transparent),
+                color-mix(in oklch, component.system-token($system, on-surface) 12%, transparent)
+            ),
+        // Rules between scrolling content and the title and actions.
+        rule-color: component.system-token($system, outline-subtle),
+        title-text-color: component.system-token($system, on-surface),
+        title-font: component.font(title-medium, semibold),
+        title-letter-spacing: component.system-token($system, title-medium-letter-spacing),
+        text-color: component.system-token($system, on-surface-muted),
+        // Close button's icon, which also tints its hover and press states.
+        close-icon-color: component.system-token($system, on-surface-muted),
+        // Space between the action buttons.
+        actions-gap: 8px,
+        // Space above the actions.
+        actions-margin: 24px,
+        // Filter of the page through the scrim, such as `blur(4px)`.
+        scrim-filter: none,
+        scrim-color: component.system-token($system, scrim),
+        // Pulse of a dialog that refuses to close, on a scrim click or Escape.
+        refuse-scale: 1.02,
+        refuse-duration: component.system-token($system, duration-200),
+        // Scale the dialog zooms from as it enters and to as it exits.
+        enter-scale: 0.95,
+        exit-scale: 0.95,
+        enter-duration: component.system-token($system, duration-250),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-200),
+        exit-easing: component.system-token($system, easing-exit),
+        // The fade finishes early on entry and starts late on exit, so the zoom shows.
+        enter-fade-easing: component.system-token($system, easing-enter),
+        exit-fade-easing: component.system-token($system, easing-exit),
+        font: component.font(body-medium),
+        letter-spacing: component.system-token($system, body-medium-letter-spacing)
+    );
+}
+
+/// Returns a width that keeps `$margin` from the viewport's edges on either side.
+@function _fit($width, $margin) {
+    @return min(#{$width}, calc(100vw - 2 * #{$margin}));
+}

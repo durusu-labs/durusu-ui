@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './dialog-tokens';
+
+/// Emits validated token overrides for the dialog.
+/// Unscoped, so they reach the overlay panel.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        dialog-tokens.all-tokens(),
+        dialog,
+        $scope-in-component: false
+    );
+}

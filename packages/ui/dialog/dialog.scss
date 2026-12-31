@@ -1,0 +1,378 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../button/button-tokens';
+@use './dialog-tokens';
+@use '../common/scrollbar-tokens' as scrollbar;
+
+$_tokens: dialog-tokens.all-tokens();
+
+/// Returns the CSS value of a dialog token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, dialog);
+}
+
+$_background: _slot(background-color);
+$_rule-color: _slot(rule-color);
+
+/// Size of the close button: a medium button's height, as a square.
+$_close-size: component.slot(medium-height, button-tokens.all-tokens(), button);
+
+/// Room a header row or a lone title keeps at its end for the close button.
+$_close-room: calc(_slot(padding) / 2 + $_close-size + _slot(actions-gap));
+
+/// Inset shadows that part scrolled content from the title and actions.
+/// @param {Length} $above The rule above: `1px`, or `0px` for none.
+/// @param {Length} $below The rule below.
+@mixin _rules($above, $below) {
+    box-shadow:
+        inset 0 $above 0 0 $_rule-color,
+        inset 0 calc(-1 * $below) 0 0 $_rule-color;
+}
+
+@include component.layer {
+    // The overlay pane. Inline sizes from one call override these defaults.
+    .duc-dialog-pane {
+        // Never wider than the viewport, which large text can make narrower than its floor.
+        min-width: min(_slot(min-width), calc(100vw - 2 * #{_slot(viewport-margin)}));
+        max-width: _slot(max-width);
+        // Placed at an offset, it ends a margin short of the opposite edge.
+        max-height: min(
+            _slot(max-height),
+            calc(100dvh - var(--_duc-dialog-offset, 0px) - #{_slot(viewport-margin)})
+        );
+
+        // A dialog given a `width` takes it, up to the viewport less its margins.
+        &--fixed-width {
+            max-width: calc(100vw - 2 * #{_slot(viewport-margin)});
+        }
+
+        // Filling the screen wins over every width and over the inline insets.
+        &:has(> .duc-dialog--fullscreen),
+        &:has(> .duc-dialog--maximized) {
+            inset: 0 !important;
+            // Also covers the gutter a blocked page keeps for its scrollbar.
+            width: 100vw !important;
+            height: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            max-height: none !important;
+            margin: 0 !important;
+        }
+    }
+
+    // The scrim fades with the dialog, on its durations. Fades stay under reduced motion.
+    .duc-dialog-backdrop {
+        --dub-overlay-backdrop-color: #{_slot(scrim-color)};
+        --dub-overlay-backdrop-filter: #{_slot(scrim-filter)};
+        --dub-overlay-backdrop-duration: #{_slot(exit-duration)};
+        --dub-overlay-backdrop-easing: linear;
+
+        &.dub-overlay__backdrop--visible {
+            --dub-overlay-backdrop-duration: #{_slot(enter-duration)};
+        }
+    }
+
+    // The element of `<durusu-dialog>`, of which nothing shows in the page.
+    .duc-dialog-host {
+        display: none;
+    }
+
+    // The host fades and stays still for the overlay to measure; the surface scales. `inherit`
+    // passes the pane's size down, since percentages of an auto-height pane don't resolve.
+    .duc-dialog {
+        // Offset by a fraction of a pixel where its pane is centred on one.
+        position: relative;
+        display: flex;
+        width: 100%;
+        height: 100%;
+        max-height: inherit;
+        outline: none;
+        opacity: 0;
+        transition: opacity _slot(exit-duration) _slot(exit-fade-easing);
+
+        // From `opening`, so the entrance has a transition to run.
+        &--open {
+            opacity: 1;
+            transition: opacity _slot(enter-duration) _slot(enter-fade-easing);
+        }
+    }
+
+    // The surface paints, scales and lays out the sections. Untransformed at rest, so fixed
+    // content positions against the viewport.
+    .duc-dialog__surface {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: _slot(gap);
+        width: 100%;
+        max-height: inherit;
+        padding-block: _slot(padding);
+        // The sections pad themselves, so the content's scrollbar sits at the edge.
+        padding-inline: 0;
+        // Scrolled content is clipped to the corners. The surface scrolls only where the sections
+        // around the content fill it.
+        overflow: hidden auto;
+        overflow-wrap: break-word;
+        box-sizing: border-box;
+        border-radius: _slot(border-radius);
+        background-color: $_background;
+        // The edge is a ring outside the surface, so that a header band reaches the corners.
+        box-shadow:
+            0 0 0 1px _slot(border-color),
+            _slot(elevation-shadow);
+        outline: none;
+        color: _slot(text-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        @include vendor.font-smoothing();
+        transform: scale(_slot(enter-scale));
+        transition: transform _slot(exit-duration) _slot(exit-easing);
+
+        .duc-dialog--open > & {
+            transform: none;
+            transition: transform _slot(enter-duration) _slot(enter-easing);
+        }
+
+        .duc-dialog--leaving > & {
+            transform: scale(_slot(exit-scale));
+        }
+
+        // Reduced motion keeps the fade and drops the scale.
+        @include base.motion-reduced {
+            transform: none;
+        }
+
+        // A dialog that refuses to close pulses, so that the press is seen to have landed.
+        .duc-dialog--refused > & {
+            animation: duc-dialog-refuse _slot(refuse-duration) ease-in-out;
+
+            @include base.motion-reduced {
+                animation: none;
+            }
+        }
+
+        .duc-dialog--leaving > & {
+            @include base.motion-reduced {
+                transform: none;
+            }
+        }
+
+        // Wrappers such as a content component's host or a <form> step out of layout, so the
+        // sections stack in this column.
+        :has(.duc-dialog__content, .duc-dialog__footer) {
+            display: contents;
+        }
+
+        // With a close button, the header and a lone title keep clear of it.
+        &--closable {
+            .duc-dialog__header,
+            .duc-dialog__title:not(.duc-dialog__header *) {
+                padding-inline-end: $_close-room;
+            }
+        }
+
+        @media print {
+            box-shadow: none;
+        }
+
+        // Forced colours drop the shadow that draws the edge.
+        @media (forced-colors: active) {
+            border: 1px solid CanvasText;
+        }
+
+        .duc-dialog--fullscreen > &,
+        .duc-dialog--maximized > & {
+            height: 100%;
+            max-height: none;
+            border-radius: _slot(fullscreen-border-radius);
+            box-shadow: none;
+        }
+    }
+
+    // A dialog that moves, by its header or its title.
+    .duc-dialog--draggable {
+        .duc-dialog__header,
+        .duc-dialog__title {
+            cursor: move;
+            // A touch on the handle drags the dialog, rather than scrolling the page.
+            touch-action: none;
+            user-select: none;
+        }
+    }
+
+    .duc-dialog--dragging {
+        cursor: move;
+        user-select: none;
+    }
+
+    // Hidden while the dialog fills the screen, over a button's own display.
+    .duc-dialog__maximize[hidden] {
+        display: none;
+    }
+
+    .duc-dialog__maximize-icon {
+        width: _slot(maximize-icon-size);
+        height: _slot(maximize-icon-size);
+    }
+
+    .duc-dialog__message {
+        margin: 0;
+    }
+
+    // The prompt's message over its field.
+    .duc-dialog__prompt {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(gap);
+    }
+
+    // The prompt's field spans the dialog.
+    .duc-dialog__prompt .duc-field--own-box {
+        inline-size: 100%;
+    }
+
+    .duc-dialog__title {
+        flex: none;
+        margin: 0;
+        // Its capitals, not its line box, sit the padding from the top, as its text does from
+        // the side.
+        margin-block-start: calc((1cap - 1lh) / 2);
+        padding-inline: _slot(padding);
+        color: _slot(title-text-color);
+        font: _slot(title-font);
+        letter-spacing: _slot(title-letter-spacing);
+    }
+
+    // The title row, as tall as its controls. They sit half the padding from the top and the end,
+    // which puts their icons and the title's capitals the padding from both.
+    .duc-dialog__header {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: _slot(actions-gap);
+        min-block-size: $_close-size;
+        padding-inline: _slot(padding) calc(_slot(padding) / 2);
+
+        // Zero specificity, so that a header of your own sets its margins with one class.
+        :where(&) {
+            margin-block: calc(_slot(padding) / -2) calc(_slot(padding) / -4);
+        }
+
+        > .duc-dialog__title {
+            flex: 1;
+            min-width: 0;
+        }
+
+        // The row pads and places a title anywhere in it, such as one stacked over a subtitle.
+        .duc-dialog__title {
+            margin-block-start: 0;
+            padding-inline: 0;
+        }
+    }
+
+    // The content, which scrolls when tall, with rules while some is hidden. Flush content wins.
+    .duc-dialog__content {
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0;
+        padding-inline: _slot(padding);
+        overflow: auto;
+        // A wheel past the end does not scroll the page.
+        overscroll-behavior: contain;
+        @include _rules(0px, 0px);
+
+        // Too short a viewport for the content to scroll in, as at 400% zoom: the whole surface
+        // scrolls.
+        @media (max-height: 20rem) {
+            flex: none;
+        }
+
+        :where(.duc-dialog--content-above) & {
+            @include _rules(1px, 0px);
+        }
+
+        :where(.duc-dialog--content-below) & {
+            @include _rules(0px, 1px);
+        }
+
+        :where(.duc-dialog--content-above.duc-dialog--content-below) & {
+            @include _rules(1px, 1px);
+        }
+    }
+
+    .duc-dialog__actions {
+        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: _slot(actions-gap);
+        // The surface's gap is already above the actions, so add the rest of their margin.
+        margin-block-start: calc(_slot(actions-margin) - _slot(gap));
+        padding-inline: _slot(padding);
+
+        &--align-start {
+            justify-content: flex-start;
+        }
+
+        &--align-center {
+            justify-content: center;
+        }
+    }
+
+    // Flush content drops its padding, scroll and rules, and stacks its children in a column.
+    .duc-dialog__content--flush {
+        display: flex;
+        flex-direction: column;
+        padding-inline: 0;
+        overflow: hidden;
+        box-shadow: none;
+    }
+
+    // The footer row, below the content. The actions take the room left, at its end.
+    .duc-dialog__footer {
+        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(actions-gap);
+        // The surface's gap is already above it, so add the rest of the actions' margin.
+        margin-block-start: calc(_slot(actions-margin) - _slot(gap));
+        padding-inline: _slot(padding);
+
+        > .duc-dialog__actions {
+            flex: 1 1 auto;
+            margin-block-start: 0;
+            padding-inline: 0;
+        }
+    }
+
+    // The dialog's own close button at the top-end corner: a medium muted icon button.
+    .duc-dialog__close {
+        --duc-button-text-text-color: #{_slot(close-icon-color)};
+        position: absolute;
+        z-index: 1;
+        inset-block-start: calc(_slot(padding) / 2);
+        inset-inline-end: calc(_slot(padding) / 2);
+
+        > svg {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+    }
+
+    @keyframes duc-dialog-refuse {
+        50% {
+            scale: _slot(refuse-scale);
+        }
+    }
+}
