@@ -1,13 +1,8 @@
 # Durusu UI — Circular meter group
 
-One ring split into the parts of a whole, with a legend: a disk's photos, apps and documents; a
-budget's rent, food and transport. Each part is an arc and an entry in the legend, the total is
-written in the middle, and what no part takes is the rest of the ring.
+One ring split into the parts of a whole, with a legend: a disk's photos, apps and documents; a budget's rent, food and transport. Each part is an arc and an entry in the legend, the total is written in the middle, and what no part takes is the rest of the ring.
 
-It is the meter group drawn as a ring, and takes the same items, the same colours and the same
-words. A group does not judge: a part has a share, not a state. For one value that is good or bad,
-use the circular meter, `@durusu/ui/circular-meter`. Parts of a whole on one bar are
-`@durusu/ui/meter-group`.
+It is the meter group drawn as a ring, and takes the same items, the same colours and the same words. A group does not judge: a part has a share, not a state. For one value that is good or bad, use the circular meter, `@durusu/ui/circular-meter`. Parts of a whole on one bar are `@durusu/ui/meter-group`.
 
 ```ts
 import { CircularMeterGroupModule } from '@durusu/ui/circular-meter-group';
@@ -22,9 +17,7 @@ import { CircularMeterGroupModule } from '@durusu/ui/circular-meter-group';
 </durusu-circular-meter-group>
 ```
 
-`CircularMeterGroupModule` brings `durusu-circular-meter-group` and the meter group's
-`durusu-meter-item` and `ng-template[meterItemIcon]`; each is standalone too, and the entry point
-re-exports `MeterItem` and `MeterItemIcon`. `exportAs: 'durusuCircularMeterGroup'`.
+`CircularMeterGroupModule` brings `durusu-circular-meter-group` and the meter group's `durusu-meter-item` and `ng-template[meterItemIcon]`; each is standalone too, and the entry point re-exports `MeterItem` and `MeterItemIcon`. `exportAs: 'durusuCircularMeterGroup'`.
 
 ## Anatomy
 
@@ -50,10 +43,7 @@ the top right to left too, as a clock face does; the legend and the text mirror.
 | `medium`         | `6rem` | 6px    | `title-medium`                 |
 | `large`, default | `9rem` | 8px    | `title-large`                  |
 
-The rings are the circular meter's, so the two sit together on a dashboard. A small ring has no room
-inside, so its total and label are written beside it, at the inline end. A group's total is often
-a longer figure than a circular meter's percentage, such as "338.5 GB", so its default size is
-`large`.
+The rings are the circular meter's, so the two sit together on a dashboard. A small ring has no room inside, so its total and label are written beside it, at the inline end. A group's total is often a longer figure than a circular meter's percentage, such as "338.5 GB", so its default size is `large`.
 
 ## Inputs
 
@@ -80,36 +70,25 @@ a longer figure than a circular meter's percentage, such as "338.5 GB", so its d
 | `total()` | A signal: the parts' total, negative parts as none.                 |
 | `range()` | A signal: `{ min, max }`, with `max` raised to `min` when below it. |
 
-Leave out `label` and turn `showValue` off, and the middle of the ring is empty, for a heading of
-your own. Name the group with `aria-labelledby`.
+Leave out `label` and turn `showValue` off, and the middle of the ring is empty, for a heading of your own. Name the group with `aria-labelledby`.
 
 ## Colours
 
-Parts take the data colours, `data-1` to `data-8`, by their place, never by what they mean. An item
-marked `other` is drawn in `outline` wherever it stands, and the parts around it keep their places.
+Parts take the data colours, `data-1` to `data-8`, by their place, never by what they mean. An item marked `other` is drawn in `outline` wherever it stands, and the parts around it keep their places.
 
-- Eight parts plus "Other" at most. Development warns past eight: fold the small parts into one
-  marked `other`. Past eight, colours come round again.
+- Eight parts plus "Other" at most. Development warns past eight: fold the small parts into one marked `other`. Past eight, colours come round again.
 - Order the parts largest first, "Other" last, and the legend follows.
-- The legend names every part with its value, and each part is its own meter, so none is told by
-  colour alone.
+- The legend names every part with its value, and each part is its own meter, so none is told by colour alone.
 
 ## Hover
 
-Hovering an arc, or its entry in the legend, dims the other parts to `opacity-disabled-content` and
-shows a tooltip with the part's label and value, "Apps: 96.1 GB". The tooltip points to the middle
-of the arc, from the side of the ring the arc is on. It is `@durusu/ui/tooltip`'s, and
-repeats what the legend says, so nothing is only in it. It lets the pointer through, as it may lie
-over the legend.
+Hovering an arc, or its entry in the legend, dims the other parts to `opacity-disabled-content` and shows a tooltip with the part's label and value, "Apps: 96.1 GB". The tooltip points to the middle of the arc, from the side of the ring the arc is on. It is `@durusu/ui/tooltip`'s, and repeats what the legend says, so nothing is only in it. It lets the pointer through, as it may lie over the legend.
 
-Arcs grow from zero when the ring first appears, and move to new lengths, in 400ms on
-`easing-move`: the circular meter's motion. A part added or taken away grows from nothing or shrinks
-into it. With motion off, they are drawn at once.
+Arcs grow from zero when the ring first appears, and move to new lengths, in 400ms on `easing-move`: the circular meter's motion. A part added or taken away grows from nothing or shrinks into it. With motion off, they are drawn at once.
 
 ## Icons
 
-An `ng-template meterItemIcon` in an item is drawn in its legend entry in place of the swatch, in
-the part's colour, 16px across.
+An `ng-template meterItemIcon` in an item is drawn in its legend entry in place of the swatch, in the part's colour, 16px across.
 
 ```html
 <durusu-meter-item label="Photos" value="54.2">
@@ -119,16 +98,10 @@ the part's colour, 16px across.
 
 ## Accessibility
 
-- The host is a `group`, named by `label` through `aria-labelledby`, or by your `aria-label` or
-  `aria-labelledby`, and described by the written total. With no name, a development warning.
-- Each part is a `meter` named by its label, with `aria-valuemin` `0`, `aria-valuemax` the range's
-  length, `aria-valuenow` its length as drawn, and `aria-valuetext` its written value or
-  `valueText`. It stands at the middle of its arc. A part with nothing to draw keeps its meter.
-- The drawing, the text in the ring and the legend are hidden from assistive technology, which
-  hears the same through the meters and the group's name and description. The tooltip's text is a
-  template, so it adds no description to a meter either.
-- In forced colours the parts are `Highlight`, "Other" `GrayText`, and the rest `Canvas`. The ring
-  is outlined at both edges, and a `Canvas` line marks where two parts meet.
+- The host is a `group`, named by `label` through `aria-labelledby`, or by your `aria-label` or `aria-labelledby`, and described by the written total. With no name, a development warning.
+- Each part is a `meter` named by its label, with `aria-valuemin` `0`, `aria-valuemax` the range's length, `aria-valuenow` its length as drawn, and `aria-valuetext` its written value or `valueText`. It stands at the middle of its arc. A part with nothing to draw keeps its meter.
+- The drawing, the text in the ring and the legend are hidden from assistive technology, which hears the same through the meters and the group's name and description. The tooltip's text is a template, so it adds no description to a meter either.
+- In forced colours the parts are `Highlight`, "Other" `GrayText`, and the rest `Canvas`. The ring is outlined at both edges, and a `Canvas` line marks where two parts meet.
 
 ## Configuration
 
@@ -164,8 +137,4 @@ The words are the meter group's, so one provider sets both groups'.
 }
 ```
 
-The mixin sets tokens for its scope: put the class on an element around the group, not on the
-group itself. An unknown token fails the build. The parts take the system's data colours,
-`data-1` to `data-8`: change them for one group with `theme-overrides()`, as in
-`@include durusu.theme-overrides((data-1: durusu.token(tertiary)))`. `stroke-linecap: butt` squares the drawing's ends
-too. Every token, with its default, is in [TOKENS.md](./TOKENS.md).
+The mixin sets tokens for its scope: put the class on an element around the group, not on the group itself. An unknown token fails the build. The parts take the system's data colours, `data-1` to `data-8`: change them for one group with `theme-overrides()`, as in `@include durusu.theme-overrides((data-1: durusu.token(tertiary)))`. `stroke-linecap: butt` squares the drawing's ends too. Every token, with its default, is in [TOKENS.md](./TOKENS.md).
