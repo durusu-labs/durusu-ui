@@ -1,0 +1,17 @@
+@use '@durusu/theming/component';
+
+/// Fills an element at rest, on hover and on press, with the state layer mixed into its fill. A
+/// ripple shows the press instead, where there is one. Focus shows only the ring.
+/// @param {Color} $fill Fill of the element.
+/// @param {Color} $color Colour of the state layer.
+@mixin fill($fill, $color) {
+    background-color: $fill;
+
+    &:where(:hover) {
+        background-color: component.state-layer($color, component.token(opacity-hover), $fill);
+    }
+
+    &:where(:active:not([data-duc-ripple])) {
+        background-color: component.state-layer($color, component.token(opacity-press), $fill);
+    }
+}
