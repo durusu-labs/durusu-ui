@@ -17,7 +17,11 @@ import { Listeners, normalizeClasses } from '@durusu/base/utils';
 import { OverlaySizeConfig, Placement, PlacementHost, toCssLength } from '../position/placement';
 import { ScrollPolicy } from '../scroll/scroll-policy';
 import { BackdropRef } from './backdrop-ref';
-import { OverlayKeyboardDispatcher, OverlayOutsidePointerDispatcher } from './dispatchers';
+import {
+    KeydownScope,
+    OverlayKeyboardDispatcher,
+    OverlayOutsidePointerDispatcher
+} from './dispatchers';
 import { TopLayer } from './top-layer';
 
 /** Returns the error for attaching content to a panel that has been disposed. */
@@ -54,7 +58,9 @@ export interface PanelHostOptions {
     direction?: Direction | (() => Direction) | undefined;
     /** Whether the page and the panels beneath go out of reach while content is attached. */
     modal?: boolean | undefined;
-    /** Whether the panel is disposed when the user navigates through the browser's history. */
+    /** Where the keys the panel receives come from. Defaults to `'page'`. */
+    keydownScope?: KeydownScope | undefined;
+    /** Whether the panel is disposed when the user goes to another page of the application. */
     disposeOnNavigation?: boolean | undefined;
     /** What the panel does about the page scrolling while content is attached. */
     scroll?: ScrollPolicy | undefined;
@@ -86,8 +92,8 @@ export class PanelHost implements PlacementHost {
     private _size: OverlaySizeConfig;
     private readonly _direction: Direction | (() => Direction);
     private _backdrop: BackdropRef | null = null;
-    /** Subscription to the history navigations that dispose the panel. */
-    private _locationChanges: { unsubscribe(): void } | undefined;
+    /** Stops watching for the navigations that dispose the panel. */
+    private _unwatchNavigation: (() => void) | undefined;
     /** The render callback that places the panel once its content has rendered. */
     private _afterRender: AfterRenderRef | undefined;
     /** Watches the detached panel, to take it out of the page once its content has gone. */
@@ -114,6 +120,11 @@ export class PanelHost implements PlacementHost {
             injector.get(ApplicationRef),
             injector.get(EnvironmentInjector)
         );
+    }
+
+    /** Where the keys the panel receives come from. */
+    get keydownScope(): KeydownScope | undefined {
+        return this._options.keydownScope;
     }
 
     /** The configured sizes. */
@@ -181,7 +192,7 @@ export class PanelHost implements PlacementHost {
         this._pointer.add(this);
         if (this._options.modal) this._topLayer.acquire(this.element);
         if (this._options.disposeOnNavigation && this._location) {
-            this._locationChanges = this._location.subscribe(() => this.dispose());
+            this._unwatchNavigation = watchNavigation(this._location, () => this.dispose());
         }
 
         // Content in a view container outside the panel can be destroyed without this class.
@@ -283,8 +294,8 @@ export class PanelHost implements PlacementHost {
         this._options.scroll?.disable();
         this._keyboard.remove(this);
         this._pointer.remove(this);
-        this._locationChanges?.unsubscribe();
-        this._locationChanges = undefined;
+        this._unwatchNavigation?.();
+        this._unwatchNavigation = undefined;
     }
 
     private _attachBackdrop(anchor: Element | null): void {
@@ -353,4 +364,21 @@ export class PanelHost implements PlacementHost {
         if (add) element.classList.add(...list);
         else element.classList.remove(...list);
     }
+}
+
+/**
+ * Calls a function when the user goes through the browser's history, or a router takes them to
+ * another path. A change of the query or the fragment alone stays on the page.
+ */
+function watchNavigation(location: Location, navigated: () => void): () => void {
+    const path = () => location.path().replace(/\?.*$/, '');
+    const opened = path();
+    const history = location.subscribe(navigated);
+    const stopUrl = location.onUrlChange(() => {
+        if (path() !== opened) navigated();
+    });
+    return () => {
+        history.unsubscribe();
+        stopUrl();
+    };
 }

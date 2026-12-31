@@ -136,6 +136,7 @@ function createPanel(
         panelClass: config.panelClass,
         properties: config.properties,
         modal: !!config.modal,
+        keydownScope: config.keydownScope,
         disposeOnNavigation: config.disposeOnNavigation,
         ...(config.direction ? { direction: config.direction } : {}),
         anchor: () => (anchored ? originElement(anchored.getOrigin()) : null)
@@ -175,7 +176,7 @@ function buildPlacement(
     placement: Placement;
     positionChanges: Listeners<ConnectedPosition>;
     anchored: AnchoredPlacement | null;
-    size: { width?: string; height?: string };
+    size: OverlaySizeConfig;
 } {
     const positioning = config.positioning;
 
@@ -186,7 +187,7 @@ function buildPlacement(
         const inset = positioning.inset ?? '0';
         // An inset panel stops short of the far edge by the same distance.
         const across = positioning.inset === undefined ? '100%' : `calc(100% - 2 * ${inset})`;
-        const size: { width?: string; height?: string } = {};
+        const size: OverlaySizeConfig = {};
         if (edge === 'start' || edge === 'end') {
             placement.top(inset)[edge](inset);
             size.height = across;
@@ -200,8 +201,9 @@ function buildPlacement(
     }
 
     if ('connectedTo' in positioning) {
+        const margin = positioning.viewportMargin ?? OVERLAY_VIEWPORT_MARGIN;
         const placement = new AnchoredPlacement(positioning.connectedTo, document)
-            .withViewportMargin(positioning.viewportMargin ?? OVERLAY_VIEWPORT_MARGIN)
+            .withViewportMargin(margin)
             .withAutoReposition(positioning.autoReposition ?? true)
             .withGrowAfterOpen(positioning.growAfterOpen !== false)
             .withShrinkToFit(!!positioning.shrinkToFit)
@@ -213,7 +215,8 @@ function buildPlacement(
             placement,
             positionChanges: placement.positionChanges,
             anchored: placement,
-            size: {}
+            // A panel as wide as a field that reaches the screen's edges still keeps its margins.
+            size: { maxWidth: `calc(100% - ${2 * margin}px)` }
         };
     }
 

@@ -1,9 +1,13 @@
 import { DOCUMENT, DestroyRef, Service, inject } from '@angular/core';
 import { containsPierceShadowDom, Platform, getEventTarget } from '@durusu/base/platform';
 import { Listeners } from '@durusu/base/utils';
+import { isInModelessLayer } from './top-layer';
 
 /** Property of the colour a browser flashes over a tapped element. */
 const TAP_HIGHLIGHT = '-webkit-tap-highlight-color';
+
+/** Possible places the keys a panel receives come from: the whole page, or the panel alone. */
+export type KeydownScope = 'page' | 'panel';
 
 /** A panel the dispatchers route to, with the listeners for its keys and its outside presses. */
 export interface DispatchTarget {
@@ -11,6 +15,8 @@ export interface DispatchTarget {
     readonly element: HTMLElement;
     /** Listeners for the keys the panel receives. */
     readonly keydownEvents: Listeners<KeyboardEvent>;
+    /** Where the keys the panel receives come from. Defaults to `'page'`. */
+    readonly keydownScope?: KeydownScope | undefined;
     /** Listeners for the presses that land outside the panel. */
     readonly outsidePointerEvents: Listeners<MouseEvent>;
     /** Whether the panel has content attached. */
@@ -76,12 +82,15 @@ export class OverlayKeyboardDispatcher extends OverlayDispatcher {
     private readonly _onKeydown = (event: KeyboardEvent) => {
         // The topmost panel that listens gets the key, since a trigger such as a select's keeps
         // focus while its panel is open.
+        const target = getEventTarget<Node>(event);
         for (let index = this._stack.length - 1; index > -1; index--) {
             const panel = this._stack[index];
-            if (panel && panel.keydownEvents.hasListeners) {
-                panel.keydownEvents.emit(event);
-                break;
+            if (!panel || !panel.keydownEvents.hasListeners) continue;
+            if (panel.keydownScope === 'panel' && !containsPierceShadowDom(panel.element, target)) {
+                continue;
             }
+            panel.keydownEvents.emit(event);
+            break;
         }
     };
 }
@@ -166,6 +175,8 @@ export class OverlayOutsidePointerDispatcher extends OverlayDispatcher {
         const origin =
             event.type === 'click' && this._pointerDownTarget ? this._pointerDownTarget : target;
         this._pointerDownTarget = null;
+        // A press on a layer above every panel, such as a notification, is outside none of them.
+        if (isInModelessLayer(origin)) return;
 
         // A copy, since listeners may detach panels while we dispatch.
         const stack = this._stack.slice();

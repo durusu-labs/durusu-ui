@@ -2,6 +2,7 @@ import { Direction } from '@durusu/base/bidi';
 import { defineConfig } from '@durusu/base/config';
 import { Listeners } from '@durusu/base/utils';
 import { OverlayPoint, OverlaySizeConfig } from '../position/placement';
+import { KeydownScope } from '../core/dispatchers';
 import { ConnectedPosition } from '../position/connected-position';
 import { GlobalAnchor, OverlaySide } from '../position/position-presets';
 
@@ -27,8 +28,8 @@ export interface AnchoredPositioning {
     /** Whether the panel may take more room as it becomes available while it is open. */
     growAfterOpen?: boolean;
     /**
-     * Whether a panel that fits no position shrinks to the room beside its anchor, rather than
-     * being pushed over it.
+     * Whether a panel that fits no position shrinks to the room beside its anchor,
+     * rather than being pushed over it.
      */
     shrinkToFit?: boolean;
     /** Whether the position chosen at open is kept while the panel stays open. */
@@ -93,8 +94,10 @@ export interface PanelConfig extends OverlaySizeConfig {
     panelClass?: string | readonly string[];
     /** CSS custom properties on the panel and its backdrop, such as one open's durations. */
     properties?: Readonly<Record<string, string>>;
-    /** Whether the panel is disposed when the user navigates through the browser's history. */
+    /** Whether the panel is disposed when the user goes to another page of the application. */
     disposeOnNavigation?: boolean;
+    /** Where the keys the panel receives come from. Defaults to `'page'`. */
+    keydownScope?: KeydownScope;
 
     /** Whether the page and the panels beneath go out of reach while the panel is open. */
     modal?: boolean;

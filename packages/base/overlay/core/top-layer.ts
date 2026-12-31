@@ -16,6 +16,12 @@ export const PANEL_LEAVING_CLASS = `${PANEL_CLASS}--leaving`;
  */
 export const MODELESS_ATTRIBUTE = 'data-dub-modeless';
 
+/** Whether a node is in a layer that stays usable above every panel. */
+export function isInModelessLayer(node: Node | null): boolean {
+    const element = isHTMLElement(node) ? node : (node?.parentElement ?? null);
+    return !!element?.closest(`[${MODELESS_ATTRIBUTE}]`);
+}
+
 /**
  * Attribute on a panel or backdrop created while rendering on the server, which the browser
  * removes.
@@ -47,7 +53,11 @@ export class TopLayer {
         // Panels and backdrops a server render left in the page would otherwise stay until the
         // first panel opens.
         if (this._platform.isBrowser) this._sweepServerLeftovers();
+        // An element made fullscreen covers what was already in the top layer.
+        const onFullscreen = () => this._raiseOnTop();
+        this._document.addEventListener('fullscreenchange', onFullscreen);
         inject(DestroyRef).onDestroy(() => {
+            this._document.removeEventListener('fullscreenchange', onFullscreen);
             this._modals.length = 0;
             this._onTop.clear();
             this._restore();
@@ -92,10 +102,7 @@ export class TopLayer {
     show(element: HTMLElement): void {
         if (!this.supported) return;
         this._raise(element);
-        // The layers kept on top go back above what was just shown.
-        for (const layer of this._onTop) {
-            if (layer !== element && layer.isConnected) this._raise(layer);
-        }
+        this._raiseOnTop(element);
     }
 
     /**
@@ -139,9 +146,18 @@ export class TopLayer {
         this._apply();
     }
 
+    /** Puts the layers kept on top back above what was just shown. */
+    private _raiseOnTop(shown?: HTMLElement): void {
+        if (!this.supported) return;
+        for (const layer of this._onTop) {
+            if (layer !== shown && layer.isConnected) this._raise(layer);
+        }
+    }
+
     /** Shows an element in the top layer again, on top, since the top layer stacks by showing. */
     private _raise(element: HTMLElement): void {
         const popover = element as HTMLElement & { showPopover(): void; hidePopover(): void };
+        const focused = this._document.activeElement;
         if (!popover.hasAttribute('popover')) popover.setAttribute('popover', 'manual');
         try {
             if (popover.matches(':popover-open')) popover.hidePopover();
@@ -152,6 +168,10 @@ export class TopLayer {
             popover.showPopover();
         } catch {
             // No longer in the page, so there is nothing to show.
+        }
+        // Showing again loses the focus inside, so it is put back.
+        if (isHTMLElement(focused) && element.contains(focused)) {
+            focused.focus({ preventScroll: true });
         }
     }
 

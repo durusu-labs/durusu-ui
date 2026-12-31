@@ -7,6 +7,7 @@ import {
     OverlayKeyboardDispatcher,
     OverlayOutsidePointerDispatcher
 } from './dispatchers';
+import { MODELESS_ATTRIBUTE } from './top-layer';
 
 interface FakeOverlay {
     ref: DispatchTarget;
@@ -115,6 +116,21 @@ describe('OverlayKeyboardDispatcher', () => {
         expect(lower.keys.length).toBe(1);
     });
 
+    it('gives a panel with its own scope only the keys pressed inside it', () => {
+        const lower = fakeOverlay();
+        const upper = fakeOverlay();
+        for (const { ref } of [lower, upper]) {
+            dispatcher.add(Object.assign(ref, { keydownScope: 'panel' }));
+        }
+
+        key(lower.panel);
+        expect([lower.keys.length, upper.keys.length]).toEqual([1, 0]);
+        key(upper.panel);
+        expect([lower.keys.length, upper.keys.length]).toEqual([1, 1]);
+        key();
+        expect([lower.keys.length, upper.keys.length]).toEqual([1, 1]);
+    });
+
     it('moves a re-added overlay to the top', () => {
         const first = fakeOverlay();
         const second = fakeOverlay();
@@ -192,6 +208,21 @@ describe('OverlayOutsidePointerDispatcher', () => {
 
     describe('containment', () => {
         beforeEach(() => boot());
+
+        it('takes a press on a layer above every panel for none outside', () => {
+            const overlay = fakeOverlay();
+            dispatcher.add(overlay.ref);
+            const layer = document.body.appendChild(document.createElement('div'));
+            layer.setAttribute(MODELESS_ATTRIBUTE, '');
+            const inside = layer.appendChild(document.createElement('button'));
+
+            click(inside);
+            expect(overlay.outside.length).toBe(0);
+
+            layer.removeAttribute(MODELESS_ATTRIBUTE);
+            click(inside);
+            expect(overlay.outside.length).toBe(1);
+        });
 
         it('reports a click outside the panel', () => {
             const overlay = fakeOverlay();

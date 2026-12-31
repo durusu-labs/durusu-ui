@@ -544,6 +544,24 @@ describe('createCachedPanel', () => {
             expect(panel.panelRef.panelElement.style.width).toBe('240px');
         });
 
+        it('keeps an anchored panel’s margins, however wide its field', () => {
+            setViewport(400, 800);
+            const origin = document.body.appendChild(document.createElement('button'));
+            setRect(origin, { left: 0, top: 10, width: 400, height: 10 });
+            const connected = { connectedTo: origin, positions: [BELOW] };
+            const maxWidth = (config: PanelConfig) => {
+                const panel = create({ width: 400, ...config });
+                open(panel);
+                return panel.panelRef.panelElement.style.maxWidth;
+            };
+
+            expect(maxWidth({ positioning: connected })).toBe('calc(100% - 16px)');
+            expect(maxWidth({ positioning: { ...connected, viewportMargin: 20 } })).toBe(
+                'calc(100% - 40px)'
+            );
+            expect(maxWidth({ positioning: connected, maxWidth: 300 })).toBe('300px');
+        });
+
         it('re-anchors and replaces the position chain', () => {
             setViewport(1000, 800);
             const origin = document.body.appendChild(document.createElement('button'));

@@ -1,4 +1,5 @@
 import { Location } from '@angular/common';
+import { SpyLocation } from '@angular/common/testing';
 import {
     ApplicationRef,
     Component,
@@ -619,38 +620,44 @@ describe('PanelHost', () => {
     });
 
     describe('navigation', () => {
-        it('disposes on history navigation when asked', async () => {
-            const listeners: (() => void)[] = [];
-            const location = {
-                subscribe: (listener: () => void) => {
-                    listeners.push(listener);
-                    return { unsubscribe: () => listeners.splice(listeners.indexOf(listener), 1) };
-                }
-            };
-            await boot([{ provide: Location, useValue: location }]);
+        const FakeLocation = { provide: Location, useClass: SpyLocation };
+
+        /** Attaches a panel on a page, and gets the location that navigates away from it. */
+        async function onPage(path: string): Promise<{ panel: PanelHost; location: SpyLocation }> {
+            await boot([FakeLocation]);
+            const location = app.injector.get(Location) as SpyLocation;
+            location.go(path);
             const panel = host({ disposeOnNavigation: true });
             attach(panel);
+            return { panel, location };
+        }
 
-            for (const listener of [...listeners]) listener();
-
+        it('disposes as the user goes through the history', async () => {
+            const { panel, location } = await onPage('/orders');
+            location.simulateUrlPop('/orders');
             expect(panel.element.isConnected).toBe(false);
         });
 
+        it('disposes as a router goes to another path', async () => {
+            const { panel, location } = await onPage('/orders?tab=open');
+            location.go('/orders/7');
+            expect(panel.element.isConnected).toBe(false);
+        });
+
+        it('stays as the query or the fragment changes', async () => {
+            const { panel, location } = await onPage('/orders?tab=open');
+            location.go('/orders?tab=paid');
+            location.replaceState('/orders');
+            expect(panel.element.isConnected).toBe(true);
+        });
+
         it('stops watching navigation after detach', async () => {
-            const listeners: (() => void)[] = [];
-            const location = {
-                subscribe: (listener: () => void) => {
-                    listeners.push(listener);
-                    return { unsubscribe: () => listeners.splice(listeners.indexOf(listener), 1) };
-                }
-            };
-            await boot([{ provide: Location, useValue: location }]);
-            const panel = host({ disposeOnNavigation: true });
-            attach(panel);
-
+            const { panel, location } = await onPage('/orders');
             panel.detach();
-
-            expect(listeners.length).toBe(0);
+            const dispose = vi.spyOn(panel, 'dispose');
+            location.go('/customers');
+            location.simulateUrlPop('/orders');
+            expect(dispose).not.toHaveBeenCalled();
         });
     });
 });

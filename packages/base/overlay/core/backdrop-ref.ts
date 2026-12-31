@@ -32,13 +32,18 @@ export class BackdropRef {
 
     constructor(
         private readonly _document: Document,
-        onClick: (event: MouseEvent) => void
+        onPress: (event: MouseEvent) => void
     ) {
         this.element = _document.createElement('div');
         this.element.classList.add(BACKDROP_CLASS);
+        // The second click of a double click belongs to what opened the panel,
+        // or already pressed the backdrop.
+        const onClick = (event: MouseEvent) => {
+            if (event.detail < 2) onPress(event);
+        };
         this.element.addEventListener('click', onClick);
-        // A press on the backdrop would move focus to the page, out of an overlay that may well
-        // stay open.
+        // A press on the backdrop would move focus to the page,
+        // out of an overlay that may well stay open.
         const keepFocus = (event: MouseEvent) => event.preventDefault();
         this.element.addEventListener('mousedown', keepFocus);
         this._cleanupClick = () => {
