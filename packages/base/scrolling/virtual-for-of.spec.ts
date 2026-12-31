@@ -1,9 +1,9 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { required } from '@durusu/base/testing';
 import { FixedSizeVirtualScroll } from './fixed-size-virtual-scroll';
 import { VirtualFor } from './virtual-for-of';
 import { VirtualScrollViewport } from './virtual-scroll-viewport';
-import { required } from '@durusu/base/testing';
 import { installLayoutStubs, scrollTo, setScrollerDefaults, settle } from './testing/harness';
 
 const ITEMS = Array.from({ length: 100 }, (_entry, index) => `item ${index}`);

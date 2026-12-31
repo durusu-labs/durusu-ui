@@ -1,5 +1,4 @@
 import { APP_ID, Injector, runInInjectionContext } from '@angular/core';
-
 import { IdGenerator } from './id-generator';
 
 let uniqueSuffix = 0;

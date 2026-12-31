@@ -1,5 +1,5 @@
-import { observeContent, SharedResizeObserver } from '@durusu/base/observers';
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
+import { observeContent, SharedResizeObserver } from '@durusu/base/observers';
 
 /** How much larger than drawn a glyph is measured, as browsers give its edges in whole pixels. */
 const MEASURED_SCALE = 20;

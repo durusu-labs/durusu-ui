@@ -1,3 +1,4 @@
+import { required } from '@durusu/base/testing';
 import { ConnectedPosition, validatePosition } from './connected-position';
 import {
     CONNECTED_SIDE_POSITIONS,
@@ -6,7 +7,6 @@ import {
     inferConnectedSide,
     OVERLAY_VIEWPORT_MARGIN
 } from './position-presets';
-import { required } from '@durusu/base/testing';
 
 describe('validatePosition', () => {
     const valid: ConnectedPosition = {

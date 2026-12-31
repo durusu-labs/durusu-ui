@@ -1,5 +1,4 @@
 import '@angular/compiler';
-
 import {
     ApplicationRef,
     Component,
@@ -10,7 +9,6 @@ import {
     runInInjectionContext
 } from '@angular/core';
 import { createApplication } from '@angular/platform-browser';
-
 import { StylesRegistry } from './styles-registry';
 
 let constructed: string[] = [];

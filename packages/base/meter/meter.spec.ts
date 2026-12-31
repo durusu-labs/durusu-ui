@@ -1,5 +1,5 @@
-import { fractionOf } from '@durusu/base/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fractionOf } from '@durusu/base/utils';
 import { numberWriter } from './meter-format';
 import { regionStates, resolveScale, stateOf } from './meter-scale';
 

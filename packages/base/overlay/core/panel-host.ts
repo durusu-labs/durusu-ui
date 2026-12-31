@@ -11,9 +11,9 @@ import {
 import { Location } from '@angular/common';
 import { IdGenerator } from '@durusu/base/a11y';
 import { Direction, getDirection } from '@durusu/base/bidi';
+import { Listeners, normalizeClasses } from '@durusu/base/utils';
 import { DomPortalOutlet } from '../portal/dom-portal-outlet';
 import { ComponentPortal, Portal, TemplatePortal } from '../portal/portal';
-import { Listeners, normalizeClasses } from '@durusu/base/utils';
 import { OverlaySizeConfig, Placement, PlacementHost, toCssLength } from '../position/placement';
 import { ScrollPolicy } from '../scroll/scroll-policy';
 import { BackdropRef } from './backdrop-ref';

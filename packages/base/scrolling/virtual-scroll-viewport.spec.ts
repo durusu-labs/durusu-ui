@@ -6,6 +6,7 @@ import {
     ResizeObserverControl,
     uninstallResizeObserverMock
 } from '@durusu/base/testing';
+import { required } from '@durusu/base/testing';
 import { FixedSizeVirtualScroll } from './fixed-size-virtual-scroll';
 import { Scrollable } from './scrollable';
 import { getVirtualForWithoutViewportError, VirtualFor } from './virtual-for-of';
@@ -14,7 +15,6 @@ import { getMissingVirtualScrollStrategyError } from './virtual-scroll-strategy'
 import { VirtualScrollViewport } from './virtual-scroll-viewport';
 import { VirtualScrollableElement } from './virtual-scrollable-element';
 import { VirtualScrollableWindow } from './virtual-scrollable-window';
-import { required } from '@durusu/base/testing';
 import {
     installLayoutStubs,
     scrollTo,

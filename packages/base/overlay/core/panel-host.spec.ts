@@ -9,13 +9,13 @@ import {
     Provider,
     ViewContainerRef
 } from '@angular/core';
+import { nextFrame } from '@durusu/base/testing';
+import { required } from '@durusu/base/testing';
+import { StylesRegistry } from '@durusu/base/utils';
 import { ComponentPortal } from '../portal/portal';
 import { Placement } from '../position/placement';
 import { ScrollPolicy } from '../scroll/scroll-policy';
-import { nextFrame } from '@durusu/base/testing';
 import { createTestApp, destroyApps } from '../testing/harness';
-import { required } from '@durusu/base/testing';
-import { StylesRegistry } from '@durusu/base/utils';
 import { BACKDROP_CLASS, BACKDROP_DIM_CLASS } from './backdrop-ref';
 import { _OverlayStylesLoader } from './overlay-styles-loader';
 import { getPanelDisposedError, PanelHost, PanelHostOptions } from './panel-host';

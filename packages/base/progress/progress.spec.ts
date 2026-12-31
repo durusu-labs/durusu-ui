@@ -2,8 +2,8 @@
 
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FrameControl, installFrameMock, required, uninstallFrameMock } from '@durusu/base/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FrameControl, installFrameMock, required, uninstallFrameMock } from '@durusu/base/testing';
 import { ProgressBase } from './progress-base';
 import {
     ProgressAnimationEnd,

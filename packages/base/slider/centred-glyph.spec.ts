@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     installResizeObserverMock,
     required,
     resize,
     uninstallResizeObserverMock
 } from '@durusu/base/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CentredGlyph } from './centred-glyph';
 
 @Component({

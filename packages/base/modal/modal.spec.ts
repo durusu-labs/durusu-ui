@@ -18,7 +18,6 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { InteractivityChecker } from '@durusu/base/a11y';
 import { modalPanel, PanelConfig } from '@durusu/base/overlay';
-
 import { ModalContainer } from './modal-container';
 import {
     ModalActions,

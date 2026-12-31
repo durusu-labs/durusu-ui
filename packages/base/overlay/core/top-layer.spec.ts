@@ -1,8 +1,8 @@
 import { ApplicationRef, PLATFORM_ID } from '@angular/core';
+import { emulateInert } from '@durusu/base/testing';
 import { createTestApp, destroyApps } from '../testing/harness';
 import { BACKDROP_CLASS } from './backdrop-ref';
 import { MODELESS_ATTRIBUTE, PANEL_CLASS, TopLayer } from './top-layer';
-import { emulateInert } from '@durusu/base/testing';
 
 describe('TopLayer', () => {
     let app: ApplicationRef;

@@ -1,7 +1,7 @@
 import { computed, linkedSignal, Signal, signal, WritableSignal } from '@angular/core';
 import { SelectionModel } from '@durusu/base/collections';
-import { NO_SORT, SortState } from './table-sort';
 import { clamp } from '@durusu/base/utils';
+import { NO_SORT, SortState } from './table-sort';
 
 /** Function that reads a value off a row, to sort or search by. */
 export type TableAccessor<T> = (row: T) => unknown;

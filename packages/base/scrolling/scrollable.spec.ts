@@ -1,8 +1,8 @@
 import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideDocumentDirection } from '@durusu/base/testing';
 import { ExtendedScrollToOptions, Scrollable } from './scrollable';
 import { installLayoutStubs, setBox } from './testing/harness';
-import { provideDocumentDirection } from '@durusu/base/testing';
 
 afterEach(() => document.documentElement.removeAttribute('dir'));
 

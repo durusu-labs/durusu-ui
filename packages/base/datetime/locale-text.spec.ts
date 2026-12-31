@@ -4,8 +4,8 @@
 // the Buddhist era, non-Gregorian calendars, folded names and typed text that is no date.
 
 import { TestBed } from '@angular/core/testing';
-import { seededRandom } from '@durusu/base/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { seededRandom } from '@durusu/base/testing';
 import { DateLocale } from './date-locale';
 import { asciiDigits, foldText, readableText } from './locale-text';
 import { formatDateTokens, localeDateOrder, parseDateTokens, parsePlainDate } from './date-text';

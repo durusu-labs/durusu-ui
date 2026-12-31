@@ -9,10 +9,10 @@ import {
     viewChild,
     ViewContainerRef
 } from '@angular/core';
+import { cssValue, emulateCssSupports, required } from '@durusu/base/testing';
 import { TopLayer } from '../core/top-layer';
 import { AnchoredPlacement } from '../position/anchored-placement';
 import { CloseOnScroll, CloseWhenAnchorHidden, PageScrollLock } from '../scroll/scroll-policy';
-import { cssValue, emulateCssSupports, required } from '@durusu/base/testing';
 import { createTestApp, destroyApps, setRect, setViewport } from '../testing/harness';
 import { CachedPanel, createCachedPanel } from './create-panel';
 import { PanelConfig, providePanelConfig } from './panel-config';

@@ -1,5 +1,5 @@
-import { ManagedTimeout } from '@durusu/base/utils';
 import { computed, linkedSignal, Signal } from '@angular/core';
+import { ManagedTimeout } from '@durusu/base/utils';
 import { hasModifierKey, hasOnlyModifierKeys, isComposingEvent, ModifierKey } from './key-events';
 
 /** Default time in milliseconds for which typed characters build one search. */

@@ -1,4 +1,3 @@
-import { getDirection } from '@durusu/base/bidi';
 import {
     afterNextRender,
     booleanAttribute,
@@ -22,6 +21,7 @@ import {
     viewChild,
     ViewEncapsulation
 } from '@angular/core';
+import { getDirection } from '@durusu/base/bidi';
 import { SharedResizeObserver } from '@durusu/base/observers';
 import { cancelFrame, Listeners, ManagedTimeout, requestFrame } from '@durusu/base/utils';
 import { ExtendedScrollToOptions } from './scrollable';

@@ -1,7 +1,7 @@
 import { DOCUMENT, inject, Service } from '@angular/core';
 import { Platform } from '@durusu/base/platform';
-import { PreparedCopy } from './prepared-copy';
 import { devWarning } from '@durusu/base/utils';
+import { PreparedCopy } from './prepared-copy';
 
 declare const ngDevMode: boolean | undefined;
 

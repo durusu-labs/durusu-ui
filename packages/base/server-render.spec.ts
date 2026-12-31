@@ -19,6 +19,7 @@ import {
 } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
+import { NgComponentOutlet } from '@angular/common';
 import {
     AriaDescriber,
     FocusTrapFactory,
@@ -53,7 +54,6 @@ import {
 import { Platform } from '@durusu/base/platform';
 import { FixedSizeVirtualScroll, VirtualFor, VirtualScrollViewport } from '@durusu/base/scrolling';
 import { ClipboardService, CopyToClipboard } from '@durusu/base/clipboard';
-import { NgComponentOutlet } from '@angular/common';
 
 @Component({
     selector: 'durusu-server-modal',

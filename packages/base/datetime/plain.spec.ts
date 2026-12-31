@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { seededRandom } from '@durusu/base/testing';
 import {
     addPlainDays,
     addPlainMonths,
@@ -23,7 +24,6 @@ import {
     toPlainDateTime,
     toPlainTime
 } from './plain';
-import { seededRandom } from '@durusu/base/testing';
 
 describe('plain dates', () => {
     it('are days their month has, written as ISO 8601 writes them', () => {

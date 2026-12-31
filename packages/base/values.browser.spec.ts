@@ -3,6 +3,7 @@
 // inside a real shadow root.
 
 import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
 import { seededRandom } from '@durusu/base/testing';
 import {
     addPlainDays,
@@ -14,7 +15,6 @@ import {
 } from '@durusu/base/datetime';
 import { resolveScale, stateOf } from '@durusu/base/meter';
 import { cssLengthAttribute } from '@durusu/base/utils';
-import { describe, expect, it } from 'vitest';
 
 const LOCALES = [
     'en-US',

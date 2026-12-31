@@ -1,6 +1,6 @@
-import { ManagedTimeout, StylesRegistry } from '@durusu/base/utils';
 import { DOCUMENT, inject, InjectionToken, OnDestroy, PLATFORM_ID, Service } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { ManagedTimeout, StylesRegistry } from '@durusu/base/utils';
 import { defineConfig } from '@durusu/base/config';
 import { _A11yStylesLoader } from '../a11y-styles-loader';
 import { IdGenerator } from '../id-generator/id-generator';

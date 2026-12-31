@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-
 import { cssTime } from './css-time';
 import { devicePixelOffset } from './numbers';
 

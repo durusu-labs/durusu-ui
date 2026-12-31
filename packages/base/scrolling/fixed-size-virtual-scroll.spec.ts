@@ -1,12 +1,12 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, runInInjectionContext, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { required } from '@durusu/base/testing';
 import {
     FixedSizeVirtualScroll,
     FixedSizeVirtualScrollStrategy
 } from './fixed-size-virtual-scroll';
 import { injectVirtualScrollStrategy, ListRange } from './virtual-scroll-strategy';
 import { VirtualScrollViewport } from './virtual-scroll-viewport';
-import { required } from '@durusu/base/testing';
 
 /** Creates the part of a viewport the strategy uses, recording what the strategy sets. */
 function fakeViewport(init: { size: number; length: number; offset?: number }) {

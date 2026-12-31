@@ -2,9 +2,9 @@
 import { computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { seededRandom } from '@durusu/base/testing';
 import { DateLocale } from './date-locale';
 import { asciiDigits } from './locale-text';
-import { seededRandom } from '@durusu/base/testing';
 import { addPlainDays, PlainDate } from './plain';
 
 const NativeFormat = Intl.DateTimeFormat;

@@ -7,8 +7,8 @@ import {
     ViewContainerRef
 } from '@angular/core';
 import { containsPierceShadowDom } from '@durusu/base/platform';
-import { ComponentPortal, TemplatePortal } from '../portal/portal';
 import { Listeners, normalizeClasses } from '@durusu/base/utils';
+import { ComponentPortal, TemplatePortal } from '../portal/portal';
 import { BACKDROP_DIM_CLASS, BACKDROP_TRANSPARENT_CLASS } from '../core/backdrop-ref';
 import { PanelHost } from '../core/panel-host';
 import { AnchoredPlacement } from '../position/anchored-placement';
