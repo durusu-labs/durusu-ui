@@ -590,7 +590,7 @@ export class MenuTrigger extends MenuTriggerBase {
 
     /** Opens the menu, and focuses its first item. */
     open(): void {
-        this._open('first');
+        untracked(() => this._open('first'));
     }
 
     /** Closes the menu when it is open, and opens it otherwise. */

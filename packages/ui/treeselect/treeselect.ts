@@ -593,17 +593,19 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
 
     /** Opens the panel. */
     open(): void {
-        if (this._panelOpen() || this.disabled()) return;
-        // No panel when there's nothing to show, unless nodes are loading.
-        if (!this.nodes().length && !this.loading()) return;
+        untracked(() => {
+            if (this._panelOpen() || this.disabled()) return;
+            // No panel when there's nothing to show, unless nodes are loading.
+            if (!this.nodes().length && !this.loading()) return;
 
-        // Before the panel is drawn, so it is placed at its full size and nothing grows in it.
-        this._expandToChosen();
-        this._panelOpen.set(true);
-        this._panel.open({
-            // Measured at each open, as the field may have resized.
-            width: this._origin().getBoundingClientRect().width,
-            afterRender: () => this._enterPanel()
+            // Before the panel is drawn, so it is placed at its full size and nothing grows in it.
+            this._expandToChosen();
+            this._panelOpen.set(true);
+            this._panel.open({
+                // Measured at each open, as the field may have resized.
+                width: this._origin().getBoundingClientRect().width,
+                afterRender: () => this._enterPanel()
+            });
         });
     }
 

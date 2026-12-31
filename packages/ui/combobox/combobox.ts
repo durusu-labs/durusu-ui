@@ -601,23 +601,28 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
 
     /** Opens the panel, unless disabled or empty. */
     open(): void {
-        if (this._panelOpen() || this.disabled() || !this._hasContent()) return;
-        this._panelOpen.set(true);
-        this._navigated = false;
-        const start = this._openAt;
-        this._openAt = null;
-        this._panel.open({
-            // Measured on each open, since the field may have changed width.
-            width: Math.max(this.panelWidth() ?? 0, this._origin().getBoundingClientRect().width),
-            afterRender: () => {
-                if (start) {
-                    this._navigate(start === 'first' ? 1 : -1);
-                    return;
+        untracked(() => {
+            if (this._panelOpen() || this.disabled() || !this._hasContent()) return;
+            this._panelOpen.set(true);
+            this._navigated = false;
+            const start = this._openAt;
+            this._openAt = null;
+            this._panel.open({
+                // Measured on each open, since the field may have changed width.
+                width: Math.max(
+                    this.panelWidth() ?? 0,
+                    this._origin().getBoundingClientRect().width
+                ),
+                afterRender: () => {
+                    if (start) {
+                        this._navigate(start === 'first' ? 1 : -1);
+                        return;
+                    }
+                    const chosen = this._chosenOption();
+                    if (chosen) this._cursor.moveTo(chosen);
+                    else if (this._typing) this._cursor.moveToFirst();
                 }
-                const chosen = this._chosenOption();
-                if (chosen) this._cursor.moveTo(chosen);
-                else if (this._typing) this._cursor.moveToFirst();
-            }
+            });
         });
     }
 

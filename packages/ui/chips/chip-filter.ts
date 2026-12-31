@@ -23,10 +23,10 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { hasModifierKey, IdGenerator, isEscapeDismissal } from '@durusu/base/a11y';
+import { ValueSelection, sameValue } from '@durusu/base/collections';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
 import { Button } from '@durusu/ui/button';
 import { Color } from '@durusu/ui/common';
-import { ValueSelection, sameValue } from '@durusu/base/collections';
 import {
     AnyOption,
     DURUSU_OPTION_PARENT,
@@ -278,15 +278,17 @@ export class ChipFilter<V = unknown, T = unknown> implements ControlValueAccesso
 
     /** Opens the list, focusing the chosen or first item. */
     open(): void {
-        if (this._open() || this._disabled()) return;
-        this._open.set(true);
-        this._panel.open({
-            width: this._trigger().nativeElement.getBoundingClientRect().width,
-            afterRender: () => {
-                const chosen = this._options().find(option => option.selected());
-                if (chosen) this._cursor.moveTo(chosen);
-                else this._cursor.moveToFirst();
-            }
+        untracked(() => {
+            if (this._open() || this._disabled()) return;
+            this._open.set(true);
+            this._panel.open({
+                width: this._trigger().nativeElement.getBoundingClientRect().width,
+                afterRender: () => {
+                    const chosen = this._options().find(option => option.selected());
+                    if (chosen) this._cursor.moveTo(chosen);
+                    else this._cursor.moveToFirst();
+                }
+            });
         });
     }
 

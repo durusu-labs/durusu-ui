@@ -500,7 +500,7 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
 
     /** Opens the panel, unless the select is disabled or has nothing to show. */
     open(): void {
-        this._open(null);
+        untracked(() => this._open(null));
     }
 
     /** Opens the panel on the chosen row, or the first or last row per `start`. */
