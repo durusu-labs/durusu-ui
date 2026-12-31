@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './datepicker-tokens';
+
+/// Emits validated token overrides for the datepicker. Unscoped, so they reach the overlay panel.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        datepicker-tokens.all-tokens(),
+        datepicker,
+        $scope-in-component: false
+    );
+}

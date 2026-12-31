@@ -1,0 +1,63 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/scrollbar-tokens' as scrollbar;
+
+/// Returns the datepicker's tokens. Theme them with `datepicker-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $muted: component.system-token($system, on-surface-muted);
+    $primary: component.system-token($system, primary);
+
+    @return (
+        // Space between a range's inputs and its separator.
+        range-gap: 4px,
+        // Rules beside the presets and times, and over the actions bar.
+        divider-color: component.system-token($system, outline-subtle),
+        scrim-color: component.system-token($system, scrim),
+        separator-text-color: $muted,
+        placeholder-text-color: $muted,
+        panel-border-radius: panel.surface-token($system, border-radius),
+        panel-padding: 16px,
+        // Space between the presets, the calendar and the times.
+        panel-gap: 16px,
+        // Gap between the field and the panel.
+        panel-offset: panel.surface-token($system, offset),
+        panel-background-color: panel.surface-token($system, background-color),
+        // Hairline over the subtle `elevation-2`.
+        panel-border-color: panel.surface-token($system, border-color),
+        panel-elevation-shadow: panel.surface-token($system, box-shadow),
+        actions-gap: 8px,
+        // Space above the actions bar's rule.
+        actions-margin-block-start: 12px,
+        actions-padding-block-start: 12px,
+        // Day size in a dialog, large enough for touch.
+        dialog-day-size: 2.75rem,
+        dialog-column-width: 48px,
+        // Dialogs over a scrim are lifted further.
+        dialog-elevation-shadow: component.system-token($system, elevation-5),
+        // Dialog surface at its shadow's level, lighter in dark mode.
+        dialog-background-color: component.system-token($system, surface-overlay),
+        // Presets column at the calendar's start.
+        presets-gap: 2px,
+        presets-min-width: 8rem,
+        // Times column at the calendar's end.
+        times-width: 9rem,
+        // Height of the times where they sit under the calendar, with no room beside it.
+        times-height: 12rem,
+        times-padding: 4px,
+        times-gap: 2px,
+        // Active preset: primary tint with primary text.
+        preset-chosen-background-color: component.color-with-opacity(
+                $primary,
+                component.system-token($system, opacity-hover)
+            ),
+        preset-chosen-text-color: $primary,
+        preset-text-color: component.system-token($system, on-surface),
+        // Rise of the dropdown as it fades in.
+        enter-distance: 4px,
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit)
+    );
+}

@@ -1,0 +1,377 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/shape';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './datepicker-tokens';
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../field/box';
+
+$_tokens: datepicker-tokens.all-tokens();
+
+/// Returns the CSS value of a datepicker token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, datepicker);
+}
+
+/// Largest size of the surface, inside the margins the overlay keeps from the window.
+$_max-width: var(--dub-overlay-available-width, 100vw);
+$_max-height: calc(var(--dub-overlay-available-height, 100vh) - 2 * _slot(panel-offset));
+
+$_enter: _slot(enter-duration) _slot(enter-easing);
+$_exit: _slot(exit-duration) _slot(exit-easing);
+
+@include component.layer {
+    // The picker renders nothing in place: its panel is in the overlay.
+    durusu-datepicker {
+        display: none;
+    }
+
+    // Fades in and rises from the field. No zoom, since scaled text blurs while it moves.
+    .duc-datepicker__panel {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        padding-block: _slot(panel-offset);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity $_exit;
+
+        // The open style applies from `opening`, so that the entry has a transition to run.
+        &--open {
+            opacity: 1;
+            transition: opacity $_enter;
+        }
+
+        &--dialog {
+            padding-block: 0;
+        }
+    }
+
+    .duc-datepicker__surface {
+        @include panel.surface(
+            _slot(panel-border-radius),
+            _slot(panel-border-color),
+            _slot(panel-elevation-shadow),
+            _slot(panel-background-color)
+        );
+        @include vendor.font-smoothing();
+        display: flex;
+        flex-direction: column;
+        max-inline-size: $_max-width;
+        max-block-size: $_max-height;
+        overflow: hidden;
+        // It starts its entry pushed back toward the field: up below it, down above it.
+        translate: 0px calc(-1 * _slot(enter-distance));
+        pointer-events: none;
+
+        :where(.duc-datepicker__panel--above) & {
+            translate: 0px _slot(enter-distance);
+        }
+
+        .duc-datepicker__panel--open & {
+            pointer-events: auto;
+            transition: translate $_enter;
+        }
+
+        .duc-datepicker__panel--open &,
+        .duc-datepicker__panel--leaving & {
+            translate: 0px 0px;
+        }
+
+        // Lifted further, with larger days.
+        .duc-datepicker__panel--dialog & {
+            --duc-calendar-day-size: #{_slot(dialog-day-size)};
+            --duc-calendar-column-width: #{_slot(dialog-column-width)};
+            background-color: _slot(dialog-background-color);
+            box-shadow: _slot(dialog-elevation-shadow);
+            max-block-size: calc(100dvh - 32px);
+            translate: none;
+        }
+
+        // Reduced motion keeps the fade and drops the rise.
+        @include base.motion-reduced {
+            translate: none;
+        }
+    }
+
+    // The scrim behind a dialog.
+    .duc-datepicker__backdrop {
+        --dub-overlay-backdrop-color: #{_slot(scrim-color)};
+    }
+
+    // The presets beside the calendar and the times, or over them. It scrolls when the window is
+    // too short, so that the actions under it stay in reach.
+    .duc-datepicker__body {
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+        display: flex;
+        gap: _slot(panel-gap);
+        min-block-size: 0;
+        padding: _slot(panel-padding);
+        overflow: auto;
+        overscroll-behavior: contain;
+
+        .duc-datepicker__panel--presets-above & {
+            flex-direction: column;
+        }
+
+        &:not(:last-child) {
+            padding-block-end: 0;
+        }
+
+        > * {
+            flex: none;
+        }
+    }
+
+    // The calendar and the times, side by side or one under the other.
+    .duc-datepicker__main {
+        display: flex;
+        gap: _slot(panel-gap);
+        min-inline-size: 0;
+
+        .duc-datepicker__panel--times-below & {
+            flex-direction: column;
+        }
+
+        > .duc-calendar {
+            min-inline-size: 0;
+        }
+
+        // The panel shows as many months as fit, so they stay in one row.
+        .duc-calendar__months {
+            flex-wrap: nowrap;
+        }
+    }
+
+    .duc-datepicker__presets {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(presets-gap);
+        min-inline-size: _slot(presets-min-width);
+        padding-inline-end: _slot(panel-gap);
+        border-inline-end: 1px solid _slot(divider-color);
+        --duc-button-text-text-color: #{_slot(preset-text-color)};
+
+        // As wide as what is under them, and never what makes the panel wider.
+        .duc-datepicker__panel--presets-above & {
+            flex-direction: row;
+            flex-wrap: wrap;
+            inline-size: 0;
+            min-inline-size: 100%;
+            padding-inline-end: 0;
+            padding-block-end: _slot(panel-gap);
+            border-inline-end: 0;
+            border-block-end: 1px solid _slot(divider-color);
+        }
+    }
+
+    // Scoped by the column, to outweigh the button's own rules.
+    .duc-datepicker__presets .duc-datepicker__preset {
+        justify-content: flex-start;
+        text-align: start;
+
+        &.duc-datepicker__preset--chosen {
+            --duc-button-text-text-color: #{_slot(preset-chosen-text-color)};
+            background-color: _slot(preset-chosen-background-color);
+        }
+    }
+
+    // As tall as the calendar and no taller. The list fills it and scrolls.
+    .duc-datepicker__times-column {
+        position: relative;
+        flex: none;
+        inline-size: _slot(times-width);
+        border-inline-start: 1px solid _slot(divider-color);
+
+        // With no room beside the calendar, the times sit under it, over a rule.
+        .duc-datepicker__panel--times-below & {
+            inline-size: auto;
+            block-size: _slot(times-height);
+            border-inline-start: 0;
+            border-block-start: 1px solid _slot(divider-color);
+        }
+    }
+
+    .duc-datepicker__times {
+        @include panel.list(_slot(times-gap));
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color),
+            $content-padding: _slot(times-padding)
+        );
+        position: absolute;
+        inset: 0;
+        // The list reaches the surface's end edge, where every panel's scrollbar sits.
+        inset-inline-end: calc(-1 * _slot(panel-padding));
+        box-sizing: border-box;
+        padding: _slot(times-padding);
+        padding-inline-start: _slot(panel-gap);
+        // The rows sit `times-padding` inside the panel's corner.
+        --duc-panel-inner-radius: #{shape.inner-radius(
+                _slot(panel-border-radius),
+                _slot(times-padding)
+            )};
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        outline: none;
+        font-variant-numeric: tabular-nums;
+
+        .duc-datepicker__panel--times-below & {
+            padding-inline-start: _slot(times-padding);
+        }
+
+        > * {
+            flex: none;
+        }
+    }
+
+    // Under the calendar, over a rule.
+    .duc-datepicker-actions {
+        display: flex;
+        flex: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: _slot(actions-gap);
+        margin: _slot(actions-margin-block-start) _slot(panel-padding) _slot(panel-padding);
+        padding-block-start: _slot(actions-padding-block-start);
+        border-block-start: 1px solid _slot(divider-color);
+    }
+
+    // Its button, centred in a field, is concentric with the field's corner.
+    .duc-datepicker-toggle {
+        display: inline-flex;
+        align-self: center;
+        --duc-button-border-radius: #{shape.field-inner-radius(
+                var(--duc-button-small-height, 2rem),
+                var(--durusu-sys-radius-lg)
+            )};
+    }
+
+    // Each input lies over a hidden copy of its text, which sizes it.
+
+    .duc-date-range-input {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: _slot(range-gap);
+        min-inline-size: 0;
+    }
+
+    // The inputs draw one box of their own, as wide as a field's box.
+
+    .duc-date-range-input--boxed {
+        @include box.rest;
+        @include box.width;
+        @include box.one-line(medium);
+        @include box.value-type;
+        cursor: text;
+    }
+
+    .duc-date-range-input--boxed.duc-date-range-input--small {
+        @include box.one-line(small);
+    }
+
+    .duc-date-range-input--boxed.duc-date-range-input--large {
+        @include box.one-line(large);
+    }
+
+    // In order of precedence: hover, then focus, then invalid, then disabled.
+
+    .duc-date-range-input--boxed:hover:not(
+            .duc-date-range-input--focused,
+            .duc-date-range-input--invalid,
+            .duc-date-range-input--disabled
+        ) {
+        @include box.hover;
+    }
+
+    .duc-date-range-input--boxed.duc-date-range-input--focused {
+        @include box.focus;
+    }
+
+    .duc-date-range-input--boxed.duc-date-range-input--invalid {
+        @include box.invalid;
+    }
+
+    .duc-date-range-input--boxed.duc-date-range-input--disabled {
+        @include box.disabled;
+        cursor: default;
+    }
+
+    // In an input group they give up their box and fill the room the group leaves them.
+    .duc-date-range-input--bare {
+        @include box.grouped;
+    }
+
+    @media (forced-colors: active) {
+        .duc-date-range-input--boxed.duc-date-range-input--focused {
+            @include box.forced-focus;
+        }
+
+        .duc-date-range-input--boxed.duc-date-range-input--disabled {
+            border-color: GrayText;
+        }
+    }
+
+    .duc-date-range-input__slot {
+        position: relative;
+        display: inline-block;
+        min-inline-size: 2ch;
+        max-inline-size: 100%;
+        overflow: hidden;
+    }
+
+    // The wider of the text and the placeholder sizes the slot.
+    .duc-date-range-input__mirror {
+        display: inline-grid;
+        vertical-align: top;
+        visibility: hidden;
+        white-space: pre;
+
+        > * {
+            grid-area: 1 / 1;
+        }
+    }
+
+    .duc-date-range-input__part {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        inline-size: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+
+        &::placeholder {
+            color: _slot(placeholder-text-color);
+            opacity: 1;
+        }
+
+        &:disabled {
+            cursor: default;
+        }
+    }
+
+    .duc-date-range-input__separator {
+        flex: none;
+        color: _slot(separator-text-color);
+    }
+
+    // While a label rests over the empty inputs, the separator hides under it.
+    .duc-input-group--resting .duc-date-range-input__separator {
+        visibility: hidden;
+    }
+}
