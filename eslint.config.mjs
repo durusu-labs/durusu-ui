@@ -43,7 +43,9 @@ export default [
     ...nx.configs['flat/base'],
     {
         files: ['**/*.ts'],
+        plugins: { durusu },
         rules: {
+            'durusu/docs-private-own-line': 'error',
             '@typescript-eslint/no-non-null-assertion': 'error',
             // A leading underscore marks a parameter the body ignores.
             '@typescript-eslint/no-unused-vars': [

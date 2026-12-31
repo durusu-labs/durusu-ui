@@ -13,7 +13,8 @@
   },
   "scripts": {
     "build": "nx run-many -t build",
-    "test": "nx run-many -t test",
+    "test": "nx run-many -t test && pnpm test:tools",
+    "test:tools": "vitest run --project tools",
     "typecheck": "nx run-many -t typecheck",
     "lint": "nx run-many -t lint && pnpm lint:tools",
     "lint:tools": "eslint tools/scripts tools/testing",

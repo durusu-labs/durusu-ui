@@ -31,8 +31,9 @@ jobs:
       # Every entry point needs its own path in tsconfig.base.json.
       - run: pnpm paths:check
       - run: pnpm host-aria:check
-      # The workspace's own scripts belong to no package, so no Nx target lints them.
+      # The workspace's own scripts belong to no package, so no Nx target lints or tests them.
       - run: pnpm lint:tools
+      - run: pnpm test:tools
       # Sets NX_BASE and NX_HEAD to compare against the last green commit.
       - uses: nrwl/nx-set-shas@v4
       - run: pnpm exec nx affected -t lint typecheck test build --parallel=3

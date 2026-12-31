@@ -82,6 +82,7 @@ export default defineConfig({
     test: {
         passWithNoTests: true,
         projects: [
+            nodeProject('tools', 'tools'),
             nodeProject('theming', 'packages/theming'),
             angularProject('base', 'packages/base'),
             serverProject('base-server', 'packages/base'),

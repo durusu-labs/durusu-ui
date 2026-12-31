@@ -43,6 +43,7 @@ Work on a short-lived branch named after the change, such as `fix/select-arrow-k
 - The entry point's `.md` doc updated in the same pull request. Docs describe the current API only.
 - Screenshots in light and dark for visual changes.
 - Names that follow [docs/NAMING.md](docs/NAMING.md). The lint config enforces them, and rejects non-null assertions (`!`).
+- `@docs-private` on a line of its own, the last of its doc comment. `eslint --fix` moves it.
 - After adding, moving or removing an entry point, `pnpm paths`. After changing a component's tokens, `pnpm tokens`. After changing the `aria-*` attributes a host writes, `pnpm host-aria`.
 
 ## Labels

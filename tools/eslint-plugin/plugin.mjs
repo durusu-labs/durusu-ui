@@ -1,7 +1,8 @@
-// The rules that no published plugin covers: selectors that follow class names, and aria-*
-// bindings a component would overwrite.
+// The rules that no published plugin covers: selectors that follow class names, aria-* bindings
+// a component would overwrite, and where `@docs-private` goes in a comment.
 
 import { noOverwrittenAriaBinding } from './aria-bindings.mjs';
+import { docsPrivateOwnLine } from './docs-private.mjs';
 
 const lowerFirst = s => s.charAt(0).toLowerCase() + s.slice(1);
 const kebab = s => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -191,6 +192,7 @@ export default {
     rules: {
         'selector-matches-class': selectorMatchesClass,
         'no-native-attribute-selector': noNativeAttributeSelector,
-        'no-overwritten-aria-binding': noOverwrittenAriaBinding
+        'no-overwritten-aria-binding': noOverwrittenAriaBinding,
+        'docs-private-own-line': docsPrivateOwnLine
     }
 };

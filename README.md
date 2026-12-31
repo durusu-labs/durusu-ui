@@ -60,6 +60,7 @@ pnpm check
 - **Inside `@durusu/ui`, `common` imports no component.**
 - **Naming.** Classes, selectors and injection tokens follow [docs/NAMING.md](docs/NAMING.md).
 - **No non-null assertions.**
+- **`@docs-private` has its own line**, the last of its doc comment.
 
 ## Entry points
 
@@ -77,7 +78,7 @@ A package build reads the Durusu packages below it as built, from `dist`, so `nx
 
 Vitest runs from the workspace root, with one project per kind of spec in `vitest.config.mts`:
 
-- theming and the schematics run in plain Node;
+- theming, the schematics and the workspace tools run in plain Node;
 - the Angular packages run in jsdom with a zoneless TestBed, against the workspace source;
 - files named `*server-render.spec.ts` run a second time in plain Node, with no DOM, as server side rendering runs them.
 
