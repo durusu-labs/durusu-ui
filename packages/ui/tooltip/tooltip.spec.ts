@@ -7,7 +7,6 @@ import { provideDocumentDirection, required } from '@durusu/base/testing';
 import { TransitionPhase, MotionService } from '@durusu/base/motion';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { Tooltip, TooltipPanel } from './tooltip';
 import { provideTooltipConfig } from './tooltip-config';
 import { TooltipModule } from './tooltip-module';
@@ -745,13 +744,12 @@ describe('placement', () => {
 });
 
 describe('the panel', () => {
-    it('carries its own class and the config and consumer ones', async () => {
+    it('carries the config and consumer classes', async () => {
         setup([provideTooltipConfig({ panelClass: 'from-config' })]);
         host.panelClass.set(['from-input', 'second']);
         render();
         await hoverIn();
         const classes = shownPane().classList;
-        expect(classes.contains('duc-tooltip__panel')).toBe(true);
         expect(classes.contains('from-input')).toBe(true);
         expect(classes.contains('second')).toBe(true);
         expect(classes.contains('from-config')).toBe(true);

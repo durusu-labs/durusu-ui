@@ -497,8 +497,7 @@ export class Tooltip {
                 },
                 // Closes once the trigger scrolls out of view.
                 scroll: 'reposition',
-                closeWhenAnchorHidden: true,
-                panelClass: 'duc-tooltip__panel'
+                closeWhenAnchorHidden: true
             }),
             onAttach: () => this._applyPanelState(this._panelState()),
             onCreate: (panelRef, onStop) => this._wirePanel(panelRef, onStop),

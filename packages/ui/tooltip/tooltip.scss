@@ -1,6 +1,6 @@
 @use '@durusu/theming/component';
-@use '../common/styles/fill-container' as *;
 @use '@durusu/base' as base;
+@use '../common/styles/fill-container' as *;
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './tooltip-tokens';
 
@@ -20,17 +20,14 @@ $_enter-distance: _slot(enter-distance);
 
 @include component.layer {
     // Only the surface and its bridge take the pointer, while a hoverable tooltip is open.
-    .duc-tooltip__panel {
-        line-height: normal;
-    }
-
     .duc-tooltip {
         --duc-tooltip-arrow-size: 0px;
         position: relative;
-        display: inline-flex;
+        display: flex;
         // Padding on every side, so the measured size doesn't change with the side.
         padding: $_protrusion;
         pointer-events: none;
+        line-height: normal;
         // A fade and a short slide, never a zoom, which blurs hairlines while it moves.
         opacity: 0;
         transition: opacity _slot(exit-duration) _slot(exit-easing);
