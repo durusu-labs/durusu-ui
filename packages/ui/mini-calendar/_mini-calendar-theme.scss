@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './mini-calendar-tokens';
+
+/// Emits validated token overrides for the mini calendar. They inherit, reaching every one.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        mini-calendar-tokens.all-tokens(),
+        mini-calendar,
+        $scope-in-component: false
+    );
+}

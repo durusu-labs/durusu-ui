@@ -1,0 +1,241 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/styles/state-layer';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use './mini-calendar-tokens';
+
+$_tokens: mini-calendar-tokens.all-tokens();
+
+/// Returns the CSS value of a mini calendar token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, mini-calendar);
+}
+
+$_overlay-transition: _slot(overlay-duration) _slot(overlay-easing);
+
+/// Width of the days under which a day is too narrow for its month.
+$_compact-below: 18rem;
+
+/// Width of the days under which a day has room for its number alone.
+$_number-only-below: 12rem;
+
+@include component.layer {
+    // Previous, the week's days, next, in one bar.
+    .duc-mini-calendar {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: _slot(gap);
+        box-sizing: border-box;
+        max-inline-size: 100%;
+        padding: _slot(padding);
+        border: _slot(border-width) solid _slot(border-color);
+        border-radius: _slot(border-radius);
+        background-color: _slot(background-color);
+        color: _slot(text-color);
+        font: _slot(font);
+        letter-spacing: component.slot(
+            letter-spacing,
+            mini-calendar-tokens.all-tokens(),
+            mini-calendar
+        );
+        @include vendor.font-smoothing();
+    }
+
+    .duc-mini-calendar__previous,
+    .duc-mini-calendar__next {
+        flex: none;
+    }
+
+    // Chevrons follow the direction.
+    .duc-mini-calendar__nav-icon:dir(rtl) {
+        scale: -1 1;
+    }
+
+    // As wide as seven days when there is room, and no narrower than the bar allows.
+    .duc-mini-calendar__days {
+        flex: 1 1 auto;
+        inline-size: calc(7 * _slot(day-width) + 6 * _slot(gap));
+        min-inline-size: 0;
+        outline: none;
+        container-type: inline-size;
+    }
+
+    .duc-mini-calendar__row {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: _slot(gap);
+    }
+
+    .duc-mini-calendar__column {
+        display: flex;
+        min-inline-size: 0;
+    }
+
+    // A new week slides and fades in from the side it was turned to, mirrored in RTL.
+    .duc-mini-calendar__days--slide-next,
+    .duc-mini-calendar__days--slide-previous {
+        --_slide-from: #{_slot(slide-distance)};
+        animation: duc-mini-calendar-slide _slot(slide-duration) _slot(slide-easing);
+    }
+
+    .duc-mini-calendar__days--slide-previous,
+    .duc-mini-calendar__days--slide-next:dir(rtl) {
+        --_slide-from: calc(-1 * #{_slot(slide-distance)});
+    }
+
+    .duc-mini-calendar__days--slide-previous:dir(rtl) {
+        --_slide-from: #{_slot(slide-distance)};
+    }
+
+    // Every other turn takes the twin keyframes: a new animation name is what makes the
+    // browser slide again when the week turns the same way twice.
+    .duc-mini-calendar__days--slide-again {
+        animation-name: duc-mini-calendar-slide-again;
+    }
+
+    .duc-mini-calendar__days--slide-next,
+    .duc-mini-calendar__days--slide-previous,
+    .duc-mini-calendar__days--slide-again {
+        @include base.motion-reduced {
+            animation: none;
+        }
+    }
+
+    @keyframes duc-mini-calendar-slide {
+        from {
+            opacity: 0;
+            translate: var(--_slide-from) 0;
+        }
+    }
+
+    @keyframes duc-mini-calendar-slide-again {
+        from {
+            opacity: 0;
+            translate: var(--_slide-from) 0;
+        }
+    }
+
+    // Day: its month over its number.
+    .duc-mini-calendar__cell {
+        @include vendor.interactive-reset();
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: _slot(day-gap);
+        box-sizing: border-box;
+        min-inline-size: 0;
+        block-size: _slot(day-height);
+        padding: 0;
+        border: 0;
+        border-radius: _slot(day-border-radius);
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        transition:
+            background-color $_overlay-transition,
+            color $_overlay-transition;
+
+        @include state-layer.fill(transparent, _slot(overlay-color));
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: focus-ring.token(offset);
+        }
+    }
+
+    .duc-mini-calendar__month {
+        color: _slot(month-text-color);
+        font: _slot(month-font);
+        letter-spacing: component.slot(
+            month-letter-spacing,
+            mini-calendar-tokens.all-tokens(),
+            mini-calendar
+        );
+        text-transform: _slot(month-text-transform);
+        transition: color $_overlay-transition;
+    }
+
+    // Days too narrow for their month write it smaller.
+    @container (inline-size < #{$_compact-below}) {
+        .duc-mini-calendar__month {
+            font-size: _slot(month-compact-font-size);
+        }
+    }
+
+    @container (inline-size < #{$_number-only-below}) {
+        .duc-mini-calendar__month {
+            display: none;
+        }
+    }
+
+    .duc-mini-calendar__cell--today {
+        box-shadow: inset 0 0 0 _slot(today-border-width) _slot(today-border-color);
+        color: _slot(today-text-color);
+    }
+
+    .duc-mini-calendar__cell--selected {
+        box-shadow: none;
+        color: _slot(selected-text-color);
+        @include state-layer.fill(_slot(selected-background-color), _slot(overlay-color));
+
+        .duc-mini-calendar__month {
+            color: _slot(selected-month-text-color);
+        }
+    }
+
+    // Disabled days stay reachable by keyboard, faded, with no state layer.
+    .duc-mini-calendar__cell--disabled {
+        background-color: transparent;
+        color: _slot(disabled-text-color);
+        cursor: default;
+
+        .duc-mini-calendar__month {
+            color: inherit;
+        }
+    }
+
+    .duc-mini-calendar__cell--selected.duc-mini-calendar__cell--disabled {
+        background-color: _slot(selected-background-color);
+        color: _slot(selected-text-color);
+    }
+
+    // The week shown, for screen readers: it names the days and is read as a page turns.
+    .duc-mini-calendar__period {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    // Forced colours: the pick and today keep a system colour.
+    @media (forced-colors: active) {
+        .duc-mini-calendar__cell--selected {
+            forced-color-adjust: none;
+            background-color: Highlight;
+            color: HighlightText;
+
+            .duc-mini-calendar__month {
+                color: HighlightText;
+            }
+        }
+
+        .duc-mini-calendar__cell--today {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+
+        .duc-mini-calendar__cell--disabled {
+            color: GrayText;
+        }
+    }
+}

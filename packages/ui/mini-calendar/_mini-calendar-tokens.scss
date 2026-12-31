@@ -1,0 +1,54 @@
+@use '@durusu/theming/component';
+
+/// Returns the mini calendar's tokens. Theme them with
+/// `mini-calendar-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $on-primary: component.system-token($system, on-primary);
+    $on-surface: component.system-token($system, on-surface);
+
+    @return (
+        // Bar around the paging buttons and the days.
+        padding: 8px,
+        border-width: 1px,
+        border-radius: component.system-token($system, radius-xl),
+        // Space between the paging buttons and the days, and between days.
+        gap: 4px,
+        background-color: transparent,
+        border-color: component.system-token($system, outline-subtle),
+        text-color: $on-surface,
+        month-text-color: component.system-token($system, on-surface-muted),
+        month-text-transform: uppercase,
+        month-font: component.font(label-small, medium),
+        month-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        month-compact-font-size: 0.6875rem,
+        selected-background-color: $primary,
+        selected-text-color: $on-primary,
+        selected-month-text-color: $on-primary,
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // A day at its widest; days share a narrower bar evenly.
+        day-width: 3.25rem,
+        day-height: 3.5rem,
+        day-border-radius: component.system-token($system, radius-lg),
+        // Space between a day's month and its number.
+        day-gap: 0px,
+        today-border-width: 1px,
+        today-border-color: $primary,
+        today-text-color: $primary,
+        // The state layer takes the day's text colour.
+        overlay-color: currentColor,
+        // Fade of the state layer.
+        overlay-duration: component.system-token($system, duration-80),
+        overlay-easing: component.system-token($system, easing-linear),
+        // Slide of a new week, and its distance.
+        slide-duration: component.system-token($system, duration-250),
+        slide-easing: component.system-token($system, easing-move),
+        slide-distance: 24px,
+        font: component.font(title-small, semibold),
+        letter-spacing: component.system-token($system, title-small-letter-spacing)
+    );
+}
