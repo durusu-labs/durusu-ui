@@ -30,7 +30,7 @@ An avatar is decorative. It almost always sits beside the person's name, in a li
 | `imageUrl`       | none                   | The photo. Its content shows if it loads slowly or fails; a new URL tries again.           |
 | `imageLoading`   | `'lazy'`               | The image's `loading` attribute, set before its `src`, so that a lazy image waits.         |
 | `color`          | config: `'primary'`    | `'neutral'`, or a colour role, drawn on the role's container.                              |
-| `size`           | group, then config     | `small`, `medium` or `large`: 32, 40 and 48px.                                             |
+| `size`           | group, then config     | `small`, `medium` or `large`: 2, 2.5 and 3rem.                                             |
 | `shape`          | config: `'circle'`     | `circle` for a person; `square`, at `radius-lg`, for a team, a project or an organisation. |
 | `ring`           | `false`                | A decorative ring. For progress, see [Rings](#rings).                                      |
 | `status`         | none                   | `online`, `away`, `busy`, `do-not-disturb` or `offline`: a dot on a corner, decorative.    |

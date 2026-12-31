@@ -782,7 +782,7 @@ describe('the stylesheet', () => {
         );
         // The least width, so that a long count grows it.
         expect(css).toMatch(
-            /medium > \.duc-avatar-group__overflow \{\s*min-inline-size: var\(--duc-avatar-medium-size, 40px\)/
+            /medium > \.duc-avatar-group__overflow \{\s*min-inline-size: var\(--duc-avatar-medium-size, 2.5rem\)/
         );
         expect(css).toContain(
             'font: var(--duc-avatar-medium-font, var(--durusu-sys-font-weight-medium) 0.875rem/1 var(--durusu-sys-font-family))'

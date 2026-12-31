@@ -601,9 +601,9 @@ describe('the stylesheet', () => {
     });
 
     it('sizes each step from the spacing scale, in its type style', () => {
-        expect(css).toContain('inline-size: var(--duc-avatar-small-size, 32px)');
-        expect(css).toContain('inline-size: var(--duc-avatar-medium-size, 40px)');
-        expect(css).toContain('inline-size: var(--duc-avatar-large-size, 48px)');
+        expect(css).toContain('inline-size: var(--duc-avatar-small-size, 2rem)');
+        expect(css).toContain('inline-size: var(--duc-avatar-medium-size, 2.5rem)');
+        expect(css).toContain('inline-size: var(--duc-avatar-large-size, 3rem)');
         expect(css).toContain(
             'var(--duc-avatar-small-font, var(--durusu-sys-font-weight-medium) 0.75rem/1 var(--durusu-sys-font-family))'
         );

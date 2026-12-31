@@ -10,8 +10,8 @@ The per-size tokens below, side by side.
 
 | Token | Small | Medium | Large |
 | --- | --- | --- | --- |
-| `<size>-size` | `32px` | `40px` | `48px` |
-| `<size>-icon-size` | `16px` | `20px` | `24px` |
+| `<size>-size` | `2rem` | `2.5rem` | `3rem` |
+| `<size>-icon-size` | `1rem` | `1.25rem` | `1.5rem` |
 | `<size>-letter-spacing` | `label-small-letter-spacing` (system) | `label-medium-letter-spacing` (system) | `label-large-letter-spacing` (system) |
 | `<size>-font` | `font-weight-medium 0.75rem/1 font-family` (system) | `font-weight-medium 0.875rem/1 font-family` (system) | `font-weight-medium 1rem/1 font-family` (system) |
 
@@ -32,16 +32,16 @@ The per-size tokens below, side by side.
 | `status-size` | `10px` |
 | `status-ring-width` | `2px` |
 | `status-ring-color` | `surface` (system) |
-| `small-size` | `32px` |
-| `small-icon-size` | `16px` |
+| `small-size` | `2rem` |
+| `small-icon-size` | `1rem` |
 | `small-letter-spacing` | `label-small-letter-spacing` (system) |
 | `small-font` | `font-weight-medium 0.75rem/1 font-family` (system) |
-| `medium-size` | `40px` |
-| `medium-icon-size` | `20px` |
+| `medium-size` | `2.5rem` |
+| `medium-icon-size` | `1.25rem` |
 | `medium-letter-spacing` | `label-medium-letter-spacing` (system) |
 | `medium-font` | `font-weight-medium 0.875rem/1 font-family` (system) |
-| `large-size` | `48px` |
-| `large-icon-size` | `24px` |
+| `large-size` | `3rem` |
+| `large-icon-size` | `1.5rem` |
 | `large-letter-spacing` | `label-large-letter-spacing` (system) |
 | `large-font` | `font-weight-medium 1rem/1 font-family` (system) |
 | `status-online-color` | `success` (system) |

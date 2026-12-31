@@ -2,25 +2,25 @@
 @use 'sass:string';
 @use '@durusu/theming/component';
 
-/// Box, icon and type of each size. Also read by the avatar group so its "+N" matches.
+/// Box, icon and type of each size, all in `rem` so that the initials fit whatever the text size. Also read by the avatar group so its "+N" matches.
 $sizes: (
     small: (
-        size: 32px,
-        icon: 16px,
+        size: 2rem,
+        icon: 1rem,
         type: label-small,
         font-weight: medium,
         font-size: 0.75rem
     ),
     medium: (
-        size: 40px,
-        icon: 20px,
+        size: 2.5rem,
+        icon: 1.25rem,
         type: label-medium,
         font-weight: medium,
         font-size: 0.875rem
     ),
     large: (
-        size: 48px,
-        icon: 24px,
+        size: 3rem,
+        icon: 1.5rem,
         type: label-large,
         font-weight: medium,
         font-size: 1rem
