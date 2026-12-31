@@ -21,10 +21,10 @@ catalog:
   husky: ^9.1.7
   jsdom: ^31.0.1
   prettier: ^3.8.1
-  rolldown: ^1.2.0
+  rolldown: ^1.6.0
   tslib: ^2.3.0
   typescript: 6.0.3
-  vite: 8.3.5
+  vite: 8.4.6
 
 catalogs:
   # Referenced as "catalog:angular": the exact versions the workspace builds with
@@ -54,7 +54,7 @@ catalogs:
 
   # Referenced as "catalog:peers": the other ranges the published packages accept
   peers:
-    sass: ^1.93.0
+    sass: ^2.3.0
 
   # Referenced as "catalog:nx"
   nx:
@@ -71,12 +71,12 @@ catalogs:
   # Referenced as "catalog:eslint"
   eslint:
     '@eslint/js': ^10.0.1
-    '@typescript-eslint/utils': ^8.74.0
+    '@typescript-eslint/utils': ^8.77.0
     angular-eslint: 22.6.0
     eslint: ^10.9.1
     eslint-config-prettier: ^10.0.0
     globals: ^17.15.0
-    typescript-eslint: ^8.74.0
+    typescript-eslint: ^8.77.0
 
   # Referenced as "catalog:vitest"
   vitest:
