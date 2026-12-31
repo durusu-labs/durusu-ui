@@ -102,7 +102,7 @@ $_fixed-line: '.duc-field--own-box:not(.duc-field--subscript-dynamic)';
     // A label beside the box sits on the box's first line.
     .duc-field--own-box.duc-field--label-start {
         display: inline-grid;
-        grid-template-columns: [label] auto [control] _slot(width);
+        grid-template-columns: [label] auto [control] minmax(0, _slot(width));
         align-items: start;
         inline-size: auto;
     }
@@ -129,6 +129,7 @@ $_fixed-line: '.duc-field--own-box:not(.duc-field--subscript-dynamic)';
         inline-size: fit-content;
         max-inline-size: 100%;
         min-inline-size: 0;
+        overflow-wrap: anywhere;
         color: _slot(label-text-color);
         cursor: default;
     }
@@ -259,7 +260,7 @@ $_fixed-line: '.duc-field--own-box:not(.duc-field--subscript-dynamic)';
     }
 
     @include layout.narrow-group {
-        .duc-field--label-start {
+        .duc-field.duc-field--label-start {
             display: flex;
             align-items: stretch;
         }
