@@ -123,6 +123,9 @@ $_enter-distance: _slot(enter-distance);
 
     // Hidden while a label rests over it, as an input's placeholder is.
     .duc-select__placeholder {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
         color: _slot(placeholder-text-color);
         transition: opacity component.token(duration-150) component.token(easing-move);
 
