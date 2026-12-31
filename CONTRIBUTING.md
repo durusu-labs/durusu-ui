@@ -13,6 +13,8 @@ pnpm check
 
 Node 22.13 or later, or Node 24, and the pnpm version that `package.json` pins.
 
+`pnpm install` also sets up a pre-commit hook. It formats the staged files and moves `@docs-private` to its own line, and leaves unstaged changes alone. It lints nothing else, so a commit is never held up by unfinished work.
+
 ## Branches
 
 | Branch            | Builds against            | Takes                                 |

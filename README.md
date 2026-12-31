@@ -18,7 +18,7 @@ packages/
   ui/<component>/         @durusu/ui/<component>
 tools/
   eslint-plugin/          the naming and accessibility lint rules (docs/NAMING.md)
-  scripts/                entry-paths, prepare-publish, component-tokens, host-aria, build-schematics
+  scripts/                entry-paths, prepare-publish, component-tokens, host-aria, build-schematics, format-staged
   testing/                Vitest setup for the Angular packages
 docs/
   NAMING.md               how classes, selectors, injection tokens and files are named

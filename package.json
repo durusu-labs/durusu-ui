@@ -12,6 +12,7 @@
     "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
+    "prepare": "husky",
     "build": "nx run-many -t build",
     "test": "nx run-many -t test && pnpm test:tools",
     "test:tools": "vitest run --project tools",
@@ -64,6 +65,7 @@
     "eslint": "catalog:eslint",
     "eslint-config-prettier": "catalog:eslint",
     "globals": "catalog:eslint",
+    "husky": "catalog:",
     "jsdom": "catalog:",
     "ng-packagr": "catalog:angular",
     "nx": "catalog:nx",

@@ -259,6 +259,9 @@ catalogs:
     '@types/node':
       specifier: ^24.0.0
       version: 24.19.5
+    husky:
+      specifier: ^9.1.7
+      version: 9.1.7
     jsdom:
       specifier: ^31.0.1
       version: 31.3.0
@@ -423,6 +426,9 @@ importers:
       globals:
         specifier: catalog:eslint
         version: 17.15.0
+      husky:
+        specifier: 'catalog:'
+        version: 9.1.7
       jsdom:
         specifier: 'catalog:'
         version: 31.3.0
@@ -3528,6 +3534,11 @@ packages:
   https-proxy-agent@9.1.0:
     resolution: {integrity: sha512-ag87y7cJJ9/3+GxFr8Oy4O5faDsGRGnBGsJj/YjOSsSx/5eadKLYTMPlzuR6obgoCDDm0abAAZitXXQkMOPSpA==}
     engines: {node: '>= 20'}
+
+  husky@9.1.7:
+    resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   iconv-lite@0.4.24:
     resolution: {integrity: sha512-v3MXnZAcvnywkTUEZomIActle7RXXeedOR31wwl7VlyoXO4Qi9arvSenNQWne1TcRwhCL1HwLI21bEqdpj8/rA==}
@@ -7730,6 +7741,8 @@ snapshots:
     transitivePeerDependencies:
       - kerberos
       - supports-color
+
+  husky@9.1.7: {}
 
   iconv-lite@0.4.24:
     dependencies:
