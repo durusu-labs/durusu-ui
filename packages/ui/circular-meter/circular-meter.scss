@@ -182,17 +182,18 @@ $_tokens: circular-meter-tokens.all-tokens();
         color: _slot(critical-fill-color);
     }
 
-    // The script sets `--_at`, the threshold's place. The box turns about the centre to it.
+    // The script sets `--_at`, the threshold's place. The box turns about the
+    // centre to it, with no width: a turned square would stick out of the ring.
     // Physical `left`: a clock face doesn't mirror.
     .duc-circular-meter__threshold {
         position: absolute;
-        inset: 0;
+        inset: 0 50%;
         transform: rotate(calc(var(--_at, 0) * 1turn));
 
         &::before {
             position: absolute;
             top: 0;
-            left: 50%;
+            left: 0;
             inline-size: _slot(threshold-width);
             background-color: _slot(threshold-color);
             transform: translateX(-50%);

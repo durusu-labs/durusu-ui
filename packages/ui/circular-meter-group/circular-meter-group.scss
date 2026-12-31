@@ -227,12 +227,13 @@ $_end: 5;
         }
     }
 
-    // The script sets `--_at`, a place round the ring. The box turns about the centre to it.
+    // The script sets `--_at`, a place round the ring. The box turns about the
+    // centre to it, with no width: a turned square would stick out of the ring.
     // Physical `left`: a clock face doesn't mirror.
     .duc-circular-meter-group__place,
     .duc-circular-meter-group__join {
         position: absolute;
-        inset: 0;
+        inset: 0 50%;
         transform: rotate(calc(var(--_at, 0) * 1turn));
         pointer-events: none;
     }
@@ -241,7 +242,7 @@ $_end: 5;
     .duc-circular-meter-group__meter {
         position: absolute;
         top: 0;
-        left: 50%;
+        left: 0;
         transform: translateX(-50%);
     }
 
@@ -252,7 +253,7 @@ $_end: 5;
         &::before {
             position: absolute;
             top: 0;
-            left: 50%;
+            left: 0;
             inline-size: 2px;
             background-color: Canvas;
             transform: translateX(-50%);
