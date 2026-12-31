@@ -1,0 +1,50 @@
+@use '@durusu/theming/component';
+
+/// Returns the drawer's tokens. Theme them with `drawer-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Width of a side drawer. The `width` option wins.
+        width: 20rem,
+        // Strip of the page left beside a side drawer, to tap the scrim.
+        max-width: calc(100vw - #{56px}),
+        // Largest height of a top or bottom drawer, which fits its content.
+        max-height: 80dvh,
+        // Corners of a floating drawer. A flush drawer's are square.
+        border-radius: component.system-token($system, radius-xl),
+        // A box-shadow, since a filter would contain `position: fixed` content.
+        elevation-shadow: component.system-token($system, elevation-4),
+        // Distance of a floating drawer from the viewport's edges.
+        inset: 12px,
+        padding: 24px,
+        // Space between the header, the title, the content and the actions.
+        gap: 16px,
+        // Space between the action buttons, and between the header's controls.
+        actions-gap: 8px,
+        background-color: component.system-token($system, surface-overlay),
+        // Faint edge of `on-surface`, a little stronger in dark mode.
+        border-color: light-dark(
+                color-mix(in oklch, component.system-token($system, on-surface) 7%, transparent),
+                color-mix(in oklch, component.system-token($system, on-surface) 12%, transparent)
+            ),
+        // Rule above the footer.
+        rule-color: component.system-token($system, outline-subtle),
+        title-text-color: component.system-token($system, on-surface),
+        title-font: component.font(title-medium, semibold),
+        title-letter-spacing: component.system-token($system, title-medium-letter-spacing),
+        text-color: component.system-token($system, on-surface),
+        // Close button's icon, which also tints its hover and press states.
+        close-icon-color: component.system-token($system, on-surface-muted),
+        // Filter of the page through the scrim, such as `blur(4px)`.
+        scrim-filter: none,
+        scrim-color: component.system-token($system, scrim),
+        // Exits are one step shorter than entrances.
+        enter-duration: calc(#{component.system-token($system, duration-250)} * 1.2),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: calc(#{component.system-token($system, duration-200)} * 1.25),
+        exit-easing: component.system-token($system, easing-exit),
+        font: component.font(body-medium),
+        letter-spacing: component.system-token($system, body-medium-letter-spacing)
+    );
+}

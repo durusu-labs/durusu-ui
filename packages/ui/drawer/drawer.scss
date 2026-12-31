@@ -1,0 +1,336 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../button/button-tokens';
+@use './drawer-tokens';
+@use '@durusu/base' as base;
+@use '../common/scrollbar-tokens' as scrollbar;
+
+$_tokens: drawer-tokens.all-tokens();
+
+/// Returns the CSS value of a drawer token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, drawer);
+}
+
+$_radius: _slot(border-radius);
+
+/// Size of the close button: a medium button's height, as a square.
+$_close-size: component.slot(medium-height, button-tokens.all-tokens(), button);
+
+/// Room a header row or a lone title keeps at its end for the close button.
+$_close-room: calc(_slot(padding) / 2 + $_close-size + _slot(actions-gap));
+
+/// Returns the transform of a closed surface: off its edge, past a floating drawer's inset.
+/// @param {String} $axis `X` or `Y`.
+/// @param {Number} $sign `-1` towards the start or the top, `1` towards the end or the bottom.
+/// @param {String} $inset `0px` flush, the `inset` token floating.
+@function _offscreen-transform($axis, $sign, $inset) {
+    $offset: calc($sign * (100% + $inset));
+    @if $axis == X {
+        @return translateX($offset);
+    }
+    @return translateY($offset);
+}
+
+/// Places a closed surface for each of its sides.
+/// @param {String} $inset `0px` flush, the `inset` token floating.
+@mixin _offscreen-sides($inset) {
+    &:where(.duc-drawer--start) > .duc-drawer__surface {
+        transform: _offscreen-transform(X, -1, $inset);
+    }
+
+    &:where(.duc-drawer--end) > .duc-drawer__surface {
+        transform: _offscreen-transform(X, 1, $inset);
+    }
+
+    &:where([dir='rtl'] > .duc-drawer--start, .duc-drawer--start:dir(rtl)) > .duc-drawer__surface {
+        transform: _offscreen-transform(X, 1, $inset);
+    }
+
+    &:where([dir='rtl'] > .duc-drawer--end, .duc-drawer--end:dir(rtl)) > .duc-drawer__surface {
+        transform: _offscreen-transform(X, -1, $inset);
+    }
+
+    &:where(.duc-drawer--top) > .duc-drawer__surface {
+        transform: _offscreen-transform(Y, -1, $inset);
+    }
+
+    &:where(.duc-drawer--bottom) > .duc-drawer__surface {
+        transform: _offscreen-transform(Y, 1, $inset);
+    }
+}
+
+@include component.layer {
+    // The drawer styles its own element in the pane, and reaches the backdrop beside the pane.
+
+    // The scrim, just before its drawer's pane. It fades with the drawer, even with reduced motion.
+    .dub-overlay__backdrop:has(+ .dub-overlay__panel > .duc-drawer) {
+        --dub-overlay-backdrop-color: #{_slot(scrim-color)};
+        --dub-overlay-backdrop-filter: #{_slot(scrim-filter)};
+        --dub-overlay-backdrop-duration: #{_slot(exit-duration)};
+        --dub-overlay-backdrop-easing: linear;
+
+        &.dub-overlay__backdrop--visible {
+            --dub-overlay-backdrop-duration: #{_slot(enter-duration)};
+        }
+    }
+
+    // The host, which the pane fits: sized by `width` at the sides and by `height` or its content
+    // at the top and bottom.
+    .duc-drawer {
+        // Offset by a fraction of a pixel where its size leaves it on one.
+        position: relative;
+        display: flex;
+        box-sizing: border-box;
+        outline: none;
+
+        &--start,
+        &--end {
+            width: var(--_duc-drawer-size, _slot(width));
+            max-width: _slot(max-width);
+            height: 100%;
+        }
+
+        &--top,
+        &--bottom {
+            width: 100%;
+            height: var(--_duc-drawer-size, auto);
+            max-height: _slot(max-height);
+        }
+    }
+
+    // Closed, the surface rests off its edge.
+    :where(.duc-drawer) {
+        @include _offscreen-sides(0px);
+    }
+
+    :where(.duc-drawer--floating) {
+        @include _offscreen-sides(_slot(inset));
+    }
+
+    // The surface paints, slides and lays out the sections. Untransformed while open, so fixed
+    // content positions against the viewport.
+    .duc-drawer__surface {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: _slot(gap);
+        box-sizing: border-box;
+        width: 100%;
+        max-height: inherit;
+        padding-block: _slot(padding);
+        // The sections pad themselves, so the content's scrollbar sits at the edge.
+        padding-inline: 0;
+        // Scrolled content is clipped to the corners. The surface scrolls only where the sections
+        // around the content fill it.
+        overflow: hidden auto;
+        overflow-wrap: break-word;
+        outline: none;
+        background-color: _slot(background-color);
+        // The edge is a ring outside the surface, so that a header band reaches the edges. Past
+        // the viewport's edges it does not show.
+        box-shadow:
+            0 0 0 1px _slot(border-color),
+            _slot(elevation-shadow);
+        color: _slot(text-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        @include vendor.font-smoothing();
+        transition: transform _slot(exit-duration) _slot(exit-easing);
+
+        .duc-drawer--open > & {
+            transform: none;
+            transition: transform _slot(enter-duration) _slot(enter-easing);
+        }
+
+        // Flush, the corners are square. Floating, every corner is rounded.
+        .duc-drawer--floating > & {
+            border-radius: $_radius;
+        }
+
+        // Wrappers such as a content component's host or a <form> step out of layout, so the
+        // sections stack in this column.
+        :has(.duc-drawer__content, .duc-drawer__footer) {
+            display: contents;
+        }
+
+        // Content without parts, such as a navigation list, is padded and scrolls as one.
+        &:not(
+            :has(.duc-drawer__title, .duc-drawer__header, .duc-drawer__content, .duc-drawer__footer)
+        ) {
+            @include vendor.scrollbar-style(
+                scrollbar.token(thumb-color),
+                $hover-thumb-color: scrollbar.token(hover-thumb-color),
+                $active-thumb-color: scrollbar.token(active-thumb-color)
+            );
+            padding-inline: _slot(padding);
+            overflow: auto;
+            overscroll-behavior: contain;
+        }
+
+        // With a close button, the header and a lone title keep clear of it.
+        &--closable {
+            .duc-drawer__header,
+            .duc-drawer__title:not(.duc-drawer__header *) {
+                padding-inline-end: $_close-room;
+            }
+        }
+
+        // Content with none of the parts starts below the close button.
+        &--closable:not(
+                :has(
+                    .duc-drawer__title,
+                    .duc-drawer__header,
+                    .duc-drawer__content,
+                    .duc-drawer__footer
+                )
+            ) {
+            padding-block-start: calc(_slot(padding) / 2 + $_close-size + _slot(gap));
+        }
+
+        // Reduced motion swaps the slide for a fade.
+        @include base.motion-reduced {
+            transform: none;
+            opacity: 0;
+            transition: opacity _slot(exit-duration) linear;
+        }
+
+        .duc-drawer--open > & {
+            @include base.motion-reduced {
+                transform: none;
+                opacity: 1;
+                transition: opacity _slot(enter-duration) linear;
+            }
+        }
+
+        @media print {
+            box-shadow: none;
+        }
+
+        // Forced colours drop the shadow that draws the edge.
+        @media (forced-colors: active) {
+            border: 1px solid CanvasText;
+        }
+    }
+
+    .duc-drawer__title {
+        flex: none;
+        margin: 0;
+        // Its capitals, not its line box, sit the padding from the top, as its text does from
+        // the side.
+        margin-block-start: calc((1cap - 1lh) / 2);
+        padding-inline: _slot(padding);
+        color: _slot(title-text-color);
+        font: _slot(title-font);
+        letter-spacing: _slot(title-letter-spacing);
+    }
+
+    // The title row, as tall as its controls. They sit half the padding from the top and the end,
+    // which puts their icons and the title's capitals the padding from both.
+    .duc-drawer__header {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: _slot(actions-gap);
+        min-block-size: $_close-size;
+        padding-inline: _slot(padding) calc(_slot(padding) / 2);
+
+        // Zero specificity, so that a header of your own sets its margins with one class.
+        :where(&) {
+            margin-block: calc(_slot(padding) / -2) calc(_slot(padding) / -4);
+        }
+
+        > .duc-drawer__title {
+            flex: 1;
+            min-width: 0;
+        }
+
+        // The row pads and places a title anywhere in it, such as one stacked over a subtitle.
+        .duc-drawer__title {
+            margin-block-start: 0;
+            padding-inline: 0;
+        }
+    }
+
+    // The content grows, so the actions sit at the foot, and scrolls.
+    .duc-drawer__content {
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0;
+        padding-inline: _slot(padding);
+        overflow: auto;
+        // A wheel past the end does not scroll the page.
+        overscroll-behavior: contain;
+
+        // Too short a viewport for the content to scroll in, as at 400% zoom: the whole surface
+        // scrolls.
+        @media (max-height: 20rem) {
+            flex: none;
+        }
+    }
+
+    // A flush body drops its padding and scroll, and stacks its children in a column.
+    .duc-drawer__content--flush {
+        display: flex;
+        flex-direction: column;
+        padding-inline: 0;
+        overflow: hidden;
+    }
+
+    // The drawer's own close button at the top-end corner: a medium muted icon button.
+    .duc-drawer__close {
+        --duc-button-text-text-color: #{_slot(close-icon-color)};
+        position: absolute;
+        z-index: 1;
+        inset-block-start: calc(_slot(padding) / 2);
+        inset-inline-end: calc(_slot(padding) / 2);
+
+        > svg {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+    }
+
+    // The footer row, with a hairline above. The actions take the room left, at its end.
+    .duc-drawer__footer {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: _slot(actions-gap);
+        margin-block-start: auto;
+        padding-block-start: _slot(gap);
+        padding-inline: _slot(padding);
+        border-block-start: 1px solid _slot(rule-color);
+
+        > .duc-drawer__actions {
+            flex: 1 1 auto;
+            padding-inline: 0;
+        }
+    }
+
+    .duc-drawer__actions {
+        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: _slot(actions-gap);
+        padding-inline: _slot(padding);
+
+        &--align-start {
+            justify-content: flex-start;
+        }
+
+        &--align-center {
+            justify-content: center;
+        }
+    }
+}
