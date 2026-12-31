@@ -14,6 +14,8 @@ interface NumericDateForm {
     readonly order: readonly DateField[];
     /** What the locale's year is ahead of the Gregorian year, such as 543 for the Buddhist era. */
     readonly yearOffset: number;
+    /** The Gregorian year before the era's first, such as 2018 for Reiwa, if years restart with eras. */
+    readonly eraOffset: number | null;
     /** Whether the locale writes its months as numbers, as the Persian calendar does. */
     readonly numericMonths: boolean;
     /** Literal words the locale writes around the numbers, such as `г.`. */
@@ -46,6 +48,7 @@ function numericDateForm(locale: DateLocale, options: Intl.DateTimeFormatOptions
     return {
         order: order.length === 3 ? order : ['month', 'day', 'year'],
         yearOffset: Number.isFinite(year) && year > 99 ? year - SAMPLE_DATE.year : 0,
+        eraOffset: locale.calendar() === 'japanese' ? eraOffset(JAPANESE_ERAS[0], locale) : null,
         numericMonths: /\d/.test(
             readableText(segments.find(segment => segment.type === 'month')?.value ?? '')
         ),
@@ -54,6 +57,40 @@ function numericDateForm(locale: DateLocale, options: Intl.DateTimeFormatOptions
             .map(segment => segment.value.trim())
             .filter(word => /\p{L}/u.test(word))
     };
+}
+
+/** A day in each era of the Japanese calendar since it took the Gregorian months, latest first. */
+const JAPANESE_ERAS = [
+    '2020-01-01',
+    '2000-01-01',
+    '1950-01-01',
+    '1920-01-01',
+    '1900-01-01'
+] as const;
+
+/** Gets the Gregorian year before the first year of a day's era. */
+function eraOffset(day: PlainDate, locale: DateLocale): number {
+    const year = locale
+        .formatToSegments(day, { year: 'numeric' })
+        .find(segment => segment.type === 'year')?.value;
+    return Number(day.slice(0, 4)) - Number(readableText(year ?? ''));
+}
+
+/** Takes the era out of a typed Japanese date, such as `S53/11/18` or `昭和53年11月18日`. */
+function withoutEra(text: string, locale: DateLocale): { text: string; offset: number | null } {
+    const code = locale.locale();
+    // The first year of an era may be written `元年`.
+    const folded = foldText(text, code).replace('元年', '1年');
+    for (const day of JAPANESE_ERAS) {
+        for (const era of ['long', 'short', 'narrow'] as const) {
+            const name = locale
+                .formatToSegments(day, { year: 'numeric', era })
+                .find(segment => segment.type === 'era')?.value;
+            const rest = name ? withoutWord(folded, foldText(name, code)) : folded;
+            if (rest !== folded) return { text: rest, offset: eraOffset(day, locale) };
+        }
+    }
+    return { text: folded, offset: null };
 }
 
 /** Removes a word wherever it stands alone, so the Hebrew `ב` is not cut out of a month name. */
@@ -85,9 +122,10 @@ function typedCalendarYear(typed: string, locale: DateLocale): number {
     return Math.floor(locale.calendarYear(todayPlainDate()) / 100) * 100 + year;
 }
 
-/** Gets the Gregorian year of a typed year, a two-digit one being in this century. */
+/** Gets the Gregorian year of a typed year, a two-digit one being in this century or its era. */
 function typedYear(typed: string, form: NumericDateForm): number {
     const year = Number(typed);
+    if (form.eraOffset !== null) return typed.length > 2 ? year : year + form.eraOffset;
     if (typed.length > 2) return year - form.yearOffset;
     // The century of the locale's year 2000, such as 2500 in the Buddhist era.
     const century = Math.floor((2000 + form.yearOffset) / 100) * 100;
@@ -109,8 +147,14 @@ export function parsePlainDate(
     locale: DateLocale,
     options: Intl.DateTimeFormatOptions
 ): PlainDate | null {
-    const form = numericDateForm(locale, options);
-    let readable = readableText(text).trim();
+    let form = numericDateForm(locale, options);
+    let written = readableText(text).trim();
+    if (form.eraOffset !== null) {
+        const typed = withoutEra(written, locale);
+        written = typed.text;
+        form = { ...form, eraOffset: typed.offset ?? form.eraOffset };
+    }
+    let readable = written;
     for (const word of form.words) readable = withoutWord(readable, word);
     readable = readable.trim();
     if (!readable) return null;
@@ -129,7 +173,8 @@ export function parsePlainDate(
             Number(numberOf('day'))
         );
     }
-    return namedDate(readable, locale, form);
+    // With its words, since one may be a letter of a month's name, as in the Hebrew `אדר ב׳`.
+    return namedDate(written, locale, form);
 }
 
 /** Reads the three typed numbers of a date in a calendar with its own months, or `null`. */
@@ -268,6 +313,23 @@ const MONTH_SAMPLES = Array.from({ length: 12 }, (_, index) => `2017-${pad(index
 /** Days in two years of a calendar with its own months, one of them with a leap month. */
 const CALENDAR_YEAR_SAMPLES = ['2017-07-01', '2019-07-01'];
 
+/** Days in years of the Chinese calendar with a leap second, third and so on to eleventh month. */
+const LEAP_MONTH_SAMPLES = [2023, 2031, 2020, 2028, 2025, 2044, 1995, 2014, 1984, 2033].map(
+    year => `${year}-07-01`
+);
+
+/** Gets the first day of each month a calendar with its own months may have, leap ones too. */
+function everyMonth(locale: DateLocale): PlainDate[] {
+    const samples = hasCyclicYears(locale)
+        ? [...CALENDAR_YEAR_SAMPLES, ...LEAP_MONTH_SAMPLES]
+        : CALENDAR_YEAR_SAMPLES;
+    const months = new Map<string, PlainDate>();
+    for (const start of samples.flatMap(day => locale.monthsOfYear(day))) {
+        months.set(locale.format(start, { month: 'long' }), start);
+    }
+    return [...months.values()];
+}
+
 /** A name a month may be typed as, and the month: its number, or its long name in its year. */
 interface MonthCandidate {
     readonly name: string;
@@ -284,9 +346,7 @@ interface MonthCandidate {
 function monthCandidates(locale: DateLocale): MonthCandidate[] {
     const code = locale.locale();
     const gregorian = locale.hasGregorianMonths();
-    const samples = gregorian
-        ? MONTH_SAMPLES
-        : CALENDAR_YEAR_SAMPLES.flatMap(day => locale.monthsOfYear(day));
+    const samples = gregorian ? MONTH_SAMPLES : everyMonth(locale);
     const keys = samples.map((sample, index) =>
         gregorian ? String(index + 1) : locale.format(sample, { month: 'long' })
     );
@@ -330,12 +390,17 @@ function monthCandidates(locale: DateLocale): MonthCandidate[] {
 /** The years of the Chinese calendar's cycle of named years. */
 const YEAR_CYCLE = 60;
 
+/** Whether the calendar is the Chinese or Korean one, which name their years and leap months. */
+function hasCyclicYears(locale: DateLocale): boolean {
+    return ['chinese', 'dangi'].includes(locale.calendar());
+}
+
 /**
  * Gets the names the Chinese and Korean calendars give their years in a cycle of 60,
  * such as `庚辰`, which a long date writes beside the year's number.
  */
 function cyclicYearNames(locale: DateLocale): string[] {
-    if (!['chinese', 'dangi'].includes(locale.calendar())) return [];
+    if (!hasCyclicYears(locale)) return [];
     return Array.from({ length: YEAR_CYCLE }, (_, offset) =>
         locale
             .formatToSegments(`${2000 + offset}-07-01`, { year: 'numeric' })
@@ -447,9 +512,8 @@ function calendarNumbers(value: PlainDate, locale: DateLocale): CalendarNumbers 
 }
 
 /**
- * Gets the long and short names of the locale's months for token formats:
- * the 12 Gregorian ones,  or every month of a year with a leap month and of one without,
- * such as both `Adar I` and `Adar`.
+ * Gets the long and short names of the locale's months for token formats: the 12 Gregorian ones,
+ * or every month another calendar may have, such as both `Adar I` and `Adar`.
  */
 function tokenMonths(locale: DateLocale): { long: string; short: string }[] {
     if (locale.hasGregorianMonths()) {
@@ -458,16 +522,10 @@ function tokenMonths(locale: DateLocale): { long: string; short: string }[] {
             .monthNames('long')
             .map((long, index) => ({ long, short: short[index] ?? '' }));
     }
-    const months = new Map<string, string>();
-    for (const day of CALENDAR_YEAR_SAMPLES) {
-        for (const start of locale.monthsOfYear(day)) {
-            months.set(
-                locale.format(start, { month: 'long' }),
-                locale.format(start, { month: 'short' })
-            );
-        }
-    }
-    return [...months].map(([long, short]) => ({ long, short }));
+    return everyMonth(locale).map(start => ({
+        long: locale.format(start, { month: 'long' }),
+        short: locale.format(start, { month: 'short' })
+    }));
 }
 
 /**

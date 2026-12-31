@@ -39,6 +39,36 @@ describe('reading a date as people type it', () => {
     });
 });
 
+describe('reading what a calendar writes', () => {
+    const long: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+
+    it.each([
+        [
+            'ja-JP-u-ca-japanese',
+            ['1900-05-05', '1920-05-05', '1978-11-18', '1989-03-01', '2026-05-05']
+        ],
+        ['en-US-u-ca-japanese', ['1920-05-05', '1978-11-18', '2019-06-01', '2026-05-05']],
+        ['zh-CN-u-ca-chinese', ['1984-12-01', '2023-04-01', '2033-12-25', '2050-05-06']],
+        ['he-IL-u-ca-hebrew', ['2023-03-01', '2024-02-15', '2024-03-13']]
+    ])('in %s, with its eras and leap months', (code, days) => {
+        locale.setLocale(code);
+        for (const options of [numeric, long]) {
+            for (const day of days) {
+                const text = locale.format(day, options);
+                expect(parsePlainDate(text, locale, options), text).toBe(day);
+            }
+        }
+    });
+
+    it('takes a short Japanese year as one of the era of today, and a long one as Gregorian', () => {
+        locale.setLocale('ja-JP-u-ca-japanese');
+        expect(parsePlainDate('8/5/5', locale, numeric)).toBe('2026-05-05');
+        expect(parsePlainDate('1978/11/18', locale, numeric)).toBe('1978-11-18');
+        expect(parsePlainDate('令和元年6月1日', locale, long)).toBe('2019-06-01');
+        expect(formatDateTokens('1978-11-18', 'yyyy/mm/dd', locale)).toBe('1978/11/18');
+    });
+});
+
 describe('token formats', () => {
     it('write each token', () => {
         expect(formatDateTokens('2025-07-04', 'mm/dd/yy', locale)).toBe('07/04/2025');
