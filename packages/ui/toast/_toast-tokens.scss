@@ -1,0 +1,53 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+@use '../alert/alert-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+/// Returns the toast's tokens. Theme them with `toast-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        width: 20rem,
+        // Also sets the alert's radius, so the card and its shadow agree.
+        border-radius: component.system-token($system, radius-xl),
+        elevation-shadow: component.system-token($system, elevation-3),
+        // Space between the viewport's edge and the stack.
+        viewport-margin: 24px,
+        background-color: component.system-token($system, surface-overlay),
+        // Faint, a little stronger in dark mode.
+        border-color: light-dark(
+                color-mix(in oklch, component.system-token($system, on-surface) 7%, transparent),
+                color-mix(in oklch, component.system-token($system, on-surface) 12%, transparent)
+            ),
+        title-text-color: component.system-token($system, on-surface),
+        text-color: component.system-token($system, on-surface-muted),
+        // Space between toasts.
+        region-gap: 12px,
+        // Fallback where the browser has no top layer.
+        region-z-index: calc(var(--dub-overlay-z-index, 1000) + 1),
+        // How far and how much smaller each toast behind a closed deck shows.
+        deck-peek: 12px,
+        deck-scale-step: 0.05,
+        // Every other move, so that interrupted moves blend.
+        move-duration: component.system-token($system, duration-250),
+        move-easing: component.system-token($system, easing-move),
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit)
+    );
+}
+
+/// Returns the colors for one status, the tonal alert's.
+/// @param {Map} $system The system tokens.
+@function palette-colors($system) {
+    $alert: alert-tokens.palette-colors($system);
+    $text: map.get($alert, tonal-text-color);
+
+    @return (
+        background-color: map.get($alert, tonal-background-color),
+        title-text-color: $text,
+        text-color: $text
+    );
+}

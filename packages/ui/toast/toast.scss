@@ -1,0 +1,318 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../alert/alert-tokens';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use './toast-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+$_tokens: toast-tokens.all-tokens();
+
+/// Returns the CSS value of a toast token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, toast);
+}
+
+/// Width of the alert's edge, which the toast repaints.
+$_edge-width: component.slot(border-width, alert-tokens.all-tokens(), alert);
+$_region-gap: _slot(region-gap);
+$_deck-peek: _slot(deck-peek);
+$_viewport-margin: _slot(viewport-margin);
+$_move-transition: _slot(move-duration) _slot(move-easing);
+$_enter-transition: _slot(enter-duration) _slot(enter-easing);
+$_exit-transition: _slot(exit-duration) _slot(exit-easing);
+
+/// Places a toast by one transform, including the swipe offset that the script sets.
+/// @param {String} $offset Offset from the stack's edge.
+/// @param {Number} $scale Scale of the toast.
+@mixin _transform($offset, $scale: 1) {
+    transform: translateX(var(--_duc-toast-swipe, 0px)) translateY($offset) scale($scale);
+}
+
+/// Places a toast in a top stack, mirrored in a bottom stack.
+/// @param {String} $offset Offset from the stack's edge.
+/// @param {Number} $scale Scale of the toast.
+@mixin _place($offset, $scale: 1) {
+    @include _transform($offset, $scale);
+
+    :where(.duc-toast-stack--bottom) > & {
+        @include _transform(calc(-1 * $offset), $scale);
+    }
+}
+
+/// Repaints the alert inside a toast.
+/// @param {String} $color Colour of the edge.
+@mixin _alert-edge($color) {
+    box-shadow: inset 0 0 0 $_edge-width $color;
+}
+
+$_offset: calc(var(--_duc-toast-before, 0px) + var(--_duc-toast-index, 0) * $_region-gap);
+
+@include component.layer {
+    // Covers the viewport and lets the pointer through to the page.
+    .duc-toast-region {
+        position: fixed;
+        inset: 0;
+        // Behind a dialog the page has no scrollbar, and the toasts stay where it left them.
+        right: var(--dub-scrollbar-width, 0px);
+        z-index: _slot(region-z-index);
+        box-sizing: border-box;
+        width: auto;
+        height: auto;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    // Sized from the measured heights. The gaps hold the pointer, so a deck stays open.
+    .duc-toast-stack {
+        position: absolute;
+        inline-size: min(_slot(width), 100% - 2 * $_viewport-margin);
+        block-size: calc(
+            var(--_duc-toast-total, 0px) + max(var(--_duc-toast-count, 1) - 1, 0) * $_region-gap
+        );
+        pointer-events: auto;
+
+        &:not(:has(.duc-toast)) {
+            pointer-events: none;
+        }
+    }
+
+    .duc-toast-stack--top {
+        top: $_viewport-margin;
+    }
+
+    .duc-toast-stack--bottom {
+        bottom: $_viewport-margin;
+    }
+
+    .duc-toast-stack--top-start,
+    .duc-toast-stack--bottom-start {
+        inset-inline-start: $_viewport-margin;
+    }
+
+    .duc-toast-stack--top-end,
+    .duc-toast-stack--bottom-end {
+        inset-inline-end: $_viewport-margin;
+    }
+
+    .duc-toast-stack--top-center,
+    .duc-toast-stack--bottom-center {
+        inset-inline: 0;
+        margin-inline: auto;
+    }
+
+    // As tall as the front toast and the two strips behind it.
+    .duc-toast-stack--deck:not(.duc-toast-stack--open) {
+        block-size: calc(
+            var(--_duc-toast-front, 0px) + min(var(--_duc-toast-count, 1) - 1, 2) * $_deck-peek
+        );
+    }
+
+    // One transform and a pixel height, so that interrupted moves blend.
+    .duc-toast {
+        --duc-alert-border-radius: #{_slot(border-radius)};
+        --duc-circular-progress-show-delay: 0s;
+        position: absolute;
+        inset-inline: 0;
+        z-index: calc(var(--_duc-toast-count, 1) - var(--_duc-toast-index, 0));
+        block-size: var(--_duc-toast-own, auto);
+        border-radius: _slot(border-radius);
+        box-shadow: _slot(elevation-shadow);
+        opacity: 0;
+        outline: none;
+        transition:
+            transform $_move-transition,
+            opacity $_move-transition,
+            block-size $_move-transition;
+        // Vertical drags scroll the page; sideways ones swipe.
+        touch-action: pan-y;
+        @include _place(-100%);
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: 2px;
+        }
+
+        > .duc-alert {
+            --duc-button-text-text-color: #{_slot(text-color)};
+            --duc-focus-ring-color: inherit;
+            @include _alert-edge(_slot(border-color));
+            background-color: _slot(background-color);
+            color: _slot(text-color);
+            box-sizing: border-box;
+            block-size: 100%;
+        }
+
+        .duc-alert__title {
+            color: _slot(title-text-color);
+        }
+
+        // A toast taller than the viewport scrolls, so its buttons stay in reach.
+        .duc-alert__container {
+            box-sizing: border-box;
+            max-block-size: calc(100dvh - 2 * #{$_viewport-margin});
+            overflow-y: auto;
+            // Repeated here, since a scroll container starts afresh.
+            touch-action: pan-y;
+            transition: opacity $_move-transition;
+            @include vendor.scrollbar-style(
+                scrollbar.token(thumb-color),
+                $hover-thumb-color: scrollbar.token(hover-thumb-color),
+                $active-thumb-color: scrollbar.token(active-thumb-color)
+            );
+        }
+
+        // The button's hit area, larger than its line, gives nothing to scroll.
+        .duc-alert__dismiss {
+            contain: layout;
+        }
+    }
+
+    .duc-toast-stack--top > .duc-toast {
+        top: 0;
+        transform-origin: top;
+    }
+
+    .duc-toast-stack--bottom > .duc-toast {
+        bottom: 0;
+        transform-origin: bottom;
+    }
+
+    .duc-toast--mounted {
+        opacity: 1;
+        @include _place($_offset);
+    }
+
+    // Entering from the screen edge with a fade.
+    .duc-toast--entering {
+        transition:
+            transform $_enter-transition,
+            opacity $_enter-transition,
+            block-size $_move-transition;
+    }
+
+    // Behind a closed deck: further out, smaller and cut to the front's height.
+    .duc-toast-stack--deck:not(.duc-toast-stack--open) {
+        > .duc-toast--mounted.duc-toast--behind {
+            @include _transform(
+                calc(var(--_duc-toast-index, 0) * $_deck-peek),
+                calc(1 - var(--_duc-toast-index, 0) * _slot(deck-scale-step))
+            );
+            block-size: var(--_duc-toast-front, auto);
+            overflow: hidden;
+
+            .duc-alert__container {
+                opacity: 0;
+            }
+        }
+
+        > .duc-toast--deep {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    .duc-toast-stack--deck.duc-toast-stack--bottom:not(.duc-toast-stack--open)
+        > .duc-toast--mounted.duc-toast--behind {
+        @include _transform(
+            calc(-1 * var(--_duc-toast-index, 0) * $_deck-peek),
+            calc(1 - var(--_duc-toast-index, 0) * _slot(deck-scale-step))
+        );
+    }
+
+    // Follows the pointer with no lag.
+    .duc-toast--swiping {
+        transition:
+            opacity $_move-transition,
+            block-size $_move-transition;
+        user-select: none;
+    }
+
+    // Leaving, before the others close the room.
+    .duc-toast--leaving {
+        opacity: 0;
+        pointer-events: none;
+        transition:
+            transform $_exit-transition,
+            opacity $_exit-transition;
+        @include _place(-100%);
+    }
+
+    .duc-toast--leaving.duc-toast--behind {
+        @include _place(calc($_offset - 100%));
+    }
+
+    // Keeps its scale as it slides under the front.
+    .duc-toast-stack--deck:not(.duc-toast-stack--open) > .duc-toast--leaving.duc-toast--behind {
+        @include _transform(
+            calc(var(--_duc-toast-index, 0) * $_deck-peek - 40%),
+            calc(1 - var(--_duc-toast-index, 0) * _slot(deck-scale-step))
+        );
+    }
+
+    .duc-toast-stack--deck.duc-toast-stack--bottom:not(.duc-toast-stack--open)
+        > .duc-toast--leaving.duc-toast--behind {
+        @include _transform(
+            calc(-1 * (var(--_duc-toast-index, 0) * $_deck-peek - 40%)),
+            calc(1 - var(--_duc-toast-index, 0) * _slot(deck-scale-step))
+        );
+    }
+
+    // Sent on sideways by `translate`, from where it was released.
+    .duc-toast--leaving:is(.duc-toast--swiped-left, .duc-toast--swiped-right) {
+        @include _place($_offset);
+    }
+
+    .duc-toast--swiped-left,
+    .duc-toast--swiped-right {
+        transition:
+            transform $_exit-transition,
+            translate $_exit-transition,
+            opacity $_exit-transition;
+    }
+
+    .duc-toast--swiped-left {
+        translate: calc(-110% - var(--_duc-toast-swipe, 0px));
+    }
+
+    .duc-toast--swiped-right {
+        translate: calc(110% - var(--_duc-toast-swipe, 0px));
+    }
+
+    // A stronger edge for more contrast.
+    @media (prefers-contrast: more) {
+        .duc-toast > .duc-alert {
+            @include _alert-edge(currentColor);
+        }
+    }
+
+    // Forced colours drop the shadow, so the edge outlines the toast.
+    @media (forced-colors: active) {
+        .duc-toast:focus-visible {
+            outline-color: Highlight;
+        }
+    }
+
+    // A passing notice has no place on paper, where it would repeat on every page.
+    @media print {
+        .duc-toast-region {
+            display: none;
+        }
+    }
+
+    // Statuses override the neutral colors set above.
+    @include component.color-variants(
+        toast,
+        meta.get-function('palette-colors', $module: 'toast-tokens'),
+        $palettes: alert-tokens.$statuses,
+        $base: null
+    );
+}
