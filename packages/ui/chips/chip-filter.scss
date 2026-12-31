@@ -15,6 +15,7 @@ $_tokens: chip-tokens.all-tokens();
     .duc-chip-filter {
         display: inline-flex;
         vertical-align: middle;
+        max-inline-size: 100%;
     }
 
     .duc-chip-filter__chevron {
@@ -33,10 +34,10 @@ $_tokens: chip-tokens.all-tokens();
     // List, styled as the select's panel.
     @include chip-panel.styles('.duc-chip-filter');
 
-    // As wide as its choices, from the chip's width up to a cap.
+    // As wide as its choices, from the chip's width up to a cap, and never past the viewport.
     .duc-chip-filter__panel {
         inline-size: max-content;
-        min-inline-size: max(100%, 12rem);
+        min-inline-size: min(max(100%, 12rem), calc(100vw - 2rem));
         max-inline-size: min(22rem, calc(100vw - 2rem));
     }
 
