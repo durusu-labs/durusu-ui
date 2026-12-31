@@ -1,0 +1,183 @@
+@use '@durusu/theming/component';
+@use '../common/styles/fill-container' as *;
+@use '@durusu/base' as base;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use './popover-tokens';
+
+$_tokens: popover-tokens.all-tokens();
+
+/// Returns the CSS value of a popover token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, popover);
+}
+
+$_offset: _slot(offset);
+
+/// Reach of the padding past the surface: the offset, plus the arrow when shown.
+$_protrusion: calc(var(--duc-popover-arrow-size) + $_offset);
+$_enter-distance: _slot(enter-distance);
+
+@include component.layer {
+    .duc-popover {
+        --duc-popover-arrow-size: 0px;
+        position: relative;
+        display: flex;
+        // Offset and arrow reserved as padding on every side, so the measured size never changes
+        // with the side. The padding ignores the pointer.
+        padding: $_protrusion;
+        pointer-events: none;
+        line-height: normal;
+        // Enters with a fade and short slide, leaves with a fade. No zoom: scaling blurs text.
+        opacity: 0;
+        transition: opacity _slot(exit-duration) _slot(exit-easing);
+
+        // Open from `opening`, so the entry transition runs.
+        &--open {
+            opacity: 1;
+            transition: opacity _slot(enter-duration) _slot(enter-easing);
+        }
+
+        &--arrow {
+            --duc-popover-arrow-size: #{_slot(arrow-height)};
+        }
+
+        &:not(.duc-popover--arrow) .duc-popover__arrow {
+            display: none;
+        }
+    }
+
+    // The surface holds the arrow; its body scrolls the content, so the arrow is never clipped.
+    .duc-popover__surface {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        inline-size: _slot(width);
+        // Narrows, then shrinks with a scrolling body, to fit the room the overlay leaves.
+        max-inline-size: calc(var(--dub-overlay-available-width, 100vw) - 2 * $_protrusion);
+        max-block-size: calc(var(--dub-overlay-available-height, 100vh) - 2 * $_protrusion);
+        border-radius: _slot(border-radius);
+        background-color: _slot(background-color);
+        box-shadow: _slot(elevation-shadow);
+        outline: none;
+        color: _slot(text-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        overflow-wrap: anywhere;
+        pointer-events: none;
+        @include vendor.font-smoothing();
+
+        // Hairline as an overlay, so the arrow continues it. Kept in forced colours.
+        &::before {
+            @include fill-container();
+            content: '';
+            box-sizing: border-box;
+            border: 1px solid _slot(border-color);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        @include base.overlay-arrow(
+            '.duc-popover__arrow',
+            var(--duc-popover-arrow-size),
+            _slot(background-color),
+            _slot(border-color)
+        );
+
+        // Entry start, pushed back toward the trigger. Physical translation, so flipped in RTL.
+        :where(.duc-popover--top) & {
+            translate: 0px $_enter-distance;
+        }
+
+        :where(.duc-popover--bottom) & {
+            translate: 0px calc(-1 * $_enter-distance);
+        }
+
+        :where(.duc-popover--start) & {
+            translate: $_enter-distance 0px;
+        }
+
+        :where(.duc-popover--end) & {
+            translate: calc(-1 * $_enter-distance) 0px;
+        }
+
+        :where(.duc-popover--start:dir(rtl)) & {
+            translate: calc(-1 * $_enter-distance) 0px;
+        }
+
+        :where(.duc-popover--end:dir(rtl)) & {
+            translate: $_enter-distance 0px;
+        }
+
+        // The pointer passes through while it fades out.
+        .duc-popover--open & {
+            pointer-events: auto;
+            transition: translate _slot(enter-duration) _slot(enter-easing);
+        }
+
+        .duc-popover--open &,
+        .duc-popover--leaving & {
+            translate: 0px 0px;
+        }
+
+        // Reduced motion keeps the fade only.
+        @include base.motion-reduced {
+            translate: none;
+        }
+    }
+
+    @include base.overlay-arrow-sides(
+        duc-popover,
+        '.duc-popover__surface',
+        '.duc-popover__arrow',
+        var(--duc-popover-arrow-offset, 50%),
+        var(--duc-popover-arrow-size),
+        _slot(border-radius)
+    );
+
+    .duc-popover__body {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(gap);
+        min-block-size: 0;
+        padding: _slot(padding);
+        overflow: auto;
+        overscroll-behavior: contain;
+        border-radius: inherit;
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+
+        // The gap spaces the parts, so their own margins go.
+        > * {
+            margin-block: 0;
+        }
+    }
+
+    .duc-popover__title {
+        margin: 0;
+        color: _slot(title-text-color);
+        font: _slot(title-font);
+        letter-spacing: _slot(title-letter-spacing);
+    }
+
+    .duc-popover__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: _slot(gap);
+
+        &--align-start {
+            justify-content: flex-start;
+        }
+
+        &--align-center {
+            justify-content: center;
+        }
+    }
+}

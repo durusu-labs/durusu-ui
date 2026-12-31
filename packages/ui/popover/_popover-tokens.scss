@@ -1,0 +1,36 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+
+/// Returns the popover's tokens. Theme them with `popover-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Fixed width, off the spacing scale. Narrows to fit the viewport.
+        width: 18rem,
+        padding: 16px,
+        // Gap between the title, content and actions.
+        gap: 8px,
+        border-radius: panel.surface-token($system, border-radius),
+        elevation-shadow: panel.surface-token($system, box-shadow),
+        // Gap between the trigger and the popover, or its arrow's tip.
+        offset: 4px,
+        // How far the arrow protrudes. Its base is twice as wide.
+        arrow-height: 8px,
+        background-color: panel.surface-token($system, background-color),
+        // Hairline over `elevation-2`, tracing the arrow too.
+        border-color: panel.surface-token($system, border-color),
+        title-text-color: component.system-token($system, on-surface),
+        title-font: component.font(title-small, semibold),
+        title-letter-spacing: component.system-token($system, title-small-letter-spacing),
+        text-color: component.system-token($system, on-surface-muted),
+        // How far the popover slides in from its trigger. It leaves with a fade.
+        enter-distance: 6px,
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit),
+        font: component.font(body-small),
+        letter-spacing: component.system-token($system, body-small-letter-spacing)
+    );
+}
