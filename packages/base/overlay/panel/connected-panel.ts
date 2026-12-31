@@ -6,6 +6,7 @@ import {
     Signal,
     TemplateRef,
     Type,
+    untracked,
     ViewContainerRef
 } from '@angular/core';
 import { containsPierceShadowDom, getEventTarget, Platform } from '@durusu/base/platform';
@@ -145,8 +146,15 @@ export class ConnectedPanel {
         return this._isOpen;
     }
 
-    /** Opens the panel, or rewinds its exit while it closes. */
+    /**
+     * Opens the panel, or rewinds its exit while it closes. Untracked,
+     * since an effect may be what opens it, and rendering the content creates effects of its own.
+     */
     open(options?: { width?: number; afterRender?: () => void }): void {
+        untracked(() => this._open(options));
+    }
+
+    private _open(options?: { width?: number; afterRender?: () => void }): void {
         if (this._isOpen) {
             if (this._animation.state() !== 'closing') return;
             if (!this._config.recreateOnOpen) {
