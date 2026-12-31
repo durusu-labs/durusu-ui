@@ -1,11 +1,11 @@
 @use '@durusu/theming/component';
-@use './input-group-tokens';
+@use '../button/button-tokens';
+@use '../common/styles/vendor-prefixes' as vendor;
 @use '../field/field-tokens';
 @use '../field/field-geometry' as geometry;
 @use '../field/box';
 @use '../input/input-tokens';
-@use '../button/button-tokens';
-@use '../common/styles/vendor-prefixes' as vendor;
+@use './input-group-tokens';
 
 // The group is the box: a row of what it holds, in the order written.
 // A label written in it is a zero-width item just before its control,
@@ -235,11 +235,11 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
     // The box's corner, for a full-size button at either end, whose own corner outranks this rule.
     --_duc-input-group-radius: #{$radius};
 
-    & > .duc-button:not(.duc-input-group__addon):first-child {
+    &:not(.duc-input-group--divided) > .duc-button:not(.duc-input-group__addon):first-child {
         margin-inline-start: calc(0px - $_edge - $padding);
     }
 
-    & > .duc-button:not(.duc-input-group__addon):last-child {
+    &:not(.duc-input-group--divided) > .duc-button:not(.duc-input-group__addon):last-child {
         margin-inline-end: calc(0px - $_edge - $padding);
     }
 
@@ -381,11 +381,13 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         border-radius: 0;
 
         &:first-child {
+            margin-inline-start: calc(-1 * $_edge);
             border-start-start-radius: var(--_duc-input-group-radius);
             border-end-start-radius: var(--_duc-input-group-radius);
         }
 
         &:last-child {
+            margin-inline-end: calc(-1 * $_edge);
             border-start-end-radius: var(--_duc-input-group-radius);
             border-end-end-radius: var(--_duc-input-group-radius);
         }
