@@ -1,0 +1,25 @@
+<!-- The static class draws the closed style from the first frame, so the fade-in runs. -->
+<div class="duc-popover" [class]="_classes()">
+    <div
+        #surface
+        class="duc-popover__surface"
+        role="dialog"
+        tabindex="-1"
+        [attr.id]="id()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-labelledby]="_labelledby()"
+        [attr.aria-modal]="modal() ? 'true' : null"
+    >
+        <!-- Scrolls when the popover shrinks, leaving the arrow unclipped. -->
+        <div class="duc-popover__body">
+            @if (content(); as template) {
+                <ng-container [ngTemplateOutlet]="template" />
+            }
+        </div>
+        <svg #arrow class="duc-popover__arrow" aria-hidden="true" focusable="false">
+            <path class="duc-popover__arrow-fill" data-arrow="fill" />
+            <path class="duc-popover__arrow-underlay" data-arrow="line" />
+            <path class="duc-popover__arrow-outline" data-arrow="line" />
+        </svg>
+    </div>
+</div>
