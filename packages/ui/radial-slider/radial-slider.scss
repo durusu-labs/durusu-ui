@@ -1,8 +1,8 @@
 @use 'sass:string';
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
-@use './radial-slider-tokens';
 @use '../common/focus-ring-tokens' as focus-ring;
+@use './radial-slider-tokens';
 
 $_tokens: radial-slider-tokens.all-tokens();
 
@@ -268,8 +268,7 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
     }
 
     // Circle the drawing and text share.
-    // The dial's own circle takes the pointer: the drawing is a turned square,
-    // whose corners would take presses outside the dial and over its neighbours.
+    // The dial's own circle takes the pointer, not the drawing's square.
     .duc-radial-slider__ring {
         position: absolute;
         inset: 0;
@@ -280,7 +279,6 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         cursor: grabbing;
     }
 
-    // Turned to start at the sweep's start and run clockwise, in RTL too.
     .duc-radial-slider__drawing {
         position: absolute;
         inset: 0;
@@ -288,9 +286,15 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         inline-size: 100%;
         block-size: 100%;
         overflow: visible;
-        transform: rotate(calc((90 + (360 - $_sweep) / 2) * 1deg));
         // Sharp at any size, whatever the page sets for SVGs.
         shape-rendering: geometricPrecision;
+
+        // Turned to start at the sweep's start and run clockwise, in RTL too. The circles turn,
+        // not the drawing: a turned square is wider than the dial, and would scroll the page.
+        circle {
+            transform: rotate(calc($_start * 1deg));
+            transform-origin: 50% 50%;
+        }
 
         .duc-radial-slider__track,
         .duc-radial-slider__fill {
