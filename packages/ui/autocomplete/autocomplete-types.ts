@@ -19,6 +19,6 @@ export interface AutocompleteSelectedEvent {
     readonly value: unknown;
 }
 
-/** Possible reasons the panel closed. `undefined` when `closePanel()` was called. */
+/** Possible reasons the panel closed. `undefined` when `close()` was called. */
 export type AutocompleteCloseReason =
     'select' | 'enter' | 'escape' | 'click' | 'blur' | 'tab' | 'empty' | undefined;

@@ -115,8 +115,8 @@ export class AutocompleteTrigger implements ControlValueAccessor {
     readonly _query = this._typed.asReadonly();
 
     /**
-     * Last selected or written value. Wrapped in a new object so rewrites are detected, and `null`
-     * until there is one, which leaves the element's own text alone.
+     * Last selected or written value. Wrapped in a new object so rewrites are detected,
+     * and `null` until there is one, which leaves the element's own text alone.
      */
     private readonly _commit = signal<{ readonly value: unknown } | null>(null);
 
@@ -345,14 +345,16 @@ export class AutocompleteTrigger implements ControlValueAccessor {
     }
 
     /** Opens the panel, like Alt+↓. It shows once there are suggestions. */
-    openPanel(): void {
-        if (!this._canOpen()) return;
-        this._claim();
-        this._wanted.set(true);
+    open(): void {
+        untracked(() => {
+            if (!this._canOpen()) return;
+            this._claim();
+            this._wanted.set(true);
+        });
     }
 
     /** Closes the panel. */
-    closePanel(): void {
+    close(): void {
         this._close(undefined);
     }
 
@@ -437,7 +439,7 @@ export class AutocompleteTrigger implements ControlValueAccessor {
 
     protected _onClick(): void {
         if (this.autocompleteDisabled() || this._panelOpen()) return;
-        if (this.autocomplete()._openOnClick()) this.openPanel();
+        if (this.autocomplete()._openOnClick()) this.open();
     }
 
     protected _onBlur(): void {
@@ -458,7 +460,7 @@ export class AutocompleteTrigger implements ControlValueAccessor {
                 if (event.altKey) {
                     if (down && !open && this._canOpen()) {
                         event.preventDefault();
-                        this.openPanel();
+                        this.open();
                     } else if (!down && open) {
                         event.preventDefault();
                         this._close(undefined);
@@ -473,7 +475,7 @@ export class AutocompleteTrigger implements ControlValueAccessor {
                 if (!this._canOpen() || this._options().length === 0) return;
                 event.preventDefault();
                 this._openAt = down ? 'first' : 'last';
-                this.openPanel();
+                this.open();
                 return;
             }
 
@@ -545,7 +547,7 @@ export class AutocompleteTrigger implements ControlValueAccessor {
     private _claim(): void {
         const panel = this.autocomplete();
         const other = panel._trigger();
-        if (other && other !== this) other.closePanel();
+        if (other && other !== this) other.close();
         panel._trigger.set(this);
     }
 
