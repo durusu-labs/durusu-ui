@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './alert-tokens';
+
+/// Emits validated token overrides for the alert.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, alert-tokens.all-tokens(), alert);
+}

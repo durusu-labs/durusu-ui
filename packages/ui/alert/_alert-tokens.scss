@@ -1,0 +1,74 @@
+@use '@durusu/theming/component';
+
+/// Statuses that `color-variants()` maps the colors to. `neutral` is in the stylesheet.
+$statuses: (info, success, warning, danger);
+
+/// Returns the alert's tokens. Theme them with `alert-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $on-inverse: component.system-token($system, on-surface-inverse);
+
+    @return (
+        border-radius: component.system-token($system, radius-lg),
+        padding: 10px 12px,
+        gap: 8px,
+        icon-size: 1.25rem,
+        title-margin: 0,
+        title-font-family: component.system-token($system, font-family),
+        title-font-size: component.system-token($system, title-small-font-size),
+        title-font-weight: component.system-token($system, font-weight-semibold),
+        title-line-height: component.system-token($system, title-small-line-height),
+        title-letter-spacing: component.system-token($system, title-small-letter-spacing),
+        // Below this width, end-placed actions wrap under the content.
+        content-min-width: 16rem,
+        // Drawn inside, so no appearance changes the size.
+        border-width: 1px,
+        tonal-background-color: component.system-token($system, surface-subtle),
+        tonal-text-color: $on-surface,
+        tonal-icon-color: $on-surface,
+        outlined-background-color: component.system-token($system, surface),
+        outlined-text-color: $on-surface,
+        outlined-border-color: light-dark(
+                color-mix(in oklch, component.system-token($system, on-surface) 7%, transparent),
+                color-mix(in oklch, component.system-token($system, on-surface) 12%, transparent)
+            ),
+        outlined-icon-color: component.system-token($system, on-surface-muted),
+        filled-background-color: component.system-token($system, surface-inverse),
+        filled-text-color: $on-inverse,
+        filled-icon-color: $on-inverse,
+        // Space between the content and the actions.
+        actions-margin: 8px,
+        actions-gap: 8px,
+        enter-duration: component.system-token($system, duration-200),
+        exit-duration: component.system-token($system, duration-150),
+        // Used for the alert's space and its neighbours.
+        move-easing: component.system-token($system, easing-move),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-easing: component.system-token($system, easing-exit),
+        font-family: component.system-token($system, font-family),
+        font-size: component.system-token($system, body-small-font-size),
+        font-weight: component.system-token($system, font-weight-normal),
+        line-height: component.system-token($system, body-small-line-height),
+        letter-spacing: component.system-token($system, body-small-letter-spacing)
+    );
+}
+
+/// Returns the colors for one status. Public so that `meta.get-function` can reach it.
+/// @param {Map} $system The system tokens.
+@function palette-colors($system) {
+    $role: component.system-token($system, primary);
+    $on-container: component.system-token($system, on-primary-container);
+    $on-role: component.system-token($system, on-primary);
+
+    @return (
+        tonal-background-color: component.system-token($system, primary-container),
+        tonal-text-color: $on-container,
+        tonal-icon-color: $role,
+        outlined-border-color: $role,
+        outlined-icon-color: $role,
+        filled-background-color: $role,
+        filled-text-color: $on-role,
+        filled-icon-color: $on-role
+    );
+}

@@ -1,0 +1,258 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './alert-tokens';
+
+$_tokens: alert-tokens.all-tokens();
+
+/// Returns the CSS value of an alert token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, alert);
+}
+
+/// Sets the content's font from its tokens.
+@mixin _text {
+    font-family: _slot(font-family);
+    font-size: _slot(font-size);
+    font-weight: _slot(font-weight);
+    line-height: _slot(line-height);
+    letter-spacing: _slot(letter-spacing);
+}
+
+/// Sets the title's font from its tokens.
+@mixin _title-text {
+    font-family: _slot(title-font-family);
+    font-size: _slot(title-font-size);
+    font-weight: _slot(title-font-weight);
+    line-height: _slot(title-line-height);
+    letter-spacing: _slot(title-letter-spacing);
+}
+
+/// Paints an alert in one appearance. Buttons and focus rings inside take its colors.
+/// @param {String} $container The ground.
+/// @param {String} $content The text, and the text and outlined buttons.
+/// @param {String} $icon The status icon.
+/// @param {String} $edge The edge, drawn inside.
+/// @param {String} $button The ground of a filled button.
+/// @param {String} $on-button The label of a filled button.
+@mixin _paint(
+    $container,
+    $content,
+    $icon,
+    $edge: transparent,
+    $button: _slot(filled-background-color),
+    $on-button: _slot(filled-text-color)
+) {
+    --duc-button-text-text-color: #{$content};
+    --duc-button-outlined-text-color: #{$content};
+    --duc-button-outlined-border-color: #{$content};
+    --duc-button-filled-background-color: #{$button};
+    --duc-button-filled-text-color: #{$on-button};
+    --duc-focus-ring-color: #{$content};
+    background-color: $container;
+    color: $content;
+    @include _edge($edge);
+
+    > .duc-alert__container > .duc-alert__icon {
+        color: $icon;
+    }
+}
+
+/// Draws the edge inside, so it leaves no hairline when collapsing and doesn't change the size.
+/// @param {String} $color The edge's colour.
+@mixin _edge($color) {
+    box-shadow: inset 0 0 0 _slot(border-width) $color;
+}
+
+/// Sizes the icon and dismiss button boxes to the first line, which they center on.
+/// @param {String} $line-height Height of the first line.
+@mixin _first-line($line-height) {
+    > .duc-alert__container > :is(.duc-alert__icon, .duc-alert__dismiss) {
+        block-size: $line-height;
+    }
+}
+
+@include component.layer {
+    // The root paints and animates; the inner container lays out.
+    .duc-alert {
+        @include _text;
+        display: block;
+        box-sizing: border-box;
+        border-radius: _slot(border-radius);
+        overflow-wrap: break-word;
+        @include _paint(transparent, currentColor, currentColor);
+        @include _first-line(_slot(line-height));
+    }
+
+    // With a title, the first line is the title's.
+    .duc-alert:has(
+        > .duc-alert__container > .duc-alert__main > .duc-alert__content > .duc-alert__title
+    ) {
+        @include _first-line(_slot(title-line-height));
+    }
+
+    .duc-alert--tonal {
+        @include _paint(
+            _slot(tonal-background-color),
+            _slot(tonal-text-color),
+            _slot(tonal-icon-color)
+        );
+    }
+
+    .duc-alert--outlined {
+        @include _paint(
+            _slot(outlined-background-color),
+            _slot(outlined-text-color),
+            _slot(outlined-icon-color),
+            _slot(outlined-border-color)
+        );
+    }
+
+    .duc-alert--filled {
+        @include _paint(
+            _slot(filled-background-color),
+            _slot(filled-text-color),
+            _slot(filled-icon-color),
+            // Swapped, to stand out from the filled ground.
+            $button: _slot(filled-text-color),
+            $on-button: _slot(filled-background-color)
+        );
+    }
+
+    .duc-alert__container {
+        display: flex;
+        align-items: flex-start;
+        gap: _slot(gap);
+        padding: _slot(padding);
+    }
+
+    // As tall as the first line, with the icon centered on it.
+    .duc-alert__icon {
+        flex: none;
+        display: flex;
+        align-items: center;
+
+        > * {
+            flex: none;
+            inline-size: _slot(icon-size);
+            block-size: _slot(icon-size);
+            // Icon fonts are sized by font size.
+            font-size: _slot(icon-size);
+            line-height: 1;
+        }
+    }
+
+    .duc-alert__glyph {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    // End-placed actions share the content's row until it hits its minimum width.
+    .duc-alert__main {
+        flex: 1 1 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(actions-margin);
+        min-inline-size: 0;
+    }
+
+    .duc-alert__content {
+        flex: 1 1 _slot(content-min-width);
+        min-inline-size: 0;
+
+        // Spacing for consumer paragraphs and lists.
+        > :first-child {
+            margin-block-start: 0;
+        }
+
+        > :last-child {
+            margin-block-end: 0;
+        }
+    }
+
+    .duc-alert__title {
+        @include _title-text;
+        display: block;
+        margin-block: 0 _slot(title-margin);
+        color: inherit;
+
+        &:last-child {
+            margin-block-end: 0;
+        }
+    }
+
+    .duc-alert__actions {
+        flex: 1 0 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(actions-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-alert__actions--end {
+        flex: 0 1 auto;
+    }
+
+    // Mirrors the icon's position, centered on the first line and overflowing into the padding.
+    .duc-alert__dismiss {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(icon-size);
+
+        svg {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+    }
+
+    // Only clip while the height animates, so focus rings can overflow at rest.
+    .duc-alert--moving {
+        overflow: hidden;
+    }
+
+    // Stronger edge for high contrast.
+    @media (prefers-contrast: more) {
+        .duc-alert {
+            @include _edge(currentColor);
+        }
+    }
+
+    // Forced colors drop the background but keep the edge.
+    @media (forced-colors: active) {
+        .duc-alert {
+            outline: _slot(border-width) solid CanvasText;
+            outline-offset: calc(-1 * _slot(border-width));
+        }
+    }
+
+    @media print {
+        .duc-alert {
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+
+        // Hide buttons when printing.
+        .duc-alert__actions,
+        .duc-alert__dismiss {
+            display: none;
+        }
+    }
+
+    // Statuses override the neutral colors set above.
+    @include component.color-variants(
+        alert,
+        meta.get-function('palette-colors', $module: 'alert-tokens'),
+        $palettes: alert-tokens.$statuses,
+        $base: null
+    );
+}
