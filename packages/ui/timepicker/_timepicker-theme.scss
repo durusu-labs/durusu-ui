@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './timepicker-tokens';
+
+/// Emits validated token overrides for the timepicker. Unscoped, as the panel is in the overlay.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        timepicker-tokens.all-tokens(),
+        timepicker,
+        $scope-in-component: false
+    );
+}

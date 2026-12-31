@@ -1,0 +1,37 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+
+/// Returns the timepicker's tokens. Theme them with
+/// `timepicker-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $muted: component.system-token($system, on-surface-muted);
+
+    @return (
+        panel-border-radius: panel.surface-token($system, border-radius),
+        // Inset of the rows, which their concentric radius derives from.
+        panel-padding: 4px,
+        // Space between rows.
+        panel-gap: 2px,
+        // About six times. Shrinks to the available room.
+        panel-max-height: 18rem,
+        // Space between the field and the list.
+        panel-offset: panel.surface-token($system, offset),
+        panel-background-color: panel.surface-token($system, background-color),
+        panel-border-color: panel.surface-token($system, border-color),
+        panel-elevation-shadow: panel.surface-token($system, box-shadow),
+        panel-font-family: component.system-token($system, font-family),
+        // Status shown when no time is left.
+        status-padding-block: 12px,
+        status-padding-inline: 12px,
+        status-text-color: $muted,
+        status-font: component.font(body-medium),
+        status-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        // How far the list rises as it enters.
+        enter-distance: 4px,
+        enter-duration: component.system-token($system, duration-150),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-80),
+        exit-easing: component.system-token($system, easing-exit)
+    );
+}

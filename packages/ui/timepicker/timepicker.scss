@@ -1,0 +1,52 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/shape';
+@use './timepicker-tokens';
+
+$_tokens: timepicker-tokens.all-tokens();
+
+/// Returns the CSS value of a timepicker token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, timepicker);
+}
+
+@include component.layer {
+    // Renders nothing in place; the list is in the overlay.
+    durusu-timepicker {
+        display: none;
+    }
+
+    // Shares the select's and the autocomplete's panel.
+    @include panel.option-panel(
+        '.duc-timepicker',
+        panel.option-panel-slots(meta.get-function('_slot'))
+    );
+
+    // Lines the times up down the list.
+    .duc-timepicker__list {
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Shown when no time is left.
+    .duc-timepicker__status {
+        @include panel.status(
+            _slot(status-padding-block),
+            _slot(status-padding-inline),
+            _slot(status-text-color),
+            _slot(status-font),
+            _slot(status-letter-spacing)
+        );
+    }
+
+    // Concentric with the field's corner.
+    .duc-timepicker-toggle {
+        display: inline-flex;
+        align-self: center;
+        --duc-button-border-radius: #{shape.field-inner-radius(
+                var(--duc-button-small-height, 2rem),
+                var(--durusu-sys-radius-lg)
+            )};
+    }
+}
