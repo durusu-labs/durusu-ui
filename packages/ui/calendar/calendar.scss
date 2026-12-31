@@ -1,0 +1,475 @@
+@use 'sass:string';
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/styles/state-layer';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './calendar-tokens';
+@use '../common/focus-ring-tokens' as focus-ring;
+
+$_tokens: calendar-tokens.all-tokens();
+
+/// Returns the CSS value of a calendar token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, calendar);
+}
+
+$_overlay-transition: _slot(overlay-duration) _slot(overlay-easing);
+$_column-width: _slot(column-width);
+$_day-size: _slot(day-size);
+
+/// Height of a day: the `day-height` token, or the day's width while it is unset.
+$_day-height: string.unquote('#{string.slice('#{_slot(day-height)}', 1, -2)}, #{$_day-size})');
+
+/// Gap between day circles: a column's width less its circle.
+$_gap: calc($_column-width - $_day-size);
+
+/// Height of the days view, which the months and years grids share so the size stays put.
+$_grid-height: calc(_slot(weekday-height) + 6 * ($_day-height + $_gap));
+
+@include component.layer {
+    .duc-calendar {
+        display: inline-flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        max-inline-size: 100%;
+        padding: _slot(padding);
+        background-color: _slot(background-color);
+        color: _slot(text-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        @include vendor.font-smoothing();
+    }
+
+    // Previous, title, next. Equal side columns keep the title centred, in every view.
+    .duc-calendar__header {
+        display: grid;
+        grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) minmax(min-content, 1fr);
+        align-items: center;
+        gap: _slot(header-gap);
+        margin-block-end: _slot(header-margin-block-end);
+        --duc-button-text-text-color: #{_slot(title-text-color)};
+    }
+
+    .duc-calendar__previous {
+        grid-column: 1;
+        justify-self: start;
+    }
+
+    .duc-calendar__period {
+        grid-column: 2;
+        min-inline-size: 0;
+        --duc-button-font: #{_slot(title-font)};
+        letter-spacing: component.slot(
+            title-letter-spacing,
+            calendar-tokens.all-tokens(),
+            calendar
+        );
+    }
+
+    .duc-calendar__next {
+        grid-column: 3;
+        justify-self: end;
+    }
+
+    .duc-calendar__period-icon {
+        transition: rotate _slot(chevron-duration) _slot(chevron-easing);
+
+        // In the years grid, it points back up to the days.
+        .duc-calendar--view-years & {
+            rotate: 180deg;
+        }
+    }
+
+    // Chevrons follow the direction.
+    .duc-calendar__nav-icon:dir(rtl) {
+        scale: -1 1;
+    }
+
+    // Where the page went, for screen readers, while each month carries its own title.
+    .duc-calendar__announcer {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    // Months side by side, each under its own title, and one under the other where there is no room.
+    .duc-calendar__months {
+        display: flex;
+        flex-wrap: wrap;
+        gap: _slot(months-gap);
+        // Keeps a sliding month inside the calendar, so that a scrolling parent, such as the
+        // datepicker's dialog, never gains a scrollbar for the length of a page turn.
+        overflow-x: clip;
+    }
+
+    .duc-calendar__month {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+
+    // A new page slides and fades in from the side it was turned to, mirrored in RTL.
+    .duc-calendar__months--slide-next,
+    .duc-calendar__months--slide-previous {
+        --_slide-from: #{_slot(slide-distance)};
+
+        // The days and the month's name slide; the paging buttons stay under the pointer.
+        :is(.duc-calendar__grid, .duc-calendar__month-label) {
+            animation: duc-calendar-slide _slot(slide-duration) _slot(slide-easing);
+        }
+    }
+
+    .duc-calendar__months--slide-previous,
+    .duc-calendar__months--slide-next:dir(rtl) {
+        --_slide-from: calc(-1 * #{_slot(slide-distance)});
+    }
+
+    .duc-calendar__months--slide-previous:dir(rtl) {
+        --_slide-from: #{_slot(slide-distance)};
+    }
+
+    // Every other turn takes the twin keyframes: a new animation name is what makes the
+    // browser slide again when the page turns the same way twice.
+    .duc-calendar__months--slide-again :is(.duc-calendar__grid, .duc-calendar__month-label) {
+        animation-name: duc-calendar-slide-again;
+    }
+
+    @keyframes duc-calendar-slide {
+        from {
+            opacity: 0;
+            translate: var(--_slide-from) 0;
+        }
+    }
+
+    @keyframes duc-calendar-slide-again {
+        from {
+            opacity: 0;
+            translate: var(--_slide-from) 0;
+        }
+    }
+
+    // Inline text takes no translate.
+    .duc-calendar__month-label {
+        display: inline-block;
+    }
+
+    .duc-calendar__grid {
+        display: flex;
+        flex-direction: column;
+        gap: $_gap;
+        min-block-size: $_grid-height;
+        outline: none;
+    }
+
+    .duc-calendar__row {
+        display: flex;
+    }
+
+    .duc-calendar__weekday {
+        display: flex;
+        inline-size: $_column-width;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+        block-size: _slot(weekday-height);
+        color: _slot(weekday-text-color);
+        font: _slot(weekday-font);
+        letter-spacing: component.slot(
+            weekday-letter-spacing,
+            calendar-tokens.all-tokens(),
+            calendar
+        );
+    }
+
+    .duc-calendar__weekday--today {
+        color: _slot(today-weekday-text-color);
+    }
+
+    // Column, narrower only where the calendar is, its circle centred. The range band is drawn on
+    // it, behind the circle.
+    .duc-calendar__column {
+        position: relative;
+        display: flex;
+        inline-size: $_column-width;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+        block-size: $_day-height;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+    }
+
+    // Range band across the columns between the ends, rounded where a week or blank day breaks it.
+
+    .duc-calendar__column:is(
+            .duc-calendar__column--in-range,
+            .duc-calendar__column--range-start,
+            .duc-calendar__column--range-end
+        )::before {
+        background-color: _slot(range-background-color);
+    }
+
+    .duc-calendar__column:is(
+            .duc-calendar__column--in-preview,
+            .duc-calendar__column--preview-start,
+            .duc-calendar__column--preview-end
+        )::before {
+        background-color: _slot(preview-background-color);
+    }
+
+    .duc-calendar__column--band-start::before {
+        inset-inline-start: calc($_gap / 2);
+        border-start-start-radius: _slot(day-border-radius);
+        border-end-start-radius: _slot(day-border-radius);
+    }
+
+    // The hovered preview end takes the band's rounded end, so it reads as one tint.
+    .duc-calendar__column:is(
+            .duc-calendar__column--band-end,
+            .duc-calendar__column--preview-end
+        )::before {
+        inset-inline-end: calc($_gap / 2);
+        border-start-end-radius: _slot(day-border-radius);
+        border-end-end-radius: _slot(day-border-radius);
+    }
+
+    // Range ends: the band runs from the middle, under the solid circle.
+    .duc-calendar__column:is(
+            .duc-calendar__column--range-start,
+            .duc-calendar__column--preview-start
+        )::before {
+        inset-inline-start: 50%;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    .duc-calendar__column.duc-calendar__column--range-end::before {
+        inset-inline-end: 50%;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    // An end alone in its week has no band.
+    .duc-calendar__column:is(
+            .duc-calendar__column--range-start,
+            .duc-calendar__column--preview-start
+        ).duc-calendar__column--band-end::before,
+    .duc-calendar__column.duc-calendar__column--range-end.duc-calendar__column--band-start::before {
+        content: none;
+    }
+
+    // Day.
+
+    .duc-calendar__cell {
+        @include vendor.interactive-reset();
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        inline-size: $_day-size;
+        max-inline-size: 100%;
+        block-size: $_day-height;
+        padding: 0;
+        border: 0;
+        border-radius: _slot(day-border-radius);
+        box-shadow: inset 0 0 0 _slot(day-border-width) _slot(day-border-color);
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        transition:
+            background-color $_overlay-transition,
+            color $_overlay-transition;
+
+        @include state-layer.fill(transparent, _slot(overlay-color));
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: focus-ring.token(offset);
+        }
+    }
+
+    // A day template stacks its content: icons over the number, a price or a dot under it.
+    .duc-calendar--custom-days .duc-calendar__cell {
+        flex-direction: column;
+        gap: _slot(day-gap);
+    }
+
+    .duc-calendar__cell--outside {
+        color: _slot(outside-text-color);
+    }
+
+    .duc-calendar__cell--in-range {
+        color: _slot(range-text-color);
+    }
+
+    // Hovered preview end: filled with the band's tint and no state layer.
+    .duc-calendar__cell--preview-end {
+        background-color: transparent;
+    }
+
+    .duc-calendar__cell--today {
+        box-shadow: inset 0 0 0 _slot(today-border-width) _slot(today-border-color);
+        color: _slot(today-text-color);
+    }
+
+    .duc-calendar__cell--selected {
+        box-shadow: none;
+        color: _slot(selected-text-color);
+        @include state-layer.fill(_slot(selected-background-color), _slot(overlay-color));
+    }
+
+    // Disabled days stay reachable by keyboard, faded, with no state layer.
+    .duc-calendar__cell--disabled {
+        background-color: transparent;
+        color: _slot(disabled-text-color);
+        cursor: default;
+    }
+
+    .duc-calendar__cell--selected:where(
+        .duc-calendar__cell--preview-end,
+        .duc-calendar__cell--disabled
+    ) {
+        background-color: _slot(selected-background-color);
+    }
+
+    .duc-calendar__cell--has-event::after {
+        content: '';
+        position: absolute;
+        inset-block-end: _slot(event-indicator-inset-block-end);
+        inset-inline-start: 50%;
+        translate: -50% 0;
+        inline-size: _slot(event-indicator-size);
+        block-size: _slot(event-indicator-size);
+        border-radius: 50%;
+        background-color: _slot(event-indicator-color);
+    }
+
+    .duc-calendar__cell--selected.duc-calendar__cell--has-event::after {
+        background-color: _slot(selected-event-indicator-color);
+    }
+
+    // Months and years: the year's months or a page of years in rows, as tall as the days view.
+    .duc-calendar__choices {
+        display: grid;
+        grid-auto-rows: minmax(0, 1fr);
+        box-sizing: border-box;
+        inline-size: calc(
+            var(--_duc-calendar-months, 1) * 7 * $_column-width +
+                (var(--_duc-calendar-months, 1) - 1) * _slot(months-gap)
+        );
+        max-inline-size: 100%;
+        block-size: $_grid-height;
+        outline: none;
+    }
+
+    .duc-calendar__choices-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: $_gap;
+    }
+
+    .duc-calendar__choices--months > .duc-calendar__choices-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .duc-calendar__choices-cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .duc-calendar__choice {
+        @include vendor.interactive-reset();
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        inline-size: 100%;
+        max-inline-size: _slot(choice-max-width);
+        block-size: _slot(day-size);
+        padding: 0;
+        border: 0;
+        border-radius: _slot(day-border-radius);
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        transition:
+            background-color $_overlay-transition,
+            color $_overlay-transition;
+
+        @include state-layer.fill(transparent, _slot(overlay-color));
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: focus-ring.token(offset);
+        }
+    }
+
+    .duc-calendar__choice--current {
+        box-shadow: inset 0 0 0 _slot(today-border-width) _slot(today-border-color);
+        color: _slot(today-text-color);
+    }
+
+    .duc-calendar__choice--selected {
+        box-shadow: none;
+        color: _slot(selected-text-color);
+        @include state-layer.fill(_slot(selected-background-color), _slot(overlay-color));
+    }
+
+    .duc-calendar__choice--disabled {
+        background-color: transparent;
+        color: _slot(disabled-text-color);
+        cursor: default;
+    }
+
+    .duc-calendar__choice--selected.duc-calendar__choice--disabled {
+        background-color: _slot(selected-background-color);
+    }
+
+    .duc-calendar__months :is(.duc-calendar__grid, .duc-calendar__month-label) {
+        @include base.motion-reduced {
+            animation: none;
+        }
+    }
+
+    // Forced colours: the pick, band and today keep a system colour.
+    @media (forced-colors: active) {
+        .duc-calendar__cell--selected,
+        .duc-calendar__choice--selected {
+            forced-color-adjust: none;
+            background-color: Highlight;
+            color: HighlightText;
+        }
+
+        .duc-calendar__column:is(
+                .duc-calendar__column--in-range,
+                .duc-calendar__column--in-preview
+            )::before {
+            border-block: 1px solid Highlight;
+        }
+
+        .duc-calendar__cell--today,
+        .duc-calendar__choice--current {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+
+        .duc-calendar__cell--disabled,
+        .duc-calendar__choice--disabled {
+            color: GrayText;
+        }
+    }
+}

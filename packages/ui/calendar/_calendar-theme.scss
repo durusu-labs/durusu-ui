@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './calendar-tokens';
+
+/// Emits validated token overrides for the calendar. Unscoped, so they reach a picker's panel.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        calendar-tokens.all-tokens(),
+        calendar,
+        $scope-in-component: false
+    );
+}

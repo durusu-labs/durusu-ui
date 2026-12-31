@@ -1,0 +1,82 @@
+@use '@durusu/theming/component';
+
+/// Returns the calendar's tokens. Theme them with `calendar-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+
+    @return (
+        // Padding around the calendar; zero in a picker's panel, which pads itself.
+        padding: 0px,
+        // Space between months shown side by side.
+        months-gap: 24px,
+        column-width: 2.75rem,
+        // Widest a month or a year gets in its grid, where the calendar shows several months.
+        choice-max-width: 6rem,
+        background-color: transparent,
+        text-color: $on-surface,
+        title-text-color: $on-surface,
+        title-font: component.font(title-medium, medium),
+        title-letter-spacing: component.system-token($system, title-medium-letter-spacing),
+        outside-text-color: $muted,
+        selected-background-color: $primary,
+        selected-text-color: component.system-token($system, on-primary),
+        // Preview band while a range waits for its end, lighter than the range.
+        preview-background-color: component.color-with-opacity(
+                $primary,
+                component.system-token($system, opacity-hover)
+            ),
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Space between the paging buttons and the title.
+        header-gap: 4px,
+        // Space under the header.
+        header-margin-block-end: 8px,
+        // Day circle and its slightly wider column; the difference is the gap between circles.
+        day-size: 2.25rem,
+        // Height of a day, for days that hold more than a number. Unset, it is `day-size`.
+        day-height: null,
+        // Space between a day's number and the content a day template puts around it.
+        day-gap: 2px,
+        // Edge around every day; none by default.
+        day-border-width: 0px,
+        day-border-radius: component.system-token($system, radius-md),
+        day-border-color: component.system-token($system, outline-subtle),
+        weekday-height: 32px,
+        weekday-text-color: $muted,
+        weekday-font: component.font(label-medium),
+        weekday-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        today-border-width: 1px,
+        // Weekday name over today's column, in the month that holds today.
+        today-weekday-text-color: $muted,
+        today-border-color: $primary,
+        today-text-color: $primary,
+        event-indicator-size: 4px,
+        event-indicator-inset-block-end: 4px,
+        event-indicator-color: $primary,
+        selected-event-indicator-color: component.system-token($system, on-primary),
+        // The state layer takes the day's text colour.
+        overlay-color: currentColor,
+        // Fade of the state layer.
+        overlay-duration: component.system-token($system, duration-80),
+        overlay-easing: component.system-token($system, easing-linear),
+        range-background-color: component.color-with-opacity(
+                $primary,
+                component.system-token($system, opacity-hover)
+            ),
+        range-text-color: $primary,
+        // Slide of a new month, and its distance.
+        slide-duration: component.system-token($system, duration-250),
+        slide-easing: component.system-token($system, easing-move),
+        slide-distance: 24px,
+        // Turn of the title's chevron.
+        chevron-duration: component.system-token($system, duration-150),
+        chevron-easing: component.system-token($system, easing-move),
+        font: component.font(body-medium),
+        letter-spacing: component.system-token($system, body-medium-letter-spacing)
+    );
+}
