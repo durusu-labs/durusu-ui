@@ -901,7 +901,7 @@ describe('the toggle button stylesheet', () => {
 
     it('parts the toggles of a separated group by a token, and rings each when invalid', () => {
         expect(css).toMatch(
-            /\.duc-toggle-group--separated \{\s*gap: var\(--duc-toggle-button-separated-gap, 8px\);/
+            /\.duc-toggle-group--separated \{[^}]*gap: var\(--duc-toggle-button-separated-gap, 8px\);/
         );
         expect(css).toMatch(
             /\.duc-toggle-group--invalid:not\(\.duc-toggle-group--separated\) \{\s*box-shadow:/

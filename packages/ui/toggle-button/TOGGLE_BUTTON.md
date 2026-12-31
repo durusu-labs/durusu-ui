@@ -1,9 +1,6 @@
 # Durusu UI — Toggle button
 
-A button that stays pressed. `durusuToggleButton` goes on a native `<button>`, so the element keeps
-its keyboard, focus and name. On its own it turns one setting on or off. In a
-`<durusu-toggle-group>` it is one segment of an outlined control that picks one of two to
-five options, or several.
+A button that stays pressed. `durusuToggleButton` goes on a native `<button>`, so the element keeps its keyboard, focus and name. On its own it turns one setting on or off. In a `<durusu-toggle-group>` it is one segment of an outlined control that picks one of two to five options, or several.
 
 ```html
 <button durusuToggleButton [(checked)]="pinned">Pin to top</button>
@@ -46,47 +43,27 @@ A toggle's name says what it does and stays the same pressed or not: "Mute", not
 
 ## Standalone
 
-A toggle outside a group is marked `aria-pressed`. `[(checked)]` holds its state; a click, Space or
-Enter flips it. It draws its own `outline` edge, and when pressed its edge takes the selected
-edge colour, `primary` at 50%.
+A toggle outside a group is marked `aria-pressed`. `[(checked)]` holds its state; a click, Space or Enter flips it. It draws its own `outline` edge, and when pressed its edge takes the selected edge colour, `primary` at 50%.
 
 ## In a group
 
-A group reads as one outlined control with the outer corners. Every segment is the group's full
-height and draws its own stretch of the 1px `outline` edge and the one divider before it; only the
-last draws the outer end, so no two translucent lines ever overlap into a darker one. The first and
-last round the group's corners. A selected segment draws its stretch of the edge in the selected
-edge colour, and the divider after it takes that colour too.
+A group reads as one outlined control with the outer corners. Every segment is the group's full height and draws its own stretch of the 1px `outline` edge and the one divider before it; only the last draws the outer end, so no two translucent lines ever overlap into a darker one. The first and last round the group's corners. A selected segment draws its stretch of the edge in the selected edge colour, and the divider after it takes that colour too.
 
-A group selects one toggle by default. Its `value` is that toggle's `value`, and the toggles are
-radios of a radio group: `role="radiogroup"` on the group, `role="radio"` and `aria-checked` on each
-toggle. Pressing the selected toggle changes nothing.
+A group selects one toggle by default. Its `value` is that toggle's `value`, and the toggles are radios of a radio group: `role="radiogroup"` on the group, `role="radio"` and `aria-checked` on each toggle. Pressing the selected toggle changes nothing.
 
-With `allowEmpty`, pressing the selected toggle clears the value to `null`. A radio cannot be
-unchecked, so the group is then `role="group"` and each toggle is marked `aria-pressed`, and the
-arrow keys move focus without selecting.
+With `allowEmpty`, pressing the selected toggle clears the value to `null`. A radio cannot be unchecked, so the group is then `role="group"` and each toggle is marked `aria-pressed`, and the arrow keys move focus without selecting.
 
-With `multiple`, any number are selected. The group is `role="group"`, each toggle is marked
-`aria-pressed`, and the value is an array of the selected toggles' values in their order on the
-page, whatever order they were pressed in. A press rebuilds the array from the toggles, so a value
-that no toggle has is dropped at the next press, and toggles that share a value are pressed
-together. Set `multiple` once: the value changes shape with it.
+With `multiple`, any number are selected. The group is `role="group"`, each toggle is marked `aria-pressed`, and the value is an array of the selected toggles' values in their order on the page, whatever order they were pressed in. A press rebuilds the array from the toggles, so a value that no toggle has is dropped at the next press, and toggles that share a value are pressed together. Set `multiple` once: the value changes shape with it.
 
-The group's value is the only source of selection: a toggle is selected when its value is the
-group's, or in the group's array, and a toggle added later whose value matches is selected as it
-arrives. `checked` does nothing on a grouped toggle. The group's `size` applies to every segment; a
-segment's own is for standalone toggles.
+The group's value is the only source of selection: a toggle is selected when its value is the group's, or in the group's array, and a toggle added later whose value matches is selected as it arrives. `checked` does nothing on a grouped toggle. The group's `size` applies to every segment; a segment's own is for standalone toggles.
 
-With `separated`, the toggles stand apart: each keeps its own border and corners, with the
-`separated-gap` token between them. Only the look changes. They are still one control with one
-value, one name and one tab stop.
+In a place too narrow for the row, joined toggles shrink and cut their labels short, so keep the labels brief or use `separated`, whose toggles wrap.
 
-Name the group, as you would a fieldset: `aria-label`, or `aria-labelledby` pointing at a visible
-label. Use two to five toggles; past five, use a select.
+With `separated`, the toggles stand apart: each keeps its own border and corners, with the `separated-gap` token between them. Only the look changes. They are still one control with one value, one name and one tab stop.
 
-`ToggleGroup` is generic: `[(value)]` takes the signal's own type, such as
-`signal<'day' | 'week'>`, and so does `(change)`. Keep the toggles' values to that type; an unbound
-value starts `null`.
+Name the group, as you would a fieldset: `aria-label`, or `aria-labelledby` pointing at a visible label. Use two to five toggles; past five, use a select.
+
+`ToggleGroup` is generic: `[(value)]` takes the signal's own type, such as `signal<'day' | 'week'>`, and so does `(change)`. Keep the toggles' values to that type; an unbound value starts `null`.
 
 ## API
 
@@ -102,8 +79,7 @@ value starts `null`.
 | `aria-disabled`        | `boolean` | —                        | Your own value, kept over the toggle's.                                   |
 | `tabIndex`, `tabindex` | `number`  | —                        | Static or bound, either spelling. In a group, only its tab stop takes it. |
 
-`focus(options?, origin?)` focuses it; with an `origin`, as if by keyboard, mouse or touch. The host
-gets `type="button"`, so it never submits a form. `group` is the group it belongs to, or `null`.
+`focus(options?, origin?)` focuses it; with an `origin`, as if by keyboard, mouse or touch. The host gets `type="button"`, so it never submits a form. `group` is the group it belongs to, or `null`.
 
 ### `<durusu-toggle-group>`
 
@@ -126,9 +102,7 @@ gets `type="button"`, so it never submits a form. `group` is the group it belong
 | `selectionFollowsFocus` | `boolean`                    | config → `true`   | In a single-selection group without `allowEmpty`, the arrow keys select.        |
 | `(change)`              | `ToggleButtonChange<T>`      |                   | The user pressed a toggle and the value changed. Never for a value set in code. |
 
-`ToggleButtonChange` is `{ source, checked, value }`: the toggle pressed, whether it is now selected,
-and the group's value now. `errorState` read back from the group is a signal of whether it shows as
-invalid.
+`ToggleButtonChange` is `{ source, checked, value }`: the toggle pressed, whether it is now selected, and the group's value now. `errorState` read back from the group is a signal of whether it shows as invalid.
 
 ## Sizes
 
@@ -144,14 +118,11 @@ Medium is 36px tall, small 32px and large 40px, with 16px, 20px and 24px icons 8
 
 <!-- sizes:end -->
 
-The sizes are the button's, so a group stands level with buttons in a toolbar; the group's edge
-counts towards its height.
+The sizes are the button's, so a group stands level with buttons in a toolbar; the group's edge counts towards its height.
 
 ## Icons
 
-Project an `<svg>` (or `<img>`) beside the label or alone. It is 16px, 20px or 24px by the toggle's
-size, 8px from the label, and draws in the toggle's colour when it uses `currentColor`. An icon
-alone needs `aria-label` on the toggle.
+Project an `<svg>` (or `<img>`) beside the label or alone. It is 16px, 20px or 24px by the toggle's size, 8px from the label, and draws in the toggle's colour when it uses `currentColor`. An icon alone needs `aria-label` on the toggle.
 
 ```html
 <button durusuToggleButton value="start" aria-label="Align start">
@@ -161,16 +132,11 @@ alone needs `aria-label` on the toggle.
 
 ## Checkmark
 
-`showCheckmark` on a group grows a check into each selected toggle, beside its label: a second cue
-beside the fill, for those who cannot tell the colours apart. It is off by default. An unselected
-toggle's label stays centred.
+`showCheckmark` on a group grows a check into each selected toggle, beside its label: a second cue beside the fill, for those who cannot tell the colours apart. It is off by default. An unselected toggle's label stays centred.
 
 ## Radius
 
-Every size shares one corner, `radius-lg`, in the `border-radius` token. Change it with
-`toggle-button-overrides()` on a scope: `radius-full` for a pill, `0` for a square picker. Segments
-round only the group's outer corners, less its edge, so their fills and focus rings follow its
-curve.
+Every size shares one corner, `radius-lg`, in the `border-radius` token. Change it with `toggle-button-overrides()` on a scope: `radius-full` for a pill, `0` for a square picker. Segments round only the group's outer corners, less its edge, so their fills and focus rings follow its curve.
 
 ```scss
 @use '@durusu/ui' as durusu;
@@ -194,25 +160,17 @@ durusu-toggle-group.full > [durusuToggleButton] {
 
 ## States
 
-- **Selected** takes the chosen-row tint, `primary` at `opacity-hover`, with `primary` content
-  (moved 20% toward ink in light mode, so it reads on the tint), and a `primary` 50% edge.
-- **Hover and press** lay a state layer in the content's own colour at `opacity-hover` and
-  `opacity-press`. With the app's ripples on (`provideRippleConfig({ enabled: true })`), the
-  press is a ripple instead, over the hover tint.
-- **Focus** is a 2px `primary` ring: 2px outside a standalone toggle. In a group it is drawn inside
-  the group's edge, so that its neighbours never cover it.
-- **Disabled** takes the colour out: content and edge `on-surface` at `opacity-disabled-content`, a
-  selected fill `on-surface` at `opacity-disabled-container`, no state layer.
+- **Selected** takes the chosen-row tint, `primary` at `opacity-hover`, with `primary` content (moved 20% toward ink in light mode, so it reads on the tint), and a `primary` 50% edge.
+- **Hover and press** lay a state layer in the content's own colour at `opacity-hover` and `opacity-press`. With the app's ripples on (`provideRippleConfig({ enabled: true })`), the press is a ripple instead, over the hover tint.
+- **Focus** is a 2px `primary` ring: 2px outside a standalone toggle. In a group it is drawn inside the group's edge, so that its neighbours never cover it.
+- **Disabled** takes the colour out: content and edge `on-surface` at `opacity-disabled-content`, a selected fill `on-surface` at `opacity-disabled-container`, no state layer.
 - **Invalid** turns the group's edge 2px `danger`, without moving its segments.
 
 ## Disabled
 
 A disabled toggle is natively `disabled`: out of the tab order, and passed by on the arrow keys.
 
-`disabledInteractive` keeps it focusable and hoverable, marked `aria-disabled`; a press changes
-nothing and your own `(click)` does not run. The arrow keys reach it but do not select it. Use it
-when the toggle must still say why it is unavailable, such as a sold-out size, with
-`aria-describedby` pointing at the reason.
+`disabledInteractive` keeps it focusable and hoverable, marked `aria-disabled`; a press changes nothing and your own `(click)` does not run. The arrow keys reach it but do not select it. Use it when the toggle must still say why it is unavailable, such as a sold-out size, with `aria-describedby` pointing at the reason.
 
 ## Forms
 

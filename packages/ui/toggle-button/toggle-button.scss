@@ -1,8 +1,8 @@
 @use 'sass:string';
 @use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './toggle-button-tokens';
-@use '../common/focus-ring-tokens' as focus-ring;
 
 $_tokens: toggle-button-tokens.all-tokens();
 
@@ -124,6 +124,7 @@ $_border-radius: _slot(border-radius);
         box-sizing: border-box;
         display: inline-flex;
         vertical-align: middle;
+        max-inline-size: 100%;
         border-radius: $_border-radius;
         transition: box-shadow $_duration $_easing;
     }
@@ -132,7 +133,9 @@ $_border-radius: _slot(border-radius);
         flex-direction: column;
     }
 
+    // Toggles that stand apart go on to the next line. Joined ones share the row and cut labels.
     .duc-toggle-group--separated {
+        flex-wrap: wrap;
         gap: _slot(separated-gap);
     }
 
@@ -157,9 +160,10 @@ $_border-radius: _slot(border-radius);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        // Aligns with adjacent text and never shrinks.
+        // Aligns with adjacent text and never shrinks beside it.
         flex-shrink: 0;
         vertical-align: middle;
+        max-inline-size: 100%;
         margin: 0;
         padding-block: 0;
         border: $_border-width solid _slot(border-color);
@@ -218,6 +222,10 @@ $_border-radius: _slot(border-radius);
     // Only the first and last segments round their outer corners.
     .duc-toggle-button--grouped {
         border-radius: 0;
+    }
+
+    .duc-toggle-group:not(.duc-toggle-group--vertical) > .duc-toggle-button--grouped {
+        flex-shrink: 1;
     }
 
     .duc-toggle-button--grouped.duc-toggle-button--checked {
@@ -310,6 +318,23 @@ $_border-radius: _slot(border-radius);
         display: inline-flex;
         align-items: center;
         gap: _slot(gap);
+        min-inline-size: 0;
+        // The margin leaves a badge pinned to an icon whole.
+        overflow: clip;
+        overflow-clip-margin: 0.5rem;
+        text-overflow: ellipsis;
+    }
+
+    // Text alone is cut with an ellipsis: its line is a block, not a flex box.
+    .duc-toggle-button__label:not(:has(> *)) {
+        display: block;
+    }
+
+    // Text next to an icon is cut the same way once wrapped in an element.
+    .duc-toggle-button__label > span:not(.duc-icon) {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .duc-toggle-button__label > :is(svg, img) {
