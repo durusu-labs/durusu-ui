@@ -2,18 +2,15 @@
 
 The focus functions of `@durusu/base/a11y` move focus for the user and tell where it is. A menu uses them to focus its first item, a panel to give focus back to its trigger, and any component to show the focus ring when focus arrives by code.
 
-They do not track how focus arrived. The browser already knows, and shows it through
-`:focus-visible`, so a component reads that instead.
+They do not track how focus arrived. The browser already knows, and shows it through `:focus-visible`, so a component reads that instead.
 
 ```ts
-import { focusVia, focusWithIndicator, isFocusLeaving, isFocusStranded } from '@durusu/base/a11y';
+import { focusVia, focusWithIndicator, isFocusLeaving, isFocusStranded, moveFocus } from '@durusu/base/a11y';
 ```
 
 ## How focus arrived
 
-Read `element.matches(':focus-visible')` in a `focusin` handler. It is true when
-the keyboard moved focus, and false for a click. A tooltip opens on keyboard
-focus this way, and stays closed for a click:
+Read `element.matches(':focus-visible')` in a `focusin` handler. It is true when the keyboard moved focus, and false for a click. A tooltip opens on keyboard focus this way, and stays closed for a click:
 
 ```ts
 host.addEventListener('focusin', event => {
@@ -23,25 +20,16 @@ host.addEventListener('focusin', event => {
 
 ## Moving focus
 
-- **`focusVia(element, origin, options?)`** focuses an element, and shows its
-  focus ring when the origin is the keyboard. A menu uses it to focus an
-  item with the origin of the key or click that opened it.
-- **`focusWithIndicator(element, options?)`** focuses an element and shows its
-  focus ring until it loses focus. Use it where the user expects to see where
-  focus went, such as when focus returns to a trigger after the keyboard closed
-  a menu.
+- **`focusVia(element, origin, options?)`** focuses an element, and shows its focus ring when the origin is the keyboard. A menu uses it to focus an item with the origin of the key or click that opened it.
+- **`focusWithIndicator(element, options?)`** focuses an element and shows its focus ring until it loses focus. Use it where the user expects to see where focus went, such as when focus returns to a trigger after the keyboard closed a menu.
 
-The ring is the `dub-focus-forced` class, from the a11y structural styles,
-which a component registers with `StylesRegistry`. See [A11Y.md](../A11Y.md). A theme restyles it through `--dub-focus-ring-width`, `--dub-focus-ring-color` and
-`--dub-focus-ring-offset`, and in forced colors mode it uses `Highlight`.
+The ring is the `dub-focus-forced` class, from the a11y structural styles, which a component registers with `StylesRegistry`. See [A11Y.md](../A11Y.md). A theme restyles it through `--dub-focus-ring-width`, `--dub-focus-ring-color` and `--dub-focus-ring-offset`, and in forced colors mode it uses `Highlight`.
 
 ## Checking where focus is
 
-- **`isFocusLeaving(event, container)`** says whether a `focusout` takes focus
-  out of a container, rather than to another element inside it.
-- **`isFocusStranded(document, ...leaving)`** says whether focus has nowhere to
-  be, as on the body or inside an element that is leaving the page. A panel
-  that closes uses it to decide whether to return focus to its trigger.
+- **`isFocusLeaving(event, container)`** says whether a `focusout` takes focus out of a container, rather than to another element inside it.
+- **`moveFocus(element)`** moves focus for the user, as into a surface that opens and back out of one that closes. The page does not scroll, and a key still held from before presses nothing until it is let go. Returns whether the element took focus.
+- **`isFocusStranded(document, ...leaving)`** says whether focus has nowhere to be, as on the body or inside an element that is leaving the page. A panel that closes uses it to decide whether to return focus to its trigger.
 
 ```ts
 close(): void {
@@ -61,5 +49,4 @@ close(): void {
 
 ## Presses from a screen reader
 
-A screen reader activates a control with pointer events of its own. See
-[FAKE_EVENTS.md](../fake-events/FAKE_EVENTS.md) for telling them from a real press.
+A screen reader activates a control with pointer events of its own. See [FAKE_EVENTS.md](../fake-events/FAKE_EVENTS.md) for telling them from a real press.

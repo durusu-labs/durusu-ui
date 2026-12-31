@@ -24,6 +24,29 @@ export function focusVia(element: HTMLElement, origin: FocusOrigin, options?: Fo
     else element.focus(options);
 }
 
+/**
+ * Moves focus for the user, as into a surface that opens and back out of one that closes.
+ * The page does not scroll, and a key held since before the move does not press the element it finds.
+ * Returns whether the element took focus.
+ */
+export function moveFocus(element: HTMLElement): boolean {
+    const document = element.ownerDocument;
+    element.focus({ preventScroll: true });
+    document.addEventListener('keydown', ignoreHeldKey, true);
+    document.addEventListener('keyup', ignoreHeldKey, true);
+    return document.activeElement === element;
+}
+
+/** Stops the presses a held key repeats, until it is let go or another key is pressed. */
+function ignoreHeldKey(this: Document, event: KeyboardEvent): void {
+    if (event.type === 'keydown' && event.repeat) {
+        if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
+        return;
+    }
+    this.removeEventListener('keydown', ignoreHeldKey, true);
+    this.removeEventListener('keyup', ignoreHeldKey, true);
+}
+
 /** Whether a `focusout` takes focus out of a container, rather than to another element in it. */
 export function isFocusLeaving(event: FocusEvent, container: Element): boolean {
     const nextFocusTarget = event.relatedTarget as Node | null;

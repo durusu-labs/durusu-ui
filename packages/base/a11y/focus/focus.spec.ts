@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     FORCED_FOCUS_CLASS,
     focusVia,
     focusWithIndicator,
     isFocusLeaving,
-    isFocusStranded
+    isFocusStranded,
+    moveFocus
 } from './focus';
 
 function button(parent: Element = document.body): HTMLButtonElement {
@@ -114,5 +115,46 @@ describe('isFocusStranded', () => {
         document.body.append(elsewhere);
         elsewhere.focus();
         expect(isFocusStranded(document, document.createElement('div'), null)).toBe(false);
+    });
+});
+
+describe('moveFocus', () => {
+    afterEach(() => document.body.replaceChildren());
+
+    function press(target: Element, key: string, repeat = false): boolean {
+        const event = new KeyboardEvent('keydown', {
+            key,
+            repeat,
+            bubbles: true,
+            cancelable: true
+        });
+        return target.dispatchEvent(event);
+    }
+
+    it('focuses without scrolling, and says whether focus landed', () => {
+        const element = button();
+        const focus = vi.spyOn(element, 'focus');
+        expect(moveFocus(element)).toBe(true);
+        expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+        const disabled = button();
+        disabled.disabled = true;
+        expect(moveFocus(disabled)).toBe(false);
+    });
+
+    it('stops a key held since before from pressing the element, until it is let go', () => {
+        const element = button();
+        moveFocus(element);
+        expect(press(element, 'Enter', true)).toBe(false);
+        expect(press(element, ' ', true)).toBe(false);
+        expect(press(element, 'ArrowDown', true)).toBe(true);
+        element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
+        expect(press(element, 'Enter', true)).toBe(true);
+    });
+
+    it('lets a fresh press through, and the ones it then repeats', () => {
+        const element = button();
+        moveFocus(element);
+        expect(press(element, 'Enter')).toBe(true);
+        expect(press(element, 'Enter', true)).toBe(true);
     });
 });
