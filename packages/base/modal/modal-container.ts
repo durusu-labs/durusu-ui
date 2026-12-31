@@ -11,7 +11,7 @@ import {
     TemplateRef,
     Type
 } from '@angular/core';
-import { FocusTrapFactory, InteractivityChecker } from '@durusu/base/a11y';
+import { FocusTrapFactory, InteractivityChecker, moveFocus } from '@durusu/base/a11y';
 import { injectModalData, ModalContext, ModalRef, ModalState } from './modal-ref';
 
 /** Possible roles of a modal. `alertdialog` is for urgent or destructive confirmations. */
@@ -31,9 +31,9 @@ export interface ModalSettings {
     /** Accessible name of the modal, in place of its title. */
     ariaLabel?: string | undefined;
     /** ID of the element that names the modal. Defaults to its title. */
-    ariaLabelledBy?: string | undefined;
+    ariaLabelledby?: string | undefined;
     /** ID of the element that describes the modal. Defaults to the content of an `alertdialog`. */
-    ariaDescribedBy?: string | undefined;
+    ariaDescribedby?: string | undefined;
 }
 
 /**
@@ -134,13 +134,13 @@ export abstract class ModalContainer {
     /** ID of the element that names the modal, unless it has an `aria-label`. */
     protected readonly _labelledBy = computed(() => {
         const settings = this.settings();
-        return settings.ariaLabel ? null : (settings.ariaLabelledBy ?? this._titleId());
+        return settings.ariaLabel ? null : (settings.ariaLabelledby ?? this._titleId());
     });
 
     /** ID of the element that describes the modal. */
     protected readonly _describedBy = computed(() => {
         const settings = this.settings();
-        if (settings.ariaDescribedBy) return settings.ariaDescribedBy;
+        if (settings.ariaDescribedby) return settings.ariaDescribedby;
         return this._modal() && settings.role === 'alertdialog' ? this._contentId() : null;
     });
 
@@ -169,14 +169,12 @@ export abstract class ModalContainer {
     _focusInitial(): void {
         const mode = this.settings().autoFocus;
         if (mode === false) return;
-        const options: FocusOptions = { preventScroll: true };
         let target: HTMLElement | undefined;
         if (mode === 'first-tabbable') {
             // Focus is tried rather than checked, so a marked element that cannot take focus,
             // such as a disabled or hidden one, gives way to the first tabbable element.
             const preferred = this._initialFocus;
-            preferred?.focus(options);
-            if (preferred && preferred === preferred.ownerDocument.activeElement) return;
+            if (preferred && moveFocus(preferred)) return;
             // With nothing else to focus, the surface itself is read out rather than the close
             // button it draws.
             const ownClose = `${this._block}__close`;
@@ -184,6 +182,6 @@ export abstract class ModalContainer {
                 .tabbables(this._host)
                 .find(element => !element.classList.contains(ownClose));
         }
-        (target ?? this._host).focus(options);
+        moveFocus(target ?? this._host);
     }
 }

@@ -1,5 +1,6 @@
-// The modal engine on its own, with a bare surface. Animations run here, so each phase waits for
-// its transition: the stubbed style reports one, and the spec ends it with a `transitionend`.
+// The modal engine on its own, with a bare surface. Animations run here,
+// so each phase waits for its transition: the stubbed style reports one,
+// and the spec ends it with a `transitionend`.
 
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
@@ -58,8 +59,8 @@ class TestModal extends ModalContainer {
     readonly _refKey = 'testRef';
 }
 
-// The slots under a test surface's names, as a surface's entry point declares them. In the base
-// they take the `durusu` prefix.
+// The slots under a test surface's names, as a surface's entry point declares them.
+// In the base they take the `durusu` prefix.
 @Directive({ selector: '[durusuTestTitle]' })
 class TestTitle extends ModalTitle {}
 
@@ -302,7 +303,7 @@ describe('labelling', () => {
     });
 
     it('takes the label and description it is given', () => {
-        open({ role: 'alertdialog', ariaLabelledBy: 'heading', ariaDescribedBy: 'message' });
+        open({ role: 'alertdialog', ariaLabelledby: 'heading', ariaDescribedby: 'message' });
         const modal = element('.test-modal');
 
         expect(modal.getAttribute('aria-labelledby')).toBe('heading');

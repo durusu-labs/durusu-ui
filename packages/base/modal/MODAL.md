@@ -1,7 +1,6 @@
 # Durusu Base — Modal
 
-`@durusu/base/modal` is the engine under every modal surface, such as a dialog or a drawer. It
-opens content in an overlay panel over a page that is out of reach, traps focus, moves it in as the entrance starts and back when the modal leaves, dismisses on Escape and the backdrop, and resolves the ref. It owns no styles: a surface brings its container, its panel and its motion.
+`@durusu/base/modal` is the engine under every modal surface, such as a dialog or a drawer. It opens content in an overlay panel over a page that is out of reach, traps focus, moves it in as the entrance starts and back when the modal leaves, dismisses on Escape and the backdrop, and resolves the ref. It owns no styles: a surface brings its container, its panel and its motion.
 
 `@durusu/ui/dialog` and `@durusu/ui/drawer` are surfaces over it, and neither
 imports the other.
@@ -106,7 +105,7 @@ the template context's key for the ref, so a template writes
 | `closeOnBackdropClick`                             | `false` refuses a backdrop click, while Escape still dismisses.                                            |
 | `data`                                             | What `injectModalData()` returns, and a template's `$implicit`.                                            |
 | `injector`                                         | Parent of the content's injector. The panel takes the direction of its element, or of the focused element. |
-| `ariaLabel` / `ariaLabelledBy` / `ariaDescribedBy` | Override the title, and for an `alertdialog` the body, as the name and the description.                    |
+| `ariaLabel` / `ariaLabelledby` / `ariaDescribedby` | Override the title, and for an `alertdialog` the body, as the name and the description.                    |
 
 A surface that is not modal, such as a drawer with `modal: false`, is a
 complementary region named by its title, rather than a dialog: it has no
@@ -174,26 +173,12 @@ export class DrawerClose extends ModalClose {
 }
 ```
 
-The slots find the surface they render in through `ModalContainer`, so any
-surface's slots work in any surface: content written with the drawer's slots
-also opens in a dialog.
+The slots find the surface they render in through `ModalContainer`, so any surface's slots work in any surface: content written with the drawer's slots also opens in a dialog.
 
-A modal's regions are the header, the content and the footer. The title names
-the modal from inside the header, or on its own. The actions are a row of
-buttons, on their own at the foot or inside the footer beside other content.
-The slots carry no styles: each classes itself under the surface's block, as
-`<block>__footer` or `<block>__content--flush`, and the surface styles it.
+A modal's regions are the header, the content and the footer. The title names the modal from inside the header, or on its own. The actions are a row of buttons, on their own at the foot or inside the footer beside other content. The slots carry no styles: each classes itself under the surface's block, as `<block>__footer` or `<block>__content--flush`, and the surface styles it.
 
-A surface that draws a close button of its own reads `_headerCloses()` on its
-container: the number of close slots in this modal's header. It leaves its
-button out while there is one, so the header never shows two. A close slot is
-`type="button"`, so it never submits a form.
+A surface that draws a close button of its own reads `_headerCloses()` on its container: the number of close slots in this modal's header. It leaves its button out while there is one, so the header never shows two. A close slot is `type="button"`, so it never submits a form.
 
 ## Focus
 
-Focus moves in as the entrance starts, without scrolling, so keys typed during
-the entrance reach the modal. When the modal leaves and focus would be
-stranded in it, focus goes back to the element focused at open. If that was in
-a menu or popover that has since closed, it goes to the control that opened
-it, outward; failing those, to the modal now on top. Focus the user moved
-elsewhere, such as to a modal above or a toast's action, is left where it is.
+Focus moves in as the entrance starts, without scrolling, so keys typed during the entrance reach the modal. When the modal leaves and focus would be stranded in it, focus goes back to the element focused at open. If that was in a menu or popover that has since closed, it goes to the control that opened it, outward; failing those, to the modal now on top. Focus the user moved elsewhere, such as to a modal above or a toast's action, is left where it is.

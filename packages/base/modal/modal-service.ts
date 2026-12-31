@@ -1,13 +1,13 @@
 import { DOCUMENT, ElementRef, inject, Injector, Service, TemplateRef, Type } from '@angular/core';
 import { getDirection } from '@durusu/base/bidi';
-import { IdGenerator, isEscapeDismissal, isFocusStranded } from '@durusu/base/a11y';
+import { IdGenerator, isEscapeDismissal, isFocusStranded, moveFocus } from '@durusu/base/a11y';
 import {
     ConnectedPanel,
     PANEL_CLASS,
     PANEL_LEAVING_CLASS,
     PanelConfig
 } from '@durusu/base/overlay';
-import { isHtmlElement, isNode, Platform } from '@durusu/base/platform';
+import { isHtmlElement, Platform } from '@durusu/base/platform';
 import { MODAL_SETTINGS, ModalContainer, ModalSettings } from './modal-container';
 import { ModalCanDismiss, ModalRef, provideModalData } from './modal-ref';
 
@@ -32,8 +32,8 @@ export interface ModalOptions extends ModalSettings {
     /** Whether Escape or a backdrop click may close the modal. Defaults to `true`. */
     canDismiss?: ModalCanDismiss | undefined;
     /**
-     * Whether a backdrop click closes the modal, as Escape does. Defaults to `true`. With `false`
-     * the click is refused, so that the modal is only ever closed on purpose.
+     * Whether a backdrop click closes the modal, as Escape does. Defaults to `true`.
+     * With `false` the click is refused, so that the modal is only ever closed on purpose.
      */
     closeOnBackdropClick?: boolean | undefined;
     /** Data for the content, `injectModalData()` in a component, `$implicit` in a template. */
@@ -110,7 +110,13 @@ export class ModalService {
                 })
             },
             phaseInput: 'phase',
-            buildConfig: () => ({ ...surface.pane, direction: () => getDirection(origin) }),
+            buildConfig: () => ({
+                ...surface.pane,
+                direction: () => getDirection(origin),
+                // The page stays in use beside a surface that is not modal, so Escape there is the
+                // page's.
+                keydownScope: options.modal === false ? 'panel' : 'page'
+            }),
             lightDismiss: {
                 onDismiss: () => {
                     if (options.closeOnBackdropClick === false) ref._onRefused?.();
@@ -121,11 +127,6 @@ export class ModalService {
                 onStop(
                     panelRef.keydowns.listen(event => {
                         if (!isEscapeDismissal(event)) return;
-                        // The page stays in use beside a surface that is not modal, so Escape there
-                        // is the page's, unless focus is inside.
-                        if (options.modal === false && !isInside(panelRef.panelElement, event)) {
-                            return;
-                        }
                         event.preventDefault();
                         ref.dismiss();
                     })
@@ -143,15 +144,17 @@ export class ModalService {
                 this._open.delete(ref);
                 // Focus left in the modal that has gone is stranded.
                 if (options.restoreFocus && isFocusStranded(this._document)) {
-                    // We skip what has gone, or is going with a menu still fading out, and fall
-                    // back to the modal now on top.
-                    const target = returnTo.find(
+                    // We skip what has gone, is going with a menu still fading out, or cannot take
+                    // focus, and fall back to the modal now on top.
+                    const restored = returnTo.some(
                         element =>
                             element.isConnected &&
                             !element.closest(`.${PANEL_LEAVING_CLASS}`) &&
-                            !element.closest('[inert]')
+                            !element.closest('[inert]') &&
+                            moveFocus(element)
                     );
-                    (target ?? this._top())?.focus();
+                    const top = restored ? null : this._top();
+                    if (top) moveFocus(top);
                 }
                 // Out of the overlay's own teardown, which this may be inside.
                 queueMicrotask(() => panel.dispose());
@@ -182,12 +185,6 @@ export class ModalService {
         const top = [...this._open.keys()].slice(-1)[0];
         return top ? this._document.getElementById(top.id) : null;
     }
-}
-
-/** Whether a key event came from inside an element. */
-function isInside(element: HTMLElement, event: Event): boolean {
-    const target = event.target;
-    return isNode(target) && element.contains(target);
 }
 
 /** Gets the container a panel's content rendered in. */
