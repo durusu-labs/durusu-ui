@@ -38,6 +38,11 @@ $_disabled: ':disabled, .duc-button--disabled, a:not([href])';
 
     .duc-button-group--horizontal {
         @include joined.row('.duc-button', $_border-width, $_disabled);
+
+        // Labels share a row too narrow for them, each cut with an ellipsis.
+        > .duc-button:not(.duc-button--icon) {
+            flex-shrink: 1;
+        }
     }
 
     .duc-button-group--vertical {

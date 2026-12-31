@@ -62,6 +62,10 @@ providers: [provideButtonGroupConfig({ appearance: 'tonal', size: 'small' })];
 | `appearance` | `ButtonGroupAppearance` | `'outlined'` |
 | `size`       | `Size`                  | `'medium'`   |
 
+## In a narrow place
+
+A row stays one row: its buttons shrink and cut their labels short. Icon buttons keep their size.
+
 ## Keyboard
 
 Each button is a tab stop of its own, as it is outside a group. Inside a toolbar, the toolbar's arrow keys move between them.
