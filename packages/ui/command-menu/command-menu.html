@@ -1,0 +1,39 @@
+<div class="duc-command-menu__search">
+    <svg
+        class="duc-command-menu__search-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+    >
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+    </svg>
+    <input
+        #field
+        class="duc-command-menu__input"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        [attr.aria-controls]="_listId"
+        [attr.aria-activedescendant]="active()?.id ?? null"
+        [attr.aria-label]="ariaLabel() ?? placeholder()"
+        [attr.placeholder]="placeholder()"
+        [value]="query()"
+        (input)="_typed(field.value)"
+        (keydown)="_keydown($event)"
+    />
+</div>
+<div
+    class="duc-command-menu__list"
+    role="listbox"
+    [id]="_listId"
+    [attr.aria-label]="ariaLabel() ?? placeholder()"
+>
+    <ng-content />
+</div>
+<ng-content select="[commandMenuEmpty]" />
+<ng-content select="[commandMenuFooter]" />
