@@ -929,12 +929,12 @@ describe('the stylesheet', () => {
     });
 
     it('is 20px tall', () => {
-        expect(css).toMatch(/\.duc-badge \{[^}]*block-size: var\(--duc-badge-height, 20px\)/);
+        expect(css).toMatch(/\.duc-badge \{[^}]*min-block-size: var\(--duc-badge-height, 20px\)/);
     });
 
     it('keeps a pinned badge at 20px', () => {
         expect(css).toMatch(
-            /\.duc-badge--pinned \{[^}]*block-size: var\(--duc-badge-pinned-size, 20px\);\s*min-inline-size: var\(--duc-badge-pinned-size/
+            /\.duc-badge--pinned \{[^}]*min-block-size: var\(--duc-badge-pinned-size, 20px\);\s*min-inline-size: var\(--duc-badge-pinned-size/
         );
     });
 
