@@ -1,6 +1,6 @@
 import { Directive, HostAttributeToken, inject, isDevMode } from '@angular/core';
-import { IconPosition } from '@durusu/ui/common';
 import { devWarning } from '@durusu/base/utils';
+import { IconPosition } from '@durusu/ui/common';
 
 /** Directive that marks a decorative avatar or initials at the start of a chip. */
 @Directive({
@@ -35,6 +35,9 @@ export class ChipIcon {
 /** Directive that marks a custom icon for a removable chip's remove button. */
 @Directive({
     selector: '[chipRemoveIcon]',
-    host: { class: 'duc-chip__remove-icon', 'aria-hidden': 'true' }
+    host: {
+        class: 'duc-chip__remove-icon',
+        'aria-hidden': 'true'
+    }
 })
 export class ChipRemoveIcon {}

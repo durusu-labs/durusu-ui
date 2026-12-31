@@ -1,4 +1,3 @@
-import { sameValue } from '@durusu/base/collections';
 import {
     afterNextRender,
     booleanAttribute,
@@ -30,8 +29,9 @@ import {
     Validator
 } from '@angular/forms';
 import { hasModifierKey, IdGenerator, LiveAnnouncer } from '@durusu/base/a11y';
-import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
+import { sameValue } from '@durusu/base/collections';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
+import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
 import {
     optionalBooleanAttribute,
     optionalNumberAttribute,

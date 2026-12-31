@@ -6,7 +6,6 @@ import { Component, Provider, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MotionService } from '@durusu/base/motion';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-
 import { Menu } from './menu';
 import { MenuContent } from './menu-content';
 import { MenuItem } from './menu-item';

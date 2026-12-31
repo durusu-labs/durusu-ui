@@ -24,8 +24,8 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { IdGenerator, LiveAnnouncer } from '@durusu/base/a11y';
 import { MotionService, sampleTransition } from '@durusu/base/motion';
-import { Color, classMap } from '@durusu/ui/common';
 import { coalescedSignal, optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { Color, classMap } from '@durusu/ui/common';
 import { injectChipsConfig, injectChipsLabels } from './chips-config';
 import { actionChipInContainerWarning, unremovableChipWarning } from './chips-errors';
 import { ChipAppearance, DURUSU_CHIP_CONTAINER } from './chips-types';

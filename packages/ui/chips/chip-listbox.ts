@@ -12,9 +12,9 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { hasModifierKey } from '@durusu/base/a11y';
+import { ValueSelection, sameValue } from '@durusu/base/collections';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
 import { optionalBooleanAttribute, optionalNumberAttribute } from '@durusu/base/utils';
-import { ValueSelection, sameValue } from '@durusu/base/collections';
 import { OptionAccessor, toOptionRows } from '@durusu/ui/option';
 import { Chip } from './chip';
 import { ChipContainerBase } from './chip-container';

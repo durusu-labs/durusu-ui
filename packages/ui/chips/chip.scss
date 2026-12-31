@@ -1,10 +1,10 @@
 @use 'sass:meta';
 @use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/sizes';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './chip-tokens';
-@use '@durusu/base' as base;
-@use '../common/styles/sizes';
-@use '../common/focus-ring-tokens' as focus-ring;
 
 $_tokens: chip-tokens.all-tokens();
 
