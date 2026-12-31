@@ -1,0 +1,81 @@
+<button
+    durusuIconButton
+    type="button"
+    class="duc-mini-calendar__previous"
+    [disabled]="!_canPrevious()"
+    [attr.aria-label]="_labels.previousWeek"
+    (click)="_turnPage(-1)"
+>
+    <svg
+        class="duc-mini-calendar__nav-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+        fill="currentColor"
+    >
+        <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+    </svg>
+</button>
+
+<!-- A new week slides in from the side it was turned to. -->
+<div
+    class="duc-mini-calendar__days"
+    role="grid"
+    [class]="_slideClass()"
+    [attr.aria-labelledby]="_periodId"
+    [attr.aria-disabled]="disabled() || null"
+>
+    <div class="duc-mini-calendar__row" role="row">
+        <!-- Tracked by position, so paging reuses the cells. -->
+        @for (cell of _cells(); track $index) {
+            <!-- aria-disabled keeps one tab stop in the grid. -->
+            <div
+                class="duc-mini-calendar__column"
+                role="gridcell"
+                [attr.aria-selected]="cell.selected"
+            >
+                @if (!cell.hidden) {
+                    <button
+                        type="button"
+                        [class]="cell.classes"
+                        [attr.data-duc-ripple]="_rippleMode()"
+                        [attr.tabindex]="cell.active ? 0 : -1"
+                        [attr.aria-label]="cell.ariaLabel"
+                        [attr.aria-disabled]="!cell.enabled || null"
+                        [attr.aria-current]="cell.today ? 'date' : null"
+                        (mousedown)="_onCellPointerDown($event, cell)"
+                        (click)="_pick(cell)"
+                        (keydown)="_onKeydown($event)"
+                    >
+                        <span class="duc-mini-calendar__month">{{ cell.month }}</span>
+                        <span class="duc-mini-calendar__day">{{ cell.label }}</span>
+                    </button>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Names the days; polite, so paging announces where it went. -->
+<span class="duc-mini-calendar__period" aria-live="polite" [id]="_periodId">{{
+    _periodLabel()
+}}</span>
+
+<button
+    durusuIconButton
+    type="button"
+    class="duc-mini-calendar__next"
+    [disabled]="!_canNext()"
+    [attr.aria-label]="_labels.nextWeek"
+    (click)="_turnPage(1)"
+>
+    <svg
+        class="duc-mini-calendar__nav-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+        fill="currentColor"
+    >
+        <path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+    </svg>
+</button>
