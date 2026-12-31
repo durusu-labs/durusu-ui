@@ -231,11 +231,15 @@ $_system: component.system-tokens();
         flex: 1 1 auto;
         min-block-size: 0;
         max-block-size: none;
+        // The rows scroll at the panel's edge, as in every option panel.
+        margin-inline-end: calc(-1 * _slot(panel-padding));
+        padding-inline-end: _slot(panel-padding);
         overscroll-behavior: contain;
         @include vendor.scrollbar-style(
             scrollbar.token(thumb-color),
             $hover-thumb-color: scrollbar.token(hover-thumb-color),
-            $active-thumb-color: scrollbar.token(active-thumb-color)
+            $active-thumb-color: scrollbar.token(active-thumb-color),
+            $content-padding: _slot(panel-padding)
         );
     }
 
