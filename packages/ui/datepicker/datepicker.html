@@ -1,0 +1,86 @@
+<!-- The static class draws the closed style first, so the entry has a transition to run. -->
+<ng-template #panel>
+    <div
+        class="duc-datepicker__panel"
+        [class.duc-datepicker__panel--dialog]="_dialog()"
+        [class.duc-datepicker__panel--presets-above]="_presetsAbove()"
+        [class.duc-datepicker__panel--times-below]="_timesBelow()"
+        [class.duc-datepicker__panel--open]="_phase() === 'opening' || _phase() === 'open'"
+        [class.duc-datepicker__panel--leaving]="_phase() === 'closing'"
+        [class.duc-datepicker__panel--above]="_placement() === 'above'"
+    >
+        <div
+            class="duc-datepicker__surface"
+            role="dialog"
+            tabindex="-1"
+            [id]="id"
+            [attr.aria-modal]="_dialog() || null"
+            [attr.aria-label]="_panelLabel()"
+        >
+            <div class="duc-datepicker__body">
+                @if (_presets().length) {
+                    <div
+                        class="duc-datepicker__presets"
+                        role="group"
+                        [attr.aria-label]="_labels.presets"
+                    >
+                        @for (preset of _presets(); track preset.label) {
+                            <button
+                                durusuButton="text"
+                                type="button"
+                                class="duc-datepicker__preset"
+                                [class.duc-datepicker__preset--chosen]="_presetChosen(preset)"
+                                [disabled]="!_presetAllowed(preset)"
+                                [attr.aria-pressed]="_presetChosen(preset)"
+                                (click)="_pickPreset(preset)"
+                            >
+                                {{ preset.label }}
+                            </button>
+                        }
+                    </div>
+                }
+                <div class="duc-datepicker__main">
+                    <durusu-calendar
+                        [selectionMode]="_selection()"
+                        [months]="months()"
+                        [monthsThatFit]="_monthsThatFit()"
+                        [value]="_pending()"
+                        [(view)]="_view"
+                        [startAt]="_startAt()"
+                        [min]="_min()"
+                        [max]="_max()"
+                        [dateFilter]="_filter()"
+                        [dateClass]="dateClass()"
+                        [dateDescription]="dateDescription()"
+                        [dayTemplate]="_dayTemplate()"
+                        [events]="events()"
+                        (selectionChange)="_onPick($event.value)"
+                        (monthSelected)="monthSelected.emit($event)"
+                        (yearSelected)="yearSelected.emit($event)"
+                    />
+                    @if (_withTime()) {
+                        <!-- As tall as the calendar, or under it with no room beside it. The list scrolls. -->
+                        <div class="duc-datepicker__times-column">
+                            <div
+                                class="duc-datepicker__times"
+                                role="listbox"
+                                tabindex="-1"
+                                [attr.aria-label]="_labels.times"
+                                (keydown)="_onTimesKeydown($event)"
+                            >
+                                @for (time of _times(); track time.key) {
+                                    <durusu-option
+                                        [value]="time.value"
+                                        [disabled]="time.disabled"
+                                        >{{ time.label }}</durusu-option
+                                    >
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <ng-content select="durusu-datepicker-actions" />
+        </div>
+    </div>
+</ng-template>
