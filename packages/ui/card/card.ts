@@ -128,7 +128,11 @@ export class CardImage {
     });
 
     protected readonly _hostClasses = computed(() =>
-        classMap({ block: 'duc-card', element: 'image', modifiers: [this.size()] })
+        classMap({
+            block: 'duc-card',
+            element: 'image',
+            modifiers: [this.size()]
+        })
     );
 }
 
@@ -142,8 +146,8 @@ export class CardContent {}
 /** Secondary text at the bottom of a card, such as a date or a source. */
 @Directive({
     selector: '[cardFooter]',
-    host: { 
-        class: 'duc-card__footer' 
+    host: {
+        class: 'duc-card__footer'
     }
 })
 export class CardFooter {}
@@ -151,8 +155,8 @@ export class CardFooter {}
 /** Row of buttons and links, pushed to the bottom of the card. */
 @Directive({
     selector: '[cardActions]',
-    host: { 
-        '[class]': '_hostClasses()' 
+    host: {
+        '[class]': '_hostClasses()'
     }
 })
 export class CardActions {
@@ -162,10 +166,10 @@ export class CardActions {
     });
 
     protected readonly _hostClasses = computed(() =>
-        classMap({ 
-            block: 'duc-card', 
-            element: 'actions', 
-            modifiers: [`align-${this.align()}`] 
+        classMap({
+            block: 'duc-card',
+            element: 'actions',
+            modifiers: [`align-${this.align()}`]
         })
     );
 }

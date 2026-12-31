@@ -36,7 +36,7 @@ $sizes: (
         stroke-linecap: round,
         track-color: component.system-token($system, surface-strong),
         fill-color: $primary,
-        // Images over the track's and the fill's colours, such as gradients. 
+        // Images over the track's and the fill's colours, such as gradients.
         // Each spans the dial, and the fill uncovers its own.
         track-image: none,
         fill-image: none,

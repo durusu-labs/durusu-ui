@@ -1,6 +1,6 @@
 @use '@durusu/theming/component';
 
-/// Returns the skeleton's tokens. 
+/// Returns the skeleton's tokens.
 /// Theme them with `skeleton-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();

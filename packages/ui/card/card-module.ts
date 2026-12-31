@@ -25,8 +25,8 @@ const CARD_DECLARATIONS = [
 ];
 
 /** Module that exports the card and its slots. */
-@NgModule({ 
-    imports: CARD_DECLARATIONS, 
-    exports: CARD_DECLARATIONS 
+@NgModule({
+    imports: CARD_DECLARATIONS,
+    exports: CARD_DECLARATIONS
 })
 export class CardModule {}

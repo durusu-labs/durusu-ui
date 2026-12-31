@@ -46,7 +46,7 @@ function wordsOf(name: string): string[] {
 }
 
 /**
- * Gets a name's initials from its first and last words, e.g. "Sarah Connor" gives "SC". 
+ * Gets a name's initials from its first and last words, e.g. "Sarah Connor" gives "SC".
  * Skips asides in brackets and the punctuation around words.
  */
 export function formatAvatarInitials(
