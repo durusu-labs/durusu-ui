@@ -1,5 +1,5 @@
 import { computed, inject, LOCALE_ID, Service, signal, Signal } from '@angular/core';
-import { devWarning } from '@durusu/base/utils';
+import { clamp, devWarning } from '@durusu/base/utils';
 import {
     addPlainDays,
     addPlainMonths,
@@ -218,6 +218,14 @@ export class DateLocale {
         return this._calendarFields(day).day;
     }
 
+    /** Writes the day of a day's month in the locale's calendar and digits, such as `۱۶`. */
+    dayLabel(day: PlainDate): string {
+        const segments = this.formatToSegments(day, { day: 'numeric' });
+        return (
+            segments.find(segment => segment.type === 'day')?.value ?? String(this.dayOfMonth(day))
+        );
+    }
+
     /**
      * Gets the year of a day as the locale's calendar counts it, such as 1405 in the Persian
      * calendar or 2569 in the Buddhist one. A Chinese year is the Gregorian year it starts in.
@@ -242,6 +250,14 @@ export class DateLocale {
         return addPlainDays(start, this._monthLength(start) - 1);
     }
 
+    /** Gets a day of a day's month by its number, held to the days that month has. */
+    dayInMonth(day: PlainDate, dayOfMonth: number): PlainDate {
+        const start = this.startOfMonth(day);
+        // The month that holds the first plain date starts later than its first day.
+        const offset = dayOfMonth - this.dayOfMonth(start);
+        return addPlainDays(start, clamp(offset, 0, this._monthLength(start) - 1));
+    }
+
     /** Gets the first day of a day's year in the locale's calendar, such as 1 Farvardin. */
     startOfYear(day: PlainDate): PlainDate {
         if (this.hasGregorianMonths()) return plainDate(dateFields(day)?.year ?? 0, 1, 1);
@@ -255,6 +271,12 @@ export class DateLocale {
         return start;
     }
 
+    /** Gets the last day of a day's year in the locale's calendar, such as 29 or 30 Esfand. */
+    endOfYear(day: PlainDate): PlainDate {
+        const months = this.monthsOfYear(day);
+        return this.endOfMonth(months[months.length - 1] ?? day);
+    }
+
     /** Gets the first day of each month of a day's year in the locale's calendar: 12 or 13. */
     monthsOfYear(day: PlainDate): PlainDate[] {
         const first = this.startOfYear(day);
@@ -265,7 +287,7 @@ export class DateLocale {
         const months = [first];
         for (let month = 1; month < MAX_MONTHS_PER_YEAR; month++) {
             const last = months[months.length - 1] ?? first;
-            const next = addPlainDays(last, this._monthLength(last));
+            const next = this._nextMonth(last);
             if (next === last || this._calendarFields(next).yearKey !== year) break;
             months.push(next);
         }
@@ -284,13 +306,11 @@ export class DateLocale {
         let start = this.startOfMonth(day);
         for (let step = 0; step < Math.abs(Math.trunc(count)); step++) {
             const next =
-                count > 0
-                    ? addPlainDays(start, this._monthLength(start))
-                    : this.startOfMonth(addPlainDays(start, -1));
+                count > 0 ? this._nextMonth(start) : this.startOfMonth(addPlainDays(start, -1));
             if (next === start) break;
             start = next;
         }
-        return addPlainDays(start, Math.min(dayOfMonth, this._monthLength(start)) - 1);
+        return this.dayInMonth(start, dayOfMonth);
     }
 
     /**
@@ -319,7 +339,7 @@ export class DateLocale {
             targets.find(each => this.format(each, { month: 'long' }) === name) ??
             targets[Math.min(months.indexOf(month), targets.length - 1)] ??
             start;
-        return addPlainDays(target, Math.min(this.dayOfMonth(day), this._monthLength(target)) - 1);
+        return this.dayInMonth(target, this.dayOfMonth(day));
     }
 
     /** Whether two days are in the same month of the locale's calendar. */
@@ -384,16 +404,22 @@ export class DateLocale {
 
     /**
      * Gets what a calendar with the Gregorian months counts its years ahead of the Gregorian
-     * year, such as 543 in the Buddhist era. Japanese years are counted in today's era.
+     * year, such as 543 in the Buddhist era. The Japanese calendar starts again with each era, so
+     * its years are the Gregorian ones.
      */
     private _yearOffset(): number {
         const calendar = this.calendar();
-        if (calendar === 'gregory' || calendar === 'iso8601') return 0;
+        if (['gregory', 'iso8601', 'japanese'].includes(calendar)) return 0;
         const today = todayPlainDate();
         return this._calendarFields(today).year - (dateFields(today)?.year ?? 0);
     }
 
-    /** Gets the number of days of a month of the locale's calendar from its first day. */
+    /** Gets the first day of the month after one, or of the last month there is. */
+    private _nextMonth(start: PlainDate): PlainDate {
+        return this.startOfMonth(addPlainDays(start, this._monthLength(start)));
+    }
+
+    /** Gets the number of days of a month of the locale's calendar from its first day on. */
     private _monthLength(start: PlainDate): number {
         if (this.hasGregorianMonths()) {
             const fields = dateFields(start);
@@ -401,10 +427,15 @@ export class DateLocale {
         }
         // Most months have 28 days or more. A shorter one, such as the Ethiopian Pagume, has
         // ended by the 28th day, which is then a day of the next month.
-        const fourWeeks = this.dayOfMonth(addPlainDays(start, 27));
-        if (fourWeeks !== 28) return Math.max(1, 28 - fourWeeks);
-        let length = 28;
-        while (length < 32 && this.dayOfMonth(addPlainDays(start, length)) === length + 1) length++;
+        const first = this.dayOfMonth(start);
+        let length = 29 - first;
+        const day28 = addPlainDays(start, length - 1);
+        const fourWeeks = this.dayOfMonth(day28);
+        // The last month there is ends with the plain dates.
+        if (day28 === LAST_PLAIN_DAY) return fourWeeks - first + 1;
+        if (fourWeeks !== 28) return Math.max(1, length - fourWeeks);
+        while (length < 32 && this.dayOfMonth(addPlainDays(start, length)) === first + length)
+            length++;
         return length;
     }
 

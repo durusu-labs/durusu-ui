@@ -257,3 +257,36 @@ describe('month names', () => {
         expect(localeFor('en-US').monthNames('long')[0]).toBe('January');
     });
 });
+
+describe('days of the calendar grid', () => {
+    it('end their year, and are numbered in the locale’s digits', () => {
+        expect(localeFor('en-US').endOfYear('2026-05-05')).toBe('2026-12-31');
+        expect(localeFor('en-US').dayLabel('2026-05-05')).toBe('5');
+        const persian = localeFor('fa-IR');
+        expect(persian.endOfYear('2026-05-05')).toBe('2027-03-20');
+        expect(persian.dayLabel('2026-05-05')).toBe('۱۵');
+    });
+
+    it('are found by number, held to the days the month has', () => {
+        const locale = localeFor('en-US');
+        expect(locale.dayInMonth('2026-02-10', 31)).toBe('2026-02-28');
+        expect(locale.dayInMonth('2026-02-10', 5)).toBe('2026-02-05');
+    });
+
+    it.each(['en-US', 'fa-IR', 'he-IL-u-ca-hebrew', 'am-ET-u-ca-ethiopic', 'zh-CN-u-ca-chinese'])(
+        'stay in the plain dates at the first and last year, in %s',
+        code => {
+            const locale = localeFor(code);
+            for (const [day, step] of [
+                ['0000-01-01', -1],
+                ['9999-12-31', 1]
+            ] as const) {
+                const edge = locale.startOfMonth(day);
+                expect(locale.sameMonth(locale.addMonths(edge, step), edge), day).toBe(true);
+                const months = locale.monthsOfYear(day);
+                expect(new Set(months).size, day).toBe(months.length);
+                expect(months, day).toContain(edge);
+            }
+        }
+    );
+});

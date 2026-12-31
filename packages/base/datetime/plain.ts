@@ -239,6 +239,17 @@ export function comparePlainDates(first: PlainDate, second: PlainDate): number {
     return first < second ? -1 : first > second ? 1 : 0;
 }
 
+/** Holds a plain date between two others. A limit that is `null` holds nothing. */
+export function clampPlainDate(
+    value: PlainDate,
+    min: PlainDate | null,
+    max: PlainDate | null
+): PlainDate {
+    if (min !== null && value < min) return min;
+    if (max !== null && value > max) return max;
+    return value;
+}
+
 /** Compares two plain times by seconds, so `'09:30'` equals `'09:30:00'`. */
 export function comparePlainTimes(first: PlainTime, second: PlainTime): number {
     return (plainTimeSeconds(first) ?? 0) - (plainTimeSeconds(second) ?? 0);
@@ -288,6 +299,28 @@ export function addPlainYears(value: PlainDate, years: number): PlainDate {
 export function plainDayOfWeek(value: PlainDate): number {
     const fields = dateFields(value);
     return fields ? utcDate(fields.year, fields.month - 1, fields.day).getUTCDay() : 0;
+}
+
+/** Gets a day's place in a week that starts on a given day, from 0. */
+export function plainWeekColumn(value: PlainDate, firstDayOfWeek: number): number {
+    return (plainDayOfWeek(value) - firstDayOfWeek + 7) % 7;
+}
+
+/**
+ * Gets the plain dates from some days before a day to some days after it, in order. Those before
+ * year 0 or after year 9999 are `null`, so that a grid of days leaves them blank.
+ */
+export function plainDaysAround(
+    value: PlainDate,
+    before: number,
+    after: number
+): (PlainDate | null)[] {
+    return Array.from({ length: before + after + 1 }, (_, index) => {
+        const days = index - before;
+        const day = addPlainDays(value, days);
+        // A day held to the first or last one does not lead back.
+        return addPlainDays(day, -days) === value ? day : null;
+    });
 }
 
 /**

@@ -3,6 +3,7 @@ import {
     addPlainDays,
     addPlainMonths,
     addPlainYears,
+    clampPlainDate,
     comparePlainDates,
     comparePlainTimes,
     daysInMonth,
@@ -12,6 +13,8 @@ import {
     plainDate,
     dateFields,
     plainDayOfWeek,
+    plainDaysAround,
+    plainWeekColumn,
     plainTimeFromSeconds,
     plainTimeSeconds,
     plainToUtc,
@@ -438,5 +441,36 @@ describe('plain date-times and zoned text', () => {
             ).toBe(seconds);
         }
         expect(plainToUtc('garbage')).toBeNull();
+    });
+});
+
+describe('days of a calendar grid', () => {
+    it('are held between two limits, either of which may be missing', () => {
+        expect(clampPlainDate('2026-05-01', '2026-05-10', null)).toBe('2026-05-10');
+        expect(clampPlainDate('2026-05-20', null, '2026-05-10')).toBe('2026-05-10');
+        expect(clampPlainDate('2026-05-05', '2026-05-01', '2026-05-10')).toBe('2026-05-05');
+        expect(clampPlainDate('2026-05-05', null, null)).toBe('2026-05-05');
+    });
+
+    it('stand in the column of their weekday, from any first day', () => {
+        // 1 May 2026 is a Friday.
+        expect([0, 1, 5, 6].map(first => plainWeekColumn('2026-05-01', first))).toEqual([
+            5, 4, 0, 6
+        ]);
+    });
+
+    it('run on around a day, blank outside the years 0 to 9999', () => {
+        expect(plainDaysAround('2026-03-01', 1, 1)).toEqual([
+            '2026-02-28',
+            '2026-03-01',
+            '2026-03-02'
+        ]);
+        expect(plainDaysAround('0000-01-01', 2, 1)).toEqual([
+            null,
+            null,
+            '0000-01-01',
+            '0000-01-02'
+        ]);
+        expect(plainDaysAround('9999-12-31', 0, 2)).toEqual(['9999-12-31', null, null]);
     });
 });
