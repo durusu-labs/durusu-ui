@@ -15,6 +15,7 @@ $_tokens: menu-tokens.all-tokens();
 
 $_offset: _slot(offset);
 $_enter-distance: _slot(enter-distance);
+$_available-width: var(--dub-overlay-available-width, 100vw);
 
 /// Returns the surface's largest height: its token, capped by the overlay's room less the gaps.
 /// @param {Number} $gap Gap to the trigger on each block side.
@@ -87,9 +88,12 @@ $_enter-distance: _slot(enter-distance);
         flex-direction: column;
         inline-size: _slot(width);
         // Never narrower than its floor, nor than its trigger, which publishes its width.
-        min-inline-size: max(_slot(min-width), var(--_duc-menu-trigger-width, 0px));
-        // It narrows, then shrinks and scrolls, to fit the room the overlay leaves.
-        max-inline-size: var(--dub-overlay-available-width, 100vw);
+        // Neither is wider than the room the overlay leaves, where it shrinks and scrolls.
+        min-inline-size: min(
+            max(_slot(min-width), var(--_duc-menu-trigger-width, 0px)),
+            $_available-width
+        );
+        max-inline-size: $_available-width;
         max-block-size: _max-height(0px);
         overflow: hidden;
         color: _slot(item-text-color);
@@ -105,7 +109,7 @@ $_enter-distance: _slot(enter-distance);
         // As wide as its origin, and wider only for an item that needs the room.
         .duc-menu--origin-width > & {
             inline-size: max-content;
-            min-inline-size: var(--_duc-menu-trigger-width, 0px);
+            min-inline-size: min(var(--_duc-menu-trigger-width, 0px), $_available-width);
         }
 
         // The entry starts pushed back toward the trigger.
@@ -142,7 +146,8 @@ $_enter-distance: _slot(enter-distance);
         @include vendor.scrollbar-style(
             scrollbar.token(thumb-color),
             $hover-thumb-color: scrollbar.token(hover-thumb-color),
-            $active-thumb-color: scrollbar.token(active-thumb-color)
+            $active-thumb-color: scrollbar.token(active-thumb-color),
+            $content-padding: _slot(padding)
         );
         flex: 1 1 auto;
         box-sizing: border-box;
