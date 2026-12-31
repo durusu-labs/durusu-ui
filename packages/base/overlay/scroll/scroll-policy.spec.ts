@@ -50,7 +50,7 @@ describe('PageScrollLock', () => {
         expect(locked()).toBe(true);
         expect(document.documentElement.getAttribute('style')).toBeNull();
         lock.disable();
-        expect(locked()).toBe(false);
+        expect(document.documentElement.hasAttribute('class')).toBe(false);
     });
 
     it('pads the root in its scrollbar’s place, and puts its own padding back', () => {
@@ -60,15 +60,20 @@ describe('PageScrollLock', () => {
             value: window.innerWidth - 15,
             configurable: true
         });
-        root.style.paddingInlineEnd = '10px';
+        root.style.paddingRight = '10px';
+        // The window's scrollbar is on the right here too.
+        root.dir = 'rtl';
         const lock = new PageScrollLock(document);
 
         lock.enable();
-        expect(root.style.paddingInlineEnd).toBe('25px');
+        expect(root.style.paddingRight).toBe('25px');
+        expect(root.style.getPropertyValue('--dub-scrollbar-width')).toBe('15px');
 
         lock.disable();
-        expect(root.style.paddingInlineEnd).toBe('10px');
+        expect(root.style.paddingRight).toBe('10px');
+        expect(root.style.getPropertyValue('--dub-scrollbar-width')).toBe('');
         root.removeAttribute('style');
+        root.removeAttribute('dir');
         delete (root as { clientWidth?: number }).clientWidth;
     });
 
@@ -85,18 +90,22 @@ describe('PageScrollLock', () => {
 
         lock.enable();
         expect(locked()).toBe(true);
-        expect(root.style.paddingInlineEnd).toBe('');
+        expect(root.style.paddingRight).toBe('');
 
         lock.disable();
         root.removeAttribute('style');
+        root.removeAttribute('dir');
         delete (root as { clientWidth?: number }).clientWidth;
     });
 
-    it('does nothing to a page that cannot scroll', () => {
+    it('locks a page that fits the window, which may grow while the panel is open', () => {
         const lock = new PageScrollLock(document);
 
         lock.enable();
 
+        expect(locked()).toBe(true);
+        expect(document.documentElement.getAttribute('style')).toBeNull();
+        lock.disable();
         expect(locked()).toBe(false);
     });
 

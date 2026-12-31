@@ -24,12 +24,18 @@ export interface ScrollPolicy {
 /** Class on the root element while the page's scroll is locked. */
 export const SCROLL_BLOCKED_CLASS = 'dub-scroll-blocked';
 
+/**
+ * Width of the scrollbar the lock took away, on the root while the page is padded in its place.
+ * Fixed elements ignore that padding, and inset themselves by this to stay where they are.
+ */
+export const SCROLLBAR_WIDTH_PROPERTY = '--dub-scrollbar-width';
+
 /** The lock on one page's scroll, shared by every policy that holds it. */
 interface PageLock {
     /** Number of policies that hold the lock. */
     holders: number;
     /**
-     * The root's own inline end padding, to put back, while the lock pads the root in the
+     * The root's own right padding, to put back, while the lock pads the root in the
      * scrollbar's place; `null` while it pads nothing.
      */
     padding: string | null;
@@ -62,19 +68,21 @@ export class PageScrollLock implements ScrollPolicy {
             return;
         }
         const view = this._document.defaultView;
-        if (!view || !this._isScrollable(view)) return;
+        if (!view) return;
         const lock: PageLock = { holders: 1, padding: null };
         // The scrollbar goes, so that a backdrop covers the whole window, and padding takes its
         // place, so that the page doesn't shift under it.
+        // Browsers keep the window's scrollbar on the right in right-to-left pages too.
         // Measured only where there is layout: unlaid, the root has no width at all.
         const scrollbar = root.clientWidth > 0 ? view.innerWidth - root.clientWidth : 0;
         const style = scrollbar > 0 ? view.getComputedStyle(root) : null;
         // A page that keeps its gutter (`scrollbar-gutter: stable`) keeps it under the lock too:
         // padding as well would shift it by a scrollbar's width.
         if (style && !style.getPropertyValue('scrollbar-gutter').startsWith('stable')) {
-            const padding = parseFloat(style.paddingInlineEnd) || 0;
-            lock.padding = root.style.paddingInlineEnd;
-            root.style.paddingInlineEnd = `${padding + scrollbar}px`;
+            const padding = parseFloat(style.paddingRight) || 0;
+            lock.padding = root.style.paddingRight;
+            root.style.paddingRight = `${padding + scrollbar}px`;
+            root.style.setProperty(SCROLLBAR_WIDTH_PROPERTY, `${scrollbar}px`);
         }
         root.classList.add(SCROLL_BLOCKED_CLASS);
         pageLocks.set(this._document, lock);
@@ -91,16 +99,12 @@ export class PageScrollLock implements ScrollPolicy {
         pageLocks.delete(this._document);
         const root = this._document.documentElement;
         root.classList.remove(SCROLL_BLOCKED_CLASS);
+        if (!root.classList.length) root.removeAttribute('class');
         if (lock.padding !== null) {
-            root.style.paddingInlineEnd = lock.padding;
+            root.style.paddingRight = lock.padding;
+            root.style.removeProperty(SCROLLBAR_WIDTH_PROPERTY);
             if (!root.getAttribute('style')) root.removeAttribute('style');
         }
-    }
-
-    /** Whether the page is larger than the window, which is when it scrolls. */
-    private _isScrollable(view: Window): boolean {
-        const root = this._document.documentElement;
-        return root.scrollHeight > view.innerHeight || root.scrollWidth > view.innerWidth;
     }
 }
 
@@ -168,8 +172,8 @@ export class CloseWhenAnchorHidden implements ScrollPolicy {
 }
 
 /**
- * Gets the element an element is laid out in, through the slot it is shown in or out of its shadow
- * root.
+ * Gets the element an element is laid out in,
+ * through the slot it is shown in or out of its shadow root.
  */
 function flatParent(element: Element): Element | null {
     return (
