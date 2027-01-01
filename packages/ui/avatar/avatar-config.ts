@@ -22,7 +22,7 @@ const avatarConfig = defineConfig<AvatarConfig>('AvatarConfig', {
     color: 'primary',
     size: 'medium',
     shape: 'circle',
-    statusPosition: 'bottom end'
+    statusPosition: 'bottom-end'
 });
 
 /** Provides the default options for avatars. Nested providers merge with their parents. */

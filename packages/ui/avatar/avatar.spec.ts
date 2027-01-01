@@ -496,11 +496,11 @@ describe('status', () => {
     });
 
     it('sits on the corner it is given, else on the config’s', () => {
-        setup([provideAvatarConfig({ statusPosition: 'top start' })]);
+        setup([provideAvatarConfig({ statusPosition: 'top-start' })]);
         host.status.set('away');
         render();
         expect(statusEl()?.classList).toContain('duc-avatar__status--top-start');
-        host.statusPosition.set('bottom start');
+        host.statusPosition.set('bottom-start');
         render();
         expect(statusEl()?.classList).toContain('duc-avatar__status--bottom-start');
     });

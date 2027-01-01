@@ -42,7 +42,7 @@ A badge comes in two forms:
 | `durusuBadge`      | `BadgeContent`                  | —                 | What the badge shows: a count, a dot, text or a template. See below.                                      |
 | `badgeColor`       | `ColorWithNeutral`              | config: `danger`  | `neutral`, `primary`, `secondary`, `tertiary`, `success`, `warning`, `danger` or `info`.                  |
 | `badgeAppearance`  | `'tonal' \| 'filled'`           | config: `filled`  | `filled` is a solid fill; `tonal` a soft one.                                                             |
-| `badgePosition`    | `'top start' \| 'top end' \| …` | config: `top end` | The corner of the host the badge sits on. Start and end follow the text's direction.                      |
+| `badgePosition`    | `'top-start' \| 'top-end' \| …` | config: `top-end` | The corner of the host the badge sits on. Start and end follow the text's direction.                      |
 | `badgeMax`         | `number`                        | config: `99`      | The largest count shown as it is. Above it, the count reads `max+`. `Infinity` shows every count in full. |
 | `badgeDescription` | `string`                        | —                 | Describes the host while the badge shows, such as "3 unread", read after the host's name.                 |
 
@@ -61,9 +61,9 @@ A badge comes in two forms:
 | a `TemplateRef`                                              | The template, drawn inside a round badge, such as an icon.                                         |
 
 ```html
-<durusu-avatar durusuBadge badgeColor="success" badgePosition="bottom end">AL</durusu-avatar>
+<durusu-avatar durusuBadge badgeColor="success" badgePosition="bottom-end">AL</durusu-avatar>
 
-<durusu-avatar [durusuBadge]="verified" badgeColor="info" badgePosition="bottom end">GH</durusu-avatar>
+<durusu-avatar [durusuBadge]="verified" badgeColor="info" badgePosition="bottom-end">GH</durusu-avatar>
 <ng-template #verified><svg viewBox="0 0 24 24">…</svg></ng-template>
 ```
 
@@ -243,7 +243,7 @@ provideBadgeConfig({
 | `color`           | `neutral` | `<durusu-badge>`'s `color`        |
 | `badgeAppearance` | `filled`  | `durusuBadge`'s `badgeAppearance` |
 | `badgeColor`      | `danger`  | `durusuBadge`'s `badgeColor`      |
-| `badgePosition`   | `top end` | `durusuBadge`'s `badgePosition`   |
+| `badgePosition`   | `top-end` | `durusuBadge`'s `badgePosition`   |
 | `badgeMax`        | `99`      | `durusuBadge`'s `badgeMax`        |
 
 Set it at bootstrap, or in a component's `providers` for its part of the page. Nested providers

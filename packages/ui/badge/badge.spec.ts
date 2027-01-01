@@ -325,7 +325,7 @@ describe('<durusu-badge>, a label', () => {
         <span
             id="icon"
             [durusuBadge]="tick"
-            badgePosition="bottom end"
+            badgePosition="bottom-end"
             role="img"
             aria-label="Grace"
             >G</span
@@ -435,11 +435,11 @@ describe('durusuBadge, a badge pinned to its host', () => {
         expect(classes(badgeOf(one('#inbox')))).toEqual(usual);
         expect(warn).not.toHaveBeenCalled();
 
-        host.position.set('top-end' as BadgePosition);
+        host.position.set('top end' as BadgePosition);
         host.appearance.set('outlined' as BadgeAppearance);
         render();
         expect(classes(badgeOf(one('#inbox')))).toEqual(usual);
-        expect(warn).toHaveBeenCalledWith(expect.stringContaining('position ignored "top-end"'));
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('position ignored "top end"'));
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('appearance ignored "outlined"'));
     });
 
@@ -521,7 +521,7 @@ describe('durusuBadge, a badge pinned to its host', () => {
 
     it('sits on the corner its position names', () => {
         const host = setup(PinnedHost);
-        host.position.set('bottom start');
+        host.position.set('bottom-start');
         render();
         expect(badgeOf(one('#inbox')).classList).toContain('duc-badge--bottom-start');
         expect(badgeOf(one('#inbox')).classList).not.toContain('duc-badge--top-end');
@@ -631,7 +631,7 @@ describe('a count changing', () => {
         expect(badge.classList).not.toContain('duc-badge--pop');
         host.content.set(4);
         render();
-        host.position.set('bottom end');
+        host.position.set('bottom-end');
         render();
         expect(badge.classList).toContain('duc-badge--pop');
         expect(badge.classList).toContain('duc-badge--bottom-end');
@@ -684,7 +684,7 @@ describe('a host’s corner', () => {
         setRadius(inbox, '0px 20px 0px 0px');
         directiveOf(inbox).measure();
         expect(badgeOf(inbox).style.getPropertyValue('--_badge-corner')).toBe('6px');
-        host.position.set('top start');
+        host.position.set('top-start');
         render();
         expect(badgeOf(inbox).style.getPropertyValue('--_badge-corner')).toBe('0px');
     });
@@ -790,7 +790,7 @@ describe('configuration', () => {
                 color: 'info',
                 badgeAppearance: 'tonal',
                 badgeColor: 'primary',
-                badgePosition: 'bottom end',
+                badgePosition: 'bottom-end',
                 badgeMax: 9
             })
         ]);

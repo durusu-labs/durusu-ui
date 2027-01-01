@@ -9,7 +9,7 @@ export type AvatarShape = 'circle' | 'square';
 export type AvatarStatus = 'online' | 'away' | 'busy' | 'do-not-disturb' | 'offline';
 
 /** Possible corners for a status. `start` and `end` follow the text direction. */
-export type AvatarStatusPosition = 'top start' | 'top end' | 'bottom start' | 'bottom end';
+export type AvatarStatusPosition = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
 
 /** Shapes an avatar takes. */
 const SHAPES: Readonly<Record<AvatarShape, true>> = { circle: true, square: true };
@@ -25,10 +25,10 @@ const STATUSES: Readonly<Record<AvatarStatus, true>> = {
 
 /** Corners a status takes. */
 const STATUS_POSITIONS: Readonly<Record<AvatarStatusPosition, true>> = {
-    'top start': true,
-    'top end': true,
-    'bottom start': true,
-    'bottom end': true
+    'top-start': true,
+    'top-end': true,
+    'bottom-start': true,
+    'bottom-end': true
 };
 
 /**

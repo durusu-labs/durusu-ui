@@ -151,10 +151,7 @@ export class Avatar {
         classMap({
             block: 'duc-avatar',
             element: 'status',
-            modifiers: [
-                this.status(),
-                (this.statusPosition() ?? this._config.statusPosition).replace(' ', '-')
-            ]
+            modifiers: [this.status(), this.statusPosition() ?? this._config.statusPosition]
         })
     );
 

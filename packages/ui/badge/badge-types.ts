@@ -5,17 +5,17 @@ import { oneOfAttribute } from '@durusu/base/utils';
 export type BadgeAppearance = 'tonal' | 'filled';
 
 /** Possible corners for a `durusuBadge`. `start` and `end` follow the text direction. */
-export type BadgePosition = 'top start' | 'top end' | 'bottom start' | 'bottom end';
+export type BadgePosition = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
 
 /** Appearances a badge takes. */
 const APPEARANCES: Readonly<Record<BadgeAppearance, true>> = { tonal: true, filled: true };
 
 /** Corners a badge takes. */
 const POSITIONS: Readonly<Record<BadgePosition, true>> = {
-    'top start': true,
-    'top end': true,
-    'bottom start': true,
-    'bottom end': true
+    'top-start': true,
+    'top-end': true,
+    'bottom-start': true,
+    'bottom-end': true
 };
 
 /**

@@ -34,7 +34,7 @@ An avatar is decorative. It almost always sits beside the person's name, in a li
 | `shape`          | config: `'circle'`     | `circle` for a person; `square`, at `radius-lg`, for a team, a project or an organisation. |
 | `ring`           | `false`                | A decorative ring. For progress, see [Rings](#rings).                                      |
 | `status`         | none                   | `online`, `away`, `busy`, `do-not-disturb` or `offline`: a dot on a corner, decorative.    |
-| `statusPosition` | config: `'bottom end'` | The status's corner: `top start`, `top end`, `bottom start` or `bottom end`.               |
+| `statusPosition` | config: `'bottom-end'` | The status's corner: `top-start`, `top-end`, `bottom-start` or `bottom-end`.               |
 | `aria-label`     | none                   | The name of an avatar that stands alone. Named, it is one image; unnamed, it is skipped.   |
 
 Every input but `ring` takes `null` as unset, so a profile with a missing field binds as it is. A blank `imageUrl` is no photo and a blank `aria-label` no name. A word an input doesn't know is dropped, with a warning in development.
@@ -95,7 +95,7 @@ Put `durusuBadge` on an avatar to pin a count or a dot to one of its corners, on
 ```html
 <durusu-avatar [imageUrl]="ada.photo" [durusuBadge]="mentions" [badgeMax]="9">AL</durusu-avatar>
 
-<durusu-avatar color="tertiary" [durusuBadge]="verified" badgePosition="bottom end" badgeColor="info">
+<durusu-avatar color="tertiary" [durusuBadge]="verified" badgePosition="bottom-end" badgeColor="info">
     GH
 </durusu-avatar>
 <ng-template #verified><svg viewBox="0 0 24 24">…</svg></ng-template>
@@ -143,7 +143,7 @@ To change a photo, the whole avatar is the button, with a decorative pencil pinn
     type="button"
     aria-label="Change photo"
     [durusuBadge]="pencil"
-    badgePosition="bottom end"
+    badgePosition="bottom-end"
     badgeColor="primary"
     (click)="pick()"
 >
@@ -174,7 +174,7 @@ providers: [provideAvatarConfig({ size: 'small', color: 'neutral', shape: 'squar
 | `color`          | `'primary'`    |
 | `size`           | `'medium'`     |
 | `shape`          | `'circle'`     |
-| `statusPosition` | `'bottom end'` |
+| `statusPosition` | `'bottom-end'` |
 
 Set it at bootstrap, or in a component's `providers` for its part of the page. Nested providers merge over the ones above them, and an avatar's own inputs win over both.
 

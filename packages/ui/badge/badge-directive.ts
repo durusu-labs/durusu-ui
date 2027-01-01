@@ -58,18 +58,18 @@ type PhysicalCorner =
 
 /** Physical corner of each position, left to right. */
 const LTR_CORNERS: Readonly<Record<BadgePosition, PhysicalCorner>> = {
-    'top start': 'borderTopLeftRadius',
-    'top end': 'borderTopRightRadius',
-    'bottom start': 'borderBottomLeftRadius',
-    'bottom end': 'borderBottomRightRadius'
+    'top-start': 'borderTopLeftRadius',
+    'top-end': 'borderTopRightRadius',
+    'bottom-start': 'borderBottomLeftRadius',
+    'bottom-end': 'borderBottomRightRadius'
 };
 
 /** Physical corner of each position, right to left. */
 const RTL_CORNERS: Readonly<Record<BadgePosition, PhysicalCorner>> = {
-    'top start': 'borderTopRightRadius',
-    'top end': 'borderTopLeftRadius',
-    'bottom start': 'borderBottomRightRadius',
-    'bottom end': 'borderBottomLeftRadius'
+    'top-start': 'borderTopRightRadius',
+    'top-end': 'borderTopLeftRadius',
+    'bottom-start': 'borderBottomRightRadius',
+    'bottom-end': 'borderBottomLeftRadius'
 };
 
 /** Content of the badge, resolved from the input. */
@@ -263,7 +263,7 @@ export class BadgeDirective {
                 'pinned',
                 this.badgeAppearance() ?? config.badgeAppearance,
                 this.badgeColor() ?? config.badgeColor,
-                this._position().replace(' ', '-'),
+                this._position(),
                 ['dot', shown.type === 'dot'],
                 ['icon', shown.type === 'template'],
                 ['hidden', shown.type === 'hidden'],

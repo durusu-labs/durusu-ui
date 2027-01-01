@@ -29,7 +29,7 @@ const badgeConfig = defineConfig<BadgeConfig>('BadgeConfig', {
     color: 'neutral',
     badgeAppearance: 'filled',
     badgeColor: 'danger',
-    badgePosition: 'top end',
+    badgePosition: 'top-end',
     badgeMax: 99
 });
 
