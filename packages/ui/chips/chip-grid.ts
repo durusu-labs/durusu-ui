@@ -36,7 +36,8 @@ import {
     optionalBooleanAttribute,
     optionalNumberAttribute,
     clamp,
-    devWarning
+    devWarning,
+    valueOr
 } from '@durusu/base/utils';
 import { classMap, Size } from '@durusu/ui/common';
 import { BoxedFieldControl, connectToField, FieldContext } from '@durusu/ui/field';
@@ -169,7 +170,7 @@ export class ChipGrid<T = unknown>
     readonly allowDuplicates = input(false, { transform: booleanAttribute });
 
     /** Function that compares two entries, for duplicates and removal. Defaults to `===`. */
-    readonly compareWith = input<ChipCompareFn<T>>(sameValue);
+    readonly compareWith = input(sameValue, { transform: valueOr<ChipCompareFn<T>>(sameValue) });
 
     /** Whether an entry is required. */
     // eslint-disable-next-line @angular-eslint/no-input-rename

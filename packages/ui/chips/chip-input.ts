@@ -9,7 +9,7 @@ import {
     signal
 } from '@angular/core';
 import { IdGenerator, isComposingEvent } from '@durusu/base/a11y';
-import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { optionalBooleanAttribute, textOr } from '@durusu/base/utils';
 import { getDirection } from '@durusu/base/bidi';
 import { OptionAccessor, OptionFilter } from '@durusu/ui/option';
 import { injectChipsConfig } from './chips-config';
@@ -60,8 +60,10 @@ export class ChipInput {
         return grid;
     })();
 
+    private readonly _generatedId = inject(IdGenerator).nextId('duc-chip-input');
+
     /** ID of the input, which the field's label is `for`. Generated when not given. */
-    readonly id = input(inject(IdGenerator).nextId('duc-chip-input'));
+    readonly id = input(this._generatedId, { transform: textOr(this._generatedId) });
 
     /** `KeyboardEvent.key` values that end an entry. Single characters also split pasted text. */
     readonly separators = input<readonly string[]>();

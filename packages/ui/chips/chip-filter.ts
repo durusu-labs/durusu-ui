@@ -25,6 +25,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { hasModifierKey, IdGenerator, isEscapeDismissal, isHeldPress } from '@durusu/base/a11y';
 import { ValueSelection, sameValue } from '@durusu/base/collections';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
+import { valueOr } from '@durusu/base/utils';
 import { Button } from '@durusu/ui/button';
 import { Color } from '@durusu/ui/common';
 import {
@@ -160,7 +161,7 @@ export class ChipFilter<V = unknown, T = unknown> implements ControlValueAccesso
     readonly value = model<V>(null as V);
 
     /** Function that compares two values. Defaults to `===`. */
-    readonly compareWith = input<ChipCompareFn>(sameValue);
+    readonly compareWith = input(sameValue, { transform: valueOr<ChipCompareFn>(sameValue) });
 
     /** Whether the chip is disabled. */
     readonly disabled = input(false, { transform: booleanAttribute });

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { hasModifierKey, isHeldPress } from '@durusu/base/a11y';
+import { valueOr } from '@durusu/base/utils';
 import { ValueSelection, sameValue } from '@durusu/base/collections';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
 import { optionalBooleanAttribute, optionalNumberAttribute } from '@durusu/base/utils';
@@ -101,7 +102,7 @@ export class ChipListbox<V = unknown, T = unknown>
     });
 
     /** Function that compares two values. Defaults to `===`. */
-    readonly compareWith = input<ChipCompareFn>(sameValue);
+    readonly compareWith = input(sameValue, { transform: valueOr<ChipCompareFn>(sameValue) });
 
     /** Whether a choice is required. A required single listbox keeps its choice. */
     // eslint-disable-next-line @angular-eslint/no-input-rename
