@@ -1,0 +1,131 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/shape';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './listbox-tokens';
+
+$_tokens: listbox-tokens.all-tokens();
+
+/// Returns the CSS value of a listbox token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, listbox);
+}
+
+$_transition: _slot(transition-duration) _slot(transition-easing);
+// The frame's corner, never rounder than half a row plus the inset, so its rows can follow it.
+$_radius: shape.capped-radius(
+    _slot(border-radius),
+    calc(var(--duc-option-min-height, 2.25rem) / 2 + _slot(padding))
+);
+
+@include component.layer {
+    // The box: an outlined form control surface. Its rows scroll past the largest height.
+    .duc-listbox {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        inline-size: _slot(width);
+        max-inline-size: 100%;
+        min-inline-size: 0;
+        max-block-size: _slot(max-height);
+        overflow: hidden;
+        border: _slot(border-width) solid _slot(border-color);
+        border-radius: $_radius;
+        background-color: _slot(background-color);
+        font-family: _slot(font-family);
+        outline: 0 solid transparent;
+        transition:
+            border-color $_transition,
+            box-shadow $_transition;
+    }
+
+    // Inside a composite, the active row takes the focus layer and the box keeps the ring.
+    .duc-listbox:has(.duc-listbox__list:focus-visible, .duc-listbox__list :focus-visible) {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: focus-ring.token(offset);
+    }
+
+    // Invalid is a thicker danger edge, drawn as an inset shadow so nothing moves.
+    .duc-listbox--invalid {
+        border-color: _slot(invalid-border-color);
+        box-shadow: inset 0 0 0 calc(_slot(invalid-border-width) - _slot(border-width))
+            _slot(invalid-border-color);
+    }
+
+    .duc-listbox--disabled {
+        border-color: _slot(disabled-border-color);
+        box-shadow: none;
+    }
+
+    // The select-all box, above the rows and out of their scroll, over a hairline.
+    .duc-listbox__header {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        @include panel.inset(_slot(padding), $_radius);
+        border-block-end: 1px solid _slot(divider-color);
+    }
+
+    // Lines up with the rows' boxes.
+    .duc-listbox__select-all {
+        align-self: stretch;
+        padding-inline: var(--duc-option-padding-inline, 8px);
+    }
+
+    // The rows' column, which scrolls inside the box's corners.
+    .duc-listbox__list {
+        @include panel.list(_slot(gap));
+        @include panel.inset(_slot(padding), $_radius);
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color),
+            $content-padding: _slot(padding)
+        );
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        min-block-size: 0;
+        overflow: auto;
+        outline: none;
+
+        // `flex: none`, so a long list scrolls rather than squeezing its rows.
+        > * {
+            flex: none;
+        }
+    }
+
+    // With no rows, the list is still the tab stop, so it stays in the layout.
+    .duc-listbox__list--empty {
+        padding: 0;
+    }
+
+    // One muted status line in place of the rows.
+    .duc-listbox__status {
+        @include panel.status(
+            _slot(status-padding-block),
+            _slot(status-padding-inline),
+            _slot(status-text-color),
+            _slot(status-font),
+            _slot(status-letter-spacing)
+        );
+        text-align: center;
+    }
+
+    @media (forced-colors: active) {
+        .duc-listbox {
+            border-color: CanvasText;
+        }
+
+        .duc-listbox--disabled {
+            border-color: GrayText;
+        }
+
+        .duc-listbox:has(.duc-listbox__list:focus-visible, .duc-listbox__list :focus-visible) {
+            outline-color: Highlight;
+        }
+    }
+}

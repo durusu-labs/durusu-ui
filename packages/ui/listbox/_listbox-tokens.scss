@@ -1,0 +1,42 @@
+@use '@durusu/theming/component';
+
+/// Returns the listbox's tokens. Theme them with `listbox-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $outline: component.system-token($system, outline);
+
+    @return (
+        // Width of the box when nothing else sizes it. Inside a field, it fills the field.
+        width: 14rem,
+        // Tallest the box grows before its rows scroll. `block-size` fixes it instead.
+        max-height: 18rem,
+        border-width: 1px,
+        // Edge of an invalid box, which grows inward so nothing moves.
+        invalid-border-width: 2px,
+        border-radius: component.system-token($system, radius-lg),
+        // Inset of the rows, which their concentric radius derives from.
+        padding: 4px,
+        // Space between rows, so the tints of neighbouring rows stay apart.
+        gap: 2px,
+        background-color: component.system-token($system, surface),
+        border-color: $outline,
+        invalid-border-color: component.system-token($system, danger),
+        // Disabled: the edge in `on-surface` at the disabled text opacity.
+        disabled-border-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Hairline under the select-all box.
+        divider-color: component.system-token($system, outline-subtle),
+        // Status line in place of the rows while loading, or with no options.
+        status-padding-block: 12px,
+        status-padding-inline: 12px,
+        status-text-color: component.system-token($system, on-surface-muted),
+        status-font: component.font(body-medium),
+        status-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        font-family: component.system-token($system, font-family)
+    );
+}
