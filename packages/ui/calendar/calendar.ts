@@ -32,7 +32,7 @@ import {
     todayPlainDate,
     toPlainDate
 } from '@durusu/base/datetime';
-import { optionalIntegerAttribute, clamp, devWarning } from '@durusu/base/utils';
+import { optionalIntegerAttribute, clamp, devWarning, valueOr } from '@durusu/base/utils';
 import { Button, IconButton } from '@durusu/ui/button';
 import { classMap } from '@durusu/ui/common';
 import { injectRippleMode } from '@durusu/ui/ripple';
@@ -192,6 +192,9 @@ export class Calendar {
     /** View shown. Supports two-way binding; starts on the config's `startView`. */
     readonly view = model<CalendarView>(this._config.startView);
 
+    /** View drawn. A model has no transform, so null is taken as the start view here. */
+    protected readonly _view = computed((): CalendarView => this.view() ?? this._config.startView);
+
     /** Number of months shown, one to three. Defaults to the config's value. */
     readonly months = input<number | undefined, number | string | null | undefined>(undefined, {
         transform: optionalIntegerAttribute
@@ -228,7 +231,7 @@ export class Calendar {
     readonly monthsThatFit = input<number | undefined>(undefined);
 
     /** Days with events, marked with a dot and announced. */
-    readonly events = input<readonly (PlainDate | Date)[]>([]);
+    readonly events = input([], { transform: valueOr<readonly (PlainDate | Date)[]>([]) });
 
     /** First day of the week, 0 for Sunday. Defaults to the config's, then the locale's. */
     readonly firstDayOfWeek = input<number | undefined, number | string | null | undefined>(
@@ -284,7 +287,7 @@ export class Calendar {
 
     /** Number of grids drawn; none in a list view. */
     private readonly _monthCount = computed(() =>
-        this.view() === 'days' ? this._shownMonths() : 1
+        this._view() === 'days' ? this._shownMonths() : 1
     );
 
     private readonly _date = computed<PlainDate | null>(() => {
@@ -320,7 +323,7 @@ export class Calendar {
 
     /** Position of the month whose title opened the months grid; the picked month takes it. */
     private readonly _titleSlot = linkedSignal<CalendarView, number>({
-        source: () => this.view(),
+        source: () => this._view(),
         computation: (view, previous) => (view === 'days' ? 0 : (previous?.value ?? 0))
     });
 
@@ -411,7 +414,7 @@ export class Calendar {
 
     /** First day of the page; stable while the keyboard moves in it, so cells aren't rebuilt. */
     private readonly _page = computed(() => {
-        switch (this.view()) {
+        switch (this._view()) {
             case 'days':
                 return this._firstMonth();
             case 'months':
@@ -435,7 +438,7 @@ export class Calendar {
         { view: CalendarView; first: PlainDate },
         PageSlide | null
     >({
-        source: () => ({ view: this.view(), first: this._firstMonth() }),
+        source: () => ({ view: this._view(), first: this._firstMonth() }),
         computation: (next, previous) => {
             if (!previous || next.view !== 'days' || previous.source.view !== 'days') return null;
             return turnPage(previous.value, previous.source.first, next.first);
@@ -462,8 +465,8 @@ export class Calendar {
     /** Title: the months shown, the year, or the years shown. */
     protected readonly _periodLabel = computed(() => {
         const page = this._page();
-        if (this.view() === 'months') return this._yearName(page);
-        if (this.view() === 'years') {
+        if (this._view() === 'months') return this._yearName(page);
+        if (this._view() === 'years') {
             return this._labels.yearSpan(
                 this._yearName(page),
                 this._yearName(this._locale.addYears(page, YEARS_PER_PAGE - 1))
@@ -477,7 +480,7 @@ export class Calendar {
 
     /** Accessible name of the title button in this view. */
     protected readonly _periodButtonLabel = computed(() => {
-        switch (this.view()) {
+        switch (this._view()) {
             case 'days':
                 return this._labels.chooseMonth(this._periodLabel());
             case 'months':
@@ -489,11 +492,11 @@ export class Calendar {
 
     /** Accessible name of the months or years grid. */
     protected readonly _choicesLabel = computed(() =>
-        this.view() === 'months' ? this._labels.months(this._periodLabel()) : this._labels.years
+        this._view() === 'months' ? this._labels.months(this._periodLabel()) : this._labels.years
     );
 
     protected readonly _previousLabel = computed(() => {
-        switch (this.view()) {
+        switch (this._view()) {
             case 'days':
                 return this._labels.previousMonth;
             case 'months':
@@ -504,7 +507,7 @@ export class Calendar {
     });
 
     protected readonly _nextLabel = computed(() => {
-        switch (this.view()) {
+        switch (this._view()) {
             case 'days':
                 return this._labels.nextMonth;
             case 'months':
@@ -520,7 +523,7 @@ export class Calendar {
 
     /** Grid cells before their state, rebuilt only for a new page or new rules. */
     private readonly _baseGrids = computed<readonly BaseGrid[]>(() => {
-        if (this.view() !== 'days') return [];
+        if (this._view() !== 'days') return [];
         const count = this._monthCount();
         return this._shown().map(month => this._monthGrid(month, count > 1));
     });
@@ -545,7 +548,7 @@ export class Calendar {
 
     /** Rows of the months or years grid: the active year's months, or a page of years. */
     protected readonly _choiceRows = computed<readonly (readonly CalendarChoice[])[]>(() => {
-        const view = this.view();
+        const view = this._view();
         if (view === 'days') return [];
         const choices = view === 'months' ? this._monthChoices() : this._yearChoices();
         const perRow = view === 'months' ? MONTHS_PER_ROW : YEARS_PER_ROW;
@@ -560,7 +563,7 @@ export class Calendar {
         classMap({
             block: 'duc-calendar',
             modifiers: [
-                `view-${this.view()}`,
+                `view-${this._view()}`,
                 `selection-${this._selection()}`,
                 this._monthCount() > 1 && 'several-months',
                 this._dayTemplate() && 'custom-days',
@@ -605,7 +608,7 @@ export class Calendar {
     protected _pickChoice(choice: CalendarChoice): void {
         if (choice.disabled) return;
         const active = this._active();
-        if (this.view() === 'years') {
+        if (this._view() === 'years') {
             const years =
                 this._locale.calendarYear(choice.date) - this._locale.calendarYear(active);
             this._setActive(this._locale.addYears(active, years), false);
@@ -663,7 +666,7 @@ export class Calendar {
         if (this.disabled() || event.altKey || event.ctrlKey || event.metaKey) return;
         const active = this._active();
         const locale = this._locale;
-        const years = this.view() === 'years';
+        const years = this._view() === 'years';
         const perRow = years ? YEARS_PER_ROW : MONTHS_PER_ROW;
         // Place of the active month in its year, or of the active year on its page.
         const year = locale.calendarYear(active);
@@ -712,8 +715,8 @@ export class Calendar {
      */
     protected _turnPage(direction: 1 | -1): void {
         const active = this._active();
-        if (this.view() !== 'days') {
-            const years = this.view() === 'years' ? direction * YEARS_PER_PAGE : direction;
+        if (this._view() !== 'days') {
+            const years = this._view() === 'years' ? direction * YEARS_PER_PAGE : direction;
             this._setActive(this._locale.addYears(active, years), false);
             return;
         }
@@ -825,7 +828,7 @@ export class Calendar {
     private _setActive(date: PlainDate, focus: boolean): void {
         const active = clampPlainDate(date, this._floor(), this._max());
         // The months shown follow the active day, no further than needed.
-        if (this.view() === 'days') {
+        if (this._view() === 'days') {
             this._keepMonths(
                 active,
                 untracked(() => this._shown())
@@ -876,7 +879,7 @@ export class Calendar {
 
     /** Previews a pending range up to the hovered day, in the days view. */
     private _setPreview(date: PlainDate | null): void {
-        if (this._selection() !== 'range' || this.view() !== 'days') return;
+        if (this._selection() !== 'range' || this._view() !== 'days') return;
         const range = this._range();
         if (range.start && !range.end) this._preview.set(date);
     }
@@ -1084,14 +1087,14 @@ export class Calendar {
     private _canPage(direction: 1 | -1): boolean {
         if (this.disabled()) return false;
         const locale = this._locale;
-        if (this.view() === 'days') {
+        if (this._view() === 'days') {
             // The month that would come into view.
             const shown = this._shown();
             const edge = (direction < 0 ? shown[0] : shown[shown.length - 1]) ?? this._active();
             const month = locale.startOfMonth(locale.addMonths(edge, direction));
             return month !== edge && this._within(month, locale.endOfMonth(month));
         }
-        if (this.view() === 'years') {
+        if (this._view() === 'years') {
             // The page of years that would come into view.
             const page = this._yearPage();
             const years = direction * YEARS_PER_PAGE;
