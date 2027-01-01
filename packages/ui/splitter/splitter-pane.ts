@@ -10,6 +10,7 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
+import { valueOr } from '@durusu/base/utils';
 import { splitterSizeAttribute } from './splitter-types';
 
 /** A pane inside a splitter. Its content is rendered by the splitter. */
@@ -49,7 +50,7 @@ export class SplitterPane {
     readonly flush = input(false, { transform: booleanAttribute });
 
     /** Accessible label of the pane, also used by the gutter after it. */
-    readonly label = input('');
+    readonly label = input('', { transform: valueOr('') });
 
     /**
      * Template holding the pane's content.
