@@ -7,23 +7,20 @@ import {
     inject,
     input,
     isDevMode,
-    LOCALE_ID,
-    numberAttribute
+    LOCALE_ID
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
 import {
     devWarning,
     fractionOf,
     optionalBooleanAttribute,
-    optionalNumberAttribute
+    optionalNumberAttribute,
+    finiteNumberOr
 } from '@durusu/base/utils';
 import { numberWriter } from './meter-format';
 import { injectMeterLabels } from './meter-labels';
 import { MeterScale, resolveScale, stateOf } from './meter-scale';
 import { MeterDefaults, MeterFormat, MeterState, MeterThreshold } from './meter-types';
-
-/** Transforms an input value to a number, or to a fallback for a value that is not one. */
-const numberOr = (fallback: number) => (value: unknown) => numberAttribute(value, fallback);
 
 /**
  * Base of every judging meter: its numbers, its judging, its written value and its accessible name.
@@ -52,13 +49,13 @@ export abstract class MeterBase {
     private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
     /** The value, held between `min` and `max`. */
-    readonly value = input(0, { transform: numberOr(0) });
+    readonly value = input(0, { transform: finiteNumberOr(0) });
 
     /** Least value of the range. */
-    readonly min = input(0, { transform: numberOr(0) });
+    readonly min = input(0, { transform: finiteNumberOr(0) });
 
     /** Greatest value of the range, raised to `min` when below it. */
-    readonly max = input(100, { transform: numberOr(100) });
+    readonly max = input(100, { transform: finiteNumberOr(100) });
 
     /** Where the low region ends. Without `low` or `high` the value is not judged. */
     readonly low = input(undefined, { transform: optionalNumberAttribute });
