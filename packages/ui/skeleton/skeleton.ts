@@ -20,6 +20,7 @@ import { MotionService, resolveTime, TransitionEndWatcher } from '@durusu/base/m
 import {
     cssLengthAttribute,
     devWarning,
+    drawnScale,
     ManagedTimeout,
     oneOfAttribute,
     optionalIntegerAttribute,
@@ -96,8 +97,8 @@ function takeOutOfFlow(host: HTMLElement): void {
     const { inlineSize, blockSize } = getComputedStyle(host);
     const drawn = host.getBoundingClientRect();
     // Under a scaled ancestor, a drawn pixel isn't a CSS pixel.
-    const scaleX = drawn.width / host.offsetWidth || 1;
-    const scaleY = drawn.height / host.offsetHeight || 1;
+    const scaleX = drawnScale(host, false, drawn);
+    const scaleY = drawnScale(host, true, drawn);
     Object.assign(host.style, { position: 'absolute', inlineSize, blockSize, margin: '0' });
     let left = 0;
     let top = 0;
