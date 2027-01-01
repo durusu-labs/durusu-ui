@@ -396,6 +396,24 @@ describe('InteractivityChecker', () => {
             expect(checker().tabbables(root)).toEqual([]);
         });
 
+        it('says whether there is one', () => {
+            const root = build('<div><button disabled></button><a>no link</a></div>');
+            expect(checker().holdsTabbable(root)).toBe(false);
+            root.append(build('<textarea></textarea>'));
+            expect(checker().holdsTabbable(root)).toBe(true);
+        });
+
+        it('leaves out what is inert inside the root, and not for a root that is inert', () => {
+            const root = document.createElement('div');
+            root.innerHTML = '<section inert><button>A</button></section>';
+            document.body.append(root);
+            expect(checker().holdsTabbable(root)).toBe(false);
+            root.setAttribute('inert', '');
+            root.append(document.createElement('button'));
+            expect(checker().tabbables(root)).toEqual([root.lastElementChild]);
+            root.remove();
+        });
+
         it('leaves out the root itself', () => {
             const root = build('<div tabindex="0"><button></button></div>');
 

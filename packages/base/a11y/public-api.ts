@@ -6,6 +6,7 @@ export * from './focus/focus';
 export * from './focus-trap/focus-trap';
 export * from './id-generator/id-generator';
 export * from './interactivity-checker/interactivity-checker';
+export * from './interactivity-checker/tabbable-content';
 export * from './key-manager/key-events';
 export * from './key-manager/key-manager';
 export * from './live-announcer/live-announcer';

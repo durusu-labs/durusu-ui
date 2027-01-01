@@ -85,23 +85,34 @@ export class InteractivityChecker {
     /** Gets the descendants of an element that Tab can reach, in document order. */
     tabbables(root: HTMLElement): HTMLElement[] {
         // Sorted, since some DOMs, jsdom among them, list a selector list's matches one selector at a time.
-        const candidates = Array.from(
-            root.querySelectorAll<HTMLElement>(TABBABLE_CANDIDATE_SELECTOR)
-        ).sort(inDocumentOrder);
+        return this._candidates(root).filter(this._reaches(root)).sort(inDocumentOrder);
+    }
+
+    /** Whether an element has a descendant that Tab can reach. Stops at the first it finds. */
+    holdsTabbable(root: HTMLElement): boolean {
+        return this._candidates(root).some(this._reaches(root));
+    }
+
+    /** Gets the descendants that may be tabbable. */
+    private _candidates(root: HTMLElement): HTMLElement[] {
+        return Array.from(root.querySelectorAll<HTMLElement>(TABBABLE_CANDIDATE_SELECTOR));
+    }
+
+    /** Returns a check of whether Tab can reach a candidate inside an element. */
+    private _reaches(root: HTMLElement): (candidate: HTMLElement) => boolean {
         // An environment without layout, such as a unit test, renders no boxes,
         // so the visibility check would rule out everything.
         const page = root.ownerDocument.documentElement;
         const hasLayout =
             typeof page.getClientRects === 'function' && page.getClientRects().length > 0;
-        return candidates.filter(
-            candidate =>
-                this.isFocusable(candidate, { ignoreVisibility: !hasLayout }) &&
-                this.isTabbable(candidate)
-        );
+        return candidate =>
+            !isInertWithin(candidate, root) &&
+            this.isFocusable(candidate, { ignoreVisibility: !hasLayout }) &&
+            this.isTabbable(candidate);
     }
 }
 
-/** Selector for the elements `tabbables` considers, before the checker decides. */
+/** Selector for the elements that may be tabbable, before the checker decides. */
 const TABBABLE_CANDIDATE_SELECTOR = [
     'a[href]',
     'area[href]',
@@ -125,6 +136,12 @@ const DOCUMENT_POSITION_FOLLOWING = 4;
 function inDocumentOrder(first: Node, second: Node): number {
     if (first === second) return 0;
     return first.compareDocumentPosition(second) & DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+}
+
+/** Whether something between an element and the root holding it is inert. The root may be. */
+function isInertWithin(element: HTMLElement, root: HTMLElement): boolean {
+    const inert = element.closest('[inert]');
+    return inert !== null && inert !== root && root.contains(inert);
 }
 
 /** Whether a `tabindex` takes an element out of the tab order, as any negative one does. */

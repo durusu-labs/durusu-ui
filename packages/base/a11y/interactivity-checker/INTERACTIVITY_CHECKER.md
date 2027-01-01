@@ -24,6 +24,20 @@ first?.focus();
 
 The focus trap, the modal container and the popover panel all use this one query, so that they never disagree about what Tab reaches. The root itself is left out.
 
+`holdsTabbable(root)` only says whether there is one, and stops at the first it finds. Neither counts what lies in an `inert` part of the root, though the root itself may be inert, as a closed panel is.
+
+## Making a scroller reachable
+
+A scroller that holds nothing Tab can reach can't be scrolled by keyboard, unless it takes a `tabindex` itself. `trackTabbableContent(element)` returns a signal that says whether an element holds anything Tab can reach. It follows the content as elements come and go, are disabled or hidden, and as the element's size changes. The scroll area uses it.
+
+`trackScrollerTabStop(element)` measures the scroller too, and says whether it should be a tab stop: its content overflows it, and holds nothing Tab can reach. The splitter's panes and the browser frame's screen use it:
+
+```ts
+protected readonly _tabStop = trackScrollerTabStop(() => this._screen().nativeElement);
+```
+
+Call either from an injection context. The element is read after the first render.
+
 ## What can take focus
 
 An element can take focus when it is of a focusable kind, is not disabled, and is visible.
