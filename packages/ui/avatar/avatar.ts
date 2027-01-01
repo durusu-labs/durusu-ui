@@ -15,7 +15,7 @@ import {
     viewChild,
     ViewEncapsulation
 } from '@angular/core';
-import { devWarning, optionalStringAttribute } from '@durusu/base/utils';
+import { devWarning, optionalStringAttribute, valueOr } from '@durusu/base/utils';
 import { observeContent } from '@durusu/base/observers';
 import {
     ColorWithNeutral,
@@ -69,7 +69,7 @@ export class Avatar {
     });
 
     /** Value of the image's `loading` attribute. Defaults to `'lazy'`. */
-    readonly imageLoading = input<'lazy' | 'eager'>('lazy');
+    readonly imageLoading = input('lazy', { transform: valueOr<'lazy' | 'eager'>('lazy') });
 
     /** Color of the avatar. Defaults to the config's value. */
     readonly color = input<ColorWithNeutral | undefined, ColorWithNeutral | null | undefined>(
