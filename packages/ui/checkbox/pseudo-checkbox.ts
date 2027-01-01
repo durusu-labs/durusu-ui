@@ -5,6 +5,7 @@ import {
     input,
     ViewEncapsulation
 } from '@angular/core';
+import { valueOr } from '@durusu/base/utils';
 import { PseudoCheckboxState } from './checkbox-types';
 
 /** Component that draws a checkbox's look without a control, for rows that are the control. */
@@ -33,7 +34,7 @@ import { PseudoCheckboxState } from './checkbox-types';
 })
 export class PseudoCheckbox {
     /** State shown by the pseudo checkbox. */
-    readonly state = input<PseudoCheckboxState>('unchecked');
+    readonly state = input('unchecked', { transform: valueOr<PseudoCheckboxState>('unchecked') });
 
     /** Whether the box uses disabled colours. Leave off when the whole row fades. */
     readonly disabled = input(false, { transform: booleanAttribute });

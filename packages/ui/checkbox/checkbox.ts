@@ -30,7 +30,7 @@ import {
 } from '@angular/forms';
 import { IdGenerator } from '@durusu/base/a11y';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
-import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { optionalBooleanAttribute, devWarning, valueOr, finiteNumberOr } from '@durusu/base/utils';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { classMap } from '@durusu/ui/common';
 import { injectCheckboxConfig } from './checkbox-config';
@@ -88,7 +88,7 @@ export class Checkbox implements ControlValueAccessor, Validator {
     readonly tabIndex = input(
         numberAttribute(inject(new HostAttributeToken('tabindex'), { optional: true }), 0),
         {
-            transform: (value: unknown) => numberAttribute(value ?? 0, 0)
+            transform: finiteNumberOr(0)
         }
     );
 
@@ -133,10 +133,12 @@ export class Checkbox implements ControlValueAccessor, Validator {
     /** Whether the checkbox must be checked. */
     readonly required = input(false, { transform: booleanAttribute });
 
-    readonly labelPosition = input<CheckboxLabelPosition>('after');
+    readonly labelPosition = input('after', { transform: valueOr<CheckboxLabelPosition>('after') });
 
     /** Behaviour of a click or Space. Defaults to the config's value. */
-    readonly clickAction = input<CheckboxClickAction>(this._config.clickAction);
+    readonly clickAction = input(this._config.clickAction, {
+        transform: valueOr<CheckboxClickAction>(this._config.clickAction)
+    });
 
     /** When an invalid checkbox shows its errors. Defaults to the forms config's value. */
     readonly showErrors = input<ShowErrors>();
