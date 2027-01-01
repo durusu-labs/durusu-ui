@@ -25,6 +25,7 @@ import {
     toPlainDate,
     toPlainDateTime
 } from '@durusu/base/datetime';
+import { valueOr } from '@durusu/base/utils';
 import { injectFieldContext } from '@durusu/ui/field';
 import { CalendarDateFilter, CalendarSelectionMode, CalendarValue } from '@durusu/ui/calendar';
 import { DateConstraints, DateInputBase } from './date-input-base';
@@ -70,8 +71,11 @@ export class DatepickerInput extends DateInputBase<DatepickerValue> implements D
     });
 
     /** What the input holds: one date, or several. A range is a `durusu-date-range-input`. */
-    // eslint-disable-next-line @angular-eslint/no-input-rename
-    readonly selectionInput = input<'single' | 'multiple'>('single', { alias: 'selectionMode' });
+    readonly selectionInput = input('single', {
+        transform: valueOr<'single' | 'multiple'>('single'),
+        // eslint-disable-next-line @angular-eslint/no-input-rename
+        alias: 'selectionMode'
+    });
 
     /** Whether the input holds a date and a time. */
     readonly withTime = input(false, { transform: booleanAttribute });
@@ -97,7 +101,7 @@ export class DatepickerInput extends DateInputBase<DatepickerValue> implements D
     readonly dateFormat = input<string | undefined>(undefined);
 
     /** Text between several days, as they are shown and typed. Defaults to `', '`. */
-    readonly separator = input(', ');
+    readonly separator = input(', ', { transform: valueOr(', ') });
 
     /** Whether the input is disabled, by its form or by `durusuInput`'s `disabled`. */
     readonly disabled = computed(() => this._formDisabled() || !!this._textInput?.disabled());

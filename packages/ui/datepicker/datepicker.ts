@@ -35,7 +35,8 @@ import {
     devWarning,
     normalizeClasses,
     optionalBooleanAttribute,
-    optionalIntegerAttribute
+    optionalIntegerAttribute,
+    valueOr
 } from '@durusu/base/utils';
 import {
     clampPlainDate,
@@ -132,7 +133,7 @@ export class Datepicker implements DatepickerHost, DatepickerActionsHost, Option
     protected readonly _labels = injectDatepickerLabels();
 
     /** View the calendar opens on, such as `'years'` for a birthday. Defaults to `'days'`. */
-    readonly startView = input<CalendarView>('days');
+    readonly startView = input('days', { transform: valueOr<CalendarView>('days') });
 
     /** Day the calendar opens on when the input is empty. Defaults to today. */
     readonly startAt = input<PlainDate | Date | null>(null);
@@ -143,7 +144,7 @@ export class Datepicker implements DatepickerHost, DatepickerActionsHost, Option
     });
 
     /** Choices beside the calendar, each picked with one press, as `datePresets` makes. */
-    readonly presets = input<readonly DatePreset[]>([]);
+    readonly presets = input([], { transform: valueOr<readonly DatePreset[]>([]) });
 
     /** Presentation of the panel. Defaults to the config's, `'auto'`. */
     readonly presentation = input<DatepickerPresentation | undefined>(undefined);
@@ -172,7 +173,7 @@ export class Datepicker implements DatepickerHost, DatepickerActionsHost, Option
     readonly dateDescription = input<CalendarDateDescription | null>(null);
 
     /** Days marked in the calendar with a dot. */
-    readonly events = input<readonly (PlainDate | Date)[]>([]);
+    readonly events = input([], { transform: valueOr<readonly (PlainDate | Date)[]>([]) });
 
     /** Interval between a date-time's times. Defaults to the config's. */
     readonly timeInterval = input<number | string | undefined>(undefined);

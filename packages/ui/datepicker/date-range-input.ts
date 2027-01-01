@@ -25,6 +25,7 @@ import {
     toPlainDate
 } from '@durusu/base/datetime';
 import { ControlError, FormBinding, ShowErrors } from '@durusu/base/forms';
+import { textOr, valueOr } from '@durusu/base/utils';
 import { classMap, Size } from '@durusu/ui/common';
 import { BoxedFieldControl, connectToField, FieldContext } from '@durusu/ui/field';
 import { connectToInputGroup, InputGroupContext } from '@durusu/ui/input-group';
@@ -304,8 +305,10 @@ export class DateRangeInput implements BoxedFieldControl, DateRangeParent, Datep
     protected readonly _group: InputGroupContext | null;
     private readonly _fieldPicker = injectFieldDatepicker();
 
+    private readonly _generatedId = inject(IdGenerator).nextId('duc-date-range-input-');
+
     /** ID of the group. Generated when not given. */
-    readonly id = input(inject(IdGenerator).nextId('duc-date-range-input-'));
+    readonly id = input(this._generatedId, { transform: textOr(this._generatedId) });
 
     /** The picker the range input opens. Defaults to its field's. */
     readonly picker = input<DatepickerHost | undefined>(undefined);
@@ -328,7 +331,7 @@ export class DateRangeInput implements BoxedFieldControl, DateRangeParent, Datep
     readonly dateFilter = input<CalendarDateFilter | null>(null);
 
     /** Text between the two inputs. Defaults to `'–'`. */
-    readonly separator = input('–');
+    readonly separator = input('–', { transform: valueOr('–') });
 
     /** Whether both ends are disabled. */
     // eslint-disable-next-line @angular-eslint/no-input-rename
