@@ -74,7 +74,7 @@ The table's template renders the rows from what the base works out. Each row is 
 | `_sectionRowClasses(row, section)`              | Classes of a header or footer row.                                     |
 | `_bodyViews()`                                  | Data rows to render: `context`, `template` and `columns` of each.      |
 | `_bodyRowClasses(view)`                         | Classes of a body row, `rowClass` included.                            |
-| `_track()`                                      | Tracking function for the rows.                                        |
+| `_trackBy()`                                    | Tracking function for the rows.                                        |
 | `_detailOf(view)`, `_detailIdAt(index)`         | Detail template of an expanded row, and the detail row's ID.           |
 | `_ariaRowIndex(section, index)`                 | A row's position among all the rows, or `null` when unknown.           |
 | `_placeholders()`                               | Keys of the placeholder rows shown while loading.                      |
@@ -82,7 +82,7 @@ The table's template renders the rows from what the base works out. Each row is 
 | `_virtual()`, `_spaceBefore()`, `_spaceAfter()` | Virtual rows: heights of the two spacer rows.                          |
 
 ```html
-@for (view of _bodyViews(); track _track()($index, view.context.$implicit)) {
+@for (view of _bodyViews(); track _trackBy()(view.context.$implicit, $index)) {
   <div
     [class]="_bodyRowClasses(view)"
     role="row"
@@ -130,7 +130,7 @@ The base measures and writes offsets; the table's styles do the sticking.
 
 ### Inputs and outputs
 
-`data`, `view`, `columns`, `track`, `rowClass`, `fixedLayout`, `loading`, `placeholderRows`, `expanded`, `pinned`, `rowOffset`, `stickyHeader`, `stickyFooter`, `virtual`, `itemSize`, `buffer`, `scrollContainer`, `resizableColumns` and `columnWidths`, with the outputs `rendered` and `columnResize`. They are documented on the styled table, which adds only its look.
+`data`, `view`, `columns`, `trackBy`, `rowClass`, `fixedLayout`, `loading`, `placeholderRows`, `expanded`, `pinned`, `rowOffset`, `stickyHeader`, `stickyFooter`, `virtual`, `itemSize`, `buffer`, `scrollContainer`, `resizableColumns` and `columnWidths`, with the outputs `rendered` and `columnResize`. They are documented on the styled table, which adds only its look.
 
 ## A column
 

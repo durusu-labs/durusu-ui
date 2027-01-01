@@ -167,8 +167,8 @@ export abstract class TableBase<T> implements AfterViewChecked {
     /** Names of the columns to show, in order. Defaults to every declared column. */
     readonly columns = model<readonly string[]>([]);
 
-    /** Function that identifies a row across changes. Defaults to the row itself. */
-    readonly track = input<(index: number, row: T) => unknown>();
+    /** Function that returns a row's identity, such as an ID. Defaults to the row itself. */
+    readonly trackBy = input<(row: T, index: number) => unknown>();
 
     /** Classes of the body rows: a value, or a function of the row. */
     readonly rowClass = input<string | readonly string[] | RowClasses<T>>();
@@ -743,8 +743,8 @@ export abstract class TableBase<T> implements AfterViewChecked {
             : null;
     }
 
-    protected _track(): (index: number, row: T) => unknown {
-        return this.track() ?? ((_index, row) => row);
+    protected _trackBy(): (row: T, index: number) => unknown {
+        return this.trackBy() ?? (row => row);
     }
 
     protected _rowClasses(row: T, index: number): string {
