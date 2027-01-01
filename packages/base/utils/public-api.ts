@@ -2,6 +2,7 @@ export * from './listeners';
 export * from './managed-timeout';
 export * from './normalize-classes';
 export * from './dev-warning';
+export * from './fold';
 export * from './numbers';
 export * from './css-time';
 export * from './styles-registry';

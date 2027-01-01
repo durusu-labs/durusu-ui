@@ -18,6 +18,10 @@ import { clamp, devWarning, Listeners, ManagedTimeout, normalizeClasses } from '
 | `roundTo(value, places)`            | Rounds to some decimal places, so that 0.1 + 0.2 gives 0.3.                                       |
 | `decimalPlaces(value)`              | The decimal places a number is written with, counting exponents.                                  |
 
+## Matching text
+
+`fold(text)` gives text to match by: lower case in every locale and without accents, so that "sao" finds "São Paulo". Each unit of the composed text stays one unit, so a match's place in the folded text is its place in the text.
+
 ## Development warnings
 
 `devWarning(message, ...details)` warns in development only. A message without a prefix of its own in square brackets is prefixed `[durusu]`. Every warning in the base and the components goes through it.
