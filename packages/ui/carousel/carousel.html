@@ -1,0 +1,113 @@
+<div class="duc-carousel__stage">
+    @if (_navigation() !== 'none') {
+        <button
+            durusuIconButton="raised"
+            size="medium"
+            type="button"
+            class="duc-carousel__navigation duc-carousel__navigation--previous"
+            [disabled]="!canGoPrevious()"
+            disabledInteractive
+            [attr.aria-label]="_labels.previous"
+            [attr.aria-controls]="_viewportId"
+            (click)="_onPrevious()"
+        >
+            <svg
+                class="duc-carousel__icon duc-carousel__icon--chevron"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path d="m15 6-6 6 6 6" />
+            </svg>
+        </button>
+    }
+
+    <div
+        #viewport
+        class="duc-carousel__viewport"
+        [id]="_viewportId"
+        [attr.tabindex]="!_holdsTabbable() ? 0 : _effect() === 'fade' ? -1 : null"
+        (scroll)="_onScroll()"
+        (scrollend)="_onScrollEnd()"
+        (pointerdown)="_onPointerDown($event)"
+        (pointermove)="_onPointerMove($event)"
+        (pointerup)="_onPointerUp($event)"
+        (pointercancel)="_onPointerUp($event)"
+        (lostpointercapture)="_onLostCapture($event)"
+        (dragstart)="_onDragStart($event)"
+    >
+        <ng-content />
+    </div>
+
+    @if (_navigation() !== 'none') {
+        <button
+            durusuIconButton="raised"
+            size="medium"
+            type="button"
+            class="duc-carousel__navigation duc-carousel__navigation--next"
+            [disabled]="!canGoNext()"
+            disabledInteractive
+            [attr.aria-label]="_labels.next"
+            [attr.aria-controls]="_viewportId"
+            (click)="_onNext()"
+        >
+            <svg
+                class="duc-carousel__icon duc-carousel__icon--chevron"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path d="m9 6 6 6-6 6" />
+            </svg>
+        </button>
+    }
+</div>
+
+@if (_indicators() === 'dots' && pageCount() > 1) {
+    <!-- Tab list: one tab stop, arrow keys move along it. -->
+    <div
+        #indicatorList
+        class="duc-carousel__indicators"
+        [class.duc-carousel__indicators--custom]="_indicatorTemplate()"
+        role="tablist"
+        [attr.aria-label]="_labels.indicators"
+        [attr.aria-orientation]="_vertical() ? 'vertical' : 'horizontal'"
+    >
+        @for (start of _pages(); track $index; let at = $index) {
+            <button
+                type="button"
+                role="tab"
+                class="duc-carousel__indicator"
+                [class.duc-carousel__indicator--current]="at === page()"
+                [attr.aria-label]="_indicatorLabel(at)"
+                [attr.aria-selected]="at === page()"
+                [attr.aria-controls]="_pageSlideId(start)"
+                [tabindex]="at === page() ? 0 : -1"
+                (click)="_onIndicator(at)"
+                (keydown)="_onIndicatorKeydown($event)"
+            >
+                @if (_indicatorTemplate(); as custom) {
+                    <ng-container
+                        [ngTemplateOutlet]="custom.template"
+                        [ngTemplateOutletContext]="{
+                            $implicit: at,
+                            start: start,
+                            current: at === page(),
+                            label: _indicatorLabel(at)
+                        }"
+                    />
+                }
+            </button>
+        }
+    </div>
+} @else if (_indicators() === 'counter' && pageCount() > 1) {
+    <p class="duc-carousel__counter" aria-hidden="true">{{ page() + 1 }} / {{ pageCount() }}</p>
+}
+
+<!-- Announces the position once a move settles; quiet while rotating. -->
+<span
+    class="dub-assistive-only"
+    [attr.aria-live]="rotating() ? 'off' : 'polite'"
+    aria-atomic="true"
+    >{{ _status() }}</span
+>
