@@ -1,0 +1,119 @@
+@if (_range()) {
+    <!-- Announces the new range. `dir="auto"` keeps another script's order. -->
+    <p class="duc-paginator__range" role="status" dir="auto">{{ labels.range(_pageRange()) }}</p>
+} @else {
+    <!-- Hidden, so a move is still announced without a range. -->
+    <p class="duc-paginator__status" role="status">{{ labels.currentPage(_pageRange()) }}</p>
+}
+<!-- Always medium, so the buttons stand as tall as the fields beside them. -->
+<div class="duc-paginator__group">
+    @for (step of _leadingSteps(); track step.type) {
+        <ng-container
+            [ngTemplateOutlet]="stepButton"
+            [ngTemplateOutletContext]="{ $implicit: step }"
+        />
+    }
+    @if (_pages()) {
+        <ol class="duc-paginator__pages">
+            @for (item of _window(); track item) {
+                <!-- Hidden, so the list counts only pages. -->
+                @if (item === 'start-gap' || item === 'end-gap') {
+                    <li class="duc-paginator__segment duc-paginator__gap" aria-hidden="true">…</li>
+                } @else {
+                    <li class="duc-paginator__segment">
+                        <button
+                            type="button"
+                            [durusuButton]="item === _index() ? 'filled' : 'outlined'"
+                            class="duc-paginator__page"
+                            size="medium"
+                            [disabled]="disabled()"
+                            [attr.aria-current]="item === _index() ? 'page' : null"
+                            [attr.aria-label]="labels.page(item + 1)"
+                            (click)="goToPage(item)"
+                        >
+                            {{ item + 1 }}
+                        </button>
+                    </li>
+                }
+            }
+        </ol>
+    }
+    @for (step of _trailingSteps(); track step.type) {
+        <ng-container
+            [ngTemplateOutlet]="stepButton"
+            [ngTemplateOutletContext]="{ $implicit: step }"
+        />
+    }
+</div>
+@if (_sizeOptions().length > 1) {
+    <!-- The field's box, so the select is as tall as the fields beside it. -->
+    <durusu-field class="duc-paginator__field duc-paginator__page-size" subscriptSizing="dynamic">
+        <durusu-select
+            [value]="_pageSize()"
+            [disabled]="disabled()"
+            [aria-label]="labels.pageSize"
+            (selectionChange)="_onSizeChange($event.value)"
+        >
+            @for (option of _sizeOptions(); track option) {
+                <durusu-option [value]="option">{{ labels.pageSizeOption(option) }}</durusu-option>
+            }
+        </durusu-select>
+    </durusu-field>
+}
+@if (_goTo()) {
+    <!-- The words either side name the field together. -->
+    <div class="duc-paginator__go-to">
+        <span class="duc-paginator__label" [id]="_ids.goTo">{{ labels.goTo }}</span>
+        <durusu-field class="duc-paginator__field" subscriptSizing="dynamic">
+            <input
+                durusuInput
+                type="number"
+                inputmode="numeric"
+                [min]="1"
+                [max]="pageCount()"
+                [value]="_index() + 1"
+                [disabled]="disabled() || pageCount() < 2"
+                [attr.aria-labelledby]="_ids.goTo + ' ' + _ids.goToSuffix"
+                (change)="_onGoTo($event)"
+                (keydown.enter)="_onGoTo($event)"
+            />
+        </durusu-field>
+        <span class="duc-paginator__label" [id]="_ids.goToSuffix">{{
+            labels.goToSuffix(pageCount())
+        }}</span>
+    </div>
+}
+
+<!-- At the ends a step stays focusable, marked `aria-disabled`, so keyboard focus isn't lost. -->
+<ng-template #stepButton let-step>
+    <span class="duc-paginator__segment duc-paginator__step">
+        @if (_words()) {
+            <button
+                type="button"
+                durusuButton="outlined"
+                size="medium"
+                [disabled]="disabled() || !step.enabled"
+                [disabledInteractive]="!disabled()"
+                [attr.aria-label]="step.label"
+                (click)="step.go()"
+            >
+                {{ step.word }}
+            </button>
+        } @else {
+            <button
+                type="button"
+                durusuIconButton="outlined"
+                size="medium"
+                [disabled]="disabled() || !step.enabled"
+                [disabledInteractive]="!disabled()"
+                [attr.aria-label]="step.label"
+                [title]="step.label"
+                (click)="step.go()"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path [attr.d]="step.icon" />
+                </svg>
+            </button>
+        }
+    </span>
+</ng-template>
