@@ -1,0 +1,67 @@
+<div class="duc-picklist__header">
+    <span class="duc-picklist__heading" [id]="_headingId">{{ label() }}</span>
+    <!-- Hidden from readers: the listbox announces its row count. -->
+    <span class="duc-picklist__count" aria-hidden="true">{{ items().length }}</span>
+</div>
+
+@if (_picklist._filterOn()) {
+    <durusu-input-group class="duc-picklist__filter">
+        <svg inputGroupAddon viewBox="0 0 24 24" aria-hidden="true">
+            <path
+                d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
+            />
+        </svg>
+        <input
+            durusuInput
+            type="search"
+            autocomplete="off"
+            [attr.aria-label]="_picklist._labels.filter(label())"
+            [placeholder]="_picklist._labels.filter(label())"
+            [value]="query()"
+            [disabled]="_picklist.disabled()"
+            (input)="_onFilterInput($event)"
+            (keydown)="_onFilterKeydown($event)"
+        />
+    </durusu-input-group>
+}
+
+<!-- The drop container. The pane catches Enter and Alt+arrow before the listbox. -->
+<durusu-listbox
+    class="duc-picklist__list"
+    multiple
+    [aria-labelledby]="_headingId"
+    [options]="visible()"
+    [optionLabel]="_label"
+    [optionDisabled]="_itemDisabled"
+    [compareWith]="_compare()"
+    [disabled]="_picklist.disabled()"
+    [(value)]="_value"
+    (selectionChange)="_onSelectionChange()"
+    (dblclick)="_onDblclick($event)"
+>
+    <ng-template
+        listboxOption
+        let-item
+        let-label="label"
+        let-selected="selected"
+        let-disabled="disabled"
+    >
+        @if (_picklist._template(); as template) {
+            <ng-container
+                [ngTemplateOutlet]="template.template"
+                [ngTemplateOutletContext]="{
+                    $implicit: item,
+                    label: label,
+                    side: side(),
+                    selected: selected,
+                    disabled: disabled
+                }"
+            />
+        } @else {
+            {{ label }}
+        }
+    </ng-template>
+    <ng-template listboxEmpty>{{
+        query().trim() ? _picklist._labels.noMatches : _picklist._labels.empty
+    }}</ng-template>
+</durusu-listbox>

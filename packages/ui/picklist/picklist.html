@@ -1,0 +1,92 @@
+<div class="duc-picklist__layout">
+    <durusu-picklist-pane #sourcePane side="source" [items]="source()" [label]="_sourceName()" />
+
+    <!-- Arrows turn when stacked and mirror in right-to-left. -->
+    <div
+        class="duc-picklist__controls duc-picklist__controls--transfer"
+        role="group"
+        [attr.aria-label]="_labels.transfer"
+    >
+        <button
+            type="button"
+            durusuIconButton="outlined"
+            [disabled]="!_sourceSelected()"
+            [attr.aria-label]="_labels.moveSelectedTo(_targetName())"
+            (click)="moveSelected('source')"
+        >
+            <svg class="duc-picklist__arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" />
+            </svg>
+        </button>
+        <button
+            type="button"
+            durusuIconButton="outlined"
+            [disabled]="!_sourceMovable()"
+            [attr.aria-label]="_labels.moveAllTo(_targetName())"
+            (click)="moveAll('source')"
+        >
+            <svg class="duc-picklist__arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                    d="M5.59 7.41 10.18 12l-4.59 4.59L7 18l6-6-6-6zM12 6l-1.41 1.41L15.17 12l-4.58 4.59L12 18l6-6z"
+                />
+            </svg>
+        </button>
+        <button
+            type="button"
+            durusuIconButton="outlined"
+            [disabled]="!_targetSelected()"
+            [attr.aria-label]="_labels.moveSelectedTo(_sourceName())"
+            (click)="moveSelected('target')"
+        >
+            <svg class="duc-picklist__arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z" />
+            </svg>
+        </button>
+        <button
+            type="button"
+            durusuIconButton="outlined"
+            [disabled]="!_targetMovable()"
+            [attr.aria-label]="_labels.moveAllTo(_sourceName())"
+            (click)="moveAll('target')"
+        >
+            <svg class="duc-picklist__arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                    d="M18.41 16.59 13.82 12l4.59-4.59L17 6l-6 6 6 6zM12 18l1.41-1.41L8.83 12l4.58-4.59L12 6l-6 6z"
+                />
+            </svg>
+        </button>
+    </div>
+
+    <durusu-picklist-pane #targetPane side="target" [items]="target()" [label]="_targetName()" />
+
+    @if (_reorderOn()) {
+        <div
+            class="duc-picklist__controls duc-picklist__controls--reorder"
+            role="group"
+            [attr.aria-label]="_labels.reorder(_targetName())"
+        >
+            <button
+                type="button"
+                durusuIconButton="outlined"
+                [disabled]="!_canMoveUp()"
+                [attr.aria-label]="_labels.moveUp"
+                (click)="reorderSelected('up')"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
+                </svg>
+            </button>
+            <button
+                type="button"
+                durusuIconButton="outlined"
+                [disabled]="!_canMoveDown()"
+                [attr.aria-label]="_labels.moveDown"
+                (click)="reorderSelected('down')"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
+                </svg>
+            </button>
+        </div>
+    }
+</div>
