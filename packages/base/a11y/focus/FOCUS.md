@@ -5,7 +5,7 @@ The focus functions of `@durusu/base/a11y` move focus for the user and tell wher
 They do not track how focus arrived. The browser already knows, and shows it through `:focus-visible`, so a component reads that instead.
 
 ```ts
-import { focusVia, focusWithIndicator, isFocusLeaving, isFocusStranded, moveFocus } from '@durusu/base/a11y';
+import { focusVia, focusWithIndicator, isFocusLeaving, isFocusStranded, moveFocus, trackLostFocus } from '@durusu/base/a11y';
 ```
 
 ## How focus arrived
@@ -36,6 +36,19 @@ close(): void {
   const stranded = isFocusStranded(this._document, this._panel.panelElement);
   this._panel.close();
   if (stranded) focusWithIndicator(this._trigger);
+}
+```
+
+- **`trackLostFocus(container)`** watches a container whose elements a render may remove or move, as the rows of a list, and returns a function that says whether this render took the one that had focus. A user who leaves the container isn't focus lost.
+
+```ts
+private readonly _focusLost = trackLostFocus(this._host);
+
+constructor() {
+  afterRenderEffect(() => {
+    this.rows();
+    if (this._focusLost()) this.focus();
+  });
 }
 ```
 

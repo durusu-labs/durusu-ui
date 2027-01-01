@@ -5,7 +5,8 @@ import {
     focusWithIndicator,
     isFocusLeaving,
     isFocusStranded,
-    moveFocus
+    moveFocus,
+    trackLostFocus
 } from './focus';
 
 function button(parent: Element = document.body): HTMLButtonElement {
@@ -115,6 +116,52 @@ describe('isFocusStranded', () => {
         document.body.append(elsewhere);
         elsewhere.focus();
         expect(isFocusStranded(document, document.createElement('div'), null)).toBe(false);
+    });
+});
+
+describe('trackLostFocus', () => {
+    afterEach(() => document.body.replaceChildren());
+
+    function setUp() {
+        const container = document.createElement('div');
+        const [first, second] = [
+            document.createElement('button'),
+            document.createElement('button')
+        ];
+        container.append(first, second);
+        document.body.append(container);
+        return { container, first, second, lost: trackLostFocus(container) };
+    }
+
+    it('tells of an element removed or moved while it had focus, in browsers that say so and not', async () => {
+        for (const says of [true, false]) {
+            const { container, first, second, lost } = setUp();
+            first.focus();
+            expect(lost()).toBe(false);
+            if (says) first.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+            first.remove();
+            expect(lost()).toBe(true);
+            second.focus();
+            await Promise.resolve();
+            expect(lost()).toBe(false);
+            container.remove();
+        }
+    });
+
+    it('does not tell of a user who left, nor twice', async () => {
+        const { first, lost } = setUp();
+        first.focus();
+        first.blur();
+        await Promise.resolve();
+        first.remove();
+        expect(lost()).toBe(false);
+
+        const again = setUp();
+        again.first.focus();
+        again.first.remove();
+        expect(again.lost()).toBe(true);
+        await Promise.resolve();
+        expect(again.lost()).toBe(false);
     });
 });
 

@@ -1,3 +1,5 @@
+import { isHeldPress } from '../key-manager/key-events';
+
 /**
  * Possible causes of focus, which are an interaction, a call in code,
  * or `null` when focus has left.
@@ -40,7 +42,7 @@ export function moveFocus(element: HTMLElement): boolean {
 /** Stops the presses a held key repeats, until it is let go or another key is pressed. */
 function ignoreHeldKey(this: Document, event: KeyboardEvent): void {
     if (event.type === 'keydown' && event.repeat) {
-        if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
+        if (isHeldPress(event)) event.preventDefault();
         return;
     }
     this.removeEventListener('keydown', ignoreHeldKey, true);
@@ -66,4 +68,24 @@ export function isFocusStranded(
         active === document.body ||
         leaving.some(element => !!element?.contains(active))
     );
+}
+
+/**
+ * Watches for focus that a render takes from a container, by removing or moving the element that had
+ * it, and returns a function that says whether this one did. Call that in an effect or after the
+ * render, and give focus a new place. A user who leaves the container isn't focus lost.
+ */
+export function trackLostFocus(container: HTMLElement): () => boolean {
+    const document = container.ownerDocument;
+    let held = false;
+    const settle = () => (held = container.contains(document.activeElement));
+    container.addEventListener('focusin', () => (held = true));
+    // Some browsers say the user left when a render takes the element, and some say nothing. A
+    // render ends before a microtask runs, so what is held until then tells the two apart.
+    container.addEventListener('focusout', () => queueMicrotask(settle));
+    return () => {
+        if (!held || !isFocusStranded(document)) return false;
+        queueMicrotask(settle);
+        return true;
+    };
 }
