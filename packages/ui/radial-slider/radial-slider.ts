@@ -35,7 +35,8 @@ import {
     fractionOf,
     resolveStyle,
     optionalBooleanAttribute,
-    roundTo
+    roundTo,
+    finiteNumberOr
 } from '@durusu/base/utils';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Size, classMap, sizeAttribute } from '@durusu/ui/common';
@@ -140,7 +141,7 @@ export class RadialSlider extends SliderBase<number> {
     });
 
     /** Tab index of the dial. */
-    readonly tabIndex = input(0, { transform: (value: unknown) => numberAttribute(value, 0) });
+    readonly tabIndex = input(0, { transform: finiteNumberOr(0) });
 
     /** Field around the radial slider, if any. The dial names itself with the field's label. */
     private readonly _field = connectToField({
