@@ -15,6 +15,7 @@ export * from './panel/panel-config';
 export * from './panel/panel-presets';
 export * from './panel/create-panel';
 export * from './panel/connected-panel';
+export * from './panel/open-binding';
 export * from './arrow/arrow-path';
 export * from './arrow/arrow-tracker';
 export * from './portal/portal';

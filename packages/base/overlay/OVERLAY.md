@@ -35,6 +35,21 @@ export class MenuTrigger {
 
 `close()` runs the exit, then detaches the content and calls `onClosed`, once. Opening a panel while it closes rewinds the exit. The panel is kept across opens, and created again when `isStale` says so, when a `responsive` breakpoint flips, or at each open with `recreateOnOpen`. Call `dispose()` when the host is destroyed.
 
+A panel's two-way `open` is `bindOpen()`'s work. It opens and closes the panel as the model is set, after a render, and sets the model as the panel opens and closes by other means. An open the panel refuses sets the model back to `false`.
+
+```ts
+readonly menuOpen = model(false);
+
+constructor() {
+    bindOpen({
+        open: this.menuOpen,
+        shown: this._expanded,
+        show: () => this.open(),
+        hide: () => this.close()
+    });
+}
+```
+
 ## How it works
 
 **One element per panel, in the top layer.** There is no overlay container and no host wrapper. Each panel is a single `.dub-overlay__panel` element, mounted last in `body` and shown with `showPopover()` as a manual popover. The top layer is above every stacking context the page has, in the order panels open:
