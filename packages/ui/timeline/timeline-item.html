@@ -1,0 +1,40 @@
+<div class="duc-timeline-item__opposite"><ng-content select="[timelineOpposite]" /></div>
+
+<!-- Decorative: the status is read from the content. -->
+<div class="duc-timeline-item__axis" aria-hidden="true">
+    <div class="duc-timeline-item__head">
+        <div class="duc-timeline-item__marker">
+            <ng-content select="[timelineMarker]" />
+            @if (!_customMarker()) {
+                @switch (status()) {
+                    @case ('success') {
+                        <svg
+                            class="duc-timeline-item__glyph"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" />
+                        </svg>
+                    }
+                    @case ('error') {
+                        <svg
+                            class="duc-timeline-item__glyph"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path d="M10.5 4h3v10h-3zm0 13h3v3h-3z" />
+                        </svg>
+                    }
+                }
+            }
+        </div>
+    </div>
+    <div class="duc-timeline-item__connector"><ng-content select="[timelineConnector]" /></div>
+</div>
+
+<div class="duc-timeline-item__content">
+    @if (_statusLabel(); as label) {
+        <span class="duc-timeline-item__status">{{ label }}</span>
+    }
+    <ng-content />
+</div>
