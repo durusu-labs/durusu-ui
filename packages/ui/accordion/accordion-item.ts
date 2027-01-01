@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { IdGenerator, isHeldPress } from '@durusu/base/a11y';
 import { disclosure } from '@durusu/base/disclosure';
-import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { optionalBooleanAttribute, valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { DURUSU_ACCORDION, injectAccordionConfig } from './accordion-config';
 import { AccordionContent, AccordionToggle } from './accordion-slots';
@@ -81,10 +81,14 @@ export class AccordionItem {
     >(false, { transform: booleanAttribute });
 
     /** Plain-text title of the item. Use `[accordionTitle]` for rich content. */
-    readonly label: InputSignal<string> = input('');
+    readonly label: InputSignalWithTransform<string, string | null | undefined> = input('', {
+        transform: valueOr('')
+    });
 
     /** Plain-text line under the title. Use `[accordionDescription]` for rich content. */
-    readonly description: InputSignal<string> = input('');
+    readonly description: InputSignalWithTransform<string, string | null | undefined> = input('', {
+        transform: valueOr('')
+    });
 
     /** Whether to show the toggle. Defaults to the accordion's value. */
     readonly showToggle: InputSignalWithTransform<boolean | undefined, BooleanInput> = input<
