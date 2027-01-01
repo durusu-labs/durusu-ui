@@ -1,5 +1,6 @@
 import { computed, Directive, inject, input, InputSignalWithTransform } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
+import { valueOr, textOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { FieldHintAlign } from './field-types';
 
@@ -28,11 +29,11 @@ export class FieldHint {
     );
 
     /** End of the line that the hint sits at. Defaults to `'start'`. */
-    readonly align = input<FieldHintAlign>('start');
+    readonly align = input('start', { transform: valueOr<FieldHintAlign>('start') });
 
     /** ID of the hint, which the control's `aria-describedby` points at. */
     readonly id: InputSignalWithTransform<string, string | null | undefined> = input(
         this._generatedId,
-        { transform: (id: string | null | undefined) => id || this._generatedId }
+        { transform: textOr(this._generatedId) }
     );
 }

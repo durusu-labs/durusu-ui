@@ -1,4 +1,5 @@
 import { Directive, inject, input, InputSignalWithTransform } from '@angular/core';
+import { textOr } from '@durusu/base/utils';
 import { IdGenerator } from '@durusu/base/a11y';
 
 /** Error message of a field, shown in place of the hints while the control is invalid. */
@@ -17,6 +18,6 @@ export class FieldError {
     /** ID of the error, which the control's `aria-describedby` points at. */
     readonly id: InputSignalWithTransform<string, string | null | undefined> = input(
         this._generatedId,
-        { transform: (id: string | null | undefined) => id || this._generatedId }
+        { transform: textOr(this._generatedId) }
     );
 }

@@ -8,6 +8,7 @@ import {
     InputSignalWithTransform,
     signal
 } from '@angular/core';
+import { textOr } from '@durusu/base/utils';
 import { IdGenerator } from '@durusu/base/a11y';
 import { DURUSU_FIELD, DURUSU_FIELD_LABEL_BOX, FieldHost } from './field-control';
 
@@ -44,7 +45,7 @@ export class FieldLabel implements AfterContentChecked {
     /** ID of the label, which a control that is not labelable points its `aria-labelledby` at. */
     readonly id: InputSignalWithTransform<string, string | null | undefined> = input(
         this._generatedId,
-        { transform: (id: string | null | undefined) => id || this._generatedId }
+        { transform: textOr(this._generatedId) }
     );
 
     /**
