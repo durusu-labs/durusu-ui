@@ -95,7 +95,11 @@ export abstract class ModalInitialFocus {
 
 /** The modal's row of buttons. */
 @Directive({
-    host: { '[class]': '_hostClasses()' }
+    host: {
+        '[class]': '_hostClasses()',
+        // `align` is also a legacy HTML attribute.
+        '[attr.align]': 'null'
+    }
 })
 export abstract class ModalActions {
     private readonly _base = `${inject(ModalContainer)._block}__actions`;
