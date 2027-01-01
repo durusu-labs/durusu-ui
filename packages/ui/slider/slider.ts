@@ -78,9 +78,9 @@ interface MarkView extends SliderMark {
 
 /** What a press moves: one thumb, a range's fill, or, at a tie, not yet known. */
 type Drag =
-    | { readonly kind: 'thumb'; readonly index: number; readonly offset: number }
-    | { readonly kind: 'fill'; readonly from: number; readonly values: readonly number[] }
-    | { readonly kind: 'tie'; readonly at: number };
+    | { readonly type: 'thumb'; readonly index: number; readonly offset: number }
+    | { readonly type: 'fill'; readonly from: number; readonly values: readonly number[] }
+    | { readonly type: 'tie'; readonly at: number };
 
 /** Keys that move a native range input. */
 const MOVING_KEYS = new Set([
@@ -602,15 +602,15 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
         this._valuesBeforeDrag = [...this._values()];
         this._drag = drag;
         this._pointerFocus.set(true);
-        inputs[drag.kind === 'thumb' ? drag.index : 0]?.nativeElement.focus({
+        inputs[drag.type === 'thumb' ? drag.index : 0]?.nativeElement.focus({
             preventScroll: true
         });
-        if (drag.kind === 'thumb') {
+        if (drag.type === 'thumb') {
             this._pressed.set(drag.index);
             this._raised.set(drag.index);
             // Pressed off the thumb: it moves there, animated.
             if (drag.offset === 0) this._setThumb(drag.index, value);
-        } else if (drag.kind === 'fill') {
+        } else if (drag.type === 'fill') {
             this._fillPressed.set(true);
         }
     }
@@ -621,16 +621,16 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
         this._dragging.set(true);
         const at = this._fractionAt(event);
         const drag = this._drag;
-        if (drag.kind === 'tie') {
+        if (drag.type === 'tie') {
             const value = this._valueAt(at);
             if (value === drag.at) return;
             const index = value < drag.at ? 0 : 1;
-            this._drag = { kind: 'thumb', index, offset: 0 };
+            this._drag = { type: 'thumb', index, offset: 0 };
             this._pressed.set(index);
             this._raised.set(index);
             this._inputs()[index]?.nativeElement.focus({ preventScroll: true });
             this._setThumb(index, value);
-        } else if (drag.kind === 'thumb') {
+        } else if (drag.type === 'thumb') {
             this._setThumb(drag.index, this._valueAt(at - drag.offset));
         } else {
             const [min, max, step] = [this.min(), this.max(), this._step()];
@@ -669,7 +669,7 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
         const [first, last] = [thumbs[0], thumbs.slice(-1)[0]];
         if (thumbs.length === 2 && first && last) {
             if (first.value === last.value && (onKnob(first) || value === first.value)) {
-                return { kind: 'tie', at: first.value };
+                return { type: 'tie', at: first.value };
             }
             // Within both halos, the nearer; at a tie of distance, the end, drawn on top.
             const grabbed = [last, first]
@@ -678,19 +678,19 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
                     (one, other) => Math.abs(at - one.fraction) - Math.abs(at - other.fraction)
                 )[0];
             if (grabbed) {
-                return { kind: 'thumb', index: grabbed.index, offset: at - grabbed.fraction };
+                return { type: 'thumb', index: grabbed.index, offset: at - grabbed.fraction };
             }
             if (this.draggableRange() && at > first.fraction && at < last.fraction) {
-                return { kind: 'fill', from: at, values: this._values() };
+                return { type: 'fill', from: at, values: this._values() };
             }
             // At or past a thumb, that one; between, the nearer.
-            if (value <= first.value) return { kind: 'thumb', index: 0, offset: 0 };
-            if (value >= last.value) return { kind: 'thumb', index: 1, offset: 0 };
+            if (value <= first.value) return { type: 'thumb', index: 0, offset: 0 };
+            if (value >= last.value) return { type: 'thumb', index: 1, offset: 0 };
             const index = Math.abs(value - first.value) <= Math.abs(value - last.value) ? 0 : 1;
-            return { kind: 'thumb', index, offset: 0 };
+            return { type: 'thumb', index, offset: 0 };
         }
-        if (first && near(first)) return { kind: 'thumb', index: 0, offset: at - first.fraction };
-        return { kind: 'thumb', index: 0, offset: 0 };
+        if (first && near(first)) return { type: 'thumb', index: 0, offset: at - first.fraction };
+        return { type: 'thumb', index: 0, offset: 0 };
     }
 
     private _railLengthNow(): number {
