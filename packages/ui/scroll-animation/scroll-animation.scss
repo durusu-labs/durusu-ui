@@ -1,0 +1,430 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use './scroll-animation-tokens';
+
+$_tokens: scroll-animation-tokens.all-tokens();
+
+/// Returns the CSS value of a scroll animation token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, scroll-animation);
+}
+
+// Arrival and departure times, registered so the script reads them resolved.
+@property --_scroll-animation-enter-duration {
+    syntax: '<time>';
+    inherits: false;
+    initial-value: 0s;
+}
+
+@property --_scroll-animation-exit-duration {
+    syntax: '<time>';
+    inherits: false;
+    initial-value: 0s;
+}
+
+/// Declares a scrubbed arrival's keyframes from a faded, shifted and scaled pose. They animate
+/// opacity and the transform properties, so a `view()` timeline runs on the compositor.
+/// @param {Length} $shift-x Starting shift across.
+/// @param {Length} $shift-y Starting shift down.
+/// @param {Number} $scale Starting scale.
+@mixin _arrival-from($shift-x, $shift-y, $scale: 1) {
+    from {
+        opacity: 0;
+        translate: $shift-x $shift-y;
+        scale: $scale;
+    }
+}
+
+// Scrubbed arrivals for each effect and distance, and slides from either side.
+@keyframes duc-scroll-animation-fade {
+    @include _arrival-from(0px, 0px);
+}
+
+@keyframes duc-scroll-animation-rise-small {
+    @include _arrival-from(0px, _slot(small-distance));
+}
+
+@keyframes duc-scroll-animation-rise-medium {
+    @include _arrival-from(0px, _slot(medium-distance));
+}
+
+@keyframes duc-scroll-animation-rise-large {
+    @include _arrival-from(0px, _slot(large-distance));
+}
+
+@keyframes duc-scroll-animation-from-left-small {
+    @include _arrival-from(calc(_slot(small-distance) * -1), 0px);
+}
+
+@keyframes duc-scroll-animation-from-left-medium {
+    @include _arrival-from(calc(_slot(medium-distance) * -1), 0px);
+}
+
+@keyframes duc-scroll-animation-from-left-large {
+    @include _arrival-from(calc(_slot(large-distance) * -1), 0px);
+}
+
+@keyframes duc-scroll-animation-from-right-small {
+    @include _arrival-from(_slot(small-distance), 0px);
+}
+
+@keyframes duc-scroll-animation-from-right-medium {
+    @include _arrival-from(_slot(medium-distance), 0px);
+}
+
+@keyframes duc-scroll-animation-from-right-large {
+    @include _arrival-from(_slot(large-distance), 0px);
+}
+
+@keyframes duc-scroll-animation-scale-small {
+    @include _arrival-from(0px, 0px, _slot(small-scale));
+}
+
+@keyframes duc-scroll-animation-scale-medium {
+    @include _arrival-from(0px, 0px, _slot(medium-scale));
+}
+
+@keyframes duc-scroll-animation-scale-large {
+    @include _arrival-from(0px, 0px, _slot(large-scale));
+}
+
+/// Sets an effect's waiting pose, or its keyframes when scrubbed. Used inside an effect's
+/// selector, wrapped in `:where()` so each stays at one class's weight.
+@mixin _from($shift-x, $shift-y, $scale, $arrival) {
+    &.duc-scroll-animation--hidden {
+        translate: $shift-x $shift-y;
+        scale: $scale;
+    }
+
+    &.duc-scroll-animation--scrub,
+    &.duc-scroll-animation--scrub-script {
+        animation-name: $arrival;
+    }
+}
+
+// Travel of a parallax layer over its pass: `rate` of the visible size plus its own.
+$_parallax-travel: calc(var(--_parallax-rate, 0) * (var(--_parallax-viewport, 100vh) + 100%));
+$_parallax-travel-inline: calc(
+    var(--_parallax-rate, 0) * (var(--_parallax-viewport, 100vw) + 100%)
+);
+
+// Position of a parallax layer set from script by its progress.
+$_parallax-progress: calc(var(--_scroll-animation-progress, 0.5) - 0.5);
+
+// A parallax layer's pass on a `view()` timeline: half back, at rest in the middle, half on.
+@keyframes duc-scroll-parallax {
+    from {
+        translate: 0 calc($_parallax-travel * -0.5);
+    }
+    to {
+        translate: 0 calc($_parallax-travel * 0.5);
+    }
+}
+
+@keyframes duc-scroll-parallax-inline {
+    from {
+        translate: calc($_parallax-travel-inline * -0.5) 0;
+    }
+    to {
+        translate: calc($_parallax-travel-inline * 0.5) 0;
+    }
+}
+
+@keyframes duc-scroll-parallax-inline-rtl {
+    from {
+        translate: calc($_parallax-travel-inline * 0.5) 0;
+    }
+    to {
+        translate: calc($_parallax-travel-inline * -0.5) 0;
+    }
+}
+
+@include component.layer {
+    // An animated element; each effect below sets its pose,
+    // and the script runs the motion on the Web Animations API.
+    // At rest it keeps a no-op transform, so arrivals don't relayout the parent.
+    .duc-scroll-animation {
+        translate: 0px 0px;
+        --_scroll-animation-enter-duration: #{_slot(enter-duration)};
+        --_scroll-animation-enter-easing: #{_slot(enter-easing)};
+        --_scroll-animation-exit-duration: #{_slot(exit-duration)};
+        --_scroll-animation-exit-easing: #{_slot(exit-easing)};
+    }
+
+    // Waiting to arrive, hidden at once.
+    .duc-scroll-animation--hidden {
+        opacity: 0;
+    }
+
+    // Waiting, arriving or leaving: the animation runs the pose, not the element's transitions.
+    .duc-scroll-animation--hidden,
+    .duc-scroll-animation--moving {
+        transition: none !important;
+    }
+
+    // Scrubbed: follows the scroll over the bottom third of the scroller,
+    // on a `view()` timeline or a paused animation set by script.
+    .duc-scroll-animation--scrub,
+    .duc-scroll-animation--scrub-script {
+        animation-timing-function: _slot(enter-easing);
+        animation-fill-mode: both;
+        transition: none;
+    }
+
+    .duc-scroll-animation--scrub {
+        animation-duration: auto;
+        animation-timeline: view();
+        animation-range: cover 0% cover 35%;
+    }
+
+    .duc-scroll-animation--scrub.duc-scroll-animation--inline {
+        animation-timeline: view(inline);
+    }
+
+    .duc-scroll-animation--scrub-script {
+        animation-duration: 1s;
+        animation-play-state: paused;
+        animation-delay: calc(var(--_scroll-animation-scrub, 1) * -1s);
+    }
+
+    // Pose of each effect at each distance; a fade starts in place.
+    :where(.duc-scroll-animation) {
+        @include _from(0px, 0px, 1, duc-scroll-animation-fade);
+    }
+
+    :where(.duc-scroll-animation--rise) {
+        @include _from(0px, _slot(medium-distance), 1, duc-scroll-animation-rise-medium);
+    }
+
+    :where(.duc-scroll-animation--rise.duc-scroll-animation--small) {
+        @include _from(0px, _slot(small-distance), 1, duc-scroll-animation-rise-small);
+    }
+
+    :where(.duc-scroll-animation--rise.duc-scroll-animation--large) {
+        @include _from(0px, _slot(large-distance), 1, duc-scroll-animation-rise-large);
+    }
+
+    // From the inline start, mirrored in RTL.
+    :where(.duc-scroll-animation--slide-start) {
+        @include _from(
+            calc(_slot(medium-distance) * -1),
+            0px,
+            1,
+            duc-scroll-animation-from-left-medium
+        );
+    }
+
+    :where(.duc-scroll-animation--slide-start.duc-scroll-animation--small) {
+        @include _from(
+            calc(_slot(small-distance) * -1),
+            0px,
+            1,
+            duc-scroll-animation-from-left-small
+        );
+    }
+
+    :where(.duc-scroll-animation--slide-start.duc-scroll-animation--large) {
+        @include _from(
+            calc(_slot(large-distance) * -1),
+            0px,
+            1,
+            duc-scroll-animation-from-left-large
+        );
+    }
+
+    :where(.duc-scroll-animation--slide-start:dir(rtl)) {
+        @include _from(_slot(medium-distance), 0px, 1, duc-scroll-animation-from-right-medium);
+    }
+
+    :where(.duc-scroll-animation--slide-start.duc-scroll-animation--small:dir(rtl)) {
+        @include _from(_slot(small-distance), 0px, 1, duc-scroll-animation-from-right-small);
+    }
+
+    :where(.duc-scroll-animation--slide-start.duc-scroll-animation--large:dir(rtl)) {
+        @include _from(_slot(large-distance), 0px, 1, duc-scroll-animation-from-right-large);
+    }
+
+    :where(.duc-scroll-animation--slide-end) {
+        @include _from(_slot(medium-distance), 0px, 1, duc-scroll-animation-from-right-medium);
+    }
+
+    :where(.duc-scroll-animation--slide-end.duc-scroll-animation--small) {
+        @include _from(_slot(small-distance), 0px, 1, duc-scroll-animation-from-right-small);
+    }
+
+    :where(.duc-scroll-animation--slide-end.duc-scroll-animation--large) {
+        @include _from(_slot(large-distance), 0px, 1, duc-scroll-animation-from-right-large);
+    }
+
+    :where(.duc-scroll-animation--slide-end:dir(rtl)) {
+        @include _from(
+            calc(_slot(medium-distance) * -1),
+            0px,
+            1,
+            duc-scroll-animation-from-left-medium
+        );
+    }
+
+    :where(.duc-scroll-animation--slide-end.duc-scroll-animation--small:dir(rtl)) {
+        @include _from(
+            calc(_slot(small-distance) * -1),
+            0px,
+            1,
+            duc-scroll-animation-from-left-small
+        );
+    }
+
+    :where(.duc-scroll-animation--slide-end.duc-scroll-animation--large:dir(rtl)) {
+        @include _from(
+            calc(_slot(large-distance) * -1),
+            0px,
+            1,
+            duc-scroll-animation-from-left-large
+        );
+    }
+
+    :where(.duc-scroll-animation--scale) {
+        @include _from(0px, 0px, _slot(medium-scale), duc-scroll-animation-scale-medium);
+    }
+
+    :where(.duc-scroll-animation--scale.duc-scroll-animation--small) {
+        @include _from(0px, 0px, _slot(small-scale), duc-scroll-animation-scale-small);
+    }
+
+    :where(.duc-scroll-animation--scale.duc-scroll-animation--large) {
+        @include _from(0px, 0px, _slot(large-scale), duc-scroll-animation-scale-large);
+    }
+
+    // Reduced motion keeps the fade only.
+    :where(.duc-scroll-animation) {
+        @include base.motion-reduced($disabled: false) {
+            @include _from(0px, 0px, 1, duc-scroll-animation-fade);
+        }
+    }
+
+    // A parallax layer, at rest when its centre crosses the scroller's,
+    // `rate` behind on either side. A `view()` timeline or the script moves it.
+    // `:where()` keeps each variant at one class's weight,
+    // so reduced motion and print stop them all.
+    .duc-scroll-parallax--timeline {
+        animation-name: duc-scroll-parallax;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+
+        // Along a row that scrolls sideways, mirrored in RTL.
+        &:where(.duc-scroll-parallax--inline) {
+            animation-name: duc-scroll-parallax-inline;
+            animation-timeline: view(inline);
+        }
+
+        &:where(.duc-scroll-parallax--inline:dir(rtl)) {
+            animation-name: duc-scroll-parallax-inline-rtl;
+        }
+    }
+
+    // More than a screen away: held at that end with no timeline, so it isn't recomputed per frame.
+    .duc-scroll-parallax--before,
+    .duc-scroll-parallax--after {
+        animation-name: none;
+    }
+
+    .duc-scroll-parallax--before {
+        translate: 0 calc($_parallax-travel * -0.5);
+
+        &:where(.duc-scroll-parallax--inline) {
+            translate: calc($_parallax-travel-inline * -0.5) 0;
+        }
+
+        &:where(.duc-scroll-parallax--inline:dir(rtl)) {
+            translate: calc($_parallax-travel-inline * 0.5) 0;
+        }
+    }
+
+    .duc-scroll-parallax--after {
+        translate: 0 calc($_parallax-travel * 0.5);
+
+        &:where(.duc-scroll-parallax--inline) {
+            translate: calc($_parallax-travel-inline * 0.5) 0;
+        }
+
+        &:where(.duc-scroll-parallax--inline:dir(rtl)) {
+            translate: calc($_parallax-travel-inline * -0.5) 0;
+        }
+    }
+
+    .duc-scroll-parallax--script {
+        translate: 0 calc($_parallax-progress * $_parallax-travel);
+
+        &:where(.duc-scroll-parallax--inline) {
+            translate: calc($_parallax-progress * $_parallax-travel-inline) 0;
+        }
+
+        &:where(.duc-scroll-parallax--inline:dir(rtl)) {
+            translate: calc($_parallax-progress * $_parallax-travel-inline * -1) 0;
+        }
+    }
+
+    .duc-scroll-parallax--timeline,
+    .duc-scroll-parallax--script,
+    .duc-scroll-parallax--before,
+    .duc-scroll-parallax--after {
+        @include base.motion-reduced($disabled: false) {
+            translate: none;
+            animation: none;
+        }
+    }
+
+    // The reading bar, growing from the inline start.
+    .duc-scroll-progress--bar {
+        display: block;
+        block-size: _slot(progress-bar-height);
+        background-color: _slot(progress-track-color);
+        overflow: hidden;
+
+        &::before {
+            content: '';
+            display: block;
+            block-size: 100%;
+            background-color: _slot(progress-bar-color);
+            transform-origin: 0 50%;
+            scale: var(--duc-scroll-progress, 0) 1;
+        }
+
+        &:dir(rtl)::before {
+            transform-origin: 100% 50%;
+        }
+
+        @media (forced-colors: active) {
+            &::before {
+                background-color: CanvasText;
+            }
+        }
+    }
+
+    // Everything shows in print.
+    @media print {
+        .duc-scroll-animation,
+        .duc-scroll-parallax--timeline,
+        .duc-scroll-parallax--script,
+        .duc-scroll-parallax--before,
+        .duc-scroll-parallax--after {
+            translate: none;
+            scale: none;
+            animation: none;
+        }
+
+        // Over an app's own waiting pose too, which lies outside this layer.
+        .duc-scroll-animation--hidden {
+            opacity: 1 !important;
+            translate: none !important;
+            scale: none !important;
+            rotate: none !important;
+            filter: none !important;
+            clip-path: none !important;
+        }
+    }
+}

@@ -1,0 +1,26 @@
+@use '@durusu/theming/component';
+
+/// Returns the scroll animation's tokens. Theme them with
+/// `scroll-animation-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        small-distance: 16px,
+        medium-distance: 32px,
+        large-distance: 56px,
+        // Starting scale of `scale` at each distance.
+        small-scale: 0.98,
+        medium-scale: 0.96,
+        large-scale: 0.92,
+        // Reading bar of `durusu-scroll-progress`.
+        progress-bar-height: 4px,
+        progress-bar-color: component.system-token($system, primary),
+        progress-track-color: transparent,
+        enter-duration: component.system-token($system, duration-800),
+        enter-easing: component.system-token($system, easing-move),
+        // Leaving again when not `once`: quicker, accelerating away.
+        exit-duration: component.system-token($system, duration-250),
+        exit-easing: component.system-token($system, easing-exit)
+    );
+}

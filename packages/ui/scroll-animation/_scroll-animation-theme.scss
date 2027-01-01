@@ -1,0 +1,19 @@
+@use '@durusu/theming/component';
+@use './scroll-animation-tokens';
+
+/// Emits validated token overrides for the scroll animations and reading bars.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    $tokens: scroll-animation-tokens.all-tokens();
+    @include component.validated-overrides($overrides, $tokens, scroll-animation);
+
+    // The reading bar reads the same tokens on its own class.
+    .duc-scroll-progress {
+        @include component.validated-overrides(
+            $overrides,
+            $tokens,
+            scroll-animation,
+            $scope-in-component: false
+        );
+    }
+}
