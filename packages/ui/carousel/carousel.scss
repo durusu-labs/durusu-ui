@@ -1,0 +1,654 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/sizes';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './carousel-tokens';
+
+$_tokens: carousel-tokens.all-tokens();
+
+/// Returns the CSS value of a carousel token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, carousel);
+}
+
+$_gap: _slot(slide-gap);
+$_peek: _slot(peek-size);
+/// Time over which the old slide's text fades out.
+$_fade-out: calc(_slot(slide-duration) * 0.35);
+/// Time over which the new slide's text fades in.
+$_fade-in: calc(_slot(slide-duration) - $_fade-out);
+/// Delay of each staggered part.
+$_stagger-delay: calc($_fade-out + var(--_stagger-index, 0) * _slot(stagger-interval));
+
+/// Returns a slide's basis from `--_per-view` and `--_span`, both set by the script.
+/// @param {Length} $peek-room Room taken by the peeking neighbours.
+@function _slide-basis($peek-room: null) {
+    $per-view: var(--_per-view);
+    $span: var(--_span);
+    $row: 100%;
+    @if $peek-room {
+        $row: calc(100% - $peek-room);
+    }
+    $unit: calc(($row - ($per-view - 1) * $_gap) / $per-view);
+    @return calc($unit * $span + ($span - 1) * $_gap);
+}
+
+/// Extra length of the current pill over a dot.
+$_pill-extra: calc(_slot(current-indicator-width) - _slot(indicator-size));
+
+@include component.layer {
+    // Each state styles its own carousel's slots, by child combinators,
+    // and the script's values start afresh, so a carousel nested in a slide keeps its own.
+    .duc-carousel {
+        --_per-view: 1;
+        // Keeps offscreen assistive text inside, so RTL doesn't widen the page.
+        position: relative;
+        // Keeps the buttons' and fading slide's `z-index` inside the carousel.
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        grid-template-rows: minmax(0, 1fr) auto;
+        min-inline-size: 0;
+    }
+
+    .duc-carousel__stage {
+        position: relative;
+        display: flex;
+        grid-column: 1 / -1;
+        grid-row: 1;
+        align-items: center;
+        min-inline-size: 0;
+        min-block-size: 0;
+    }
+
+    .duc-carousel--navigation-outside > .duc-carousel__stage {
+        gap: _slot(navigation-gap);
+    }
+
+    .duc-carousel--vertical > .duc-carousel__stage {
+        flex-direction: column;
+    }
+
+    // Scrolling row, one snap per slide, with its scrollbar hidden.
+    .duc-carousel__viewport {
+        @include vendor.hide-scrollbar;
+        --_viewport-block-size: auto;
+        display: flex;
+        flex: 1 1 auto;
+        align-self: stretch;
+        gap: $_gap;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        min-block-size: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        outline: none;
+        overscroll-behavior-x: contain;
+        // The script keeps the view in place when it reorders a loop.
+        overflow-anchor: none;
+        // The script animates the scroll itself.
+        scroll-behavior: auto;
+        scroll-snap-type: x mandatory;
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: focus-ring.token(offset);
+            border-radius: _slot(slide-border-radius);
+        }
+    }
+
+    .duc-carousel--vertical > * > .duc-carousel__viewport {
+        flex-direction: column;
+        inline-size: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scroll-snap-type: y mandatory;
+    }
+
+    // Height follows the slides in view.
+    .duc-carousel--auto-height > * > .duc-carousel__viewport {
+        align-items: flex-start;
+        block-size: var(--_viewport-block-size);
+        transition: block-size _slot(slide-duration) _slot(slide-easing);
+    }
+
+    // No snapping or selection while the mouse drags.
+    @media (pointer: fine) {
+        .duc-carousel--draggable > * > .duc-carousel__viewport {
+            cursor: grab;
+        }
+    }
+
+    .duc-carousel--dragging > * > .duc-carousel__viewport {
+        @include vendor.prefix('user-select', none);
+        cursor: grabbing;
+        scroll-snap-type: none;
+    }
+
+    .duc-carousel-slide {
+        --_span: 1;
+        --_drift: 0px;
+        --_distance: 0;
+        display: block;
+        flex: 0 0 _slide-basis();
+        box-sizing: border-box;
+        min-inline-size: 0;
+        min-block-size: 0;
+        padding: _slot(slide-padding);
+        overflow: clip;
+        // A word wider than the slide breaks, since the slide would cut it.
+        overflow-wrap: anywhere;
+        border-radius: _slot(slide-border-radius);
+        background-color: _slot(slide-background-color);
+        color: _slot(slide-text-color);
+        scroll-snap-align: start;
+    }
+
+    // Peek at the next slide, or both neighbours when centred. Own slides only.
+    :where(.duc-carousel--peek > .duc-carousel__stage > .duc-carousel__viewport)
+        > .duc-carousel-slide {
+        flex-basis: _slide-basis($_peek);
+    }
+
+    :where(
+            .duc-carousel--peek.duc-carousel--center
+                > .duc-carousel__stage
+                > .duc-carousel__viewport
+        )
+        > .duc-carousel-slide {
+        flex-basis: _slide-basis(calc(2 * $_peek));
+    }
+
+    .duc-carousel-slide--flush {
+        padding: 0;
+    }
+
+    .duc-carousel--one-by-one > * > * > .duc-carousel-slide {
+        scroll-snap-stop: always;
+    }
+
+    .duc-carousel--auto > * > * > .duc-carousel-slide {
+        flex: 0 0 auto;
+    }
+
+    .duc-carousel--center > * > * > .duc-carousel-slide {
+        scroll-snap-align: center;
+    }
+
+    // Parallax: content drifts by a share of `--_drift`, set by the script. Own slides only.
+    :where(.duc-carousel--parallax > .duc-carousel__stage > .duc-carousel__viewport)
+        > .duc-carousel-slide
+        > * {
+        translate: calc(var(--_drift) * #{_slot(parallax-amount)}) 0;
+    }
+
+    :where(
+            .duc-carousel--parallax.duc-carousel--vertical
+                > .duc-carousel__stage
+                > .duc-carousel__viewport
+        )
+        > .duc-carousel-slide
+        > * {
+        translate: 0 calc(var(--_drift) * #{_slot(parallax-amount)});
+    }
+
+    // Depth: slides shrink and fade by `--_distance`, set by the script, from 0 to 1.
+    :where(.duc-carousel--depth > .duc-carousel__stage > .duc-carousel__viewport)
+        > .duc-carousel-slide {
+        scale: calc(1 - var(--_distance) * (1 - #{_slot(depth-scale)}));
+        opacity: calc(1 - var(--_distance) * (1 - #{_slot(depth-opacity)}));
+    }
+
+    // Reduced motion: slides only scroll.
+    :where(.duc-carousel--parallax > .duc-carousel__stage > .duc-carousel__viewport)
+        > .duc-carousel-slide
+        > * {
+        @include base.motion-reduced {
+            translate: none;
+        }
+    }
+
+    :where(.duc-carousel--depth > .duc-carousel__stage > .duc-carousel__viewport)
+        > .duc-carousel-slide {
+        @include base.motion-reduced {
+            scale: none;
+            opacity: 1;
+        }
+    }
+
+    // Fade: slides stack in one place, current on top. Vertical swipes scroll the page.
+    .duc-carousel--fade > * > .duc-carousel__viewport {
+        display: grid;
+        isolation: isolate;
+        overflow: hidden;
+        scroll-snap-type: none;
+        touch-action: pan-y;
+    }
+
+    .duc-carousel--fade.duc-carousel--vertical > * > .duc-carousel__viewport {
+        touch-action: pan-x;
+    }
+
+    // Slides cross-fade with `plus-lighter` so the ground never dips. Text fades out, then in.
+    .duc-carousel--fade > * > * > .duc-carousel-slide {
+        grid-area: 1 / 1;
+        opacity: 0;
+        visibility: hidden;
+        mix-blend-mode: plus-lighter;
+        transition:
+            opacity #{_slot(slide-duration)} #{_slot(slide-easing)},
+            visibility 0s linear #{_slot(slide-duration)};
+    }
+
+    .duc-carousel--fade.duc-carousel--auto-height > * > * > .duc-carousel-slide {
+        align-self: start;
+    }
+
+    .duc-carousel--fade > * > * > .duc-carousel-slide--current {
+        z-index: 1;
+        opacity: 1;
+        visibility: visible;
+        transition:
+            opacity #{_slot(slide-duration)} #{_slot(slide-easing)},
+            visibility 0s;
+    }
+
+    // Fades out the outgoing text, or only its staggered parts.
+    .duc-carousel--fade > * > * > .duc-carousel-slide:not(.duc-carousel-slide--staggered) > *,
+    .duc-carousel-stagger--out {
+        opacity: 0;
+        transition: opacity $_fade-out linear;
+    }
+
+    .duc-carousel--fade
+        > *
+        > *
+        > .duc-carousel-slide--current:not(.duc-carousel-slide--staggered)
+        > * {
+        opacity: 1;
+        transition: opacity $_fade-in _slot(slide-easing) $_fade-out;
+    }
+
+    // Staggered parts rise in turn on their own layer, so text doesn't shimmer.
+    .duc-carousel-stagger--out {
+        translate: 0 _slot(stagger-distance);
+        will-change: opacity, translate;
+        transition:
+            opacity $_fade-out linear,
+            translate 0s linear $_fade-out;
+    }
+
+    .duc-carousel-stagger--in {
+        will-change: opacity, translate;
+        transition:
+            opacity $_fade-in _slot(slide-easing) $_stagger-delay,
+            translate $_fade-in _slot(slide-easing) $_stagger-delay;
+    }
+
+    // Reduced motion: fade in turn without rising.
+    .duc-carousel-stagger--out {
+        @include base.motion-reduced {
+            translate: none;
+        }
+    }
+
+    // Previous and next buttons.
+    .duc-carousel__navigation {
+        flex: none;
+    }
+
+    .duc-carousel--navigation-overlay > * > .duc-carousel__navigation {
+        position: absolute;
+        z-index: 2;
+        inset-block-start: 50%;
+        translate: 0 -50%;
+    }
+
+    .duc-carousel--navigation-overlay > * > .duc-carousel__navigation--previous {
+        inset-inline-start: _slot(navigation-inset);
+    }
+
+    .duc-carousel--navigation-overlay > * > .duc-carousel__navigation--next {
+        inset-inline-end: _slot(navigation-inset);
+    }
+
+    .duc-carousel--navigation-overlay.duc-carousel--vertical > * > .duc-carousel__navigation {
+        inset-block-start: auto;
+        inset-inline-start: 50%;
+        translate: -50% 0;
+    }
+
+    .duc-carousel--navigation-overlay.duc-carousel--vertical
+        > *
+        > .duc-carousel__navigation--previous {
+        inset-block-start: _slot(navigation-inset);
+    }
+
+    .duc-carousel--navigation-overlay.duc-carousel--vertical > * > .duc-carousel__navigation--next {
+        inset-block-end: _slot(navigation-inset);
+    }
+
+    [dir='rtl']
+        .duc-carousel--navigation-overlay.duc-carousel--vertical
+        > *
+        > .duc-carousel__navigation,
+    .duc-carousel--navigation-overlay.duc-carousel--vertical:dir(rtl)
+        > *
+        > .duc-carousel__navigation {
+        translate: 50% 0;
+    }
+
+    .duc-carousel__icon {
+        display: block;
+        pointer-events: none;
+    }
+
+    .duc-carousel__icon--filled {
+        fill: currentColor;
+    }
+
+    .duc-carousel__icon--chevron {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    // Chevrons follow the direction of travel.
+    [dir='rtl']
+        .duc-carousel--horizontal
+        > *
+        > .duc-carousel__navigation
+        .duc-carousel__icon--chevron,
+    .duc-carousel--horizontal:dir(rtl)
+        > *
+        > .duc-carousel__navigation
+        .duc-carousel__icon--chevron {
+        scale: -1 1;
+    }
+
+    .duc-carousel--vertical > * > .duc-carousel__navigation .duc-carousel__icon--chevron {
+        rotate: 90deg;
+    }
+
+    // Indicators, centred under the slides.
+    .duc-carousel__indicators,
+    .duc-carousel__counter {
+        grid-column: 2;
+        grid-row: 2;
+        margin: _slot(indicators-margin-block-start) 0 0;
+    }
+
+    .duc-carousel__indicators {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    // Each dot sits inside a button; the targets meet edge to edge.
+    .duc-carousel__indicator {
+        @include vendor.interactive-reset;
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        box-sizing: border-box;
+        min-inline-size: calc(_slot(indicator-size) + _slot(indicator-gap));
+        block-size: _slot(indicator-target-size);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+
+        // Painted with `color` so the colour can transition.
+        &::before {
+            content: '';
+            inline-size: _slot(indicator-size);
+            block-size: _slot(indicator-size);
+            border-radius: _slot(indicator-border-radius);
+            color: _slot(indicator-background-color);
+            background-color: currentColor;
+            transition:
+                inline-size _slot(transition-duration) _slot(transition-easing),
+                color _slot(transition-duration) _slot(transition-easing);
+        }
+
+        &:hover::before {
+            color: _slot(hover-indicator-background-color);
+        }
+
+        // Coarse pointer target height.
+        @include sizes.touch-target($inline-size: 100%);
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: 0;
+            border-radius: _slot(indicator-border-radius);
+        }
+    }
+
+    .duc-carousel__indicator--current {
+        min-inline-size: calc(_slot(current-indicator-width) + _slot(indicator-gap));
+
+        &::before,
+        &:hover::before {
+            inline-size: _slot(current-indicator-width);
+            color: _slot(current-indicator-background-color);
+        }
+    }
+
+    // The pill grows by a clip and later dots shift by transform, so the row never reflows.
+    .duc-carousel__indicators:not(.duc-carousel__indicators--custom) {
+        padding-inline-end: $_pill-extra;
+
+        .duc-carousel__indicator {
+            transition: translate _slot(transition-duration) _slot(transition-easing);
+
+            &,
+            &::before {
+                @include base.motion-reduced {
+                    transition: none;
+                }
+            }
+
+            // Taken out of layout so it doesn't widen the target.
+            &::before,
+            &:hover::before {
+                position: absolute;
+                inset-block: 0;
+                inset-inline-start: calc(_slot(indicator-gap) / 2);
+                inline-size: _slot(current-indicator-width);
+                margin-block: auto;
+                clip-path: inset(0 $_pill-extra 0 0 round _slot(indicator-border-radius));
+                transition:
+                    clip-path _slot(transition-duration) _slot(transition-easing),
+                    color _slot(transition-duration) _slot(transition-easing);
+            }
+
+            &:where([dir='rtl'] *)::before,
+            &:dir(rtl)::before {
+                clip-path: inset(0 0 0 $_pill-extra round _slot(indicator-border-radius));
+            }
+        }
+
+        .duc-carousel__indicator--current {
+            margin-inline-end: calc(-1 * #{$_pill-extra});
+
+            &::before,
+            &:hover::before,
+            &:where([dir='rtl'] *)::before,
+            &:dir(rtl)::before {
+                clip-path: inset(0 round _slot(indicator-border-radius));
+            }
+        }
+
+        .duc-carousel__indicator--current ~ .duc-carousel__indicator {
+            translate: $_pill-extra 0;
+
+            &:where([dir='rtl'] *),
+            &:dir(rtl) {
+                translate: calc(-1 * #{$_pill-extra}) 0;
+            }
+        }
+
+        // Forced colours draw borders, which a clip would cut, so the pill grows by width.
+        @media (forced-colors: active) {
+            .duc-carousel__indicator {
+                &::before,
+                &:hover::before,
+                &:where([dir='rtl'] *)::before,
+                &:dir(rtl)::before {
+                    inline-size: _slot(indicator-size);
+                    clip-path: none;
+                }
+            }
+
+            .duc-carousel__indicator--current {
+                &::before,
+                &:hover::before,
+                &:where([dir='rtl'] *)::before,
+                &:dir(rtl)::before {
+                    inline-size: _slot(current-indicator-width);
+                }
+            }
+        }
+    }
+
+    // While rotating, the current pill fills with progress; pausing holds it.
+    .duc-carousel--autoplay
+        > .duc-carousel__indicators:not(.duc-carousel__indicators--custom)
+        .duc-carousel__indicator--current {
+        &::before,
+        &:hover::before {
+            background-color: _slot(rotating-indicator-background-color);
+            background-image: linear-gradient(currentColor, currentColor);
+            background-repeat: no-repeat;
+            background-position: left center;
+            animation: duc-carousel-turn var(--_autoplay-duration, 5s) linear both;
+            animation-play-state: paused;
+            // Only the dot taking its turn fades its background.
+            transition:
+                inline-size _slot(transition-duration) _slot(transition-easing),
+                clip-path _slot(transition-duration) _slot(transition-easing),
+                color _slot(transition-duration) _slot(transition-easing),
+                background-color _slot(transition-duration) _slot(transition-easing);
+
+            @include base.motion-reduced {
+                transition: none;
+            }
+        }
+
+        &:where(.duc-carousel--rotating > * > *)::before {
+            animation-play-state: running;
+        }
+
+        // Fill from the right in RTL.
+        &:where([dir='rtl'] *)::before,
+        &:dir(rtl)::before {
+            background-position: right center;
+        }
+
+        // When stopped, the current pill is full. The turn keeps its progress.
+        &:where(.duc-carousel--stopped > * > *)::before,
+        &:where(.duc-carousel--stopped > * > *):hover::before {
+            background-color: currentColor;
+        }
+
+        // Forced colours: outlined track, filled in the highlight.
+        @media (forced-colors: active) {
+            &::before,
+            &:hover::before {
+                background-color: Canvas;
+            }
+
+            &:where(.duc-carousel--stopped > * > *)::before,
+            &:where(.duc-carousel--stopped > * > *):hover::before {
+                background-color: Highlight;
+            }
+        }
+    }
+
+    @keyframes duc-carousel-turn {
+        from {
+            background-size: 0 100%;
+        }
+
+        to {
+            background-size: 100% 100%;
+        }
+    }
+
+    // Custom indicators, such as thumbnails, with a ring round the current one.
+    .duc-carousel__indicators--custom {
+        gap: _slot(custom-indicator-gap);
+    }
+
+    .duc-carousel__indicators--custom .duc-carousel__indicator {
+        min-inline-size: _slot(indicator-target-size);
+        block-size: auto;
+        min-block-size: _slot(indicator-target-size);
+        overflow: hidden;
+        border-radius: _slot(custom-indicator-border-radius);
+
+        &::before {
+            content: none;
+        }
+
+        &:focus-visible {
+            outline-offset: focus-ring.token(offset);
+            border-radius: _slot(custom-indicator-border-radius);
+        }
+    }
+
+    .duc-carousel__indicators--custom .duc-carousel__indicator--current {
+        min-inline-size: _slot(indicator-target-size);
+        outline: focus-ring.token(width) solid _slot(current-indicator-background-color);
+        outline-offset: calc(-1 * focus-ring.token(width));
+    }
+
+    .duc-carousel__counter {
+        color: _slot(counter-text-color);
+        font: _slot(counter-font);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .duc-carousel__indicator,
+    .duc-carousel__indicator::before,
+    .duc-carousel--auto-height > * > .duc-carousel__viewport {
+        @include base.motion-reduced {
+            transition: none;
+        }
+    }
+
+    // Forced colours: slides keep an edge and dots are drawn as borders.
+    @media (forced-colors: active) {
+        .duc-carousel-slide {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+
+        .duc-carousel__indicator::before {
+            border: 1px solid ButtonText;
+            background-color: Canvas;
+            background-image: none;
+        }
+
+        .duc-carousel__indicator--current::before {
+            forced-color-adjust: none;
+            border-color: Highlight;
+            color: Highlight;
+            background-color: Highlight;
+            background-image: linear-gradient(currentColor, currentColor);
+        }
+
+        .duc-carousel__indicators--custom .duc-carousel__indicator--current {
+            outline-color: Highlight;
+        }
+    }
+}

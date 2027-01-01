@@ -1,0 +1,54 @@
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Returns the carousel's tokens. Theme them with `carousel-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $muted: component.system-token($system, on-surface-muted);
+    $move: component.system-token($system, easing-move);
+
+    @return (
+        // How much of the neighbouring slides shows.
+        peek-size: 48px,
+        indicators-margin-block-start: 12px,
+        // Fill that sweeps the current indicator while rotating.
+        rotating-indicator-background-color: component.system-token($system, primary-container),
+        counter-text-color: $muted,
+        counter-font: component.font(label-small, medium),
+        slide-gap: 16px,
+        slide-padding: 24px,
+        slide-border-radius: component.system-token($system, radius-xl),
+        slide-background-color: component.system-token($system, surface-subtle),
+        slide-text-color: component.system-token($system, on-surface),
+        // Under reduced motion moves are instant.
+        slide-duration: component.system-token($system, duration-600),
+        // Used by moves, released drags and fades.
+        slide-easing: component.system-token($system, easing-enter),
+        // Distance from the slides' edges, or from the slides when outside.
+        navigation-inset: 12px,
+        navigation-gap: 8px,
+        indicator-size: 8px,
+        current-indicator-width: 24px,
+        indicator-gap: 8px,
+        indicator-border-radius: component.system-token($system, radius-full),
+        // Minimum target size of a dot.
+        indicator-target-size: sizes.$target-min,
+        indicator-background-color: component.system-token($system, outline),
+        hover-indicator-background-color: $muted,
+        current-indicator-background-color: $primary,
+        // Custom indicators, such as thumbnails.
+        custom-indicator-gap: 8px,
+        custom-indicator-border-radius: component.system-token($system, radius-lg),
+        // Scale and opacity of a slide one view away in the `depth` effect.
+        depth-scale: 0.86,
+        depth-opacity: 0.55,
+        // Delay and rise of each `carouselStagger` part in the `fade` effect.
+        stagger-interval: component.system-token($system, duration-80),
+        stagger-distance: 12px,
+        transition-duration: component.system-token($system, duration-400),
+        transition-easing: $move,
+        // How far a slide's content drifts in the `parallax` effect.
+        parallax-amount: 0.4
+    );
+}
