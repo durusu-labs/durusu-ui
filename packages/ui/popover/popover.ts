@@ -131,7 +131,11 @@ export class PopoverTitle {
 /** Row of buttons at the popover's foot. */
 @Directive({
     selector: '[popoverActions]',
-    host: { '[class]': '_hostClasses()' }
+    host: {
+        '[class]': '_hostClasses()',
+        // `align` is also a legacy HTML attribute.
+        '[attr.align]': 'null'
+    }
 })
 export class PopoverActions {
     /** Alignment of the buttons. Defaults to `'end'`. */

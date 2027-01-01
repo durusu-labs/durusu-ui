@@ -16,7 +16,11 @@ const OPERABLE = 'button, a[href], input, select, textarea, [tabindex]';
 /** An icon, text, button or small control in an input group's box, beside or round its control. */
 @Directive({
     selector: '[inputGroupAddon]',
-    host: { '[class]': '_hostClasses()' }
+    host: {
+        '[class]': '_hostClasses()',
+        // `align` is also a legacy HTML attribute.
+        '[attr.align]': 'null'
+    }
 })
 export class InputGroupAddon {
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

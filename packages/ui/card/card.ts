@@ -156,7 +156,9 @@ export class CardFooter {}
 @Directive({
     selector: '[cardActions]',
     host: {
-        '[class]': '_hostClasses()'
+        '[class]': '_hostClasses()',
+        // `align` is also a legacy HTML attribute.
+        '[attr.align]': 'null'
     }
 })
 export class CardActions {
