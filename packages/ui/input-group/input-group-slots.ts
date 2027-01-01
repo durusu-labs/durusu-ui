@@ -7,6 +7,7 @@ import {
     input,
     signal
 } from '@angular/core';
+import { valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { InputGroupAddonAlign } from './input-group-types';
 
@@ -32,7 +33,7 @@ export class InputGroupAddon {
     readonly _operable = signal(this._host.matches(OPERABLE));
 
     /** Where the addon sits: in the control's row, or in a row of its own above or below. */
-    readonly align = input<InputGroupAddonAlign>('inline');
+    readonly align = input('inline', { transform: valueOr<InputGroupAddonAlign>('inline') });
 
     /** The host's classes. */
     protected readonly _hostClasses = computed(() =>
