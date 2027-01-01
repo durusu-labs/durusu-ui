@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
-import { StylesRegistry } from '@durusu/base/utils';
+import { StylesRegistry, textOr } from '@durusu/base/utils';
 import { classMap, Size } from '@durusu/ui/common';
 import { BoxedFieldControl, connectToField, FieldContext, joinIds } from '@durusu/ui/field';
 import { connectToInputGroup, InputGroupContext } from '@durusu/ui/input-group';
@@ -49,7 +49,7 @@ export class NativeSelect implements BoxedFieldControl {
     /** ID of the element. Generated when not given. */
     readonly id: InputSignalWithTransform<string, string | null | undefined> = input(
         this._generatedId,
-        { transform: (id: string | null | undefined) => id || this._generatedId }
+        { transform: textOr(this._generatedId) }
     );
 
     /** IDs of the select's own descriptions, read before the field's hints or errors. */

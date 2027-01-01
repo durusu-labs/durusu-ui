@@ -38,7 +38,13 @@ import {
     LiveAnnouncer
 } from '@durusu/base/a11y';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
-import { devWarning, normalizeClasses, optionalBooleanAttribute } from '@durusu/base/utils';
+import {
+    devWarning,
+    normalizeClasses,
+    optionalBooleanAttribute,
+    textOr,
+    valueOr
+} from '@durusu/base/utils';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
 import { isNoneValue, sameValue, ValueSelection } from '@durusu/base/collections';
 import { Checkbox } from '@durusu/ui/checkbox';
@@ -126,8 +132,10 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
     /** Labels of the select. */
     protected readonly _labels = injectSelectLabels();
 
+    private readonly _generatedId = this._ids.nextId('duc-select');
+
     /** ID of the select. Generated when not given. */
-    readonly id = input(this._ids.nextId('duc-select'));
+    readonly id = input(this._generatedId, { transform: textOr(this._generatedId) });
 
     /** Value of the select: an option's value, or an array when `multiple`. Two-way. */
     readonly value = model<unknown>(null);
@@ -136,7 +144,7 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
     readonly multiple = input(false, { transform: booleanAttribute });
 
     /** Text shown while nothing is chosen. */
-    readonly placeholder = input('');
+    readonly placeholder = input('', { transform: valueOr('') });
 
     /** Classes added to the overlay pane, for scoped theming. Defaults to the config's. */
     readonly panelClass = input<string | readonly string[] | undefined>(undefined);
@@ -167,7 +175,7 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
     readonly showErrors = input<ShowErrors>();
 
     /** Function that returns whether two values are the same choice. Defaults to `===`. */
-    readonly compareWith = input<SelectCompareFn>(sameValue);
+    readonly compareWith = input(sameValue, { transform: valueOr<SelectCompareFn>(sameValue) });
 
     /** Accessible name of a select outside a field. */
     readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
