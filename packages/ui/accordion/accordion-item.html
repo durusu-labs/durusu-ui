@@ -1,0 +1,74 @@
+<!-- Button inside a heading, per the WAI-ARIA accordion pattern. -->
+<div class="duc-accordion-item__heading" role="heading" [attr.aria-level]="_level()">
+    <button
+        #header
+        type="button"
+        class="duc-accordion-item__header"
+        [id]="_headerId"
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-controls]="_regionId"
+        [attr.aria-disabled]="_locked() || null"
+        (click)="toggle()"
+        (keydown)="_onHeaderKeydown($event)"
+    >
+        <ng-content select="[accordionIcon]" />
+        <span class="duc-accordion-item__text">
+            @if (label()) {
+                <span class="duc-accordion-item__title">{{ label() }}</span>
+            }
+            <ng-content select="[accordionTitle]" />
+            @if (description()) {
+                <span class="duc-accordion-item__description">{{ description() }}</span>
+            }
+            <ng-content select="[accordionDescription]" />
+        </span>
+        <ng-content select="[accordionMeta]" />
+        @if (_showToggle()) {
+            <!-- Decorative, since the header's aria-expanded conveys the state. -->
+            @if (_customToggle(); as toggle) {
+                <span
+                    class="duc-accordion-item__toggle duc-accordion-item__toggle--custom"
+                    aria-hidden="true"
+                >
+                    <ng-container
+                        [ngTemplateOutlet]="toggle"
+                        [ngTemplateOutletContext]="_toggleContext()"
+                    />
+                </span>
+            } @else {
+                <span
+                    class="duc-accordion-item__toggle duc-accordion-item__toggle--chevron"
+                    aria-hidden="true"
+                >
+                    <svg viewBox="0 0 24 24" focusable="false"><path d="M6 9l6 6 6-6" /></svg>
+                </span>
+            }
+        }
+    </button>
+</div>
+
+<!-- Inert as soon as it collapses, then hidden until found. -->
+<div
+    #region
+    class="duc-accordion-item__region"
+    [id]="_regionId"
+    [attr.role]="_isRegion() ? 'region' : null"
+    [attr.aria-labelledby]="_headerId"
+    [attr.inert]="expanded() ? null : ''"
+>
+    <div
+        class="duc-accordion-item__body"
+        [attr.hidden]="_hidden()"
+        (beforematch)="_onBeforeMatch()"
+    >
+        <div class="duc-accordion-item__content">
+            <ng-content />
+            @if (_content(); as content) {
+                @if (_rendered()) {
+                    <ng-container [ngTemplateOutlet]="content" />
+                }
+            }
+        </div>
+        <ng-content select="durusu-accordion-actions" />
+    </div>
+</div>
