@@ -1,0 +1,12 @@
+@if (matrix()) {
+    <svg
+        class="duc-qr-code__modules"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+        focusable="false"
+        [attr.viewBox]="_viewBox()"
+    >
+        <path [attr.d]="_path()" />
+    </svg>
+    <ng-content select="[qrCodeLogo]" />
+}
