@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './timeline-tokens';
+
+/// Emits validated token overrides for the timeline.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        timeline-tokens.all-tokens(),
+        timeline,
+        $scope-in-component: false
+    );
+}

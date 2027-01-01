@@ -1,0 +1,76 @@
+@use 'sass:string';
+@use '@durusu/theming/component';
+
+/// Returns the timeline's tokens. Theme them with `timeline-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $surface: component.system-token($system, surface);
+    $outline: component.system-token($system, outline);
+    $on-surface-muted: component.system-token($system, on-surface-muted);
+    // Current marker colour, which the halo and the completed line follow.
+    $marker-color: string.unquote('var(--duc-timeline-marker-color, #{$primary})');
+
+    @return (
+        // Reach of the current event's halo past its marker.
+        halo-size: 4px,
+        // Minimum width of the rail the markers and the line run down.
+        rail-min-width: 20px,
+        // Space between the rail and the text on either side.
+        gap: 12px,
+        item-gap: 24px,
+        current-halo-color: component.color-with-opacity(
+                $marker-color,
+                component.system-token($system, opacity-press)
+            ),
+        success-marker-color: component.system-token($system, on-success-container),
+        success-marker-background-color: component.system-token($system, success-container),
+        error-marker-color: component.system-token($system, on-danger-container),
+        error-marker-background-color: component.system-token($system, danger-container),
+        completed-connector-color: $marker-color,
+        title-text-color: component.system-token($system, on-surface),
+        title-font-family: component.system-token($system, font-family),
+        title-font-size: component.system-token($system, title-small-font-size),
+        title-font-weight: component.system-token($system, font-weight-semibold),
+        title-line-height: component.system-token($system, title-small-line-height),
+        title-letter-spacing: component.system-token($system, title-small-letter-spacing),
+        opposite-text-color: $on-surface-muted,
+        opposite-font-family: component.system-token($system, font-family),
+        opposite-font-size: component.system-token($system, body-small-font-size),
+        opposite-font-weight: component.system-token($system, font-weight-normal),
+        opposite-line-height: component.system-token($system, body-small-line-height),
+        opposite-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        text-color: $on-surface-muted,
+        marker-size: 12px,
+        marker-border-width: 2px,
+        // Text in a marker, such as a step number.
+        marker-font-size: 1rem,
+        marker-color: $primary,
+        icon-marker-size: 32px,
+        icon-marker-glyph-size: 20px,
+        // Custom icon disc.
+        icon-marker-color: component.system-token($system, on-primary-container),
+        icon-marker-background-color: component.system-token($system, primary-container),
+        connector-width: 2px,
+        // Minimum visible line between two markers.
+        connector-min-size: 24px,
+        connector-label-margin: 4px,
+        connector-label-max-width: 16ch,
+        connector-color: component.system-token($system, outline-subtle),
+        connector-label-text-color: $on-surface-muted,
+        connector-label-font-family: component.system-token($system, font-family),
+        connector-label-font-size: component.system-token($system, body-small-font-size),
+        connector-label-font-weight: component.system-token($system, font-weight-normal),
+        connector-label-line-height: component.system-token($system, body-small-line-height),
+        connector-label-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        upcoming-marker-color: $outline,
+        upcoming-marker-background-color: $surface,
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        font-family: component.system-token($system, font-family),
+        font-size: component.system-token($system, body-small-font-size),
+        font-weight: component.system-token($system, font-weight-normal),
+        line-height: component.system-token($system, body-small-line-height),
+        letter-spacing: component.system-token($system, body-small-letter-spacing)
+    );
+}

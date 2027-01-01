@@ -1,0 +1,680 @@
+@use '@durusu/theming/component';
+@use './timeline-tokens';
+
+$_tokens: timeline-tokens.all-tokens();
+
+/// Returns the CSS value of a timeline token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, timeline);
+}
+
+// Drawing inputs of the dot. Registered colours let the gradient ease between statuses.
+//
+// | Property          | Set by                                   | Read by                      |
+// | ----------------- | ---------------------------------------- | ---------------------------- |
+// | `--_fill`         | each status, forced colours (registered) | `_dot-image()`               |
+// | `--_edge`         | each status, forced colours (registered) | `_dot-image()`               |
+// | `--_halo`         | current, forced colours (registered)     | `_dot-image()`               |
+// | `--_edge-width`   | upcoming: the outline's width            | `_dot-image()`               |
+// | `--_marker-size`  | the item, icon markers                   | the dot, head and marker box |
+// | `--_half-pixel`   | the timeline, by pixel density           | every eased edge             |
+
+$_transition: _slot(transition-duration) _slot(transition-easing);
+
+/// Line height of the title, which every marker is centred on.
+$_title-line-height: _slot(title-line-height);
+
+/// Returns the dot, its outline and the current halo as one anti-aliased gradient.
+@function _dot-image() {
+    $radius: calc(var(--_marker-size) / 2);
+    $inner-radius: calc(var(--_marker-size) / 2 - var(--_edge-width));
+    $outer-radius: calc(var(--_marker-size) / 2 + _slot(halo-size));
+
+    @return radial-gradient(
+        circle at 50% 50%,
+        var(--_fill) calc($inner-radius - var(--_half-pixel)),
+        // Keeps the stops in order when a solid dot has no outline.
+        var(--_edge) min($inner-radius + var(--_half-pixel), $radius - var(--_half-pixel)),
+        var(--_edge) calc($radius - var(--_half-pixel)),
+        var(--_halo) calc($radius + var(--_half-pixel)),
+        var(--_halo) calc($outer-radius - var(--_half-pixel)),
+        transparent calc($outer-radius + var(--_half-pixel))
+    );
+}
+
+/// Returns the line, centred in its box, with anti-aliased edges.
+/// @param {Angle} $angle Gradient angle.
+/// @param {Color} $color Line colour.
+@function _line-image($angle, $color) {
+    $half-width: calc(_slot(connector-width) / 2);
+
+    @return linear-gradient(
+        $angle,
+        transparent calc(50% - $half-width - var(--_half-pixel)),
+        $color calc(50% - $half-width + var(--_half-pixel)),
+        $color calc(50% + $half-width - var(--_half-pixel)),
+        transparent calc(50% + $half-width + var(--_half-pixel))
+    );
+}
+
+/// Paints a horizontal head: the dot over the line running through it.
+/// @param {Color} $incoming-color Colour of the line coming in.
+/// @param {Color} $outgoing-color Colour of the line leaving.
+@mixin _head($incoming-color, $outgoing-color) {
+    background:
+        _dot-image(),
+        _line-image(180deg, $incoming-color) 0 0 / 50% 100% no-repeat,
+        _line-image(180deg, $outgoing-color) 100% 0 / 50% 100% no-repeat;
+}
+
+/// Sets a slot's typography from the tokens that share `$prefix`.
+/// @param {String} $prefix Token name prefix.
+@mixin _type($prefix) {
+    font-family: _slot($prefix + 'font-family');
+    font-size: _slot($prefix + 'font-size');
+    font-weight: _slot($prefix + 'font-weight');
+    line-height: _slot($prefix + 'line-height');
+    letter-spacing: _slot($prefix + 'letter-spacing');
+}
+
+// Items are subgrids, so the columns line up across every item.
+//
+// Child combinators only: an event can hold a timeline of its own,
+// which these rules must not reach. A `*` stands for an item,
+// or for a box on the way down to the one named last.
+@include component.layer {
+    .duc-timeline {
+        // Half a device pixel, in CSS pixels.
+        --_half-pixel: 0.5px;
+        display: grid;
+        color: _slot(text-color);
+        text-align: start;
+        @include _type('');
+    }
+
+    @media (resolution >= 1.25dppx) {
+        .duc-timeline {
+            --_half-pixel: 0.4px;
+        }
+    }
+
+    @media (resolution >= 1.5dppx) {
+        .duc-timeline {
+            --_half-pixel: 0.334px;
+        }
+    }
+
+    @media (resolution >= 2dppx) {
+        .duc-timeline {
+            --_half-pixel: 0.25px;
+        }
+    }
+
+    @media (resolution >= 2.5dppx) {
+        .duc-timeline {
+            --_half-pixel: 0.2px;
+        }
+    }
+
+    @media (resolution >= 3dppx) {
+        .duc-timeline {
+            --_half-pixel: 0.167px;
+        }
+    }
+
+    @media (resolution >= 4dppx) {
+        .duc-timeline {
+            --_half-pixel: 0.125px;
+        }
+    }
+
+    .duc-timeline-item {
+        --_marker-size: #{_slot(marker-size)};
+        // A solid dot is all edge.
+        --_fill: #{_slot(marker-color)};
+        --_edge: #{_slot(marker-color)};
+        --_edge-width: 0px;
+        --_halo: transparent;
+        display: grid;
+        align-items: start;
+        transition:
+            --_fill $_transition,
+            --_edge $_transition,
+            --_halo $_transition;
+    }
+
+    // Breaks words rather than overflow into the next item.
+    .duc-timeline-item__opposite,
+    .duc-timeline-item__content {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .duc-timeline-item__opposite {
+        grid-area: opposite;
+        @include _type('opposite-');
+        color: _slot(opposite-text-color);
+    }
+
+    .duc-timeline-item__axis {
+        grid-area: axis;
+        display: flex;
+        align-items: center;
+        min-inline-size: _slot(rail-min-width);
+    }
+
+    .duc-timeline-item__content {
+        // Contains the visually hidden status.
+        position: relative;
+        grid-area: content;
+    }
+
+    .duc-timeline-item__title {
+        display: block;
+        margin: 0;
+        @include _type('title-');
+        color: _slot(title-text-color);
+    }
+
+    // Visually hidden status text.
+    .duc-timeline-item__status {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    // Holds the marker centred over the line.
+    .duc-timeline-item__head {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: calc(var(--_marker-size) + 2 * _slot(halo-size));
+        min-block-size: calc(var(--_marker-size) + 2 * _slot(halo-size));
+    }
+
+    // Painted in the same box as the line, so the dot stays centred on it at any zoom.
+    .duc-timeline-item__head::before {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block: calc(50% - var(--_marker-size) / 2 - _slot(halo-size) - 1px);
+        background: _dot-image();
+        pointer-events: none;
+    }
+
+    // Sizes the rail. Paints nothing for a dot.
+    .duc-timeline-item__marker {
+        position: relative;
+        display: grid;
+        flex: none;
+        place-items: center;
+        box-sizing: border-box;
+        min-inline-size: var(--_marker-size);
+        min-block-size: var(--_marker-size);
+        border-radius: 50%;
+        font-size: _slot(marker-font-size);
+        line-height: 1;
+        transition:
+            background-color $_transition,
+            border-color $_transition,
+            box-shadow $_transition,
+            color $_transition;
+    }
+
+    .duc-timeline-item--status-current {
+        --_halo: #{_slot(current-halo-color)};
+    }
+
+    .duc-timeline-item--status-upcoming {
+        --_fill: #{_slot(upcoming-marker-background-color)};
+        --_edge: #{_slot(upcoming-marker-color)};
+        --_edge-width: #{_slot(marker-border-width)};
+    }
+
+    // Icon disc, which grows to fit its content.
+    .duc-timeline-item--icon-marker {
+        --_marker-size: #{_slot(icon-marker-size)};
+        // No dot under the disc.
+        --_fill: transparent;
+        --_edge: transparent;
+        --_halo: transparent;
+    }
+
+    .duc-timeline-item--icon-marker > * > * > .duc-timeline-item__marker {
+        border: 0 solid transparent;
+        background-color: _slot(icon-marker-background-color);
+        color: _slot(icon-marker-color);
+    }
+
+    .duc-timeline-item--icon-marker.duc-timeline-item--status-current
+        > *
+        > *
+        > .duc-timeline-item__marker {
+        box-shadow: 0 0 0 _slot(halo-size) _slot(current-halo-color);
+    }
+
+    .duc-timeline-item--icon-marker.duc-timeline-item--status-upcoming
+        > *
+        > *
+        > .duc-timeline-item__marker {
+        border-width: _slot(marker-border-width);
+        border-color: _slot(upcoming-marker-color);
+        background-color: _slot(upcoming-marker-background-color);
+        color: _slot(upcoming-marker-color);
+    }
+
+    .duc-timeline-item--status-success > * > * > .duc-timeline-item__marker {
+        background-color: _slot(success-marker-background-color);
+        color: _slot(success-marker-color);
+    }
+
+    .duc-timeline-item--status-error > * > * > .duc-timeline-item__marker {
+        background-color: _slot(error-marker-background-color);
+        color: _slot(error-marker-color);
+    }
+
+    .duc-timeline-item__glyph {
+        inline-size: _slot(icon-marker-glyph-size);
+        block-size: _slot(icon-marker-glyph-size);
+        fill: currentColor;
+        // Inherited, so set against the page's own value.
+        shape-rendering: geometricPrecision;
+    }
+
+    // Line to the next item, in two halves around any label.
+    .duc-timeline-item__connector {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+    }
+
+    // Each half spans the rail, so the line is centred like the dot.
+    .duc-timeline-item__connector::before,
+    .duc-timeline-item__connector::after {
+        content: '';
+        flex: 1 1 0;
+        align-self: stretch;
+    }
+
+    .duc-timeline-item:last-child > * > .duc-timeline-item__connector {
+        display: none;
+    }
+
+    .duc-timeline-item__connector-label {
+        max-inline-size: _slot(connector-label-max-width);
+        @include _type('connector-label-');
+        text-align: center;
+        color: _slot(connector-label-text-color);
+    }
+
+    .duc-timeline--vertical {
+        // What stands opposite never crowds out the content.
+        grid-template-columns: fit-content(40%) auto minmax(0, 1fr);
+        row-gap: _slot(item-gap);
+    }
+
+    .duc-timeline--vertical > .duc-timeline-item {
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        grid-template-areas: 'opposite axis content';
+    }
+
+    // Centres the first line on the title's line.
+    .duc-timeline--vertical > * > .duc-timeline-item__opposite {
+        padding-block-start: calc(($_title-line-height - _slot(opposite-line-height)) / 2);
+    }
+
+    .duc-timeline--vertical > * > .duc-timeline-item__axis {
+        flex-direction: column;
+        align-self: stretch;
+    }
+
+    // As wide as the rail, so the dot and the line share a box.
+    .duc-timeline--vertical > * > * > .duc-timeline-item__head,
+    .duc-timeline--vertical > * > * > .duc-timeline-item__connector {
+        align-self: stretch;
+    }
+
+    // Centres the marker on the title's line.
+    .duc-timeline--vertical > * > * > .duc-timeline-item__head {
+        block-size: $_title-line-height;
+    }
+
+    // Runs from this marker's centre to the next one's.
+    .duc-timeline--vertical > * > * > .duc-timeline-item__connector {
+        flex-direction: column;
+        margin-block: calc($_title-line-height / -2)
+            calc(-1 * ($_title-line-height / 2 + _slot(item-gap)));
+    }
+
+    // Keeps the line at least `connector-min-size` between markers.
+    .duc-timeline--vertical > * > * > .duc-timeline-item__connector::before,
+    .duc-timeline--vertical > * > * > .duc-timeline-item__connector::after {
+        min-block-size: calc(($_title-line-height + _slot(connector-min-size)) / 2);
+        background: _line-image(90deg, _slot(connector-color));
+    }
+
+    // Line leaving a completed step takes the dots' colour.
+    .duc-timeline--vertical
+        > :where(.duc-timeline-item--status-completed)
+        > *
+        > .duc-timeline-item__connector::before,
+    .duc-timeline--vertical
+        > :where(.duc-timeline-item--status-completed)
+        > *
+        > .duc-timeline-item__connector::after {
+        background: _line-image(90deg, _slot(completed-connector-color));
+    }
+
+    .duc-timeline--vertical > * > * > * > .duc-timeline-item__connector-label {
+        margin-block: _slot(connector-label-margin);
+    }
+
+    .duc-timeline--horizontal {
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        grid-template-rows: auto auto auto;
+    }
+
+    .duc-timeline--horizontal > .duc-timeline-item {
+        grid-row: 1 / -1;
+        grid-template-rows: subgrid;
+        grid-template-areas: 'opposite' 'axis' 'content';
+    }
+
+    // As tall as the largest marker.
+    .duc-timeline--horizontal > * > .duc-timeline-item__axis {
+        align-self: stretch;
+        min-inline-size: 0;
+        padding-block: _slot(gap);
+    }
+
+    // As tall as the rail, so the dot and the line share a box.
+    .duc-timeline--horizontal > * > * > .duc-timeline-item__head,
+    .duc-timeline--horizontal > * > * > .duc-timeline-item__connector {
+        align-self: stretch;
+    }
+
+    // The line runs through the head, each half in the colour of its side's line.
+    .duc-timeline--horizontal > * > * > .duc-timeline-item__head::before {
+        inset-block: 0;
+        @include _head(_slot(connector-color), _slot(connector-color));
+    }
+
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item--status-completed)
+        > *
+        > .duc-timeline-item__head::before {
+        @include _head(_slot(connector-color), _slot(completed-connector-color));
+    }
+
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item--status-completed + .duc-timeline-item)
+        > *
+        > .duc-timeline-item__head::before {
+        @include _head(_slot(completed-connector-color), _slot(connector-color));
+    }
+
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item--status-completed + .duc-timeline-item--status-completed)
+        > *
+        > .duc-timeline-item__head::before {
+        @include _head(_slot(completed-connector-color), _slot(completed-connector-color));
+    }
+
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item:first-child)
+        > *
+        > .duc-timeline-item__head::before {
+        @include _head(transparent, _slot(connector-color));
+    }
+
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item--status-completed:first-child)
+        > *
+        > .duc-timeline-item__head::before {
+        @include _head(transparent, _slot(completed-connector-color));
+    }
+
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item:last-child)
+        > *
+        > .duc-timeline-item__head::before {
+        @include _head(_slot(connector-color), transparent);
+    }
+
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item--status-completed + .duc-timeline-item:last-child)
+        > *
+        > .duc-timeline-item__head::before {
+        @include _head(_slot(completed-connector-color), transparent);
+    }
+
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item:only-child)
+        > *
+        > .duc-timeline-item__head::before {
+        @include _head(transparent, transparent);
+    }
+
+    .duc-timeline--horizontal > .duc-timeline-item:dir(rtl) > * > .duc-timeline-item__head::before {
+        background-position:
+            0 0,
+            100% 0,
+            0 0;
+    }
+
+    .duc-timeline--horizontal > * > * > .duc-timeline-item__connector {
+        min-inline-size: _slot(connector-min-size);
+    }
+
+    .duc-timeline--horizontal > * > * > .duc-timeline-item__connector::before,
+    .duc-timeline--horizontal > * > * > .duc-timeline-item__connector::after {
+        background: _line-image(180deg, _slot(connector-color));
+    }
+
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item--status-completed)
+        > *
+        > .duc-timeline-item__connector::before,
+    .duc-timeline--horizontal
+        > :where(.duc-timeline-item--status-completed)
+        > *
+        > .duc-timeline-item__connector::after {
+        background: _line-image(180deg, _slot(completed-connector-color));
+    }
+
+    .duc-timeline--horizontal > * > * > * > .duc-timeline-item__connector-label {
+        margin-inline: _slot(connector-label-margin);
+    }
+
+    .duc-timeline--horizontal > * > .duc-timeline-item__opposite,
+    .duc-timeline--horizontal > * > .duc-timeline-item__content {
+        padding-inline-end: _slot(item-gap);
+    }
+
+    // Sits against the line.
+    .duc-timeline--horizontal > * > .duc-timeline-item__opposite {
+        align-self: end;
+    }
+
+    .duc-timeline--vertical.duc-timeline--align-start > * > .duc-timeline-item__content,
+    .duc-timeline--vertical.duc-timeline--align-alternate
+        > .duc-timeline-item:nth-child(odd)
+        > .duc-timeline-item__content {
+        padding-inline-start: _slot(gap);
+    }
+
+    .duc-timeline--vertical.duc-timeline--align-start
+        > *
+        > .duc-timeline-item__opposite:not(:empty),
+    .duc-timeline--vertical.duc-timeline--align-alternate
+        > .duc-timeline-item:nth-child(odd)
+        > .duc-timeline-item__opposite:not(:empty) {
+        padding-inline-end: _slot(gap);
+        text-align: end;
+    }
+
+    .duc-timeline--vertical.duc-timeline--align-end {
+        grid-template-columns: minmax(0, 1fr) auto fit-content(40%);
+    }
+
+    .duc-timeline--vertical.duc-timeline--align-end > .duc-timeline-item,
+    .duc-timeline--vertical.duc-timeline--align-alternate > .duc-timeline-item:nth-child(even) {
+        grid-template-areas: 'content axis opposite';
+    }
+
+    .duc-timeline--vertical.duc-timeline--align-end > * > .duc-timeline-item__content,
+    .duc-timeline--vertical.duc-timeline--align-alternate
+        > .duc-timeline-item:nth-child(even)
+        > .duc-timeline-item__content {
+        padding-inline-end: _slot(gap);
+        text-align: end;
+    }
+
+    .duc-timeline--vertical.duc-timeline--align-end > * > .duc-timeline-item__opposite:not(:empty),
+    .duc-timeline--vertical.duc-timeline--align-alternate
+        > .duc-timeline-item:nth-child(even)
+        > .duc-timeline-item__opposite:not(:empty) {
+        padding-inline-start: _slot(gap);
+    }
+
+    // Alternate: the line in the middle, with equal sides.
+    .duc-timeline--vertical.duc-timeline--align-alternate {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    // Horizontal content above the line sits against it.
+    .duc-timeline--horizontal.duc-timeline--align-end > .duc-timeline-item,
+    .duc-timeline--horizontal.duc-timeline--align-alternate > .duc-timeline-item:nth-child(even) {
+        grid-template-areas: 'content' 'axis' 'opposite';
+    }
+
+    .duc-timeline--horizontal.duc-timeline--align-end > * > .duc-timeline-item__content,
+    .duc-timeline--horizontal.duc-timeline--align-alternate
+        > .duc-timeline-item:nth-child(even)
+        > .duc-timeline-item__content {
+        align-self: end;
+    }
+
+    .duc-timeline--horizontal.duc-timeline--align-end > * > .duc-timeline-item__opposite,
+    .duc-timeline--horizontal.duc-timeline--align-alternate
+        > .duc-timeline-item:nth-child(even)
+        > .duc-timeline-item__opposite {
+        align-self: start;
+    }
+
+    // Forced colours drop gradients, fills and shadows, so system colours redraw them.
+    @media (forced-colors: active) {
+        .duc-timeline-item {
+            --_fill: CanvasText;
+            --_edge: CanvasText;
+        }
+
+        .duc-timeline--vertical > * > * > .duc-timeline-item__connector::before,
+        .duc-timeline--vertical > * > * > .duc-timeline-item__connector::after {
+            background: _line-image(90deg, CanvasText);
+        }
+
+        .duc-timeline--horizontal > * > * > .duc-timeline-item__connector::before,
+        .duc-timeline--horizontal > * > * > .duc-timeline-item__connector::after {
+            background: _line-image(180deg, CanvasText);
+        }
+
+        // Line coming in from a completed step.
+        .duc-timeline--horizontal > * > * > .duc-timeline-item__head::before {
+            @include _head(CanvasText, CanvasText);
+        }
+
+        .duc-timeline--horizontal
+            > :where(.duc-timeline-item--status-completed + .duc-timeline-item)
+            > *
+            > .duc-timeline-item__head::before {
+            @include _head(_slot(completed-connector-color), CanvasText);
+        }
+
+        .duc-timeline--horizontal
+            > :where(.duc-timeline-item:first-child)
+            > *
+            > .duc-timeline-item__head::before {
+            @include _head(transparent, CanvasText);
+        }
+
+        .duc-timeline--horizontal
+            > :where(.duc-timeline-item:last-child)
+            > *
+            > .duc-timeline-item__head::before {
+            @include _head(CanvasText, transparent);
+        }
+
+        .duc-timeline--horizontal
+            > :where(.duc-timeline-item--status-completed + .duc-timeline-item:last-child)
+            > *
+            > .duc-timeline-item__head::before {
+            @include _head(_slot(completed-connector-color), transparent);
+        }
+
+        .duc-timeline--horizontal
+            > :where(.duc-timeline-item:only-child)
+            > *
+            > .duc-timeline-item__head::before {
+            @include _head(transparent, transparent);
+        }
+
+        .duc-timeline-item--status-current {
+            --_halo: Highlight;
+        }
+
+        .duc-timeline-item--status-upcoming {
+            --_fill: Canvas;
+        }
+
+        .duc-timeline-item--icon-marker {
+            --_fill: transparent;
+            --_edge: transparent;
+            --_halo: transparent;
+        }
+
+        .duc-timeline-item__head::before,
+        .duc-timeline-item__connector::before,
+        .duc-timeline-item__connector::after {
+            forced-color-adjust: none;
+        }
+
+        .duc-timeline-item--icon-marker > * > * > .duc-timeline-item__marker {
+            border: _slot(marker-border-width) solid CanvasText;
+        }
+
+        .duc-timeline-item--icon-marker.duc-timeline-item--status-current
+            > *
+            > *
+            > .duc-timeline-item__marker {
+            outline: _slot(halo-size) solid Highlight;
+        }
+    }
+}
+
+// Registered, so the dot's colours ease between statuses.
+@property --_fill {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --_edge {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --_halo {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
