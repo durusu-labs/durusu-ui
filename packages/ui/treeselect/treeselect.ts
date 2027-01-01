@@ -36,6 +36,7 @@ import {
     isHeldPress
 } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
+import { textOr, valueOr } from '@durusu/base/utils';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
 import { devWarning, normalizeClasses, optionalBooleanAttribute } from '@durusu/base/utils';
@@ -124,11 +125,13 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
     /** Labels of the treeselect. */
     protected readonly _labels = injectTreeselectLabels();
 
+    private readonly _generatedId = this._ids.nextId('duc-treeselect');
+
     /** Id of the combobox. Generated when not given. */
-    readonly id = input(this._ids.nextId('duc-treeselect'));
+    readonly id = input(this._generatedId, { transform: textOr(this._generatedId) });
 
     /** Top-level nodes. Never changed by the treeselect. */
-    readonly nodes = input<readonly TreeNode<T>[]>([]);
+    readonly nodes = input([], { transform: valueOr<readonly TreeNode<T>[]>([]) });
 
     /** Function that returns a node's key. Defaults to its `key`, then the node. */
     readonly trackBy = input<(node: TreeNode<T>) => unknown>();
@@ -143,7 +146,7 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
     readonly expandedKeys = model<readonly unknown[]>([]);
 
     /** Text shown while nothing is chosen. */
-    readonly placeholder = input('');
+    readonly placeholder = input('', { transform: valueOr('') });
 
     /** Whether a filter shows at the top of the panel. Defaults to the treeview config's. */
     readonly showFilter = input<boolean | undefined, boolean | string | null | undefined>(
