@@ -1,6 +1,6 @@
 import { Directive, ElementRef, inject, InjectionToken, input, Signal } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
-import { optionalStringAttribute } from '@durusu/base/utils';
+import { optionalStringAttribute, textOr } from '@durusu/base/utils';
 
 /**
  * Toolbar that its parts read from.
@@ -26,8 +26,10 @@ export const DURUSU_TOOLBAR = new InjectionToken<ToolbarContext>('DURUSU_TOOLBAR
     }
 })
 export class ToolbarTitle {
+    private readonly _generatedId = inject(IdGenerator).nextId('duc-toolbar-title');
+
     /** Id of the title. */
-    readonly id = input(inject(IdGenerator).nextId('duc-toolbar-title'));
+    readonly id = input(this._generatedId, { transform: textOr(this._generatedId) });
 }
 
 /** Control that collapses into the toolbar's "More" menu when the bar runs out of room. */

@@ -404,10 +404,11 @@ export class Toolbar {
             }
             control.setAttribute(MANAGED, '');
         }
+        const kept = new Set(controls);
         // A control that is no longer one, collapsed or hidden, isn't a stop.
         const managed = this._host.querySelectorAll<HTMLElement>(`[${MANAGED}]`);
         for (const element of Array.from(managed)) {
-            if (!controls.includes(element) && element.getAttribute('tabindex') === '0') {
+            if (!kept.has(element) && element.getAttribute('tabindex') === '0') {
                 element.setAttribute('tabindex', '-1');
             }
         }
@@ -434,19 +435,25 @@ export class Toolbar {
     private _measure(): void {
         const more = this._moreButton().nativeElement;
         const collapsible = this._vertical() || !isLaidOut(this._host) ? [] : this._collapsible();
-        const collapsed: ToolbarItem[] = [];
-        const fits = () => this._host.scrollWidth <= this._host.clientWidth + 1;
+        let collapsed: readonly ToolbarItem[] = [];
+        const fitsFrom = (index: number): boolean => {
+            collapsed = collapsible.slice(index);
+            this._setCollapsed(collapsed, more);
+            return this._host.scrollWidth <= this._host.clientWidth + 1;
+        };
 
         this._host.classList.add(MEASURING);
-        this._setCollapsed(collapsed, more);
-        if (collapsible.length > 0 && !fits()) {
-            for (let index = collapsible.length - 1; index >= 0; index--) {
-                const item = collapsible[index];
-                if (!item) continue;
-                collapsed.unshift(item);
-                this._setCollapsed(collapsed, more);
-                if (fits()) break;
+        if (collapsible.length === 0) this._setCollapsed(collapsed, more);
+        else if (!fitsFrom(collapsible.length)) {
+            // Every try lays the bar out, so the first item to collapse is searched for by halves.
+            let first = 0;
+            let last = collapsible.length - 1;
+            while (first < last) {
+                const middle = Math.ceil((first + last) / 2);
+                if (fitsFrom(middle)) first = middle;
+                else last = middle - 1;
             }
+            fitsFrom(first);
         }
         this._host.classList.remove(MEASURING);
 
@@ -480,8 +487,9 @@ export class Toolbar {
 
     /** Collapses these items and shows the others, hiding orphaned separators. */
     private _setCollapsed(collapsed: readonly ToolbarItem[], more: HTMLElement): void {
+        const gone = new Set(collapsed);
         for (const item of this._items()) {
-            item._element.classList.toggle(COLLAPSED_ITEM, collapsed.includes(item));
+            item._element.classList.toggle(COLLAPSED_ITEM, gone.has(item));
         }
         more.classList.toggle(HIDDEN_MORE, collapsed.length === 0);
         for (const separator of this._separators()) {

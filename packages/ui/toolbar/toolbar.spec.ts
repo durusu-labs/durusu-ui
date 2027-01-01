@@ -437,6 +437,20 @@ class Editor {
     linked = 0;
 }
 
+@Component({
+    imports: [ToolbarModule],
+    template: `
+        <durusu-toolbar aria-label="Commands">
+            @for (command of commands; track command) {
+                <button toolbarItem>{{ command }}</button>
+            }
+        </durusu-toolbar>
+    `
+})
+class LongBar {
+    readonly commands = Array.from({ length: 200 }, (_, index) => `Command ${index}`);
+}
+
 describe('collapsing into the "More" menu', () => {
     const more = () => one('.duc-toolbar__more');
     const items = () => Array.from(document.querySelectorAll<HTMLElement>('[menuItem]'));
@@ -492,6 +506,19 @@ describe('collapsing into the "More" menu', () => {
         expect(collapsed()).toEqual([]);
         expect(root().querySelectorAll('.duc-toolbar__separator--collapsed').length).toBe(0);
         expect(more().classList).toContain('duc-toolbar__more--hidden');
+    });
+
+    it('lays a long bar out a few times, not once for each item', () => {
+        setup(LongBar);
+        const bar = one('durusu-toolbar');
+        layOut(bar, () => 1000);
+        const shown = Object.getOwnPropertyDescriptor(bar, 'scrollWidth')?.get;
+        const layouts = vi.fn(() => shown?.call(bar) as number);
+        Object.defineProperty(bar, 'scrollWidth', { configurable: true, get: layouts });
+        toolbar().measure();
+        // Nine items and "More".
+        expect(collapsed().length).toBe(191);
+        expect(layouts.mock.calls.length).toBeLessThan(12);
     });
 
     it('never collapses an item holding a field, and warns of it', () => {
