@@ -1,0 +1,40 @@
+@use '@durusu/theming/component';
+
+/// List width under which fixed columns show two at most.
+/// Sass, since container queries can't read custom properties.
+$collapse-to-two: 48rem !default;
+
+/// List width under which fixed columns show one.
+$collapse-to-one: 24rem !default;
+
+/// Returns the grid list's tokens. Theme them with `grid-list-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+
+    @return (
+        // Space between tiles. The list's `gap` input wins.
+        gap: 16px,
+        tile-border-radius: component.system-token($system, radius-xl),
+        // Space between the media and the caption, and inside the caption.
+        caption-gap: 8px,
+        // Inset of a selectable tile's checkbox from its top-start corner.
+        checkbox-inset: 8px,
+        selected-edge-width: 2px,
+        title-text-color: component.system-token($system, on-surface),
+        title-font: component.font(title-small, semibold),
+        title-letter-spacing: component.system-token($system, title-small-letter-spacing),
+        subtitle-text-color: component.system-token($system, on-surface-muted),
+        subtitle-font: component.font(body-small),
+        subtitle-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        state-layer-color: component.system-token($system, on-surface),
+        selected-edge-color: $primary,
+        disabled-opacity: component.system-token($system, opacity-disabled-content),
+        // Ratio of the media, width to height. The list's `mediaRatio` input wins.
+        media-ratio: #{'4 / 3'},
+        // How an image or video fills the media's box.
+        media-object-fit: cover,
+        // Media background while its image loads, or when it has none.
+        media-background-color: component.system-token($system, surface-strong)
+    );
+}

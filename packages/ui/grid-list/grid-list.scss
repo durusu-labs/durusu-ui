@@ -1,0 +1,314 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './grid-list-tokens';
+
+$_tokens: grid-list-tokens.all-tokens();
+
+/// Returns the CSS value of a grid list token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, grid-list);
+}
+
+/// Sets a part's type from the typography tokens of `$part`, `title` or `subtitle`.
+@mixin _type($part) {
+    font: _slot($part + '-font');
+    letter-spacing: component.slot(
+        $part + '-letter-spacing',
+        grid-list-tokens.all-tokens(),
+        grid-list
+    );
+}
+
+// The media ratio the list writes from its input, else the token.
+$_gap: _slot(gap);
+$_media-ratio: var(--_media-ratio, _slot(media-ratio));
+
+/// Lays the tracks out in `$count` equal columns and sizes the tiles' media to them.
+/// @param {String} $count The number of columns.
+@mixin _columns($count) {
+    > :is(.duc-grid-list__tiles, .duc-grid-list__probe) {
+        grid-template-columns: repeat($count, minmax(0, 1fr));
+    }
+
+    @include _media($count);
+}
+
+/// Sizes the tiles' media to `$count` columns, including the rows and gaps a span covers.
+/// @param {String} $count The number of columns.
+@mixin _media($count) {
+    $column-width: calc((100cqi - ($count - 1) * $_gap) / $count);
+
+    > .duc-grid-list__tiles > .duc-grid-tile > .duc-grid-tile__media {
+        block-size: calc(
+            $column-width / ($_media-ratio) * var(--_rowspan, 1) + (var(--_rowspan, 1) - 1) * $_gap
+        );
+    }
+}
+
+/// Tints a tile's media, or the whole tile without media. None in forced colours.
+/// @param {Number} $opacity The tint's strength.
+@mixin _state-layer($opacity) {
+    &.duc-grid-tile--media > .duc-grid-tile__media::after,
+    &:not(.duc-grid-tile--media)::after {
+        background-color: color-mix(
+            in srgb,
+            _slot(state-layer-color) calc($opacity * 100%),
+            transparent
+        );
+
+        @media (forced-colors: active) {
+            background-color: transparent;
+        }
+    }
+}
+
+@include component.layer {
+    // The list writes `--_cols` (from `cols`), `--_cols-narrow` (two at most), `--_columns` (as
+    // counted), `--_track-min` (narrowest column) and `--_media-ratio` (from its input).
+    .duc-grid-list {
+        display: block;
+        // Container for its tracks and its tiles' media.
+        container-type: inline-size;
+        @include _columns(var(--_cols, 1));
+    }
+
+    .duc-grid-list__tiles,
+    .duc-grid-list__probe {
+        display: grid;
+        gap: $_gap;
+    }
+
+    // Fixed columns collapse on a narrow list: two at most, then one.
+    @container (inline-size < #{grid-list-tokens.$collapse-to-two}) {
+        .duc-grid-list {
+            @include _columns(var(--_cols-narrow, 1));
+        }
+    }
+
+    @container (inline-size < #{grid-list-tokens.$collapse-to-one}) {
+        .duc-grid-list {
+            @include _columns(1);
+        }
+    }
+
+    // As many columns as fit, each at least `--_track-min` and never wider than the list.
+    .duc-grid-list.duc-grid-list--auto-fill {
+        > :is(.duc-grid-list__tiles, .duc-grid-list__probe) {
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--_track-min)), 1fr));
+        }
+
+        @include _media(var(--_columns, 1));
+    }
+
+    .duc-grid-list__tiles {
+        grid-auto-rows: auto;
+        grid-auto-flow: row;
+    }
+
+    .duc-grid-list--dense > .duc-grid-list__tiles {
+        grid-auto-flow: row dense;
+    }
+
+    // Empty tracks for the list to count: no height, nothing seen, nothing to point at.
+    .duc-grid-list__probe {
+        block-size: 0;
+        overflow: hidden;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    // Media, then the caption under it. `::after` draws the state layer and selected edge.
+    .duc-grid-tile {
+        // Stacks its checkbox and controls over the link's target, so its `z-index` stays local.
+        isolation: isolate;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: _slot(caption-gap);
+        min-inline-size: 0;
+        border-radius: _slot(tile-border-radius);
+        outline: none;
+    }
+
+    .duc-grid-tile__media {
+        position: relative;
+        display: none;
+        flex: none;
+        overflow: hidden;
+        border-radius: _slot(tile-border-radius);
+        background-color: _slot(media-background-color);
+        // Outside a list, its own width's ratio; in one, the list sizes it.
+        aspect-ratio: $_media-ratio;
+    }
+
+    .duc-grid-tile--media > .duc-grid-tile__media {
+        display: block;
+    }
+
+    // A tile spanning rows: its media takes the height the captions leave.
+    .duc-grid-tile--tall > .duc-grid-tile__media {
+        flex: 1 0 auto;
+    }
+
+    .duc-grid-tile__media-content {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: _slot(media-object-fit);
+    }
+
+    picture.duc-grid-tile__media-content > img {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: _slot(media-object-fit);
+    }
+
+    .duc-grid-tile--media > .duc-grid-tile__media::after,
+    .duc-grid-tile:not(.duc-grid-tile--media)::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: _slot(selected-edge-width) solid transparent;
+        border-radius: inherit;
+        // The state layer, none at rest.
+        background-color: color-mix(in srgb, _slot(state-layer-color) 0%, transparent);
+        pointer-events: none;
+    }
+
+    .duc-grid-tile--selected > .duc-grid-tile__media::after,
+    .duc-grid-tile--selected:not(.duc-grid-tile--media)::after {
+        border-color: _slot(selected-edge-color);
+    }
+
+    // A tile that is a link, or an option, shows hover and press over its media.
+    .duc-grid-tile--link:hover,
+    .duc-grid-tile--option:not(.duc-grid-tile--disabled):hover {
+        @include _state-layer(component.token(opacity-hover));
+    }
+
+    .duc-grid-tile--link:has(.duc-grid-tile__link:active),
+    .duc-grid-tile--option:not(.duc-grid-tile--disabled):active {
+        @include _state-layer(component.token(opacity-press));
+    }
+
+    // Keyboard focus: a ring around the tile, outside its corners, in the gap.
+    .duc-grid-tile--link:has(.duc-grid-tile__link:focus-visible),
+    .duc-grid-tile--option:focus-visible {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: focus-ring.token(offset);
+    }
+
+    .duc-grid-tile--option {
+        cursor: pointer;
+        user-select: none;
+        @include vendor.prefix('tap-highlight-color', transparent);
+    }
+
+    .duc-grid-tile--disabled {
+        cursor: default;
+        opacity: _slot(disabled-opacity);
+    }
+
+    .duc-grid-tile > .duc-grid-tile__checkbox {
+        position: absolute;
+        inset-block-start: _slot(checkbox-inset);
+        inset-inline-start: _slot(checkbox-inset);
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    // The text takes the room and anything after it sits at its end. It fills the row's spare
+    // height so every media in a row lines up.
+    .duc-grid-tile__caption {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: flex-start;
+        gap: _slot(caption-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-grid-tile__text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-inline-size: 0;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    .duc-grid-tile__title,
+    .duc-grid-tile__subtitle {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .duc-grid-tile__title {
+        @include _type(title);
+        color: _slot(title-text-color);
+    }
+
+    .duc-grid-tile__subtitle {
+        @include _type(subtitle);
+        color: _slot(subtitle-text-color);
+    }
+
+    // Other controls in a link tile's caption sit over the link's stretched target.
+    .duc-grid-tile__caption > :not(.duc-grid-tile__text) {
+        position: relative;
+        z-index: 2;
+    }
+
+    // The link the tile stands for, whose target stretches over the whole tile.
+    .duc-grid-tile__link {
+        color: inherit;
+        text-decoration: none;
+        outline: none;
+        @include vendor.prefix('tap-highlight-color', transparent);
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            border-radius: inherit;
+        }
+    }
+
+    button.duc-grid-tile__link {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    // Forced colours: no tint, and the selected edge in the highlight colour.
+    @media (forced-colors: active) {
+        .duc-grid-tile--media > .duc-grid-tile__media::after,
+        .duc-grid-tile:not(.duc-grid-tile--media)::after {
+            background-color: transparent;
+        }
+
+        .duc-grid-tile--selected > .duc-grid-tile__media::after,
+        .duc-grid-tile--selected:not(.duc-grid-tile--media)::after {
+            forced-color-adjust: none;
+            border-color: Highlight;
+        }
+
+        .duc-grid-tile__media {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+    }
+}
