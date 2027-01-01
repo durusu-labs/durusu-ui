@@ -18,7 +18,7 @@
   "targetDefaults": {
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["production", "^production", "{workspaceRoot}/tools/scripts/resolve-manifest.mjs"],
+      "inputs": ["production", "^production", "{workspaceRoot}/tools/scripts/prepare-publish.mjs"],
       "cache": true
     },
     "typecheck": {
