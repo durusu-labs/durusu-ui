@@ -1,0 +1,148 @@
+<div class="duc-browser-frame__toolbar">
+    <!-- A drawing of a browser's own buttons: nothing here can be pressed or read. -->
+    <div class="duc-browser-frame__chrome" aria-hidden="true">
+        <span class="duc-browser-frame__controls">
+            <span class="duc-browser-frame__control"></span>
+            <span class="duc-browser-frame__control"></span>
+            <span class="duc-browser-frame__control"></span>
+        </span>
+        @if (_showNavigation()) {
+            <svg
+                class="duc-browser-frame__icon duc-browser-frame__icon--extra duc-browser-frame__icon--directional"
+                viewBox="0 0 24 24"
+                focusable="false"
+            >
+                <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+                <path d="M9.5 4.5v15" />
+            </svg>
+            <svg
+                class="duc-browser-frame__icon duc-browser-frame__icon--navigation duc-browser-frame__icon--directional"
+                viewBox="0 0 24 24"
+                focusable="false"
+            >
+                <path d="m15 6-6 6 6 6" />
+            </svg>
+            <svg
+                class="duc-browser-frame__icon duc-browser-frame__icon--navigation duc-browser-frame__icon--directional duc-browser-frame__icon--dimmed"
+                viewBox="0 0 24 24"
+                focusable="false"
+            >
+                <path d="m9 6 6 6-6 6" />
+            </svg>
+            <svg
+                class="duc-browser-frame__icon duc-browser-frame__icon--extra duc-browser-frame__icon--shield"
+                viewBox="0 0 24 24"
+                focusable="false"
+            >
+                <path d="M12 3.5 5 6v5.5c0 4.2 2.8 7.4 7 9 4.2-1.6 7-4.8 7-9V6z" />
+                <path class="duc-browser-frame__icon-fill" d="M12 3.5v17c4.2-1.6 7-4.8 7-9V6z" />
+            </svg>
+        }
+    </div>
+
+    @if (_address(); as address) {
+        <div class="duc-browser-frame__address" aria-hidden="true">
+            @if (_secure()) {
+                <svg
+                    class="duc-browser-frame__icon duc-browser-frame__icon--lock"
+                    viewBox="0 0 24 24"
+                    focusable="false"
+                >
+                    <rect x="5" y="11" width="14" height="9" rx="2" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+            }
+            <!-- An address reads left to right in every language. -->
+            <span class="duc-browser-frame__url" dir="ltr">{{ address }}</span>
+            @if (_showNavigation()) {
+                <svg
+                    class="duc-browser-frame__icon duc-browser-frame__icon--navigation duc-browser-frame__icon--reload"
+                    viewBox="0 0 24 24"
+                    focusable="false"
+                >
+                    <path d="M20 12a8 8 0 1 1-2.3-5.6" />
+                    <path d="M20 4v5h-5" />
+                </svg>
+            }
+        </div>
+    }
+
+    <div class="duc-browser-frame__end">
+        @if (_showNavigation()) {
+            <div
+                class="duc-browser-frame__chrome duc-browser-frame__chrome--end"
+                aria-hidden="true"
+            >
+                <svg
+                    class="duc-browser-frame__icon duc-browser-frame__icon--extra"
+                    viewBox="0 0 24 24"
+                    focusable="false"
+                >
+                    <path d="M12 15V3.5M8 7l4-3.5L16 7" />
+                    <path
+                        d="M7 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-1"
+                    />
+                </svg>
+                <svg
+                    class="duc-browser-frame__icon duc-browser-frame__icon--extra"
+                    viewBox="0 0 24 24"
+                    focusable="false"
+                >
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                <svg
+                    class="duc-browser-frame__icon duc-browser-frame__icon--extra"
+                    viewBox="0 0 24 24"
+                    focusable="false"
+                >
+                    <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" />
+                    <path
+                        d="M15.5 5.5v-.5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h.5"
+                    />
+                </svg>
+            </div>
+        }
+        <ng-content select="[browserFrameActions]" />
+    </div>
+</div>
+
+<div
+    #screen
+    class="duc-browser-frame__screen"
+    [attr.role]="scrollable() ? 'group' : null"
+    [attr.aria-label]="_screenLabel()"
+    [attr.tabindex]="_focusable() ? 0 : null"
+    [style.aspect-ratio]="_ratio()"
+>
+    <div
+        class="duc-browser-frame__page"
+        [style.inline-size.px]="viewportWidth()"
+        [style.zoom]="_scale()"
+    >
+        <ng-content />
+    </div>
+</div>
+
+@if (_recording(); as recording) {
+    <button
+        durusuIconButton="raised"
+        size="small"
+        type="button"
+        class="duc-browser-frame__playback"
+        [attr.aria-label]="recording.paused() ? _labels.play : _labels.pause"
+        (click)="recording.paused() ? recording.play() : recording.pause()"
+    >
+        <svg
+            class="duc-browser-frame__playback-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+        >
+            @if (recording.paused()) {
+                <path d="M8 5.5v13l11-6.5z" />
+            } @else {
+                <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+            }
+        </svg>
+    </button>
+}
