@@ -17,7 +17,6 @@ import {
     isDevMode,
     model,
     ModelSignal,
-    numberAttribute,
     Signal,
     signal,
     untracked,
@@ -36,7 +35,9 @@ import {
     fractionOf,
     snapToStep,
     optionalBooleanAttribute,
-    roundTo
+    roundTo,
+    valueOr,
+    finiteNumberOr
 } from '@durusu/base/utils';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Color, Orientation, classMap } from '@durusu/ui/common';
@@ -161,7 +162,7 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
 
     /** Minimum gap between a range's start and end, rounded up to a whole step. */
     readonly minRange: InputSignalWithTransform<number, unknown> = input(0, {
-        transform: numberAttribute
+        transform: finiteNumberOr(0)
     });
 
     /** Whether dragging a range's fill moves both thumbs. */
@@ -185,7 +186,10 @@ export class Slider<T extends SliderValue = SliderValue> extends SliderBase<T> {
     >(undefined, { transform: optionalBooleanAttribute });
 
     /** Stops on the track, optionally labelled. */
-    readonly marks: InputSignal<readonly SliderMark[]> = input<readonly SliderMark[]>([]);
+    readonly marks: InputSignalWithTransform<
+        readonly SliderMark[],
+        readonly SliderMark[] | null | undefined
+    > = input([], { transform: valueOr<readonly SliderMark[]>([]) });
 
     /** Formats the value for its label and for assistive technology. */
     readonly displayWith: InputSignal<SliderValueFormatter | undefined> = input<
