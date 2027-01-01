@@ -1,0 +1,22 @@
+<div
+    #track
+    class="duc-marquee__track"
+    [style.animation-iteration-count]="_running() ? loopCount() || 'infinite' : null"
+    [style.animation-delay]="_running() ? delay() + 'ms' : null"
+    (animationiteration)="_onLoop($event)"
+    (animationend)="_onEnd($event)"
+>
+    @if (_content(); as content) {
+        @for (copy of _copies(); track copy) {
+            <div
+                #run
+                class="duc-marquee__content"
+                [attr.aria-hidden]="copy ? 'true' : null"
+                [style.min-inline-size]="_minInlineSize()"
+                [style.min-block-size]="_minBlockSize()"
+            >
+                <ng-container [ngTemplateOutlet]="content.template" />
+            </div>
+        }
+    }
+</div>
