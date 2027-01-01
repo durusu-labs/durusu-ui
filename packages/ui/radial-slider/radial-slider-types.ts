@@ -1,2 +1,5 @@
-/** Function that returns words written under the value and said after it, such as a unit. */
+/** Function that returns the text of a value. */
 export type RadialSliderDisplayFn = (value: number) => string;
+
+/** Function that returns the unit written after a value. */
+export type RadialSliderUnitFn = (value: number) => string;

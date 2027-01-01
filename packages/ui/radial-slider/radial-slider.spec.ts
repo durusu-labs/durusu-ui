@@ -6,13 +6,12 @@ import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { compile, compileString } from 'sass';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { MeterFormat } from '@durusu/base/meter';
 import { snapToStep } from '@durusu/base/utils';
 import { Size } from '@durusu/ui/common';
 import { RadialSlider } from './radial-slider';
 import { provideRadialSliderConfig } from './radial-slider-config';
 import { RadialSliderModule } from './radial-slider-module';
-import { RadialSliderDisplayFn } from './radial-slider-types';
+import { RadialSliderDisplayFn, RadialSliderUnitFn } from './radial-slider-types';
 
 /** Returns `value`, or fails the test naming what was missing. */
 function present<T>(value: T | null | undefined, what: string): T {
@@ -41,8 +40,8 @@ afterEach(() => {
             [max]="max()"
             [step]="step()"
             [origin]="origin()"
-            [format]="format()"
             [displayWith]="displayWith()"
+            [unit]="unit()"
             [valueText]="valueText()"
             [label]="label()"
             [aria-label]="ariaLabel()"
@@ -63,8 +62,8 @@ class RadialSliderTestHost {
     readonly max = signal(100);
     readonly step = signal(1);
     readonly origin = signal<number | undefined>(undefined);
-    readonly format = signal<MeterFormat | undefined>(undefined);
     readonly displayWith = signal<RadialSliderDisplayFn | null>(null);
+    readonly unit = signal<string | RadialSliderUnitFn | null>(null);
     readonly valueText = signal<string | undefined>(undefined);
     readonly label = signal<string | undefined>('Volume');
     readonly ariaLabel = signal<string | undefined>(undefined);
@@ -188,13 +187,13 @@ describe('RadialSlider', () => {
             expect(dial.getAttribute('aria-labelledby')).toBe('heading');
         });
 
-        it('always writes the value in the middle, and displayWith’s words under it', () => {
+        it('always writes the value in the middle, and its unit under it', () => {
             const { host, element, dial, update } = setup();
             expect(element.querySelector('.duc-radial-slider__value')?.textContent?.trim()).toBe(
                 '40'
             );
             expect(element.querySelector('.duc-radial-slider__unit')).toBeNull();
-            host.displayWith.set(() => 'dB');
+            host.unit.set('dB');
             update();
             expect(element.querySelector('.duc-radial-slider__unit')?.textContent?.trim()).toBe(
                 'dB'
@@ -203,7 +202,7 @@ describe('RadialSlider', () => {
             expect(
                 element.querySelector('.duc-radial-slider__text .duc-radial-slider__unit')
             ).not.toBeNull();
-            // A small dial's words move to the arc's gap.
+            // A small dial's unit moves to the arc's gap.
             host.size.set('small');
             update();
             expect(
@@ -222,11 +221,11 @@ describe('RadialSlider', () => {
             );
         });
 
-        it('gives displayWith the value it shows, on its step', () => {
+        it('gives a unit function the value it shows, on its step', () => {
             const { host, element, update, key } = setup();
             host.step.set(10);
             host.value.set(43);
-            host.displayWith.set(value => (value < 50 ? `${String(value)} low` : 'high'));
+            host.unit.set(value => (value < 50 ? `${String(value)} low` : 'high'));
             update();
             expect(element.querySelector('.duc-radial-slider__unit')?.textContent?.trim()).toBe(
                 '40 low'
@@ -235,7 +234,7 @@ describe('RadialSlider', () => {
             expect(element.querySelector('.duc-radial-slider__unit')?.textContent?.trim()).toBe(
                 'high'
             );
-            host.displayWith.set(() => '');
+            host.unit.set(() => '');
             update();
             expect(element.querySelector('.duc-radial-slider__unit')).toBeNull();
         });
@@ -248,31 +247,20 @@ describe('RadialSlider', () => {
             expect(element.querySelector('svg')?.getAttribute('focusable')).toBe('false');
         });
 
-        it('writes the value with its format, in the app’s locale', () => {
+        it('writes the number in the app’s locale, or the text displayWith returns', () => {
             registerLocaleData(localeDe);
             TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'de' }] });
             const { host, dial, element, update } = setup();
             host.step.set(0.5);
             host.value.set(2.5);
-            host.format.set({ minimumFractionDigits: 1 });
             update();
             expect(element.querySelector('.duc-radial-slider__value')?.textContent?.trim()).toBe(
                 '2,5'
             );
             expect(dial.getAttribute('aria-valuetext')).toBe('2,5');
-            host.format.set((value, range) => `${String(value)} of ${String(range.max)}`);
+            host.displayWith.set(value => `${String(value)} of 100`);
             update();
             expect(dial.getAttribute('aria-valuetext')).toBe('2.5 of 100');
-        });
-
-        it('writes a percent format as the value’s share of the range', () => {
-            const { host, dial, update } = setup();
-            host.min.set(-50);
-            host.max.set(50);
-            host.value.set(0);
-            host.format.set({ style: 'percent' });
-            update();
-            expect(dial.getAttribute('aria-valuetext')).toBe('50%');
         });
     });
 

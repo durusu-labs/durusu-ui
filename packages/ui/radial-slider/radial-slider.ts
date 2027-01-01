@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IdGenerator } from '@durusu/base/a11y';
-import { MeterFormat, numberWriter } from '@durusu/base/meter';
+import { numberWriter } from '@durusu/base/meter';
 import {
     CentredGlyph,
     keyedSliderValue,
@@ -49,7 +49,10 @@ import {
     RadialSliderTrack,
     RadialSliderTrackContext
 } from './radial-slider-slots';
-import { RadialSliderDisplayFn } from './radial-slider-types';
+import { RadialSliderDisplayFn, RadialSliderUnitFn } from './radial-slider-types';
+
+/** Format of a value with no `displayWith`. */
+const NUMBER_FORMAT = { maximumFractionDigits: 2 };
 
 /** Values a boolean input takes: a binding, or a static attribute's string. */
 type BooleanInput = boolean | string | null | undefined;
@@ -118,13 +121,13 @@ export class RadialSlider extends SliderBase<number> {
     /** Value of the radial slider, shown on the nearest step. Changes at every drag or key step. */
     readonly value = model<number>(0);
 
-    /** Format of the written and spoken value. Defaults to the config's. */
-    readonly format = input<MeterFormat | undefined>(undefined);
-
-    /** Function that returns words written under the value and said after it, such as a unit. */
+    /** Function that returns the value's text. Defaults to the number, in the app's locale. */
     readonly displayWith = input<RadialSliderDisplayFn | null>(null);
 
-    /** Text spoken in place of the value and its words, such as "Fan speed high". */
+    /** Unit written under the value and said after it, or a function that returns it from the value. */
+    readonly unit = input<string | RadialSliderUnitFn | null>(null);
+
+    /** Text spoken in place of the value and its unit, such as "Fan speed high". */
     readonly valueText = input<string | undefined>(undefined);
 
     /** Visible label under the dial, which also names it. */
@@ -184,23 +187,22 @@ export class RadialSlider extends SliderBase<number> {
         this._snap(numberAttribute(this.value(), this._min()))
     );
 
-    private readonly _formatNumber = computed(() =>
-        numberWriter(this.format() ?? this._config.format, this._locale)
+    private readonly _writeNumber = numberWriter(NUMBER_FORMAT, this._locale);
+    protected readonly _writtenValue = computed(
+        () => this.displayWith()?.(this._value()) ?? this._writeNumber(this._value(), this._range())
     );
-    protected readonly _writtenValue = computed(() =>
-        this._formatNumber()(this._value(), this._range())
-    );
-    /** Whether `displayWith`'s words sit in the arc's gap, as on a small dial. */
-    protected readonly _wordsInGap = computed(() => (this.size() ?? this._config.size) === 'small');
+    /** Whether the unit sits in the arc's gap, as on a small dial. */
+    protected readonly _unitInGap = computed(() => (this.size() ?? this._config.size) === 'small');
 
-    /** Words under the value, from `displayWith`. */
-    protected readonly _displayText = computed(() => this.displayWith()?.(this._value()) ?? '');
+    /** Unit under the value. */
+    protected readonly _unitText = computed(() => {
+        const unit = this.unit();
+        return (typeof unit === 'function' ? unit(this._value()) : unit) ?? '';
+    });
     protected readonly _ariaValueText = computed(() => {
-        const display = this._displayText();
-        return (
-            this.valueText() ||
-            (display ? `${this._writtenValue()} ${display}` : this._writtenValue())
-        );
+        const unit = this._unitText();
+        const written = this._writtenValue();
+        return this.valueText() || (unit ? `${written} ${unit}` : written);
     });
     protected readonly _labelledBy = computed(
         () =>

@@ -79,16 +79,16 @@
             <span class="duc-radial-slider__value"
                 ><bdi>{{ _writtenValue() }}</bdi></span
             >
-            @if (!_wordsInGap() && _displayText()) {
+            @if (!_unitInGap() && _unitText()) {
                 <span class="duc-radial-slider__unit"
-                    ><bdi>{{ _displayText() }}</bdi></span
+                    ><bdi>{{ _unitText() }}</bdi></span
                 >
             }
         </span>
-        <!-- A small dial's words sit in the arc's gap, as a gauge's unit does. -->
-        @if (_wordsInGap() && _displayText()) {
+        <!-- A small dial's unit sits in the arc's gap, as a gauge's does. -->
+        @if (_unitInGap() && _unitText()) {
             <span class="duc-radial-slider__unit duc-radial-slider__unit--in-gap"
-                ><bdi>{{ _displayText() }}</bdi></span
+                ><bdi>{{ _unitText() }}</bdi></span
             >
         }
     </div>
