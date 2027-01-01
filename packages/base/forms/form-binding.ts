@@ -20,7 +20,7 @@ import {
 } from '@angular/forms';
 import { FORM_FIELD, FormField } from '@angular/forms/signals';
 import { Subscription } from 'rxjs';
-import { DISABLED_GROUP } from './disabled-group';
+import { DISABLED_GROUP } from './disabled-group-token';
 import { ErrorStateContext, injectFormsConfig, ShowErrors } from './forms-config';
 
 /** A validation error read alike from every kind of form, with its validator's parameters. */

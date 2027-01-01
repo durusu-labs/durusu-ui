@@ -12,7 +12,7 @@ import {
 import { disabled, form, FormField, minLength, readonly, required } from '@angular/forms/signals';
 import { afterEach, describe, expect, it } from 'vitest';
 import { controlForm } from './control-form';
-import { DISABLED_GROUP } from './disabled-group';
+import { DISABLED_GROUP } from './disabled-group-token';
 import { injectFormsConfig, provideFormsConfig, ShowErrors } from './forms-config';
 
 /** The smallest value control: it holds no value of its own and reads its form. */
