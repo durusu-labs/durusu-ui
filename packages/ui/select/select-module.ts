@@ -5,17 +5,8 @@ import { Select } from './select';
 import { SelectFooter, SelectHeader } from './select-slots';
 import { SelectTrigger } from './select-trigger';
 
-const SELECT_DECLARATIONS = [
-    Select,
-    NativeSelect,
-    SelectTrigger,
-    SelectHeader,
-    SelectFooter,
-    OptionModule
-];
-
 @NgModule({
-    imports: SELECT_DECLARATIONS,
-    exports: SELECT_DECLARATIONS
+    imports: [Select, NativeSelect, SelectTrigger, SelectHeader, SelectFooter, OptionModule],
+    exports: [Select, NativeSelect, SelectTrigger, SelectHeader, SelectFooter, OptionModule]
 })
 export class SelectModule {}

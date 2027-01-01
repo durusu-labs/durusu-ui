@@ -12,23 +12,31 @@ import {
 import { DialogMaximize } from './dialog-maximize';
 import { DialogTrigger } from './dialog-trigger';
 
-/** The dialog, its trigger and its content slots, as one import. */
-const DIALOG_DECLARATIONS = [
-    Dialog,
-    DialogTrigger,
-    DialogMaximize,
-    DialogHeader,
-    DialogTitle,
-    DialogContent,
-    DialogFooter,
-    DialogActions,
-    DialogClose,
-    DialogInitialFocus
-];
-
 /** Module that provides the dialog, its trigger and its content slots. */
 @NgModule({
-    imports: DIALOG_DECLARATIONS,
-    exports: DIALOG_DECLARATIONS
+    imports: [
+        Dialog,
+        DialogTrigger,
+        DialogMaximize,
+        DialogHeader,
+        DialogTitle,
+        DialogContent,
+        DialogFooter,
+        DialogActions,
+        DialogClose,
+        DialogInitialFocus
+    ],
+    exports: [
+        Dialog,
+        DialogTrigger,
+        DialogMaximize,
+        DialogHeader,
+        DialogTitle,
+        DialogContent,
+        DialogFooter,
+        DialogActions,
+        DialogClose,
+        DialogInitialFocus
+    ]
 })
 export class DialogModule {}

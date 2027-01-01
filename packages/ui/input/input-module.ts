@@ -4,9 +4,8 @@ import { InputClear } from './input-clear';
 import { InputMask } from './input-mask';
 import { InputPasswordToggle } from './input-password-toggle';
 
-const INPUT_DIRECTIVES = [TextInput, InputClear, InputMask, InputPasswordToggle];
 @NgModule({
-    imports: INPUT_DIRECTIVES,
-    exports: INPUT_DIRECTIVES
+    imports: [TextInput, InputClear, InputMask, InputPasswordToggle],
+    exports: [TextInput, InputClear, InputMask, InputPasswordToggle]
 })
 export class InputModule {}
