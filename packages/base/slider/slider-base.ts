@@ -8,7 +8,6 @@ import {
     input,
     isDevMode,
     ModelSignal,
-    numberAttribute,
     output,
     signal,
     untracked
@@ -19,16 +18,14 @@ import {
     devWarning,
     optionalBooleanAttribute,
     optionalNumberAttribute,
-    snapToStep
+    snapToStep,
+    finiteNumberOr
 } from '@durusu/base/utils';
 import { isKeyboardUse } from './slider-keys';
 import { SliderPress } from './slider-press';
 
 /** Values a boolean input takes: a binding, or a static attribute's string. */
 type BooleanInput = boolean | string | null | undefined;
-
-/** Transforms an input value to a number, or to a fallback for a value that is not one. */
-const numberOr = (fallback: number) => (value: unknown) => numberAttribute(value, fallback);
 
 /**
  * Base of every slider: its range, its form state, its names, and what a press and a key share.
@@ -50,13 +47,13 @@ export abstract class SliderBase<T> implements ControlValueAccessor {
     readonly valueCommit = output<T>();
 
     /** Minimum value. */
-    readonly min = input(0, { transform: numberOr(0) });
+    readonly min = input(0, { transform: finiteNumberOr(0) });
 
     /** Maximum value. At or below `min`, the slider cannot move. */
-    readonly max = input(100, { transform: numberOr(100) });
+    readonly max = input(100, { transform: finiteNumberOr(100) });
 
     /** Step between values, from `min`. Arrow keys move one, Page Up and Page Down ten. */
-    readonly step = input(1, { transform: numberOr(1) });
+    readonly step = input(1, { transform: finiteNumberOr(1) });
 
     /** Value the fill starts from, such as `0` on a -12 to 12 gain. Defaults to the start. */
     readonly origin = input<number | undefined, number | string | null | undefined>(undefined, {
