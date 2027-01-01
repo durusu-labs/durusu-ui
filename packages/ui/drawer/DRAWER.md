@@ -1,16 +1,11 @@
 # Durusu UI — Drawer
 
-A drawer is a panel that slides in from an edge of the viewport, for tasks that
-keep the page in view: filters, details, settings. A decision is a dialog.
+A drawer is a panel that slides in from an edge of the viewport, for tasks that keep the page in view: filters, details, settings. A decision is a dialog.
 
 It comes in two presentations:
 
-- **Modal overlay**, the default. It is a dialog: the page behind goes inert
-  and does not scroll, Tab stays inside, Escape and the scrim dismiss it, and
-  focus goes back to where it was.
-- **Overlay that is not modal** (`modal: false`). It slides over the page with
-  no scrim, and the page stays in use. It is a labelled complementary region,
-  and traps nothing.
+- **Modal overlay**, the default. It is a dialog: the page behind goes inert and does not scroll, Tab stays inside, Escape and the scrim dismiss it, and focus goes back to where it was.
+- **Overlay that is not modal** (`modal: false`). It slides over the page with no scrim, and the page stays in use. It is a labelled complementary region, and traps nothing.
 
 ```ts
 import {
@@ -26,18 +21,15 @@ import {
 
 ## Opening from code
 
-`DrawerService.open<Result, Data>(content, options?)` takes a component or a
-`TemplateRef`, and returns a `DrawerRef<Result>`.
+`DrawerService.open<Result, Data>(content, options?)` takes a component or a `TemplateRef`, and returns a `DrawerRef<Result>`.
 
 ```ts
 const ref = this.drawers.open<'checkout', Cart>(CartDrawer, { data: this.cart });
 if ((await ref.closed) === 'checkout') this.checkout();
 ```
 
-- A **component** reads the data with `injectDrawerData()` and injects
-  `DrawerRef`.
-- A **template** gets the data as `$implicit` and the ref as `drawerRef`:
-  `<ng-template #filters let-current let-ref="drawerRef">`.
+- A **component** reads the data with `injectDrawerData()` and injects `DrawerRef`.
+- A **template** gets the data as `$implicit` and the ref as `drawerRef`: `<ng-template #filters let-current let-ref="drawerRef">`.
 
 ```ts
 @Component({
@@ -59,18 +51,11 @@ export class CartDrawer {
 }
 ```
 
-The drawer and the dialog are two surfaces of the modal engine in
-`@durusu/base/modal`, and neither imports the other. `DrawerRef` is the
-engine's `ModalRef`, as `DialogRef` is, and the content parts find the
-surface they render in, so content written for one opens in the other. Its members are `closed`, `opened`, `state`, `close(result?)`,
-`dismiss()`, `canDismiss` and `id`.
+The drawer and the dialog are two surfaces of the modal engine in `@durusu/base/modal`, and neither imports the other. `DrawerRef` is the engine's `ModalRef`, as `DialogRef` is, and the content parts find the surface they render in, so content written for one opens in the other. Its members are `closed`, `opened`, `state`, `close(result?)`, `dismiss()`, `canDismiss` and `id`.
 
-The content resolves its dependencies from the root injector, unless
-`options.injector` names another. Pass the caller's `inject(Injector)` to reach
-its providers, its `provideDrawerConfig()` defaults and its text direction.
+The content resolves its dependencies from the root injector, unless `options.injector` names another. Pass the caller's `inject(Injector)` to reach its providers, its `provideDrawerConfig()` defaults and its text direction.
 
-`closeAll()` closes every open drawer. `ModalService.closeAll()` from
-`@durusu/base/modal` closes dialogs as well, as on signing out.
+`closeAll()` closes every open drawer. `ModalService.closeAll()` from `@durusu/base/modal` closes dialogs as well, as on signing out.
 
 ## In the template: `durusu-drawer`
 
@@ -85,13 +70,9 @@ its providers, its `provideDrawerConfig()` defaults and its text direction.
 </durusu-drawer>
 ```
 
-It shows its template while `open` is true. Closing it by any means sets `open`
-back to `false` and emits `closed` with the result, `undefined` for Escape and
-the scrim. Its inputs are the options below, read as it opens. Its content
-resolves this element's providers. Destroyed while open, it closes.
+It shows its template while `open` is true. Closing it by any means sets `open` back to `false` and emits `closed` with the result, `undefined` for Escape and the scrim. Its inputs are the options below, read as it opens. Its content resolves this element's providers. Destroyed while open, it closes.
 
-`show()`, `close(result?)`, `toggle()` and `ref()`, the open drawer's ref, are
-available through `exportAs: 'durusuDrawer'`.
+`show()`, `close(result?)`, `toggle()` and `ref()`, the open drawer's ref, are available through `exportAs: 'durusuDrawer'`.
 
 ## The trigger
 
@@ -107,19 +88,14 @@ available through `exportAs: 'durusuDrawer'`.
 ```
 
 `[drawerTriggerFor]` takes a `durusu-drawer`, a component or a template. A click opens the drawer, and the next click closes
-it. A component or a template opens with the trigger's injector, unless
-`drawerTriggerOptions` names another, and `drawerClosed` emits its result.
+it. A component or a template opens with the trigger's injector, unless `drawerTriggerOptions` names another, and `drawerClosed` emits its result.
 
-The trigger carries `aria-expanded`, `aria-controls` while the drawer shows,
-and `aria-haspopup="dialog"` when the drawer is modal. Destroying the trigger
-closes a drawer it opened, since that drawer's content resolves through it.
-`open()`, `close()` and `toggle()` are available through
-`exportAs: 'drawerTrigger'`.
+The trigger carries `aria-expanded`, `aria-controls` while the drawer shows, and `aria-haspopup="dialog"` when the drawer is modal. Destroying the trigger closes a drawer it opened, since that drawer's content resolves through it.
+`open()`, `close()` and `toggle()` are available through `exportAs: 'drawerTrigger'`.
 
 ## Options
 
-`open()` options, and the `durusu-drawer` inputs, layer over the
-`provideDrawerConfig()` defaults. An `undefined` option keeps the default.
+`open()` options, and the `durusu-drawer` inputs, layer over the `provideDrawerConfig()` defaults. An `undefined` option keeps the default.
 
 | Option                               | Default            | Notes                                                                                                                                                 |
 | ------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -148,10 +124,7 @@ The first eleven can also be set as defaults with `provideDrawerConfig()`. On
 
 ## Layout of the content
 
-A drawer lays out as a column of three regions: the header, the content and
-the footer. The footer holds what stays at the foot, such as the signed-in
-user's card with its actions. A drawer that only needs buttons at its foot can
-use `drawerActions` alone, in place of a footer.
+A drawer lays out as a column of three regions: the header, the content and the footer. The footer holds what stays at the foot, such as the signed-in user's card with its actions. A drawer that only needs buttons at its foot can use `drawerActions` alone, in place of a footer.
 
 | Part                 | What it does                                                                                                                                                     |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -163,19 +136,11 @@ use `drawerActions` alone, in place of a footer.
 | `drawerClose`        | Closes with the bound value, or `undefined` as a bare attribute. It never submits a form.                                                                        |
 | `drawerInitialFocus` | Takes focus at open, in place of the first tabbable element.                                                                                                     |
 
-`@durusu/ui/drawer` exports them as `DrawerHeader`, `DrawerTitle`,
-`DrawerContent`, `DrawerFooter`, `DrawerActions`, `DrawerClose` and
-`DrawerInitialFocus`, and `DrawerModule` holds them all. They are the modal
-engine's parts under the drawer's names, so a content component written with
-them also opens in a dialog. Put the primary action last in the actions, as in
-a dialog.
+`@durusu/ui/drawer` exports them as `DrawerHeader`, `DrawerTitle`, `DrawerContent`, `DrawerFooter`, `DrawerActions`, `DrawerClose` and `DrawerInitialFocus`, and `DrawerModule` holds them all. They are the modal engine's parts under the drawer's names, so a content component written with them also opens in a dialog. Put the primary action last in the actions, as in a dialog.
 
 ### A flush content
 
-`<div drawerContent flush>` drops the body's padding and its scroll, and lays
-its children out as a column. One child can then stay put while another
-scrolls, as a search field above a long menu does. The children pad
-themselves, and the one that scrolls takes the room left:
+`<div drawerContent flush>` drops the body's padding and its scroll, and lays its children out as a column. One child can then stay put while another scrolls, as a search field above a long menu does. The children pad themselves, and the one that scrolls takes the room left:
 
 ```html
 <div drawerContent flush>
@@ -189,23 +154,15 @@ themselves, and the one that scrolls takes the room left:
 .menu { flex: 1 1 auto; min-height: 0; overflow: auto; padding-inline: 24px; }
 ```
 
-Any element that wraps the content, such as a content component's host or a
-`<form>`, steps out of layout, so the parts stack in the drawer's column.
-Content with none of the parts, such as a navigation list, is padded and
-scrolls as a whole.
+Any element that wraps the content, such as a content component's host or a `<form>`, steps out of layout, so the parts stack in the drawer's column. Content with none of the parts, such as a navigation list, is padded and scrolls as a whole.
 
 ### Spacing
 
-The title's capitals sit the `padding` from the top, as its text does from the
-side, and the header's controls sit half of it from the top and the end. The
-`gap` parts the title from the content.
+The title's capitals sit the `padding` from the top, as its text does from the side, and the header's controls sit half of it from the top and the end. The `gap` parts the title from the content.
 
 ### Headers and footers of your own
 
-`drawerHeader` and `drawerFooter` are rows, so they take any content and any
-style. A band of colour reaches the edge with a negative margin of the
-drawer's `padding`; the drawer's edge is a ring outside its surface, so the
-band meets it cleanly:
+`drawerHeader` and `drawerFooter` are rows, so they take any content and any style. A band of colour reaches the edge with a negative margin of the drawer's `padding`; the drawer's edge is a ring outside its surface, so the band meets it cleanly:
 
 ```scss
 .banner {
@@ -219,60 +176,33 @@ band meets it cleanly:
 
 ## The close button
 
-A drawer draws a close button at its top-end corner, so its content needs no
-close of its own: a medium text button with a close icon, in
-`close-icon-color`, the same button a dialog draws. It is named by
-`closeLabel`, and asks `canDismiss` before it closes, as Escape does. It comes
-last in the tab order, so focus starts in the content; a drawer with nothing
-else to focus takes focus itself.
+A drawer draws a close button at its top-end corner, so its content needs no close of its own: a medium text button with a close icon, in `close-icon-color`, the same button a dialog draws. It is named by `closeLabel`, and asks `canDismiss` before it closes, as Escape does. It comes last in the tab order, so focus starts in the content; a drawer with nothing else to focus takes focus itself.
 
-- **With a `drawerHeader`**, the button sits at the row's end, and the row
-  keeps clear of it.
-- **With a `drawerTitle` and no header**, the title keeps clear of it and
-  lines up with it.
+- **With a `drawerHeader`**, the button sits at the row's end, and the row keeps clear of it.
+- **With a `drawerTitle` and no header**, the title keeps clear of it and lines up with it.
 - **With none of the parts**, the content starts below it.
 
-A `drawerClose` inside the `drawerHeader` takes its place, so a header that
-brings its own close button, or a menu beside it, never shows two.
-`showCloseButton: false` leaves it out.
+A `drawerClose` inside the `drawerHeader` takes its place, so a header that brings its own close button, or a menu beside it, never shows two. `showCloseButton: false` leaves it out.
 
 ## Accessibility
 
-A modal drawer carries its role and `aria-modal="true"`, and is named by its
-title. The page behind is inert, Tab wraps inside it, and Escape dismisses only
-the topmost overlay. Focus moves in as the slide starts, without scrolling, so
-keys typed during it reach the drawer. Menus and dialogs opened from a drawer
-stack above it.
+A modal drawer carries its role and `aria-modal="true"`, and is named by its title. The page behind is inert, Tab wraps inside it, and Escape dismisses only the topmost overlay. Focus moves in as the slide starts, without scrolling, so keys typed during it reach the drawer. Menus and dialogs opened from a drawer stack above it.
 
-A drawer that is not modal is a complementary region, named by its title or by
-`ariaLabel`. Focus moves into it as it opens, and Tab can leave it.
+A drawer that is not modal is a complementary region, named by its title or by `ariaLabel`. Focus moves into it as it opens, and Tab can leave it.
 
-Give a drawer with no visible title an `ariaLabel`, and a header's own icon
-buttons an `aria-label` each.
+Give a drawer with no visible title an `ariaLabel`, and a header's own icon buttons an `aria-label` each.
 
 ## Motion
 
-The surface slides in from its edge over 1.2 times 250ms on
-`easing-enter`, and out over 1.25 times 200ms on
-`easing-exit`. The scrim fades with it. The slide is a translation,
-so the text stays sharp while it moves, and nothing is transformed at rest:
-fixed-position content inside positions against the viewport. A floating drawer
-travels its inset further, so it leaves no sliver at the edge. The edge it
-slides from is a class on the drawer's element from the moment it is created,
-before anything first styles it, so the surface starts off-screen.
+The surface slides in from its edge over 1.2 times 250ms on `easing-enter`, and out over 1.25 times 200ms on `easing-exit`. The scrim fades with it. The slide is a translation, so the text stays sharp while it moves, and nothing is transformed at rest: fixed-position content inside positions against the viewport. A floating drawer travels its inset further, so it leaves no sliver at the edge. The edge it slides from is a class on the drawer's element from the moment it is created, before anything first styles it, so the surface starts off-screen.
 
-Under reduced motion the slide becomes a fade in place, and the scrim keeps its
-fade. With motion disabled, drawers appear and leave at once.
+Under reduced motion the slide becomes a fade in place, and the scrim keeps its fade. With motion disabled, drawers appear and leave at once.
 
-A drawer rests on whole device pixels. A length such as `80dvh` or `50%` can
-leave a bottom or an end drawer on a fraction of one, so the drawer moves
-towards its edge by that fraction, and nothing shifts once the slide ends.
+A drawer rests on whole device pixels. A length such as `80dvh` or `50%` can leave a bottom or an end drawer on a fraction of one, so the drawer moves towards its edge by that fraction, and nothing shifts once the slide ends.
 
 ### Durations
 
-`enterDuration` and `exitDuration` set how long one drawer and its scrim take
-to enter and to exit, as a CSS time or a number of milliseconds. `0` shows or
-removes the drawer at once.
+`enterDuration` and `exitDuration` set how long one drawer and its scrim take to enter and to exit, as a CSS time or a number of milliseconds. `0` shows or removes the drawer at once.
 
 ```ts
 drawers.open(Filters, { enterDuration: '500ms', exitDuration: 150 });
@@ -282,10 +212,7 @@ drawers.open(Filters, { enterDuration: '500ms', exitDuration: 150 });
 <durusu-drawer [(open)]="open" enterDuration="500ms" exitDuration="150ms">…</durusu-drawer>
 ```
 
-Without them a drawer takes the `enter-duration` and `exit-duration` tokens,
-which `drawer-overrides()` sets for every drawer, or for the drawers under a
-`panelClass`. The drawer's phases follow the durations that run: `opened`
-resolves when the entrance ends and `closed` when the exit ends.
+Without them a drawer takes the `enter-duration` and `exit-duration` tokens, which `drawer-overrides()` sets for every drawer, or for the drawers under a `panelClass`. The drawer's phases follow the durations that run: `opened` resolves when the entrance ends and `closed` when the exit ends.
 
 ## Structure
 
@@ -298,20 +225,13 @@ resolves when the entrance ends and `closed` when the exit ends.
 </div>
 ```
 
-The overlay's backdrop and pane carry only the overlay's classes, and a
-`backdropClass` or `panelClass` of yours. The drawer's classes start at its
-own element inside the pane, which carries the edge, `--floating` and the width or height;
-the pane fits it. The scrim takes the drawer's colour and durations through the
-pane beside it, from the drawer's stylesheet.
+The overlay's backdrop and pane carry only the overlay's classes, and a `backdropClass` or `panelClass` of yours. The drawer's classes start at its own element inside the pane, which carries the edge, `--floating` and the width or height; the pane fits it. The scrim takes the drawer's colour and durations through the pane beside it, from the drawer's stylesheet.
 
 ## Theming
 
-The scrim is the system `scrim` colour, with no filter. Set `scrim-filter` to
-`blur(4px)` to blur the page through it.
+The scrim is the system `scrim` colour, with no filter. Set `scrim-filter` to `blur(4px)` to blur the page through it.
 
-Drawers render in a body-level overlay, outside any component's styles. Theme
-them at the root, or under a `panelClass`, with `drawer-overrides()` from
-`@durusu/ui`, which fails the build on an unknown token name.
+Drawers render in a body-level overlay, outside any component's styles. Theme them at the root, or under a `panelClass`, with `drawer-overrides()` from `@durusu/ui`, which fails the build on an unknown token name.
 
 ```scss
 @use '@durusu/ui' as durusu;
@@ -336,5 +256,4 @@ A frosted scrim, through `backdropClass`:
 }
 ```
 
-Blurring the page costs a little on every frame the scrim is up; keep it for
-drawers that open now and then.
+Blurring the page costs a little on every frame the scrim is up; keep it fordrawers that open now and then.

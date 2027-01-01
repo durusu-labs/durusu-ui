@@ -47,8 +47,7 @@ Use five stars unless the domain has another scale. Beside a read-only rating, s
 | ----------------- | ------------------------------------------------------------ |
 | `focus(options?)` | Focuses the radio Tab reaches: the chosen one, or the first. |
 
-`errorState` is also readable, as a signal: whether the rating shows as invalid now.
-`exportAs: 'durusuRating'`.
+`errorState` is also readable, as a signal: whether the rating shows as invalid now. `exportAs: 'durusuRating'`.
 
 A value over `max`, written by a form or left by a smaller `max`, is brought down to `max` and reported to the form, so that the form never holds a score the rating cannot show. A value that is not a number reads as 0.
 

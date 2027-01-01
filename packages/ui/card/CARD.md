@@ -54,8 +54,7 @@ Never nest raised cards: their shadows stack. In development a raised card insid
 | `appearance` | `raised` | `raised`, `outlined` or `filled`. Wins over the `durusuCard` attribute's value. |
 | `durusuCard` | —        | On the attribute form, the appearance. Empty is unset.                          |
 
-`provideCardConfig({ appearance })` sets it for an injector and the injectors below it;
-what a card sets wins.
+`provideCardConfig({ appearance })` sets it for an injector and the injectors below it; what a card sets wins.
 
 ## Slots
 

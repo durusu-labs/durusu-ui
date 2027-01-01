@@ -38,8 +38,7 @@ Import the standalone classes you use, or `ToggleButtonModule`, which brings bot
 | Moving between views of content, each with its own panel | tabs                                       |
 | An action                                                | a button: it is never pressed and released |
 
-A toggle's name says what it does and stays the same pressed or not: "Mute", not "Mute" then
-"Unmute". The state is `aria-pressed`, and an icon may change with it.
+A toggle's name says what it does and stays the same pressed or not: "Mute", not "Mute" then "Unmute". The state is `aria-pressed`, and an icon may change with it.
 
 ## Standalone
 

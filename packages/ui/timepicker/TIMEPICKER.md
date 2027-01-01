@@ -1,8 +1,6 @@
 # Durusu UI — Timepicker
 
-A timepicker picks a time of day from a list of times, or by typing. It lives in a
-`durusu-field`, with a text input and a clock toggle. The field's input and toggle find the
-field's `<durusu-timepicker>` with no reference.
+A timepicker picks a time of day from a list of times, or by typing. It lives in a `durusu-field`, with a text input and a clock toggle. The field's input and toggle find the field's `<durusu-timepicker>` with no reference.
 
 ```html
 <durusu-field>
@@ -20,12 +18,7 @@ field's `<durusu-timepicker>` with no reference.
 import { TimepickerModule } from '@durusu/ui/timepicker';
 ```
 
-Import `TimepickerModule`, or the standalone parts. The values are `PlainTime`s from
-`@durusu/base/datetime`: `'14:30'`, or `'14:30:15'` with seconds. No day and no time zone. A form
-may also write a plain date-time, whose time is taken, or a `Date`, read for its time of day where
-the page is. The clock and the words for AM and PM follow `DateLocale`. The list is built by
-`listTimes()` from `@durusu/base/datetime`, as the datepicker's date-time list is, and its rows
-are the option's, as the select's and the autocomplete's are.
+Import `TimepickerModule`, or the standalone parts. The values are `PlainTime`s from `@durusu/base/datetime`: `'14:30'`, or `'14:30:15'` with seconds. No day and no time zone. A form may also write a plain date-time, whose time is taken, or a `Date`, read for its time of day where the page is. The clock and the words for AM and PM follow `DateLocale`. The list is built by `listTimes()` from `@durusu/base/datetime`, as the datepicker's date-time list is, and its rows are the option's, as the select's and the autocomplete's are.
 
 ## Parts
 
@@ -35,8 +28,7 @@ are the option's, as the select's and the autocomplete's are.
 | `TimepickerInput`  | `input[timepickerInput]`     | The time, typed or picked. The form's value accessor and validator. |
 | `TimepickerToggle` | `<durusu-timepicker-toggle>` | The clock button. `[timepickerToggleIcon]` for an icon of your own. |
 
-Outside a field, name the picker: `<input [timepickerInput]="picker">`,
-`<durusu-timepicker-toggle [for]="picker">`, `<durusu-timepicker #picker>`.
+Outside a field, name the picker: `<input [timepickerInput]="picker">`, `<durusu-timepicker-toggle [for]="picker">`, `<durusu-timepicker #picker>`.
 
 ## `<durusu-timepicker>`
 
@@ -82,8 +74,7 @@ An interval that is no length warns in development, and the config's is used.
 
 ### Typing
 
-Times are read as people write them, and written back as the locale writes them, on the picker's
-clock, as the input is left. Text that is no time stays as it is typed, to be corrected.
+Times are read as people write them, and written back as the locale writes them, on the picker's clock, as the input is left. Text that is no time stays as it is typed, to be corrected.
 
 | Typed                                 | Read                         |
 | ------------------------------------- | ---------------------------- |
@@ -107,17 +98,12 @@ With `durusuInput`, in a field, the field shows them.
 
 ## The list
 
-- It opens on a click in the input (`openOnClick`), the toggle, Alt+Down Arrow, or Down and Up
-  Arrow. Focus never leaves the input, and a press in the list or on the toggle keeps it there.
-- The time held is checked, active and in the middle of the list. With none, the list shows the
-  time it is now.
+- It opens on a click in the input (`openOnClick`), the toggle, Alt+Down Arrow, or Down and Up Arrow. Focus never leaves the input, and a press in the list or on the toggle keeps it there.
+- The time held is checked, active and in the middle of the list. With none, the list shows the time it is now.
 - As you type, a time listed is marked and the list scrolls to it; one not listed, to the nearest.
 - A pick, by a click or Enter, writes the time, closes the list, and puts the caret after it.
-- A time the filter refuses is faded and the arrows pass over it. With no time left between the
-  limits, the list says "No times available".
-- It is as wide as the field, and at least 128px, 2px from it. Where it opened, above or
-  below, it stays as the page scrolls. A click outside, or focus going to another control, closes
-  it; a click in the field does not.
+- A time the filter refuses is faded and the arrows pass over it. With no time left between the limits, the list says "No times available".
+- It is as wide as the field, and at least 128px, 2px from it. Where it opened, above or below, it stays as the page scrolls. A click outside, or focus going to another control, closes it; a click in the field does not.
 - Its digits are tabular, so the times line up down the list.
 
 ## Keyboard
@@ -134,12 +120,8 @@ With `durusuInput`, in a field, the field shows them.
 
 ## Accessibility
 
-It is the ARIA combobox. The input is a `combobox` with `aria-haspopup="listbox"`,
-`aria-expanded`, `aria-controls` the list while it is open, and the active time as its
-`aria-activedescendant`. The list is a `listbox`, named by the field's label, or "Times" outside a
-field; its rows are `option`s, and a faded one is `aria-disabled`. The toggle is
-`aria-haspopup="listbox"` and `aria-expanded`, and controls the list too. The empty list's message
-is a `status`.
+It is the ARIA combobox. The input is a `combobox` with `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls` the list while it is open, and the active time as its `aria-activedescendant`. The list is a `listbox`, named by the field's label, or "Times" outside a field; its rows are `option`s, and a faded one is `aria-disabled`. The toggle is
+`aria-haspopup="listbox"` and `aria-expanded`, and controls the list too. The empty list's message is a `status`.
 
 ## Configuration
 
@@ -174,10 +156,7 @@ provideTimepickerLabels({ toggle: 'Ouvrir la liste des heures', panel: 'Heures' 
 }
 ```
 
-The list is in the overlay, at the end of the page, so its overrides go on `:root` or on the
-picker's `panelClass`. Its rows are the option's, themed with `option-overrides()` the same way. The
-token names are the select's and the autocomplete's, so a theme reads the same in all three. An
-unknown token fails the build.
+The list is in the overlay, at the end of the page, so its overrides go on `:root` or on the picker's `panelClass`. Its rows are the option's, themed with `option-overrides()` the same way. The token names are the select's and the autocomplete's, so a theme reads the same in all three. An unknown token fails the build.
 
 Every token, with its default, is listed in [TOKENS.md](./TOKENS.md).
 
@@ -196,5 +175,4 @@ The list scrolls natively, with a thin scrollbar in the system's colours.
 | `timepicker-module.ts`                              | `TimepickerModule`.                       |
 | `public-api.ts`, `index.ts`, `ng-package.json`      | The entry point.                          |
 
-The library's `_index.scss` forwards the theme: `@forward 'ui/timepicker/timepicker-theme' as
-timepicker-*;`.
+The library's `_index.scss` forwards the theme: `@forward 'ui/timepicker/timepicker-theme' as timepicker-*;`.

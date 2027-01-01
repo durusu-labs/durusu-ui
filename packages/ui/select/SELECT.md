@@ -125,8 +125,7 @@ in the order the options are listed ("Editor, Viewer"). When they do not fit, it
 that fit and then the rest as a muted count, "Editor, Viewer +3 more", with every name in its
 tooltip. Chips, the combobox and the treeselect count theirs the same way.
 
-- The count is the choice's, not the list's: a chosen value whose option is filtered out or
-  still loading is counted too.
+- The count is the choice's, not the list's: a chosen value whose option is filtered out or still loading is counted too.
 - At least the first name shows; if even it does not fit, it ends in an ellipsis.
 - The words are a label, so a language changes them: ``provideSelectLabels({ more: (n) => `+${n} autres` })``.
 

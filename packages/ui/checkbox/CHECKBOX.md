@@ -1,9 +1,6 @@
 # Durusu UI — Checkbox
 
-`<durusu-checkbox>` turns one option on or off, or picks several from a list: checked, unchecked
-or indeterminate. A native `<input type="checkbox">` does the work underneath, so forms, Space,
-labels and screen readers behave as they do on any checkbox. Project the label; it is wired to
-the input for you and is part of the target.
+`<durusu-checkbox>` turns one option on or off, or picks several from a list: checked, unchecked or indeterminate. A native `<input type="checkbox">` does the work underneath, so forms, Space, labels and screen readers behave as they do on any checkbox. Project the label; it is wired to the input for you and is part of the target.
 
 ```html
 <durusu-checkbox [(checked)]="updates">Send me updates</durusu-checkbox>
@@ -15,12 +12,9 @@ the input for you and is part of the target.
 import { Checkbox } from '@durusu/ui/checkbox';
 ```
 
-Import the standalone `Checkbox`, or `CheckboxModule`, which also brings the
-[pseudo checkbox](#pseudo-checkbox).
+Import the standalone `Checkbox`, or `CheckboxModule`, which also brings the [pseudo checkbox](#pseudo-checkbox).
 
-Write the label as a positive statement ("Send me updates", not "Don't send me updates"). For a
-setting that applies at once, use the switch; a checkbox suits choices confirmed with a
-Save or Submit.
+Write the label as a positive statement ("Send me updates", not "Don't send me updates"). For a setting that applies at once, use the switch; a checkbox suits choices confirmed with a Save or Submit.
 
 ## `<durusu-checkbox>`
 
@@ -48,8 +42,7 @@ Save or Submit.
 | `aria-expanded`       | `boolean`             | —                   | Moved to the input; set only when it discloses a region.         |
 | `aria-owns`           | `string`              | —                   | Moved to the input.                                              |
 
-`checked` and `indeterminate` are models, so with strict templates bind them, `[checked]="true"`,
-rather than writing a bare attribute.
+`checked` and `indeterminate` are models, so with strict templates bind them, `[checked]="true"`, rather than writing a bare attribute.
 
 | Output                | Payload          | Notes                                                                                 |
 | --------------------- | ---------------- | ------------------------------------------------------------------------------------- |
@@ -63,12 +56,9 @@ rather than writing a bare attribute.
 | `toggle()`        | Checks, unchecks, or checks from indeterminate; works while disabled; no `change`. Updates the form, marking it dirty. |
 | `focus(options?)` | Focuses the input.                                                                                                     |
 
-`errorState` is also readable, as a signal: whether the box shows as invalid now.
-`exportAs: 'durusuCheckbox'`.
+`errorState` is also readable, as a signal: whether the box shows as invalid now. `exportAs: 'durusuCheckbox'`.
 
-A `(click)` on the host fires once per click, from the box or the label. A click on a link or
-control inside the label reaches the host as it is, and checks nothing. If a `(change)` listener
-sets `checked` back, the input shows what the checkbox holds.
+A `(click)` on the host fires once per click, from the box or the label. A click on a link or control inside the label reaches the host as it is, and checks nothing. If a `(change)` listener sets `checked` back, the input shows what the checkbox holds.
 
 ### Anatomy
 
@@ -76,11 +66,7 @@ sets `checked` back, the input shows what the checkbox holds.
 - **Tick or dash**: the glyph inside, drawn as a 2px stroke with round ends.
 - **Label**: after the box, 8px from it, in `body-medium`. It takes clicks too.
 
-The row is at least 1.5rem (24px) tall, and the input
-over the box is the hit area: 1.5rem centred on the box, and 2.75rem (44px) on
-a touch screen. It overhangs the box without taking space. A long label wraps inside the
-checkbox's parent, breaking a word too long for the line, and the box stays beside its first
-line.
+The row is at least 1.5rem (24px) tall, and the input over the box is the hit area: 1.5rem centred on the box, and 2.75rem (44px) on a touch screen. It overhangs the box without taking space. A long label wraps inside the checkbox's parent, breaking a word too long for the line, and the box stays beside its first line.
 
 ### States
 
@@ -94,16 +80,11 @@ line.
 | Invalid                | the empty box's edge, and its hover, turn `danger`                                                    | —                                          |
 | Disabled               | edge `on-surface` at `opacity-disabled-content`; filled, `on-surface` at `opacity-disabled-container` | `on-surface` at `opacity-disabled-content` |
 
-A press beats hover. A filled box stays `primary` when invalid: checked always means primary,
-and the message under the box says what is wrong. A disabled box takes no overlay, and its label
-fades to `on-surface` at `opacity-disabled-content`.
+A press beats hover. A filled box stays `primary` when invalid: checked always means primary, and the message under the box says what is wrong. A disabled box takes no overlay, and its label fades to `on-surface` at `opacity-disabled-content`.
 
 ## Indeterminate
 
-Set `indeterminate` on the parent of a group whose children are partly chosen. Only the parent
-sets it, never a click: a click on it, or Space, checks the box, whatever `checked` was
-underneath, and clears the dash, as does `toggle()`. Nothing else clears it: a form write or a
-change of `checked` leaves the dash to its binding.
+Set `indeterminate` on the parent of a group whose children are partly chosen. Only the parent sets it, never a click: a click on it, or Space, checks the box, whatever `checked` was underneath, and clears the dash, as does `toggle()`. Nothing else clears it: a form write or a change of `checked` leaves the dash to its binding.
 
 ```html
 <durusu-checkbox
@@ -117,15 +98,9 @@ change of `checked` leaves the dash to its binding.
 
 ## Forms
 
-Works with reactive and template-driven forms. A checked box writes `trueValue`, an unchecked one
-`falseValue`. With `required`, or a `requiredTrue` validator, the control is invalid until the
-box is checked, also when `trueValue` changes later. A written value shows at once; the dash
-stays with whoever binds `[indeterminate]`. The control is touched when the input loses focus,
-and nothing is emitted as it loads.
+Works with reactive and template-driven forms. A checked box writes `trueValue`, an unchecked one `falseValue`. With `required`, or a `requiredTrue` validator, the control is invalid until the box is checked, also when `trueValue` changes later. A written value shows at once; the dash stays with whoever binds `[indeterminate]`. The control is touched when the input loses focus, and nothing is emitted as it loads.
 
-In a native `<form>` a checked box is submitted under its `name`, with its `value` or `on`. The
-input carries the state as its `checked` attribute too, so the form's own reset leaves the box
-as it is; set `checked` to change it.
+In a native `<form>` a checked box is submitted under its `name`, with its `value` or `on`. The input carries the state as its `checked` attribute too, so the form's own reset leaves the box as it is; set `checked` to change it.
 
 ```html
 <durusu-checkbox [formControl]="newsletter" trueValue="yes" falseValue="no">
@@ -133,14 +108,11 @@ as it is; set `checked` to change it.
 </durusu-checkbox>
 ```
 
-Groups stack vertically, 12px between rows, and take the field's label and message.
-Point the box's `aria-describedby` at the message.
+Groups stack vertically, 12px between rows, and take the field's label and message. Point the box's `aria-describedby` at the message.
 
 ## Controlled
 
-With `clickAction="noop"`, a click or Space changes nothing and emits no `change`; the form is
-left alone. `toggleChange` fires instead, and the owner sets `[checked]` itself, for a box that
-must ask first, or that a server decides. `toggle()` still works.
+With `clickAction="noop"`, a click or Space changes nothing and emits no `change`; the form is left alone. `toggleChange` fires instead, and the owner sets `[checked]` itself, for a box that must ask first, or that a server decides. `toggle()` still works.
 
 ```html
 <durusu-checkbox clickAction="noop" [checked]="approved()" (toggleChange)="requestApproval()">
@@ -150,9 +122,7 @@ must ask first, or that a server decides. `toggle()` still works.
 
 ## Disabled
 
-`disabled` takes the box out of the tab order. With `disabledInteractive` it stays focusable and
-hoverable, marked `aria-disabled`, so screen readers still find it and a tooltip can say why;
-clicks and Space do nothing.
+`disabled` takes the box out of the tab order. With `disabledInteractive` it stays focusable and hoverable, marked `aria-disabled`, so screen readers still find it and a tooltip can say why; clicks and Space do nothing.
 
 ## Motion
 
@@ -164,17 +134,11 @@ clicks and Space do nothing.
 | indeterminate → checked   | the reverse: the dash turns away, the tick turns back in, already drawn         |
 | unchecked ↔ indeterminate | the dash grows from, or shrinks to, its centre                                  |
 
-The glyph moves on `easing-overshoot`, as a small confirmation; the fill and edge on
-`easing-move`, and the hover and press overlay fades in 80ms on `linear`. It is
-CSS only: each state poses the hidden glyphs where the next move starts. Under reduced motion the
-system durations shorten, and with motion disabled everything is instant. A state shown on first
-render does not animate.
+The glyph moves on `easing-overshoot`, as a small confirmation; the fill and edge on `easing-move`, and the hover and press overlay fades in 80ms on `linear`. It is CSS only: each state poses the hidden glyphs where the next move starts. Under reduced motion the system durations shorten, and with motion disabled everything is instant. A state shown on first render does not animate.
 
 ## In a field
 
-Put the checkbox in a [`<durusu-field>`](../field/FIELD.md) to give it a visible label, hints and
-errors, such as a required-terms error. It connects to the field by itself: the field's `<label fieldLabel>` points at the checkbox's input, beside its own label, and the field's hints or errors describe it, the asterisk following `required`. Its own `aria-labelledby` and
-`aria-describedby` come first.
+Put the checkbox in a [`<durusu-field>`](../field/FIELD.md) to give it a visible label, hints and errors, such as a required-terms error. It connects to the field by itself: the field's `<label fieldLabel>` points at the checkbox's input, beside its own label, and the field's hints or errors describe it, the asterisk following `required`. Its own `aria-labelledby` and `aria-describedby` come first.
 
 ```html
 <durusu-field>
@@ -186,29 +150,17 @@ errors, such as a required-terms error. It connects to the field by itself: the 
 
 ## Accessibility
 
-- A native checkbox, labelled by the projected text through `for`; Space toggles it.
-  Indeterminate reads as "mixed" through the input's own `indeterminate` state.
-- With no projected label, name it with `aria-label` or `aria-labelledby`; the empty label takes
-  no space. In dev mode a checkbox with no name at all logs a warning.
-- `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-controls`, `aria-expanded` and
-  `aria-owns` on the host move to the input, as static attributes or input bindings
-  (`[aria-expanded]="open"`). Bind them that way: an `[attr.aria-expanded]` binding on the host
-  is overwritten by the checkbox and reaches neither element.
-- A checkbox that shows or hides a region ("Show advanced options") names it with
-  `aria-controls` and states it with `[aria-expanded]="checked"`.
-- `aria-invalid` follows `errorState`, so a required, unchecked box is not announced as invalid
-  until its errors show.
+- A native checkbox, labelled by the projected text through `for`; Space toggles it. Indeterminate reads as "mixed" through the input's own `indeterminate` state.
+- With no projected label, name it with `aria-label` or `aria-labelledby`; the empty label takes no space. In dev mode a checkbox with no name at all logs a warning.
+- `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-controls`, `aria-expanded` and `aria-owns` on the host move to the input, as static attributes or input bindings (`[aria-expanded]="open"`). Bind them that way: an `[attr.aria-expanded]` binding on the host is overwritten by the checkbox and reaches neither element.
+- A checkbox that shows or hides a region ("Show advanced options") names it with `aria-controls` and states it with `[aria-expanded]="checked"`.
+- `aria-invalid` follows `errorState`, so a required, unchecked box is not announced as invalid until its errors show.
 - The focus ring shows for keyboard focus only (`:focus-visible`).
-- Forced colours: a `Highlight` box with a `HighlightText` glyph, `CanvasText` edges, a
-  `Highlight` focus ring and hover edge, `GrayText` when disabled. These win over any theme
-  override.
+- Forced colours: a `Highlight` box with a `HighlightText` glyph, `CanvasText` edges, a `Highlight` focus ring and hover edge, `GrayText` when disabled. These win over any theme override.
 
 ## Pseudo checkbox
 
-Where a row is itself the control and says its own state, a real checkbox would be a second
-control inside the first: another stop for focus, another thing announced. An option in a
-multiple select is such a row. `<durusu-pseudo-checkbox>` is the checkbox's look with no control
-in it.
+Where a row is itself the control and says its own state, a real checkbox would be a second control inside the first: another stop for focus, another thing announced. An option in a multiple select is such a row. `<durusu-pseudo-checkbox>` is the checkbox's look with no control in it.
 
 ```html
 <durusu-pseudo-checkbox [state]="chosen() ? 'checked' : 'unchecked'" />
@@ -219,11 +171,7 @@ in it.
 | `state`    | `PseudoCheckboxState` | `'unchecked'` | `'unchecked'`, `'checked'` or `'indeterminate'`.    |
 | `disabled` | `boolean`             | `false`       | The disabled colours. Leave it off in a fading row. |
 
-It is hidden from assistive technology and takes no pointer, so the row's own role, state and
-clicks are all there is. It wears the checkbox's classes and is drawn by the same stylesheet,
-added to the page once for both, so its glyphs move as the checkbox's do and
-`checkbox-overrides()` reaches it. Leave `disabled` off in a row that fades as a whole, or the
-box fades twice.
+It is hidden from assistive technology and takes no pointer, so the row's own role, state and clicks are all there is. It wears the checkbox's classes and is drawn by the same stylesheet, added to the page once for both, so its glyphs move as the checkbox's do and `checkbox-overrides()` reaches it. Leave `disabled` off in a row that fades as a whole, or the box fades twice.
 
 ## Configuration
 
@@ -238,8 +186,7 @@ providers: [provideCheckboxConfig({ disabledInteractive: true })];
 | `disabledInteractive` | `false`    |
 | `clickAction`         | `'toggle'` |
 
-Nested providers merge over the ones above them, key by key, and a checkbox's own inputs win over
-both.
+Nested providers merge over the ones above them, key by key, and a checkbox's own inputs win over both.
 
 ## Theming
 
@@ -256,25 +203,19 @@ both.
 }
 ```
 
-An unknown token fails the build and lists the valid ones. There are no colour variants: checked
-is always `primary` unless a theme says otherwise.
+An unknown token fails the build and lists the valid ones. There are no colour variants: checked is always `primary` unless a theme says otherwise.
 
 Every token, with its default, is listed in [TOKENS.md](./TOKENS.md).
 
-Each token is a `--duc-checkbox-*` property, which you can also set directly. All styles sit in
-`@layer durusu.components`, so unlayered app CSS wins without `!important`.
+Each token is a `--duc-checkbox-*` property, which you can also set directly. All styles sit in `@layer durusu.components`, so unlayered app CSS wins without `!important`.
 
 ## With Tailwind
 
-With `@durusu/ui/tailwind` loaded, utilities resolve to Durusu tokens, so utilities and the
-checkbox follow the same theme and mode.
+With `@durusu/ui/tailwind` loaded, utilities resolve to Durusu tokens, so utilities and the checkbox follow the same theme and mode.
 
-- **Type utilities on the host reach the label**: it inherits the host's font, so
-  `class="type-title-small"` restyles it.
-- **Prefer inputs to classes.** `labelPosition="before"` swaps the box and label inside;
-  `flex-row-reverse` on the host reaches neither. `disabled` disables; `opacity-*` only looks it.
-- **Reach the tokens as arbitrary properties** on the checkbox or an ancestor:
-  `class="[--duc-checkbox-checked-background-color:var(--durusu-sys-success)]"`.
+- **Type utilities on the host reach the label**: it inherits the host's font, so `class="type-title-small"` restyles it.
+- **Prefer inputs to classes.** `labelPosition="before"` swaps the box and label inside; `flex-row-reverse` on the host reaches neither. `disabled` disables; `opacity-*` only looks it.
+- **Reach the tokens as arbitrary properties** on the checkbox or an ancestor: `class="[--duc-checkbox-checked-background-color:var(--durusu-sys-success)]"`.
 
 ## Files
 

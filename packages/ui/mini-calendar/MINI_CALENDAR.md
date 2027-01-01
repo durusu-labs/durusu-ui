@@ -1,8 +1,6 @@
 # Durusu UI — Mini calendar
 
-`<durusu-mini-calendar>` shows one week as a strip of days, each with its month over its number,
-between two buttons that turn the week. It picks one day, where a month grid would take too much
-room: over an agenda, in a booking step, on a dashboard.
+`<durusu-mini-calendar>` shows one week as a strip of days, each with its month over its number, between two buttons that turn the week. It picks one day, where a month grid would take too much room: over an agenda, in a booking step, on a dashboard.
 
 ```html
 <durusu-mini-calendar [(value)]="day" />
@@ -13,14 +11,9 @@ room: over an agenda, in a booking step, on a dashboard.
 import { MiniCalendar } from '@durusu/ui/mini-calendar';
 ```
 
-Import the standalone `MiniCalendar`, or `MiniCalendarModule`. Its days are `PlainDate`s,
-`'2026-12-17'`, from `@durusu/base/datetime`: a day with no time and no zone, which
-a form can send as it is. The names and the week's first day are `DateLocale`'s, and the formats
-the config's. For a month grid, a range or several days, see the
-[calendar](../calendar/CALENDAR.md).
+Import the standalone `MiniCalendar`, or `MiniCalendarModule`. Its days are `PlainDate`s, `'2026-12-17'`, from `@durusu/base/datetime`: a day with no time and no zone, which a form can send as it is. The names and the week's first day are `DateLocale`'s, and the formats the config's. For a month grid, a range or several days, see the [calendar](../calendar/CALENDAR.md).
 
-The strip is the locale's own. In `fa-IR` it shows Persian months and digits, in `ar-SA` Hijri
-ones. The value is still a Gregorian plain date.
+The strip is the locale's own. In `fa-IR` it shows Persian months and digits, in `ar-SA` Hijri ones. The value is still a Gregorian plain date.
 
 ## `<durusu-mini-calendar>`
 
@@ -43,23 +36,17 @@ ones. The value is still a Gregorian plain date.
 | `goTo(date)`        | Shows the week a day is in and makes it active, within the limits. |
 | `focusActiveCell()` | Focuses the active day.                                            |
 
-`dateFilter` takes the calendar's `CalendarDateFilter`, exported from this entry point too, so one
-function serves a strip and a calendar.
+`dateFilter` takes the calendar's `CalendarDateFilter`, exported from this entry point too, so one function serves a strip and a calendar.
 
 ### Anatomy
 
 - **Bar**: an outlined, rounded bar around everything.
-- **Previous** and **next**: text icon buttons at the bar's ends. Each turns one week, and is off
-  when no day of that week can be picked. Under RTL the sides swap, and the chevrons turn with
-  them.
-- **Days**: seven days from the week's first. Each is a button with the short name of its month
-  over the day of the month, so a week that crosses into the next month says so.
+- **Previous** and **next**: text icon buttons at the bar's ends. Each turns one week, and is off when no day of that week can be picked. Under RTL the sides swap, and the chevrons turn with them.
+- **Days**: seven days from the week's first. Each is a button with the short name of its month over the day of the month, so a week that crosses into the next month says so.
 
-The week shown is the active day's. It starts on the value's week, or today's, and a value the app
-writes brings its week. A pick leaves the week where it is.
+The week shown is the active day's. It starts on the value's week, or today's, and a value the app writes brings its week. A pick leaves the week where it is.
 
-The bar is as wide as its seven days. Given a width, the days share it. In a narrow place the days
-shrink, and the month is written smaller once they are too narrow for it.
+The bar is as wide as its seven days. Given a width, the days share it. In a narrow place the days shrink, and the month is written smaller once they are too narrow for it.
 
 ### States
 
@@ -84,16 +71,11 @@ The days have one tab stop, the active day. Moving does not pick.
 
 ## Accessibility
 
-The days are a `grid` of one row, named by the week shown, such as "December 14, 2025 – December
-20, 2025". That name is a polite live region, so turning a week says where it went. Each day is a
-button named in full, such as "Wednesday, December 17, 2025". Today is `aria-current="date"`, and
-the selected day's cell is `aria-selected`. The labels can be provided in another language with
-`provideMiniCalendarLabels()`.
+The days are a `grid` of one row, named by the week shown, such as "December 14, 2025 – December 20, 2025". That name is a polite live region, so turning a week says where it went. Each day is a button named in full, such as "Wednesday, December 17, 2025". Today is `aria-current="date"`, and the selected day's cell is `aria-selected`. The labels can be provided in another language with `provideMiniCalendarLabels()`.
 
 ## Motion
 
-A new week slides in from the side it was turned to, over 250ms on `easing-move`. The state layer
-fades over 80ms. Under reduced motion, or with Durusu motion off, nothing slides.
+A new week slides in from the side it was turned to, over 250ms on `easing-move`. The state layer fades over 80ms. Under reduced motion, or with Durusu motion off, nothing slides.
 
 ## Configuration
 
@@ -117,8 +99,7 @@ provideMiniCalendarLabels({ previousWeek: 'Semaine précédente', nextWeek: 'Sem
 
 ## Ripple
 
-While the app's ripples are on, a pressed day ripples. They are off by default; see
-[RIPPLE.md](../ripple/RIPPLE.md).
+While the app's ripples are on, a pressed day ripples. They are off by default; see [RIPPLE.md](../ripple/RIPPLE.md).
 
 ## Theming
 
@@ -135,8 +116,7 @@ While the app's ripples are on, a pressed day ripples. They are off by default; 
 }
 ```
 
-An unknown token fails the build. Every token, with its default, is listed in
-[TOKENS.md](./TOKENS.md).
+An unknown token fails the build. Every token, with its default, is listed in [TOKENS.md](./TOKENS.md).
 
 ## Files
 

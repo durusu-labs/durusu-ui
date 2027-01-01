@@ -236,19 +236,11 @@ A disabled or invalid slider drops the image for the state's colour, as does for
 | `disabled` | Whether it is disabled.                                     |
 | `invalid`  | Whether it shows as invalid.                                |
 
-`--duc-slider-fill-start` and `--duc-slider-fill-end` hold the same places as percentages, and
-follow the thumb through a drag and a transition. Use them for lengths, places and gradient stops, and
-the numbers for parts that turn on one by one.
+`--duc-slider-fill-start` and `--duc-slider-fill-end` hold the same places as percentages, and follow the thumb through a drag and a transition. Use them for lengths, places and gradient stops, and the numbers for parts that turn on one by one.
 
-The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's
-states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden
-from assistive technology, which reads the component.
+The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden from assistive technology, which reads the component.
 
-The box is as long as the thumbs' centres travel, so 0 and 100 are under a thumb at either end, and
-its drawing is centred across the track, and never makes the box longer. Place a mark with
-`inset-inline-start` along a horizontal slider and `inset-block-end` up a vertical one, and take half
-its own length off with a negative margin to centre it under the thumb. The thumbs, the ticks, the marks, the keys and the drag stay
-the slider's. A `draggableRange` is still dragged by the strip between its thumbs.
+The box is as long as the thumbs' centres travel, so 0 and 100 are under a thumb at either end, and its drawing is centred across the track, and never makes the box longer. Place a mark with `inset-inline-start` along a horizontal slider and `inset-block-end` up a vertical one, and take half its own length off with a negative margin to centre it under the thumb. The thumbs, the ticks, the marks, the keys and the drag stay the slider's. A `draggableRange` is still dragged by the strip between its thumbs.
 
 For a gradient alone, the image tokens above are simpler: they keep the cut, the states and right to left.
 

@@ -1,11 +1,6 @@
 # Durusu UI — Floating panel
 
-A floating panel is a small window over the page that people drag by its
-header, resize from any edge or corner, and minimize or maximize from its title
-bar. The page under it keeps working, which suits an inspector, a font or
-color palette, or notes kept open beside the work. When a task should stop
-everything else until it's done, use a dialog
-(`@durusu/ui/dialog`) instead.
+A floating panel is a small window over the page that people drag by its header, resize from any edge or corner, and minimize or maximize from its title bar. The page under it keeps working, which suits an inspector, a font or color palette, or notes kept open beside the work. When a task should stop everything else until it's done, use a dialog (`@durusu/ui/dialog`) instead.
 
 ```ts
 import {
@@ -28,19 +23,12 @@ import {
 
 ## How it behaves
 
-- It is a dialog that is not modal: it has the role `dialog` and is named by
-  its `label`, the page stays in use, nothing is inert and Tab is not held.
-- It opens in the middle of the viewport, or at its `position`, and takes
-  focus. Closing it gives focus back to where it was.
-- It always stays inside the viewport: a drag stops at the edges, and a
-  window resize brings it back in.
+- It is a dialog that is not modal: it has the role `dialog` and is named by its `label`, the page stays in use, nothing is inert and Tab is not held.
+- It opens in the middle of the viewport, or at its `position`, and takes focus. Closing it gives focus back to where it was.
+- It always stays inside the viewport: a drag stops at the edges, and a window resize brings it back in.
 - A press anywhere in a panel raises it over the other panels.
-- Its content is in an `<ng-template>`, created as it opens and destroyed as
-  it closes. The panel keeps its position, size and stage, so it comes back
-  where it was left. Minimized, the content stays as it was, typed text and
-  scroll position included.
-- Escape does not close it, since work goes on around it. `closeOnEscape`
-  turns that on for a panel that is quick to bring back.
+- Its content is in an `<ng-template>`, created as it opens and destroyed as it closes. The panel keeps its position, size and stage, so it comes back where it was left. Minimized, the content stays as it was, typed text and scroll position included.
+- Escape does not close it, since work goes on around it. `closeOnEscape` turns that on for a panel that is quick to bring back.
 
 ## Anatomy
 
@@ -52,8 +40,7 @@ import {
 | footer    | Optional: `floatingPanelFooter`, a row at the foot for a status or actions.                     |
 | handles   | The four edges and four corners, which resize. They are invisible and show the resize pointers. |
 
-`flush` on `floatingPanelContent` drops its padding and its scroll, for content
-that fills the panel edge to edge.
+`flush` on `floatingPanelContent` drops its padding and its scroll, for content that fills the panel edge to edge.
 
 ## Inputs and outputs
 
@@ -76,15 +63,11 @@ that fills the panel edge to edge.
 | `panelClass`    | —              | Classes on the pane.                                                                       |
 | `(closed)`      | —              | Emits once it has closed.                                                                  |
 
-`show()`, `close()` and `toggle()` do from code what `open` does, and `ref()`
-is the open panel's ref, or `null`. The template also gets the ref as
-`floatingPanelRef`.
+`show()`, `close()` and `toggle()` do from code what `open` does, and `ref()` is the open panel's ref, or `null`. The template also gets the ref as `floatingPanelRef`.
 
-`[floatingPanelTriggerFor]` on a button toggles the panel, and carries
-`aria-haspopup`, `aria-expanded` and `aria-controls`.
+`[floatingPanelTriggerFor]` on a button toggles the panel, and carries `aria-haspopup`, `aria-expanded` and `aria-controls`.
 
-`position`, `size` and `stage` are two-way, so a panel's place can be kept
-between visits:
+`position`, `size` and `stage` are two-way, so a panel's place can be kept between visits:
 
 ```html
 <durusu-floating-panel label="Notes" [(position)]="place" [(size)]="extent" [(stage)]="stage">
@@ -134,13 +117,11 @@ provideFloatingPanelLabels({
 }
 ```
 
-The tokens are listed in [TOKENS.md](./TOKENS.md). Reduced motion drops the
-entrance.
+The tokens are listed in [TOKENS.md](./TOKENS.md). Reduced motion drops the entrance.
 
 ## When to use something else
 
 - A task that should stop the page: a dialog.
-- A question before something that can't be undone: an alert dialog
-  (`@durusu/ui/alert-dialog`).
+- A question before something that can't be undone: an alert dialog (`@durusu/ui/alert-dialog`).
 - Something tied to one control, gone at the next click outside: a popover.
 - A panel fixed to an edge of the screen: a drawer, or a pane of a splitter.

@@ -196,8 +196,7 @@ A disabled or invalid radial slider drops the image for the state's colour, as d
 }
 ```
 
-`<ng-template radialSliderTrack>` draws the whole track, in place of the track and its fill. As
-`$implicit` it is given:
+`<ng-template radialSliderTrack>` draws the whole track, in place of the track and its fill. As `$implicit` it is given:
 
 | Field      | Is                                     |
 | ---------- | -------------------------------------- |
@@ -206,17 +205,11 @@ A disabled or invalid radial slider drops the image for the state's colour, as d
 | `disabled` | Whether the radial slider is disabled. |
 | `invalid`  | Whether it shows as invalid.           |
 
-`--duc-radial-slider-fill-start` and `--duc-radial-slider-fill-end` hold the same places as percentages, and
-follow the thumb through a drag and a transition. Use them for lengths, places and gradient stops, and
-the numbers for parts that turn on one by one.
+`--duc-radial-slider-fill-start` and `--duc-radial-slider-fill-end` hold the same places as percentages, and follow the thumb through a drag and a transition. Use them for lengths, places and gradient stops, and the numbers for parts that turn on one by one.
 
-The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's
-states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden
-from assistive technology, which reads the component.
+The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden from assistive technology, which reads the component.
 
-The centre of the thumb runs along the edge of the box's circle, at every size, so what is centred on
-that edge is under the thumb. The box also holds the angles, clockwise from twelve o'clock as
-`rotate()` counts them, for any `sweep`:
+The centre of the thumb runs along the edge of the box's circle, at every size, so what is centred on that edge is under the thumb. The box also holds the angles, clockwise from twelve o'clock as `rotate()` counts them, for any `sweep`:
 
 | Property                               | Is                                      |
 | -------------------------------------- | --------------------------------------- |

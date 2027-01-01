@@ -1,7 +1,6 @@
 # Durusu UI — Calendar
 
-`<durusu-calendar>` shows a month of days to pick from: one day, a range, or several days. The
-datepicker opens one in its panel, and it works on its own on the page.
+`<durusu-calendar>` shows a month of days to pick from: one day, a range, or several days. The datepicker opens one in its panel, and it works on its own on the page.
 
 ```html
 <durusu-calendar [(value)]="day" />
@@ -12,18 +11,10 @@ datepicker opens one in its panel, and it works on its own on the page.
 import { Calendar } from '@durusu/ui/calendar';
 ```
 
-Import the standalone `Calendar` (with `CalendarDay` for a day template), or `CalendarModule`. The calendar is its own entry point, so a
-page that shows a calendar alone brings in no overlay or form code; the datepicker, in
-`@durusu/ui/datepicker`, builds on it. For one week as a strip of days, see the
-[mini calendar](../mini-calendar/MINI_CALENDAR.md). Its days are
-`PlainDate`s, `'2025-07-14'`, from `@durusu/base/datetime`: a day with no time and no zone, which
-a form can send as it is. The names and the order of the week are `DateLocale`'s, and the formats the config's.
+Import the standalone `Calendar` (with `CalendarDay` for a day template), or `CalendarModule`. The calendar is its own entry point, so a page that shows a calendar alone brings in no overlay or form code; the datepicker, in
+`@durusu/ui/datepicker`, builds on it. For one week as a strip of days, see the [mini calendar](../mini-calendar/MINI_CALENDAR.md). Its days are `PlainDate`s, `'2025-07-14'`, from `@durusu/base/datetime`: a day with no time and no zone, which a form can send as it is. The names and the order of the week are `DateLocale`'s, and the formats the config's.
 
-The calendar is the locale's own. In `fa-IR` the grid shows Persian months, in `ar-SA` Hijri ones,
-and with `-u-ca-hebrew` Hebrew ones, with their days numbered in the locale's digits. The months
-grid has the calendar's 12 or 13 months, the years grid its years, and Page Up and Page Down turn
-its months. The Buddhist era (`th-TH`) keeps the Gregorian months with its own years. The values
-are still Gregorian plain dates.
+The calendar is the locale's own. In `fa-IR` the grid shows Persian months, in `ar-SA` Hijri ones, and with `-u-ca-hebrew` Hebrew ones, with their days numbered in the locale's digits. The months grid has the calendar's 12 or 13 months, the years grid its years, and Page Up and Page Down turn its months. The Buddhist era (`th-TH`) keeps the Gregorian months with its own years. The values are still Gregorian plain dates.
 
 ## `<durusu-calendar>`
 
@@ -57,34 +48,15 @@ are still Gregorian plain dates.
 
 ### Anatomy
 
-- **Header**: start, centre, end. The previous button at the start, the title in the centre, and
-  the next button at the end. The title is a small text button that names the month, the year
-  or the years shown, and has a chevron; the paging buttons are small text icon buttons. They
-  page a month in the days view, a year in the months grid and a page of years in the years
-  grid. Under RTL the sides swap, and the chevrons turn with them.
-- **Days**: a grid per month. A row of weekdays, then six weeks, so that the calendar keeps its
-  height from month to month. With one month, the neighbouring months' days fill the first and
-  last weeks, muted. With several, they are left blank, so that no day shows twice.
-- **Several months**: no header runs over the months. Each month has its own title row: the
-  previous button sits before the first month's title and the next button after the last
-  month's. Each title opens the months grid for its own month, and the month picked there takes
-  that month's place. The first month's title goes to any month, and the months after it follow
-  it. A later month's title leaves the months before it where they are, so the months can sit
-  apart, such as January beside June; the months and years up to the month before it are
-  disabled there, so the months stay in order. Months set apart page together, and run on from
-  one another again when the keys move into a month between them. A visually hidden live region
-  says where a page turn went.
-- **Months**: a grid of the year's months, three to a row, as tall as the days grid. The title
-  names the year.
-- **Years**: a grid of 24 years, six rows of four, as tall as the days grid. The pages start on
-  fixed years, so a year is always in the same place; the title names the first and last, such
-  as "2016 – 2039".
+- **Header**: start, centre, end. The previous button at the start, the title in the centre, and the next button at the end. The title is a small text button that names the month, the year or the years shown, and has a chevron; the paging buttons are small text icon buttons. They page a month in the days view, a year in the months grid and a page of years in the years grid. Under RTL the sides swap, and the chevrons turn with them.
+- **Days**: a grid per month. A row of weekdays, then six weeks, so that the calendar keeps its height from month to month. With one month, the neighbouring months' days fill the first and last weeks, muted. With several, they are left blank, so that no day shows twice.
+- **Several months**: no header runs over the months. Each month has its own title row: the previous button sits before the first month's title and the next button after the last month's. Each title opens the months grid for its own month, and the month picked there takes that month's place. The first month's title goes to any month, and the months after it follow it. A later month's title leaves the months before it where they are, so the months can sit apart, such as January beside June; the months and years up to the month before it are disabled there, so the months stay in order. Months set apart page together, and run on from one another again when the keys move into a month between them. A visually hidden live region says where a page turn went.
+- **Months**: a grid of the year's months, three to a row, as tall as the days grid. The title names the year.
+- **Years**: a grid of 24 years, six rows of four, as tall as the days grid. The pages start on fixed years, so a year is always in the same place; the title names the first and last, such as "2016 – 2039".
 
-In both grids, this month or this year has today's ring, and one that holds a picked day is
-filled. Those outside `min` and `max` cannot be picked.
+In both grids, this month or this year has today's ring, and one that holds a picked day is filled. Those outside `min` and `max` cannot be picked.
 
-The title goes from the days to the months, then to the years, then back to the days. A year
-picked goes to its months, and a month picked goes to its days, keeping the day of the month.
+The title goes from the days to the months, then to the years, then back to the days. A year picked goes to its months, and a month picked goes to its days, keeping the day of the month.
 
 ### States
 
@@ -135,19 +107,11 @@ The template's context is a `CalendarDayContext`:
 | `disabled`  | `boolean`   | The day cannot be picked.                     |
 | `outside`   | `boolean`   | The day belongs to a neighbouring month.      |
 
-The template is drawn inside the day's button, stacked and centred, `day-gap` apart, and takes
-the day's text colour, so it stays readable on a selected day. Write the number yourself, from
-`label`. Keep the content to text, icons and images: the day is a button, so it cannot hold
-controls of its own.
+The template is drawn inside the day's button, stacked and centred, `day-gap` apart, and takes the day's text colour, so it stays readable on a selected day. Write the number yourself, from `label`. Keep the content to text, icons and images: the day is a button, so it cannot hold controls of its own.
 
-The day keeps its accessible name, "Monday, July 21, 2025", so the template's content is not
-read. Whatever it shows that matters goes in `dateDescription`, which is read after the name
-and the calendar's own notes: "Monday, July 21, 2025, has events, $100 a night".
+The day keeps its accessible name, "Monday, July 21, 2025", so the template's content is not read. Whatever it shows that matters goes in `dateDescription`, which is read after the name and the calendar's own notes: "Monday, July 21, 2025, has events, $100 a night".
 
-Days that hold more than a number need room. The `day-height` token makes them taller than
-they are wide, `day-size` and `column-width` wider, and the range band, the weeks and the
-months grid follow. `day-border-width` and `day-border-color` draw an edge around every day,
-and `today-weekday-text-color` colours the weekday name over today's column.
+Days that hold more than a number need room. The `day-height` token makes them taller than they are wide, `day-size` and `column-width` wider, and the range band, the weeks and the months grid follow. `day-border-width` and `day-border-color` draw an edge around every day, and `today-weekday-text-color` colours the weekday name over today's column.
 
 ```scss
 .billing {
@@ -165,10 +129,7 @@ and `today-weekday-text-color` colours the weekday name over today's column.
 ## Selection
 
 - **single**: a pick is the value.
-- **range**: a pick starts the range, the next one on or after it ends it. A day before the start
-  starts again, so a start picked by mistake is put right with one pick, as does a third pick;
-  Escape lets go of the start. The value is `{ start, end }`, with `end` `null` while it waits,
-  and never ends before it starts. A range shows two months unless `months` says otherwise.
+- **range**: a pick starts the range, the next one on or after it ends it. A day before the start starts again, so a start picked by mistake is put right with one pick, as does a third pick; Escape lets go of the start. The value is `{ start, end }`, with `end` `null` while it waits, and never ends before it starts. A range shows two months unless `months` says otherwise.
 - **multiple**: a pick adds a day, and a second takes it away. The value is the days in order.
 
 ## Keyboard
@@ -188,12 +149,7 @@ The months and years grids have one too, the active day's month or year.
 
 ## Accessibility
 
-Each month is a `grid` named by its title, and each day a button named in full, such as
-"Monday, July 14, 2025, start of range". Today is `aria-current="date"`, and a selected day's
-cell is `aria-selected`. The title is a polite live region, so that turning a page says where it
-went; with several months, a hidden one names the months shown. The months and the years are
-each a `grid` of buttons, with this month or this year `aria-current="date"`. The labels can be provided in another language
-with `provideCalendarLabels()`.
+Each month is a `grid` named by its title, and each day a button named in full, such as "Monday, July 14, 2025, start of range". Today is `aria-current="date"`, and a selected day's cell is `aria-selected`. The title is a polite live region, so that turning a page says where it went; with several months, a hidden one names the months shown. The months and the years are each a `grid` of buttons, with this month or this year `aria-current="date"`. The labels can be provided in another language with `provideCalendarLabels()`.
 
 ## In a narrow place
 
@@ -201,9 +157,7 @@ The days shrink to the room, and several months stand under one another.
 
 ## Motion
 
-A new month slides in from the side it was turned to, over 250ms on `easing-move`. The
-state layer fades over 80ms. Under reduced motion, or with Durusu motion off, nothing
-slides.
+A new month slides in from the side it was turned to, over 250ms on `easing-move`. The state layer fades over 80ms. Under reduced motion, or with Durusu motion off, nothing slides.
 
 ## Configuration
 
@@ -224,9 +178,7 @@ provideCalendarLabels({ previousMonth: 'Mois précédent', nextMonth: 'Mois suiv
 
 ## Ripple
 
-While the app's ripples are on, a pressed day ripples from its middle. They are off by default; see
-[RIPPLE.md](../ripple/RIPPLE.md). A day that cannot be picked does not ripple. While they are on,
-the ripple is the press: the part keeps its hover tint rather than darkening as a whole.
+While the app's ripples are on, a pressed day ripples from its middle. They are off by default; see [RIPPLE.md](../ripple/RIPPLE.md). A day that cannot be picked does not ripple. While they are on, the ripple is the press: the part keeps its hover tint rather than darkening as a whole.
 
 ## Theming
 

@@ -105,16 +105,11 @@ Forced colours drop both images.
 | `fill`          | The filled share, from 0 to 100.                                      |
 | `indeterminate` | Whether progress is unknown, which the template draws in its own way. |
 
-`--duc-circular-progress-fill` holds the same share as a percentage, and moves to a new value as the built-in
-fill does. Use it for lengths, places and gradient stops, and `fill` for parts that turn on one by one.
+`--duc-circular-progress-fill` holds the same share as a percentage, and moves to a new value as the built-in fill does. Use it for lengths, places and gradient stops, and `fill` for parts that turn on one by one.
 
-The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's
-states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden
-from assistive technology, which reads the component. The box is the ring's, as a
-grid, so a single element fills it. `animationEnd` follows the property.
+The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden from assistive technology, which reads the component. The box is the ring's, as a grid, so a single element fills it. `animationEnd` follows the property.
 
-While progress is unknown the template draws its own motion, such as an arc that changes colour as it
-turns. Slow it or stop it under `prefers-reduced-motion`.
+While progress is unknown the template draws its own motion, such as an arc that changes colour as it turns. Slow it or stop it under `prefers-reduced-motion`.
 
 For a gradient alone, the image tokens above are simpler: they keep the cut and the states.
 

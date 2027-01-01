@@ -1,8 +1,6 @@
 # Durusu UI — Datepicker
 
-A datepicker picks a date, a range, several dates, or a date and a time, from a calendar in a
-panel or by typing. It lives in a `durusu-field`, with a text input and a toggle. The
-field's input and toggle find the field's `<durusu-datepicker>` with no reference.
+A datepicker picks a date, a range, several dates, or a date and a time, from a calendar in a panel or by typing. It lives in a `durusu-field`, with a text input and a toggle. The field's input and toggle find the field's `<durusu-datepicker>` with no reference.
 
 ```html
 <durusu-field>
@@ -21,21 +19,10 @@ field's input and toggle find the field's `<durusu-datepicker>` with no referenc
 import { DatepickerModule, DateRange } from '@durusu/ui/datepicker';
 ```
 
-Import `DatepickerModule`, or the standalone parts. The calendar in the panel is the `Calendar` of
-`@durusu/ui/calendar`. The types a picker's inputs and values speak, `DateRange`,
-`CalendarValue`, `CalendarView`, `CalendarSelectionMode` and the `dateFilter` and `dateClass`
-callbacks, are exported from the picker's entry point too, so a picker needs one import. To show a
-calendar on the page, import `Calendar` from its own entry point: see
-[CALENDAR.md](../calendar/CALENDAR.md). The values
-are `PlainDate`s, `'2025-07-14'`, and a date-time's are `PlainDateTime`s, `'2025-07-14T10:30'`, from
-`@durusu/base/datetime`. A form may also write a `Date`, or a date-time string, whose day is read
-where the page is. Names, formats and the typed order follow `DateLocale`.
+Import `DatepickerModule`, or the standalone parts. The calendar in the panel is the `Calendar` of `@durusu/ui/calendar`. The types a picker's inputs and values speak, `DateRange`, `CalendarValue`, `CalendarView`, `CalendarSelectionMode` and the `dateFilter` and `dateClass` callbacks, are exported from the picker's entry point too, so a picker needs one import. To show a calendar on the page, import `Calendar` from its own entry point: see
+[CALENDAR.md](../calendar/CALENDAR.md). The values are `PlainDate`s, `'2025-07-14'`, and a date-time's are `PlainDateTime`s, `'2025-07-14T10:30'`, from `@durusu/base/datetime`. A form may also write a `Date`, or a date-time string, whose day is read where the page is. Names, formats and the typed order follow `DateLocale`.
 
-An `<ng-template calendarDay>` written inside `<durusu-datepicker>` draws the days of its
-calendar, such as a price under each number, and `dateDescription` says what it shows; both are
-the calendar's, described in [CALENDAR.md](../calendar/CALENDAR.md). `DatepickerModule` exports
-the template's directive, `CalendarDay`. A range's panel shows two months, each under its own
-title, with the previous button before the first and the next button after the last.
+An `<ng-template calendarDay>` written inside `<durusu-datepicker>` draws the days of its calendar, such as a price under each number, and `dateDescription` says what it shows; both are the calendar's, described in [CALENDAR.md](../calendar/CALENDAR.md). `DatepickerModule` exports the template's directive, `CalendarDay`. A range's panel shows two months, each under its own title, with the previous button before the first and the next button after the last.
 
 ## Parts
 
@@ -49,8 +36,7 @@ title, with the previous button before the first and the next button after the l
 | `DatepickerActions`                   | `<durusu-datepicker-actions>`                  | An actions bar: a pick waits for Apply.                                |
 | `DatepickerApply`, `DatepickerCancel` | `[datepickerApply]`, `[datepickerCancel]`      | Its buttons.                                                           |
 
-Outside a field, name the picker: `<input [datepickerInput]="picker">`,
-`<durusu-datepicker-toggle [for]="picker">`, `<durusu-datepicker #picker>`.
+Outside a field, name the picker: `<input [datepickerInput]="picker">`, `<durusu-datepicker-toggle [for]="picker">`, `<durusu-datepicker #picker>`.
 
 ## `<durusu-datepicker>`
 
@@ -103,14 +89,9 @@ Outside a field, name the picker: `<input [datepickerInput]="picker">`,
 | `dateInput`  | The value changes as the user types.                    |
 | `dateChange` | The value is committed: a pick, or the text on leaving. |
 
-Several dates that do not fit show, at rest, as the dates that fit and then "+n more" (the
-`more` label), with every date in the input's title, as a select and chips count theirs. With
-focus, the input holds every date, to edit. The value never changes.
+Several dates that do not fit show, at rest, as the dates that fit and then "+n more" (the `more` label), with every date in the input's title, as a select and chips count theirs. With focus, the input holds every date, to edit. The value never changes.
 
-Text is read as it is typed, in the locale's order ("7/14/2025" in `en-US`, "14/07/2025" in
-`en-GB`), and written again in full on leaving. It is in the locale's calendar, as the panel is:
-"۱۴۰۵/۸/۱۶" in `fa-IR` is 7 November 2026, and the value is still `'2026-11-07'`. Token formats
-count in that calendar too.
+Text is read as it is typed, in the locale's order ("7/14/2025" in `en-US`, "14/07/2025" in `en-GB`), and written again in full on leaving. It is in the locale's calendar, as the panel is: "۱۴۰۵/۸/۱۶" in `fa-IR` is 7 November 2026, and the value is still `'2026-11-07'`. Token formats count in that calendar too.
 
 ## `<durusu-date-range-input>`
 
@@ -138,9 +119,7 @@ count in that calendar too.
 | `required`   | `boolean`           | `false`     | Also read from a `required` validator on either end. |
 | `showErrors` | `ShowErrors`        | config      | When an invalid range shows its errors.              |
 
-Each end takes `dateFormat`, and emits `dateInput` and `dateChange` for its own day, as
-`input[datepickerInput]` does. Each input is as wide as the wider of its text and its placeholder.
-A click in the box focuses the first empty end.
+Each end takes `dateFormat`, and emits `dateInput` and `dateChange` for its own day, as `input[datepickerInput]` does. Each input is as wide as the wider of its text and its placeholder. A click in the box focuses the first empty end.
 
 ## Validation
 
@@ -155,34 +134,17 @@ A click in the box focuses the first empty end.
 
 ## The panel
 
-As a dropdown, the panel is a pop-up surface, as the select's is: `surface-overlay` with
-a 1px `outline-subtle` hairline over a subtle `elevation-2`, on `radius-xl`, with 16px padding, 4px
-from the field. It fades in over 150ms on `easing-enter`, rising 4px, and fades
-out over 80ms. It lines up with the field's end, under it, and flips above or to the
-start when there is no room. A click outside, Escape, focus leaving the field, or the picker
-being disabled closes it.
+As a dropdown, the panel is a pop-up surface, as the select's is: `surface-overlay` with a 1px `outline-subtle` hairline over a subtle `elevation-2`, on `radius-xl`, with 16px padding, 4px from the field. It fades in over 150ms on `easing-enter`, rising 4px, and fades out over 80ms. It lines up with the field's end, under it, and flips above or to the start when there is no room. A click outside, Escape, focus leaving the field, or the picker being disabled closes it.
 
-As a dialog, on a screen narrower than 37.5em (600px, or more with larger text), it is a modal centred over the
-`scrim`, lifted to `elevation-5`, with 44px days. Tab goes round inside the panel either way.
+As a dialog, on a screen narrower than 37.5em (600px, or more with larger text), it is a modal centred over the `scrim`, lifted to `elevation-5`, with 44px days. Tab goes round inside the panel either way.
 
-The panel fits the room it has, and is arranged again as the window changes size. It shows the
-months that fit side by side, up to `months`. With no room beside the calendar, the presets become
-a row above it and the times a list under it. What is still too tall scrolls inside the panel, and
-the actions bar stays in reach.
+The panel fits the room it has, and is arranged again as the window changes size. It shows the months that fit side by side, up to `months`. With no room beside the calendar, the presets become a row above it and the times a list under it. What is still too tall scrolls inside the panel, and the actions bar stays in reach.
 
-- **Presets**: small text buttons in a column at the calendar's start, or a row above it, as in a
-  dialog. A preset that is the value is pressed: the primary tint, with primary text. One that
-  holds a day outside `min` and `max`, or one the filter refuses, is disabled. A preset whose
-  value is not the picker's shape is left out, with a warning in development.
-- **Times**: a list of option rows at the calendar's end, as tall as it, scrolling at the
-  panel's edge. Under the calendar, the list is `times-height` tall. A day
-  picked first takes the first time; a time picked first takes the calendar's day, or waits for
-  a day where that one cannot be picked.
-- **Actions bar**: the buttons you put in it, at the panel's foot over a rule. Apply writes the
-  pick and closes; Cancel and Escape close and leave the value as it was.
+- **Presets**: small text buttons in a column at the calendar's start, or a row above it, as in a dialog. A preset that is the value is pressed: the primary tint, with primary text. One that holds a day outside `min` and `max`, or one the filter refuses, is disabled. A preset whose value is not the picker's shape is left out, with a warning in development.
+- **Times**: a list of option rows at the calendar's end, as tall as it, scrolling at the panel's edge. Under the calendar, the list is `times-height` tall. A day picked first takes the first time; a time picked first takes the calendar's day, or waits for a day where that one cannot be picked.
+- **Actions bar**: the buttons you put in it, at the panel's foot over a rule. Apply writes the pick and closes; Cancel and Escape close and leave the value as it was.
 
-A pick closes the panel once it is whole: a date, both ends of a range, or a date and a time.
-Several dates keep it open.
+A pick closes the panel once it is whole: a date, both ends of a range, or a date and a time. Several dates keep it open.
 
 ## Presets
 
@@ -207,16 +169,11 @@ rangePresets = [datePresets.lastDays(7), datePresets.thisMonth(), datePresets.la
 | Escape  | Closes it.       | Closes it, focus back to the input, the caret after the date. In a range waiting for its end, first lets go of the start. |
 | Tab     |                  | Round the panel's stops.                                                                                                  |
 
-The calendar's keys are in [CALENDAR.md](../calendar/CALENDAR.md). In the times list, ↑ ↓ move a row, Home and
-End go to the ends, and Enter picks. A held Enter or Space picks once.
+The calendar's keys are in [CALENDAR.md](../calendar/CALENDAR.md). In the times list, ↑ ↓ move a row, Home and End go to the ends, and Enter picks. A held Enter or Space picks once.
 
 ## Accessibility
 
-The toggle is `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` the panel while it is
-open. The input is `aria-haspopup="dialog"`. The panel is a `dialog` named for what it picks,
-"Choose a date", "Choose a date range", "Choose dates" or "Choose a date and time", and
-`aria-modal` as a dialog. A range input is a `group` named by the field's label, and its ends
-"Start date" and "End date".
+The toggle is `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` the panel while it is open. The input is `aria-haspopup="dialog"`. The panel is a `dialog` named for what it picks, "Choose a date", "Choose a date range", "Choose dates" or "Choose a date and time", and `aria-modal` as a dialog. A range input is a `group` named by the field's label, and its ends "Start date" and "End date".
 
 ## Configuration
 
@@ -250,9 +207,7 @@ provideDatepickerLabels({ toggle: 'Ouvrir le calendrier', panel: 'Choisir une da
 }
 ```
 
-The panel is in the overlay, at the end of the page, so its overrides go on `:root` or on the
-picker's `panelClass`. The calendar in it takes `calendar-overrides()` the same way. An unknown
-token fails the build.
+The panel is in the overlay, at the end of the page, so its overrides go on `:root` or on the picker's `panelClass`. The calendar in it takes `calendar-overrides()` the same way. An unknown token fails the build.
 
 Every token, with its default, is listed in [TOKENS.md](./TOKENS.md).
 

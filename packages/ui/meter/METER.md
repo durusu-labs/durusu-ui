@@ -1,8 +1,6 @@
 # Durusu UI — Meter
 
-A measurement within a known range, drawn as a bar: storage used, a battery's charge, a
-password's strength. It is a reading, not progress toward an end; that is the progress bar. It is
-not an input; that is the slider.
+A measurement within a known range, drawn as a bar: storage used, a battery's charge, a password's strength. It is a reading, not progress toward an end; that is the progress bar. It is not an input; that is the slider.
 
 Its sibling `@durusu/ui/circular-meter` draws the same numbers as a ring. Parts of a whole on one bar are `@durusu/ui/meter-group`, and around one ring `@durusu/ui/circular-meter-group`.
 
@@ -64,22 +62,15 @@ The meter judges the value as the HTML `<meter>` element does, by where `optimum
 | `caution`  | `warning` | "35, fair"       |
 | `critical` | `danger`  | "12, poor"       |
 
-With neither `low` nor `high` the value is not judged, and the fill is `primary`. The band's word is
-always written beside the value, as well as said: green and red share a lightness, so colour alone
-cannot tell them apart. The numbers and the judging are shared with the circular meter; see
-`packages/base/meter/METER.md`.
+With neither `low` nor `high` the value is not judged, and the fill is `primary`. The band's word is always written beside the value, as well as said: green and red share a lightness, so colour alone cannot tell them apart. The numbers and the judging are shared with the circular meter; see `packages/base/meter/METER.md`.
 
 ## The fill and the thresholds
 
-The fill slides in from the inline start, so right to left it grows from the right. It moves to a
-new value, and changes colour, in 250ms on `easing-move`, by a transform alone: nothing is
-laid out again, and its leading end stays round.
+The fill slides in from the inline start, so right to left it grows from the right. It moves to a new value, and changes colour, in 250ms on `easing-move`, by a transform alone: nothing is laid out again, and its leading end stays round.
 
-A threshold is drawn where `low` or `high` is set and falls inside the range; one at an end marks
-nothing. It is cut in the surface's colour, so it reads on the fill and the track alike.
+A threshold is drawn where `low` or `high` is set and falls inside the range; one at an end marks nothing. It is cut in the surface's colour, so it reads on the fill and the track alike.
 
-Leave out `label` and turn `showValue` off, and only the track is drawn, for a header of your own.
-Name the meter with `aria-labelledby`, and write the value and its band in your header.
+Leave out `label` and turn `showValue` off, and only the track is drawn, for a header of your own. Name the meter with `aria-labelledby`, and write the value and its band in your header.
 
 ## Gradients
 
@@ -100,9 +91,7 @@ Two tokens each lay an image, such as a gradient, over a part's colour. Both are
 }
 ```
 
-The image covers the band's colour too; the band's word is still written. An image with transparent
-parts shows the colour through them. Write a gradient for left to right: right to left the track
-mirrors, and the image with it. Forced colours drop both images.
+The image covers the band's colour too; the band's word is still written. An image with transparent parts shows the colour through them. Write a gradient for left to right: right to left the track mirrors, and the image with it. Forced colours drop both images.
 
 ## Custom track
 
@@ -125,45 +114,32 @@ mirrors, and the image with it. Forced colours drop both images.
 | `value` | The value, held within the range.                           |
 | `state` | How good it is: `none`, `optimum`, `caution` or `critical`. |
 
-`--duc-meter-fill` holds the same share as a percentage, and moves to a new value as the built-in
-fill does. Use it for lengths, places and gradient stops, and `fill` for parts that turn on one by one.
+`--duc-meter-fill` holds the same share as a percentage, and moves to a new value as the built-in fill does. Use it for lengths, places and gradient stops, and `fill` for parts that turn on one by one.
 
-The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's
-states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden
-from assistive technology, which reads the component. The box is as tall as what
-it holds, and no shorter than `height`. Thresholds are the template's to draw.
+The template's box takes the fill's colour, so a drawing in `currentColor` follows the component's states and forced colours. A drawing in colours of its own handles them itself. The drawing is hidden from assistive technology, which reads the component. The box is as tall as what it holds, and no shorter than `height`. Thresholds are the template's to draw.
 
 For a gradient alone, the image tokens above are simpler: they keep the cut, the states and right to left.
 
 ## Writing the value
 
-`format` takes `Intl.NumberFormat` options, written in the app's `LOCALE_ID`, or a function
-`(value, { min, max }) => string`.
+`format` takes `Intl.NumberFormat` options, written in the app's `LOCALE_ID`, or a function `(value, { min, max }) => string`.
 
 ```html
 <durusu-meter label="Mailbox" value="42" max="50" [format]="{ style: 'unit', unit: 'gigabyte' }" />
 <durusu-meter label="Match" value="0.87" max="1" [format]="{ style: 'percent' }" />
 ```
 
-With `style: 'percent'` the value is written as its share of the range, so 0 to 1, 0 to 100 and 20
-to 80 all read as percentages. Options that `Intl.NumberFormat` refuses write plain numbers, with a
-warning in development.
+With `style: 'percent'` the value is written as its share of the range, so 0 to 1, 0 to 100 and 20 to 80 all read as percentages. Options that `Intl.NumberFormat` refuses write plain numbers, with a warning in development.
 
-`valueText` is shown and said in place of the value and its band when the numbers alone would not
-say enough: "Strong", "92 of 100 GB, almost full".
+`valueText` is shown and said in place of the value and its band when the numbers alone would not say enough: "Strong", "92 of 100 GB, almost full".
 
 ## Accessibility
 
-- `role="meter"`, with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, and `aria-valuetext`:
-  the written value and its band's word, "64%, good", or your `valueText`.
-- Named by `label` through `aria-labelledby`, or by your `aria-label` or `aria-labelledby`. With
-  none, a development warning.
-- The row and the track are hidden from assistive technology, which hears the name and the value
-  text instead. The value is isolated, so that its words keep their order right to left.
-- A meter is not a live region: its changes are not announced. For a value people must hear
-  change, say it in a status of your own, and give a value that changes on its own a way to pause.
-- In forced colours the track is outlined, the fill is `Highlight` and the thresholds `CanvasText`.
-  The band is still written.
+- `role="meter"`, with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, and `aria-valuetext`: the written value and its band's word, "64%, good", or your `valueText`.
+- Named by `label` through `aria-labelledby`, or by your `aria-label` or `aria-labelledby`. With none, a development warning.
+- The row and the track are hidden from assistive technology, which hears the name and the value text instead. The value is isolated, so that its words keep their order right to left.
+- A meter is not a live region: its changes are not announced. For a value people must hear change, say it in a status of your own, and give a value that changes on its own a way to pause.
+- In forced colours the track is outlined, the fill is `Highlight` and the thresholds `CanvasText`. The band is still written.
 
 ## Configuration
 
@@ -186,8 +162,7 @@ providers: [
 | `optimum`, `caution`, `critical`                                           | `'good'`, `'fair'`, `'poor'`; an empty word says none      |
 | `valueText`                                                                | ``(value, state) => state ? `${value}, ${state}` : value`` |
 
-One `provideMeterLabels()` sets the words of the meter and the circular meter
-together: they judge alike, so they speak alike.
+One `provideMeterLabels()` sets the words of the meter and the circular meter together: they judge alike, so they speak alike.
 
 ## Theming
 
@@ -200,7 +175,6 @@ together: they judge alike, so they speak alike.
 }
 ```
 
-The mixin sets tokens for its scope: put the class on an element around the meter, not on the
-meter itself. An unknown token fails the build.
+The mixin sets tokens for its scope: put the class on an element around the meter, not on the meter itself. An unknown token fails the build.
 
 Every token, with its default, is listed in [TOKENS.md](./TOKENS.md).

@@ -1,12 +1,8 @@
 # Durusu UI — Meter group
 
-One bar split into the parts of a whole, with a legend: a disk's photos, apps and documents; a
-budget's rent, food and transport. Each part is a segment and an entry in the legend, and what no
-part takes is the rest.
+One bar split into the parts of a whole, with a legend: a disk's photos, apps and documents; a budget's rent, food and transport. Each part is a segment and an entry in the legend, and what no part takes is the rest.
 
-A group does not judge: a part has a share, not a state. For one value that is good or bad, use
-the meter, `@durusu/ui/meter`. Its sibling `@durusu/ui/circular-meter-group`
-draws the same parts around a ring, with the same items.
+A group does not judge: a part has a share, not a state. For one value that is good or bad, use the meter, `@durusu/ui/meter`. Its sibling `@durusu/ui/circular-meter-group` draws the same parts around a ring, with the same items.
 
 ```ts
 import { MeterGroupModule } from '@durusu/ui/meter-group';
@@ -35,9 +31,7 @@ item's `'durusuMeterItem'`.
 | legend       | A swatch, the label and the value of every part, in `label-small`, 12px from the bar. Without room for both, a value goes under its label.                                          |
 | label, value | The row above: the label in `label-small` at the start, the parts' total in `body-small`, `on-surface-muted`, at the end. Without room for both, the total takes a line of its own. |
 
-Parts are laid end to end from `min`, each its own `value` long; a negative one counts as none.
-What runs past `max` is cut off there, with a development warning. The segments and the rest
-share the bar's width exactly by their shares of the range.
+Parts are laid end to end from `min`, each its own `value` long; a negative one counts as none. What runs past `max` is cut off there, with a development warning. The segments and the rest share the bar's width exactly by their shares of the range.
 
 ## Inputs
 
@@ -64,36 +58,25 @@ share the bar's width exactly by their shares of the range.
 | `total()` | A signal: the parts' total, negative parts as none.                 |
 | `range()` | A signal: `{ min, max }`, with `max` raised to `min` when below it. |
 
-Leave out `label` and turn `showValue` off, and only the bar and the legend are drawn, for a header
-of your own. Name the group with `aria-labelledby`.
+Leave out `label` and turn `showValue` off, and only the bar and the legend are drawn, for a header of your own. Name the group with `aria-labelledby`.
 
 ## Colours
 
-Parts take the data colours, `data-1` to `data-8`, by their place, never by what they mean. An item
-marked `other` is drawn in `outline` wherever it stands, and the parts around it keep their places.
-`data-1` is primary, so a group with one part is the brand, and the rest keep apart from each
-other, also for colour-blind readers.
+Parts take the data colours, `data-1` to `data-8`, by their place, never by what they mean. An item marked `other` is drawn in `outline` wherever it stands, and the parts around it keep their places. `data-1` is primary, so a group with one part is the brand, and the rest keep apart from each other, also for colour-blind readers.
 
-- Eight parts plus "Other" at most. Development warns past eight: fold the small parts into one
-  marked `other`. Past eight, colours come round again.
+- Eight parts plus "Other" at most. Development warns past eight: fold the small parts into one marked `other`. Past eight, colours come round again.
 - Order the parts largest first, "Other" last, and the legend follows.
-- The legend names every part with its value, and each part is its own meter, so none is told by
-  colour alone.
+- The legend names every part with its value, and each part is its own meter, so none is told by colour alone.
 
 ## Hover
 
-Hovering a segment, or its entry in the legend, dims the other parts to `opacity-disabled-content`
-and shows a tooltip with the part's label and value, "Apps: 96.1 GB". The tooltip is
-`@durusu/ui/tooltip`'s, and repeats what the legend says, so nothing is only in it.
-It lets the pointer through, as it may lie over the legend.
+Hovering a segment, or its entry in the legend, dims the other parts to `opacity-disabled-content` and shows a tooltip with the part's label and value, "Apps: 96.1 GB". The tooltip is `@durusu/ui/tooltip`'s, and repeats what the legend says, so nothing is only in it. It lets the pointer through, as it may lie over the legend.
 
-Segments resize, and parts dim, in 250ms on `easing-move`. A part added or taken away
-grows from nothing or shrinks into it.
+Segments resize, and parts dim, in 250ms on `easing-move`. A part added or taken away grows from nothing or shrinks into it.
 
 ## Icons
 
-An `ng-template meterItemIcon` in an item is drawn in its legend entry in place of the swatch, in
-the part's colour, 16px across.
+An `ng-template meterItemIcon` in an item is drawn in its legend entry in place of the swatch, in the part's colour, 16px across.
 
 ```html
 <durusu-meter-item label="Photos" value="54.2">
@@ -103,15 +86,10 @@ the part's colour, 16px across.
 
 ## Accessibility
 
-- The host is a `group`, named by `label` through `aria-labelledby`, or by your `aria-label` or
-  `aria-labelledby`, and described by the written total. With no name, a development warning.
-- Each segment is a `meter` named by its part's label, with `aria-valuemin` `0`, `aria-valuemax`
-  the range's length, `aria-valuenow` its length as drawn, and `aria-valuetext` its written value
-  or `valueText`. A part with nothing to draw keeps its meter.
-- The legend is the meters' visible text, so it is hidden from assistive technology rather than
-  read twice. The tooltip's text is a template, so it adds no description to a meter either.
-- In forced colours the parts are `Highlight`, "Other" `GrayText`, and the rest `Canvas`. The bar
-  is outlined, and a `Canvas` line marks where two parts meet.
+- The host is a `group`, named by `label` through `aria-labelledby`, or by your `aria-label` or `aria-labelledby`, and described by the written total. With no name, a development warning.
+- Each segment is a `meter` named by its part's label, with `aria-valuemin` `0`, `aria-valuemax` the range's length, `aria-valuenow` its length as drawn, and `aria-valuetext` its written value or `valueText`. A part with nothing to draw keeps its meter.
+- The legend is the meters' visible text, so it is hidden from assistive technology rather than read twice. The tooltip's text is a template, so it adds no description to a meter either.
+- In forced colours the parts are `Highlight`, "Other" `GrayText`, and the rest `Canvas`. The bar is outlined, and a `Canvas` line marks where two parts meet.
 
 ## Configuration
 
@@ -145,9 +123,6 @@ providers: [
 }
 ```
 
-The mixin sets tokens for its scope: put the class on an element around the group, not on the
-group itself. An unknown token fails the build. The parts take the system's data colours,
-`data-1` to `data-8`: change them for one group with `theme-overrides()`, as in
-`@include durusu.theme-overrides((data-1: durusu.token(tertiary)))`.
+The mixin sets tokens for its scope: put the class on an element around the group, not on the group itself. An unknown token fails the build. The parts take the system's data colours, `data-1` to `data-8`: change them for one group with `theme-overrides()`, as in `@include durusu.theme-overrides((data-1: durusu.token(tertiary)))`.
 
 Every token, with its default, is listed in [TOKENS.md](./TOKENS.md).
