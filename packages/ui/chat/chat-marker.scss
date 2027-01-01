@@ -1,0 +1,53 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './chat-tokens';
+
+$_tokens: chat-tokens.all-tokens();
+
+/// Returns the CSS value of a chat token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, chat);
+}
+
+@include component.layer {
+    .duc-chat-marker {
+        @include vendor.font-smoothing;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: _slot(marker-gap);
+        min-inline-size: 0;
+        color: _slot(marker-text-color);
+        font: _slot(meta-font);
+        letter-spacing: _slot(meta-letter-spacing);
+        text-align: center;
+    }
+
+    .duc-chat-marker__icon {
+        flex: none;
+        inline-size: _slot(marker-icon-size);
+        block-size: _slot(marker-icon-size);
+    }
+
+    .duc-chat-marker__text {
+        min-inline-size: 0;
+    }
+
+    // A rule on each side of the label.
+    .duc-chat-marker--separator::before,
+    .duc-chat-marker--separator::after {
+        content: '';
+        flex: 1 1 0;
+        block-size: 1px;
+        background-color: _slot(marker-rule-color);
+    }
+
+    @media (forced-colors: active) {
+        .duc-chat-marker--separator::before,
+        .duc-chat-marker--separator::after {
+            background-color: CanvasText;
+        }
+    }
+}

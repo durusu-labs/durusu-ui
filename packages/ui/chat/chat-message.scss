@@ -1,0 +1,89 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './chat-tokens';
+
+$_tokens: chat-tokens.all-tokens();
+
+/// Returns the CSS value of a chat token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, chat);
+}
+
+@include component.layer {
+    // A grid with the avatar in its own column and the header, bubbles and footer in the other,
+    // so the avatar lines up with the bubbles whatever is above or under them.
+    .duc-chat-message {
+        @include vendor.font-smoothing;
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+            '. header'
+            'avatar bubbles'
+            '. footer';
+        row-gap: _slot(message-row-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-chat-message--end {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'header .'
+            'bubbles avatar'
+            'footer .';
+    }
+
+    // Sized also when empty, so the earlier messages of a run line up with the one that
+    // shows the avatar.
+    .duc-chat-message__avatar {
+        grid-area: avatar;
+        align-self: end;
+        box-sizing: border-box;
+        min-inline-size: _slot(avatar-size);
+        margin-inline-end: _slot(message-gap);
+    }
+
+    .duc-chat-message--end > .duc-chat-message__avatar {
+        margin-inline: _slot(message-gap) 0;
+    }
+
+    .duc-chat-message__bubbles {
+        grid-area: bubbles;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: _slot(bubble-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-chat-message--end > .duc-chat-message__bubbles {
+        align-items: flex-end;
+    }
+
+    .duc-chat-message__header,
+    .duc-chat-message__footer {
+        display: flex;
+        align-items: center;
+        gap: _slot(message-gap);
+        min-inline-size: 0;
+        color: _slot(meta-text-color);
+        font: _slot(meta-font);
+        letter-spacing: _slot(meta-letter-spacing);
+    }
+
+    // The header starts where the text starts on both sides. The footer follows the side.
+    .duc-chat-message__header {
+        grid-area: header;
+        padding-inline: _slot(bubble-padding-inline);
+    }
+
+    .duc-chat-message__footer {
+        grid-area: footer;
+        padding-inline: _slot(bubble-padding-inline);
+    }
+
+    .duc-chat-message--end > :is(.duc-chat-message__header, .duc-chat-message__footer) {
+        justify-content: flex-end;
+    }
+}

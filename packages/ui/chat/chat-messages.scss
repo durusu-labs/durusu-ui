@@ -1,0 +1,103 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './chat-tokens';
+
+$_tokens: chat-tokens.all-tokens();
+
+/// Returns the CSS value of a chat token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, chat);
+}
+
+@include component.layer {
+    // The host is the frame: it takes the height its parent gives it,
+    // and the viewport inside scrolls. The button sits over the foot of the list.
+    .duc-chat-messages {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-block-size: 0;
+        // Keeps the button's layer inside the list.
+        isolation: isolate;
+    }
+
+    .duc-chat-messages__viewport {
+        flex: 1 1 auto;
+        min-block-size: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        // The list holds the reader's row itself, in every browser,
+        // so the browser's own anchoring is off and the two never both move the view.
+        overflow-anchor: none;
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: calc(-1 * focus-ring.token(width));
+        }
+    }
+
+    // A short conversation sits at the foot of the list, next to the composer.
+    .duc-chat-messages__content {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: _slot(messages-gap);
+        min-block-size: 100%;
+        padding: _slot(messages-padding-block) _slot(messages-padding-inline);
+    }
+
+    .duc-chat-messages__jump.duc-chat-messages__jump {
+        position: absolute;
+        z-index: 1;
+        inset-block-end: _slot(jump-offset);
+        inset-inline-start: 50%;
+        translate: -50% 0;
+        border-radius: 50%;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity _slot(transition-duration) _slot(transition-easing),
+            visibility 0s _slot(transition-duration);
+
+        &:dir(rtl) {
+            translate: 50% 0;
+        }
+    }
+
+    .duc-chat-messages__jump > svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .duc-chat-messages__jump.duc-chat-messages__jump--shown {
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    // On paper the whole conversation shows.
+    @media print {
+        .duc-chat-messages__viewport {
+            flex: none;
+            overflow: visible;
+        }
+
+        .duc-chat-messages > .duc-chat-messages__jump {
+            display: none;
+        }
+    }
+}

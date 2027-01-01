@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './chat-tokens';
+
+/// Emits validated token overrides for the chat pieces. The pieces have a block each, so the
+/// tokens are written on the selector the mixin is in, and reach every piece under it.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        chat-tokens.all-tokens(),
+        chat,
+        $scope-in-component: false
+    );
+}

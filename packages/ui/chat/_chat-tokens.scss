@@ -1,0 +1,92 @@
+@use '@durusu/theming/component';
+
+/// Returns the tokens of the chat pieces. Theme them with `chat-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $muted: component.system-token($system, on-surface-muted);
+    $on-surface: component.system-token($system, on-surface);
+    $outline-subtle: component.system-token($system, outline-subtle);
+
+    @return (
+        // Distance of the "jump to latest" button from the foot of the list.
+        jump-offset: 12px,
+        // A message: the avatar's box, its distance from the bubbles, and the space between
+        // the header, the bubbles and the footer.
+        avatar-size: 32px,
+        // How far reactions hang under the bubble's edge.
+        reactions-overlap: 10px,
+        // Message headers and footers.
+        meta-text-color: $muted,
+        meta-font: component.font(body-small),
+        meta-letter-spacing: component.system-token($system, body-small-letter-spacing),
+        // The message list: its padding and the space between rows.
+        messages-padding-inline: 16px,
+        messages-padding-block: 16px,
+        messages-gap: 16px,
+        message-gap: 8px,
+        message-row-gap: 4px,
+        // Space between the bubbles of one message.
+        bubble-gap: 2px,
+        // The bubble is never wider than this, nor than `bubble-max-share` of its row.
+        bubble-max-width: 32rem,
+        bubble-max-share: 80%,
+        bubble-padding-inline: 12px,
+        bubble-padding-block: 8px,
+        bubble-border-radius: component.system-token($system, radius-2xl),
+        // The corner that points at the sender, on the last bubble of a message.
+        bubble-tail-radius: component.system-token($system, radius-sm),
+        bubble-outline-width: 1px,
+        // Tonal bubbles, the other side's by default.
+        bubble-background-color: component.system-token($system, surface-subtle),
+        bubble-text-color: $on-surface,
+        // Filled bubbles, the reader's own by default.
+        bubble-filled-background-color: component.system-token($system, primary),
+        bubble-filled-text-color: component.system-token($system, on-primary),
+        bubble-outlined-border-color: component.system-token($system, outline),
+        marker-gap: 8px,
+        marker-icon-size: 16px,
+        marker-text-color: $muted,
+        marker-rule-color: $outline-subtle,
+        typing-dot-size: 6px,
+        typing-gap: 4px,
+        // One round of the typing dots.
+        typing-duration: 1200ms,
+        attachment-width: 16rem,
+        attachment-padding: 8px,
+        attachment-gap: 12px,
+        attachment-border-radius: component.system-token($system, radius-xl),
+        attachment-outline-width: 1px,
+        attachment-media-size: 40px,
+        attachment-media-border-radius: component.system-token($system, radius-md),
+        attachment-group-gap: 8px,
+        attachment-background-color: component.system-token($system, surface),
+        attachment-border-color: $outline-subtle,
+        attachment-title-color: $on-surface,
+        attachment-description-color: $muted,
+        attachment-media-background-color: component.system-token($system, surface-subtle),
+        attachment-media-color: $muted,
+        attachment-error-color: component.system-token($system, danger),
+        composer-padding: 8px,
+        composer-gap: 4px,
+        composer-border-radius: component.system-token($system, radius-2xl),
+        composer-outline-width: 1px,
+        // Room around the text, which also centres one line on the buttons beside it.
+        composer-input-padding-inline: 8px,
+        composer-input-padding-block: 4px,
+        composer-disabled-opacity: component.system-token($system, opacity-disabled-content),
+        composer-background-color: component.system-token($system, surface),
+        composer-border-color: component.system-token($system, outline),
+        composer-focus-border-color: component.system-token($system, primary),
+        composer-text-color: $on-surface,
+        composer-placeholder-color: $muted,
+        // One beat of an attachment that is still uploading.
+        uploading-duration: component.system-token($system, duration-1000),
+        // Fade of the "jump to latest" button, and of the composer's edge.
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-linear),
+        font: component.font(body-medium),
+        letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        title-font: component.font(body-small, medium),
+        title-letter-spacing: component.system-token($system, body-small-letter-spacing)
+    );
+}

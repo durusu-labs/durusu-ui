@@ -1,0 +1,114 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './chat-tokens';
+
+$_tokens: chat-tokens.all-tokens();
+
+/// Returns the CSS value of a chat token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, chat);
+}
+
+@include component.layer {
+    .duc-chat-bubble {
+        @include vendor.font-smoothing;
+        position: relative;
+        box-sizing: border-box;
+        display: block;
+        inline-size: fit-content;
+        max-inline-size: min(_slot(bubble-max-width), _slot(bubble-max-share));
+        padding: _slot(bubble-padding-block) _slot(bubble-padding-inline);
+        border-radius: _slot(bubble-border-radius);
+        color: _slot(bubble-text-color);
+        background-color: _slot(bubble-background-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        // A long link or word breaks rather than widen the row.
+        overflow-wrap: anywhere;
+    }
+
+    // Outside a message the bubble places itself at its side.
+    .duc-chat-bubble--end {
+        margin-inline-start: auto;
+    }
+
+    // The last bubble of a run points at its sender.
+    .duc-chat-bubble:last-child {
+        border-end-start-radius: _slot(bubble-tail-radius);
+    }
+
+    .duc-chat-bubble--end:last-child {
+        border-end-start-radius: _slot(bubble-border-radius);
+        border-end-end-radius: _slot(bubble-tail-radius);
+    }
+
+    .duc-chat-bubble--filled {
+        color: _slot(bubble-filled-text-color);
+        background-color: _slot(bubble-filled-background-color);
+    }
+
+    // The edge is drawn inside, so every look is the same size.
+    .duc-chat-bubble--outlined {
+        background-color: transparent;
+        box-shadow: inset 0 0 0 _slot(bubble-outline-width) _slot(bubble-outlined-border-color);
+    }
+
+    // No surface at all: for a picture, a card or text that spans the row.
+    .duc-chat-bubble--text.duc-chat-bubble--text {
+        max-inline-size: 100%;
+        padding: 0;
+        border-radius: 0;
+        background-color: transparent;
+    }
+
+    .duc-chat-bubble__content {
+        min-inline-size: 0;
+    }
+
+    // Plain text keeps the line breaks it was typed with.
+    // Between blocks, as in rendered Markdown, a line break is only how the markup is written.
+    .duc-chat-bubble__content:not(
+        :has(> :is(p, ul, ol, dl, pre, table, blockquote, div, h1, h2, h3, h4, h5, h6))
+    ) {
+        white-space: pre-line;
+    }
+
+    // Links read in the bubble's own colour, which holds on every fill.
+    :where(.duc-chat-bubble__content a) {
+        color: inherit;
+        text-decoration: underline;
+    }
+
+    // Reactions hang on the lower edge, at the far side from the sender,
+    // and the bubble makes room for the part that hangs out.
+    .duc-chat-bubble:has(> .duc-chat-bubble__reactions) {
+        margin-block-end: _slot(reactions-overlap);
+    }
+
+    .duc-chat-bubble__reactions {
+        position: absolute;
+        inset-block-start: calc(100% - _slot(reactions-overlap));
+        inset-inline-end: _slot(bubble-padding-inline);
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        white-space: nowrap;
+    }
+
+    .duc-chat-bubble--end > .duc-chat-bubble__reactions {
+        inset-inline: _slot(bubble-padding-inline) auto;
+    }
+
+    @media (forced-colors: active) {
+        .duc-chat-bubble:not(.duc-chat-bubble--text) {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+
+        .duc-chat-bubble--filled {
+            outline-width: 2px;
+            outline-offset: -2px;
+        }
+    }
+}

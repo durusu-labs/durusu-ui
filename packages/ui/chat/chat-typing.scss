@@ -1,0 +1,66 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use './chat-tokens';
+
+$_tokens: chat-tokens.all-tokens();
+
+/// Returns the CSS value of a chat token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, chat);
+}
+
+@include component.layer {
+    // As tall as a line of the text it stands in for, in the colour of that text.
+    .duc-chat-typing {
+        display: inline-flex;
+        align-items: center;
+        gap: _slot(typing-gap);
+        block-size: 1lh;
+        vertical-align: top;
+    }
+
+    .duc-chat-typing__dot {
+        flex: none;
+        inline-size: _slot(typing-dot-size);
+        block-size: _slot(typing-dot-size);
+        border-radius: 50%;
+        background-color: currentColor;
+        opacity: 0.4;
+        animation: duc-chat-typing _slot(typing-duration) ease-in-out infinite;
+
+        &:nth-child(2) {
+            animation-delay: calc(_slot(typing-duration) / 6);
+        }
+
+        &:nth-child(3) {
+            animation-delay: calc(_slot(typing-duration) / 3);
+        }
+
+        // Reduced motion keeps the three dots still.
+        @include base.motion-reduced {
+            animation: none;
+            opacity: 0.6;
+        }
+    }
+
+    @keyframes duc-chat-typing {
+        0%,
+        60%,
+        100% {
+            opacity: 0.4;
+            translate: 0 0;
+        }
+
+        30% {
+            opacity: 1;
+            translate: 0 -25%;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .duc-chat-typing__dot {
+            background-color: CanvasText;
+        }
+    }
+}

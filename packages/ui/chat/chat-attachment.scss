@@ -1,0 +1,172 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './chat-tokens';
+
+$_tokens: chat-tokens.all-tokens();
+
+/// Returns the CSS value of a chat token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, chat);
+}
+
+@include component.layer {
+    .duc-chat-attachment {
+        @include vendor.font-smoothing;
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: _slot(attachment-gap);
+        inline-size: _slot(attachment-width);
+        max-inline-size: 100%;
+        padding: _slot(attachment-padding);
+        border: _slot(attachment-outline-width) solid _slot(attachment-border-color);
+        border-radius: _slot(attachment-border-radius);
+        color: _slot(attachment-title-color);
+        background-color: _slot(attachment-background-color);
+        // Keeps the trigger's layer and the actions' inside the card.
+        isolation: isolate;
+        text-align: start;
+    }
+
+    .duc-chat-attachment--vertical {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .duc-chat-attachment__media {
+        flex: none;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(attachment-media-size);
+        block-size: _slot(attachment-media-size);
+        border-radius: _slot(attachment-media-border-radius);
+        color: _slot(attachment-media-color);
+        background-color: _slot(attachment-media-background-color);
+        object-fit: cover;
+        overflow: hidden;
+    }
+
+    // Above the text the media is a picture as wide as the card.
+    .duc-chat-attachment--vertical > .duc-chat-attachment__media {
+        inline-size: 100%;
+        block-size: auto;
+        aspect-ratio: 16 / 10;
+    }
+
+    .duc-chat-attachment__content {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+    }
+
+    .duc-chat-attachment__title,
+    .duc-chat-attachment__description {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .duc-chat-attachment__title {
+        color: inherit;
+        font: _slot(title-font);
+        letter-spacing: _slot(title-letter-spacing);
+        text-decoration: none;
+    }
+
+    .duc-chat-attachment__description {
+        color: _slot(attachment-description-color);
+        font: _slot(meta-font);
+        letter-spacing: _slot(meta-letter-spacing);
+    }
+
+    // Above the trigger, so each action is pressed on its own.
+    .duc-chat-attachment__actions {
+        position: relative;
+        z-index: 1;
+        flex: none;
+        display: flex;
+        align-items: center;
+    }
+
+    // The trigger's press area is the whole card. Its ring is drawn around the card too.
+    .duc-chat-attachment__trigger {
+        outline: none;
+    }
+
+    .duc-chat-attachment__trigger::after {
+        content: '';
+        position: absolute;
+        inset: calc(-1 * _slot(attachment-outline-width));
+        border-radius: _slot(attachment-border-radius);
+        cursor: pointer;
+    }
+
+    .duc-chat-attachment__trigger:focus-visible::after {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: focus-ring.token(offset);
+    }
+
+    .duc-chat-attachment--uploading > .duc-chat-attachment__media,
+    .duc-chat-attachment--uploading .duc-chat-attachment__title {
+        animation: duc-chat-attachment-uploading _slot(uploading-duration) ease-in-out infinite
+            alternate;
+
+        // Reduced motion holds the dimmed state.
+        @include base.motion-reduced {
+            animation: none;
+            opacity: 0.6;
+        }
+    }
+
+    @keyframes duc-chat-attachment-uploading {
+        from {
+            opacity: 1;
+        }
+
+        to {
+            opacity: 0.4;
+        }
+    }
+
+    // The reason goes in the description, so the failure is not said by colour alone.
+    .duc-chat-attachment--error {
+        border-color: _slot(attachment-error-color);
+    }
+
+    .duc-chat-attachment--error .duc-chat-attachment__description {
+        color: _slot(attachment-error-color);
+    }
+
+    // The row clips what it scrolls, so it reaches out of its place to leave room for a card's ring.
+    .duc-chat-attachment-group {
+        $room: calc(focus-ring.token(width) + focus-ring.token(offset));
+
+        display: flex;
+        gap: _slot(attachment-group-gap);
+        max-inline-size: calc(100% + 2 * #{$room});
+        margin: calc(-1 * $room);
+        padding: $room;
+        overflow-x: auto;
+        scroll-padding-inline: $room;
+        scroll-snap-type: x proximity;
+        @include vendor.hide-scrollbar;
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: calc(-1 * focus-ring.token(width));
+        }
+    }
+
+    .duc-chat-attachment-group > .duc-chat-attachment {
+        flex: none;
+        scroll-snap-align: start;
+    }
+}

@@ -1,0 +1,124 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './chat-tokens';
+
+$_tokens: chat-tokens.all-tokens();
+
+/// Returns the CSS value of a chat token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, chat);
+}
+
+@include component.layer {
+    // One box around the text and its buttons. The text box inside has no edge of its own,
+    // so the focus ring is the composer's.
+    .duc-chat-composer {
+        @include vendor.font-smoothing;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: _slot(composer-gap);
+        padding: _slot(composer-padding);
+        border: _slot(composer-outline-width) solid _slot(composer-border-color);
+        border-radius: _slot(composer-border-radius);
+        color: _slot(composer-text-color);
+        background-color: _slot(composer-background-color);
+        cursor: text;
+        transition: border-color _slot(transition-duration) _slot(transition-easing);
+    }
+
+    .duc-chat-composer:has(.duc-chat-composer__input:focus-visible) {
+        border-color: _slot(composer-focus-border-color);
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: calc(-1 * _slot(composer-outline-width));
+    }
+
+    .duc-chat-composer--disabled {
+        cursor: default;
+    }
+
+    .duc-chat-composer__header {
+        min-inline-size: 0;
+        cursor: default;
+    }
+
+    // The buttons stay at the foot as the text grows.
+    .duc-chat-composer__row {
+        display: flex;
+        align-items: flex-end;
+        gap: _slot(composer-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-chat-composer__start,
+    .duc-chat-composer__end {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: _slot(composer-gap);
+        cursor: default;
+    }
+
+    .duc-chat-composer__input {
+        @include vendor.prefix('appearance', none);
+        flex: 1 1 0;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        // Grows with its lines up to the cap, then scrolls.
+        field-sizing: content;
+        min-block-size: calc(1lh + 2 * _slot(composer-input-padding-block));
+        max-block-size: calc(var(--_max-rows, 6) * 1lh + 2 * _slot(composer-input-padding-block));
+        margin: 0;
+        padding: _slot(composer-input-padding-block) _slot(composer-input-padding-inline);
+        border: 0;
+        border-radius: 0;
+        outline: none;
+        color: inherit;
+        background: none;
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        resize: none;
+        overflow-y: auto;
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+
+        &::placeholder {
+            color: _slot(composer-placeholder-color);
+            opacity: 1;
+        }
+
+        &:disabled {
+            opacity: _slot(composer-disabled-opacity);
+        }
+    }
+
+    .duc-chat-composer__send.duc-chat-composer__send {
+        flex: none;
+        border-radius: 50%;
+    }
+
+    .duc-chat-composer__send > svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    @media (forced-colors: active) {
+        .duc-chat-composer:has(.duc-chat-composer__input:focus-visible) {
+            outline-color: Highlight;
+        }
+
+        .duc-chat-composer__input:disabled {
+            color: GrayText;
+            opacity: 1;
+        }
+    }
+}
