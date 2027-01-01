@@ -5,6 +5,7 @@ import { noOverwrittenAriaBinding } from './aria-bindings.mjs';
 import { docsPrivateOwnLine } from './docs-private.mjs';
 import { actOncePerPress } from './held-press.mjs';
 import { noLegacyAlign } from './legacy-align.mjs';
+import { unsetInputFallsBack } from './unset-input.mjs';
 
 const lowerFirst = s => s.charAt(0).toLowerCase() + s.slice(1);
 const kebab = s => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -197,6 +198,7 @@ export default {
         'no-overwritten-aria-binding': noOverwrittenAriaBinding,
         'docs-private-own-line': docsPrivateOwnLine,
         'act-once-per-press': actOncePerPress,
-        'no-legacy-align': noLegacyAlign
+        'no-legacy-align': noLegacyAlign,
+        'unset-input-falls-back': unsetInputFallsBack
     }
 };
