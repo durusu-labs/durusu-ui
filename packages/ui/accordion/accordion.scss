@@ -1,0 +1,262 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use './accordion-tokens';
+
+$_tokens: accordion-tokens.all-tokens();
+
+/// Returns the CSS value of an accordion token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, accordion);
+}
+
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+$_fade-duration: _slot(content-fade-duration);
+
+@include component.layer {
+    // Flush, with lines between its own items only.
+
+    .duc-accordion {
+        display: block;
+
+        > .duc-accordion-item + .duc-accordion-item {
+            border-block-start: _slot(divider-width) solid _slot(divider-color);
+        }
+    }
+
+    .duc-accordion-item {
+        display: block;
+        background-color: _slot(background-color);
+    }
+
+    .duc-accordion-item__heading {
+        margin: 0;
+    }
+
+    // Full-width header button with a state layer behind its text.
+    .duc-accordion-item__header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: _slot(header-gap);
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-block-size: _slot(header-height);
+        margin: 0;
+        padding: _slot(header-padding-block) _slot(header-padding-inline);
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: _slot(title-text-color);
+        font: _slot(title-font);
+        text-align: start;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: _slot(overlay-color);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity $_duration $_easing;
+        }
+
+        &:hover::before {
+            opacity: component.token(opacity-hover);
+        }
+
+        &:active::before {
+            opacity: component.token(opacity-press);
+        }
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: _slot(focus-ring-offset);
+        }
+    }
+
+    // Disabled headers fade their content but keep the focus ring.
+    .duc-accordion-item--disabled > .duc-accordion-item__heading > .duc-accordion-item__header {
+        cursor: default;
+
+        > * {
+            opacity: _slot(disabled-opacity);
+        }
+
+        &::before {
+            opacity: 0;
+        }
+    }
+
+    .duc-accordion-item__text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: _slot(text-gap);
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .duc-accordion-item__title {
+        font: _slot(title-font);
+        letter-spacing: _slot(title-letter-spacing);
+    }
+
+    .duc-accordion-item__description {
+        color: _slot(description-text-color);
+        font: _slot(description-font);
+    }
+
+    .duc-accordion-item__icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(icon-size);
+        block-size: _slot(icon-size);
+        color: _slot(icon-color);
+        font-size: _slot(icon-size);
+    }
+
+    // Whole beside a long title, but never so wide that it crowds the title out.
+    .duc-accordion-item__meta {
+        flex: none;
+        max-inline-size: 40%;
+        overflow-wrap: anywhere;
+        color: _slot(meta-text-color);
+        font: _slot(meta-font);
+    }
+
+    // Slot for the chevron or a custom toggle.
+    .duc-accordion-item__toggle {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: _slot(toggle-size);
+        block-size: _slot(toggle-size);
+        color: _slot(toggle-color);
+        font-size: _slot(toggle-size);
+        line-height: 1;
+    }
+
+    // Custom toggles are at least the chevron's size.
+    .duc-accordion-item__toggle--custom {
+        inline-size: auto;
+        min-inline-size: _slot(toggle-size);
+    }
+
+    .duc-accordion-item--toggle-before > .duc-accordion-item__heading .duc-accordion-item__toggle {
+        order: -1;
+    }
+
+    // The chevron rotates 180° when expanded. Custom toggles handle their own states.
+    .duc-accordion-item__toggle--chevron {
+        transition: rotate $_duration $_easing;
+
+        > svg {
+            inline-size: 100%;
+            block-size: 100%;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            shape-rendering: geometricPrecision;
+        }
+    }
+
+    .duc-accordion-item--expanded
+        > .duc-accordion-item__heading
+        .duc-accordion-item__toggle--chevron {
+        rotate: 180deg;
+    }
+
+    // Before the title, the chevron points to the inline end and rotates down when expanded.
+    .duc-accordion-item--toggle-before
+        > .duc-accordion-item__heading
+        .duc-accordion-item__toggle--chevron {
+        rotate: -90deg;
+    }
+
+    .duc-accordion-item--toggle-before:dir(rtl)
+        > .duc-accordion-item__heading
+        .duc-accordion-item__toggle--chevron {
+        rotate: 90deg;
+    }
+
+    .duc-accordion-item--toggle-before.duc-accordion-item--expanded
+        > .duc-accordion-item__heading
+        .duc-accordion-item__toggle--chevron {
+        rotate: 0deg;
+    }
+
+    .duc-accordion-item__region {
+        @include base.disclosure-region(
+            $_duration,
+            $_easing,
+            $open: '.duc-accordion-item--expanded > &',
+            $static: '.duc-accordion-item--static > &'
+        );
+    }
+
+    // Fade the content in while expanding.
+    .duc-accordion-item__body {
+        @include base.disclosure-body(
+            $settled: '.duc-accordion-item--settled > .duc-accordion-item__region > &'
+        );
+        @include base.disclosure-fade(
+            $_fade-duration,
+            $_easing,
+            $open: '.duc-accordion-item--expanded > .duc-accordion-item__region > &',
+            $static: '.duc-accordion-item--static > .duc-accordion-item__region > &'
+        );
+    }
+
+    .duc-accordion-item__content {
+        padding: _slot(content-padding-block-start) _slot(content-padding-inline)
+            _slot(content-padding-block-end);
+        color: _slot(content-text-color);
+        font: _slot(content-font);
+    }
+
+    .duc-accordion-item__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: _slot(actions-gap);
+        padding: _slot(actions-padding-block) _slot(actions-padding-inline);
+        border-block-start: _slot(divider-width) solid _slot(actions-border-color);
+    }
+
+    // Reduced motion is handled by the theming engine capping the duration tokens.
+
+    .duc-accordion-item--static
+        > .duc-accordion-item__heading
+        .duc-accordion-item__toggle--chevron {
+        transition: none;
+    }
+
+    @media (forced-colors: active) {
+        .duc-accordion-item__header:focus-visible {
+            outline-color: Highlight;
+        }
+
+        // Includes the chevron and any colors in a rich title.
+        .duc-accordion-item--disabled > .duc-accordion-item__heading > .duc-accordion-item__header {
+            &,
+            * {
+                color: GrayText;
+            }
+
+            > * {
+                opacity: 1;
+            }
+        }
+    }
+}

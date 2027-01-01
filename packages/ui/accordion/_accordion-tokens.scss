@@ -1,0 +1,51 @@
+@use '@durusu/theming/component';
+
+/// Returns the accordion's tokens. Theme them with `accordion-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $subtle: component.system-token($system, outline-subtle);
+
+    @return (
+        text-gap: 2px,
+        content-padding-block-start: 8px,
+        content-padding-block-end: 16px,
+        content-padding-inline: 16px,
+        disabled-opacity: component.system-token($system, opacity-disabled-content),
+        // Negative so the ring is drawn inside the header.
+        focus-ring-offset: -2px,
+        // Transparent so the surrounding surface shows through.
+        background-color: transparent,
+        title-text-color: $on-surface,
+        title-font: component.font(title-medium, semibold),
+        title-letter-spacing: component.system-token($system, title-medium-letter-spacing),
+        description-text-color: $muted,
+        description-font: component.font(body-medium),
+        meta-text-color: $muted,
+        meta-font: component.font(body-medium),
+        content-text-color: $muted,
+        // The state layer uses the header's text color.
+        overlay-color: currentColor,
+        divider-width: 1px,
+        divider-color: $subtle,
+        header-height: 3rem,
+        // Vertical padding for headers that wrap or have a description.
+        header-padding-block: 4px,
+        header-padding-inline: 16px,
+        header-gap: 12px,
+        icon-size: 20px,
+        icon-color: $muted,
+        toggle-size: 20px,
+        toggle-color: $muted,
+        actions-padding-block: 12px,
+        actions-padding-inline: 16px,
+        actions-gap: 8px,
+        actions-border-color: $subtle,
+        transition-duration: component.system-token($system, duration-250),
+        transition-easing: component.system-token($system, easing-move),
+        // Shorter than the panel's motion so the content is visible before the panel settles.
+        content-fade-duration: component.system-token($system, duration-150),
+        content-font: component.font(body-medium)
+    );
+}

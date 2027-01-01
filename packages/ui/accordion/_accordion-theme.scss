@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './accordion-tokens';
+
+/// Emits validated token overrides for the accordion.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, accordion-tokens.all-tokens(), accordion);
+}
