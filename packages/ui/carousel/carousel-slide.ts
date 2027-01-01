@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { IdGenerator } from '@durusu/base/a11y';
+import { valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { CarouselSlideContent, CarouselStagger } from './carousel-slots';
 import { DURUSU_CAROUSEL, DURUSU_CAROUSEL_SLIDE, spanAttribute } from './carousel-types';
@@ -64,7 +65,7 @@ export class CarouselSlide {
     readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
     /** Label of the slide, announced before its position. */
-    readonly label = input('');
+    readonly label = input('', { transform: valueOr('') });
 
     /** Number of slide widths the slide spans. */
     readonly span = input(1, { transform: spanAttribute });
