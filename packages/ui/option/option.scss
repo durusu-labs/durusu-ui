@@ -177,6 +177,7 @@ $_tokens: option-tokens.all-tokens();
             option
         );
         text-transform: uppercase;
+        overflow-wrap: anywhere;
         user-select: none;
     }
 
