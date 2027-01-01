@@ -1,0 +1,381 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use './scroll-area-tokens';
+
+$_tokens: scroll-area-tokens.all-tokens();
+
+/// Returns the CSS value of a scroll area token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, scroll-area);
+}
+
+$_fade: _slot(transition-duration) _slot(transition-easing);
+
+$_inset: _slot(scrollbar-inset);
+
+/// Lays out the bars and step buttons for one thumb thickness. Bars leave the corner to neither,
+/// at one class's weight so later rules win.
+/// @param {String} $size Thickness of the thumb.
+/// @param {String} $button Length of a step button, `0px` without them.
+@mixin _lanes($size, $button) {
+    $lane: calc($size + 2 * $_inset);
+    // Ends of a bar: the inset, past any step buttons.
+    $end: $_inset;
+    $corner-end: $lane;
+    @if $button != 0px {
+        $end: calc($_inset + $button);
+        $corner-end: calc($lane + $button);
+    }
+
+    > .duc-scroll-area__scrollbar--vertical {
+        inset-block: $end $end;
+        inline-size: $lane;
+    }
+
+    > .duc-scroll-area__scrollbar--horizontal {
+        inset-inline: $end $end;
+        block-size: $lane;
+    }
+
+    > :is(.duc-scroll-area__button--up, .duc-scroll-area__button--down) {
+        inline-size: $lane;
+        block-size: $button;
+    }
+
+    > .duc-scroll-area__button--down {
+        inset-block-end: $_inset;
+    }
+
+    > :is(.duc-scroll-area__button--start, .duc-scroll-area__button--end) {
+        block-size: $lane;
+        inline-size: $button;
+    }
+
+    > .duc-scroll-area__button--end {
+        inset-inline-end: $_inset;
+    }
+
+    &:where(:has(> .duc-scroll-area__scrollbar--horizontal)) {
+        > .duc-scroll-area__scrollbar--vertical {
+            inset-block-end: $corner-end;
+        }
+
+        > .duc-scroll-area__button--down {
+            inset-block-end: $lane;
+        }
+    }
+
+    &:where(:has(> .duc-scroll-area__scrollbar--vertical)) {
+        > .duc-scroll-area__scrollbar--horizontal {
+            inset-inline-end: $corner-end;
+        }
+
+        > .duc-scroll-area__button--end {
+            inset-inline-end: $lane;
+        }
+    }
+}
+
+@include component.layer {
+    // The consumer sizes the host; the viewport fills it as its one flex item and scrolls.
+    // A percentage height would be void under a `max-height`.
+    .duc-scroll-area {
+        // Keeps the bars' and shadows' `z-index` inside.
+        isolation: isolate;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        // `min-size: auto` would let wide content size the host, so the viewport never overflows.
+        min-inline-size: 0;
+        min-block-size: 0;
+    }
+
+    // Native scrollbars are hidden; drawn ones stand in. Step buttons thicken the bars.
+    :where(.duc-scroll-area) {
+        @include _lanes(_slot(scrollbar-size), 0px);
+    }
+
+    :where(.duc-scroll-area--buttons) {
+        @include _lanes(_slot(buttons-scrollbar-size), _slot(button-size));
+    }
+
+    // The WebKit pseudo-element applies only without the standard property,
+    // so forced colours can bring native bars back.
+    .duc-scroll-area__viewport {
+        box-sizing: border-box;
+        flex: 1 1 auto;
+        min-block-size: 0;
+        inline-size: 100%;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: calc(-1 * focus-ring.token(width));
+        }
+    }
+
+    @supports not (scrollbar-width: none) {
+        .duc-scroll-area__viewport::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    // Content is a block, so text wraps at the viewport's width and wider content scrolls across.
+    .duc-scroll-area__content {
+        display: block;
+    }
+
+    .duc-scroll-area__shadow {
+        position: absolute;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity $_fade;
+    }
+
+    .duc-scroll-area__shadow--top,
+    .duc-scroll-area__shadow--bottom {
+        inset-inline: 0;
+        block-size: _slot(shadow-size);
+    }
+
+    .duc-scroll-area__shadow--start,
+    .duc-scroll-area__shadow--end {
+        inset-block: 0;
+        inline-size: _slot(shadow-size);
+    }
+
+    .duc-scroll-area__shadow--top {
+        inset-block-start: 0;
+        background: linear-gradient(to bottom, _slot(shadow-color), transparent);
+    }
+
+    .duc-scroll-area__shadow--bottom {
+        inset-block-end: 0;
+        background: linear-gradient(to top, _slot(shadow-color), transparent);
+    }
+
+    .duc-scroll-area__shadow--start {
+        inset-inline-start: 0;
+        background: linear-gradient(to right, _slot(shadow-color), transparent);
+    }
+
+    .duc-scroll-area__shadow--end {
+        inset-inline-end: 0;
+        background: linear-gradient(to left, _slot(shadow-color), transparent);
+    }
+
+    // Sideways gradients turn round in RTL.
+    .duc-scroll-area:dir(rtl) {
+        > .duc-scroll-area__shadow--start {
+            background: linear-gradient(to left, _slot(shadow-color), transparent);
+        }
+
+        > .duc-scroll-area__shadow--end {
+            background: linear-gradient(to right, _slot(shadow-color), transparent);
+        }
+    }
+
+    .duc-scroll-area--more-top > .duc-scroll-area__shadow--top,
+    .duc-scroll-area--more-bottom > .duc-scroll-area__shadow--bottom,
+    .duc-scroll-area--more-start > .duc-scroll-area__shadow--start,
+    .duc-scroll-area--more-end > .duc-scroll-area__shadow--end {
+        opacity: 1;
+    }
+
+    // A bar is a lane along its edge. Where both show, each leaves the corner to the other.
+    .duc-scroll-area__scrollbar {
+        position: absolute;
+        z-index: 2;
+        border-radius: _slot(thumb-border-radius);
+        background-color: _slot(track-color);
+        opacity: 0;
+        pointer-events: none;
+        touch-action: none;
+        transition: opacity $_fade;
+    }
+
+    .duc-scroll-area__scrollbar--vertical {
+        inset-inline-end: 0;
+    }
+
+    .duc-scroll-area__scrollbar--horizontal {
+        inset-block-end: 0;
+    }
+
+    .duc-scroll-area__thumb {
+        position: absolute;
+        border-radius: _slot(thumb-border-radius);
+        background-color: _slot(thumb-color);
+        transition: background-color $_fade;
+
+        &:hover {
+            background-color: _slot(hover-thumb-color);
+        }
+
+        .duc-scroll-area__scrollbar--active > & {
+            background-color: _slot(drag-thumb-color);
+        }
+    }
+
+    // The thumb sits the inset in from its edge. The script reads its minimum length.
+    .duc-scroll-area__scrollbar--vertical > .duc-scroll-area__thumb {
+        inset-inline: $_inset;
+        inset-block-start: 0;
+        min-block-size: _slot(thumb-min-length);
+    }
+
+    .duc-scroll-area__scrollbar--horizontal > .duc-scroll-area__thumb {
+        inset-block: $_inset;
+        min-inline-size: _slot(thumb-min-length);
+    }
+
+    // A step button at each end of a bar.
+    .duc-scroll-area__button {
+        position: absolute;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        // Buttons and bar make one lane, rounded only at its ends.
+        border-radius: 0;
+        background-color: _slot(track-color);
+        color: _slot(button-color);
+        opacity: 0;
+        pointer-events: none;
+        touch-action: none;
+        transition:
+            opacity $_fade,
+            color $_fade,
+            background-color $_fade;
+
+        > svg {
+            inline-size: _slot(button-icon-size);
+            block-size: _slot(button-icon-size);
+            fill: currentColor;
+        }
+
+        &:hover:not(.duc-scroll-area__button--disabled) {
+            color: _slot(hover-button-color);
+            background-color: _slot(hover-button-background-color);
+        }
+
+        &.duc-scroll-area__button--active {
+            color: _slot(hover-button-color);
+            background-color: _slot(active-button-background-color);
+        }
+
+        &.duc-scroll-area__button--disabled {
+            color: _slot(disabled-button-color);
+        }
+    }
+
+    .duc-scroll-area__button--up,
+    .duc-scroll-area__button--down {
+        inset-inline-end: 0;
+    }
+
+    .duc-scroll-area__button--up {
+        inset-block-start: $_inset;
+        border-start-start-radius: _slot(button-border-radius);
+        border-start-end-radius: _slot(button-border-radius);
+    }
+
+    .duc-scroll-area__button--down {
+        border-end-start-radius: _slot(button-border-radius);
+        border-end-end-radius: _slot(button-border-radius);
+    }
+
+    .duc-scroll-area__button--start,
+    .duc-scroll-area__button--end {
+        inset-block-end: 0;
+    }
+
+    .duc-scroll-area__button--start {
+        inset-inline-start: $_inset;
+        border-start-start-radius: _slot(button-border-radius);
+        border-end-start-radius: _slot(button-border-radius);
+    }
+
+    .duc-scroll-area__button--end {
+        border-start-end-radius: _slot(button-border-radius);
+        border-end-end-radius: _slot(button-border-radius);
+    }
+
+    // Between its buttons, a bar is square.
+    .duc-scroll-area--buttons > .duc-scroll-area__scrollbar {
+        border-radius: 0;
+    }
+
+    // Sideways arrows turn round in RTL.
+    .duc-scroll-area:dir(rtl) {
+        > .duc-scroll-area__button--start > svg,
+        > .duc-scroll-area__button--end > svg {
+            scale: -1 1;
+        }
+    }
+
+    // Hidden bars let a press through to the content, as a tap on a touch screen,
+    // which has no hover. `hover` shows the bars under the pointer, with focus inside,
+    // while scrolling or held. `scroll` only while scrolling or held, `always` always.
+    .duc-scroll-area:hover > :is(.duc-scroll-area__scrollbar, .duc-scroll-area__button),
+    .duc-scroll-area:focus-within > :is(.duc-scroll-area__scrollbar, .duc-scroll-area__button),
+    .duc-scroll-area--scrolling > :is(.duc-scroll-area__scrollbar, .duc-scroll-area__button),
+    .duc-scroll-area--dragging > :is(.duc-scroll-area__scrollbar, .duc-scroll-area__button),
+    .duc-scroll-area--holding > :is(.duc-scroll-area__scrollbar, .duc-scroll-area__button),
+    .duc-scroll-area--always > :is(.duc-scroll-area__scrollbar, .duc-scroll-area__button) {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .duc-scroll-area--scroll:not(
+            .duc-scroll-area--scrolling,
+            .duc-scroll-area--dragging,
+            .duc-scroll-area--holding
+        )
+        > :is(.duc-scroll-area__scrollbar, .duc-scroll-area__button) {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    // Hover buttons show while the pointer is on their bar or a button is held.
+    // Their room is kept, so the thumb never moves. Without hover, they show with the bar.
+    @media (hover: hover) {
+        .duc-scroll-area--buttons-hover:not(.duc-scroll-area--holding) > .duc-scroll-area__button {
+            opacity: 0;
+        }
+
+        .duc-scroll-area--buttons-hover:has(
+                > .duc-scroll-area__scrollbar--vertical:hover,
+                > .duc-scroll-area__button--up:hover,
+                > .duc-scroll-area__button--down:hover
+            )
+            > :is(.duc-scroll-area__button--up, .duc-scroll-area__button--down),
+        .duc-scroll-area--buttons-hover:has(
+                > .duc-scroll-area__scrollbar--horizontal:hover,
+                > .duc-scroll-area__button--start:hover,
+                > .duc-scroll-area__button--end:hover
+            )
+            > :is(.duc-scroll-area__button--start, .duc-scroll-area__button--end) {
+            opacity: 1;
+        }
+    }
+
+    // Forced colours bring back the system's own scrollbars.
+    @media (forced-colors: active) {
+        .duc-scroll-area__viewport {
+            scrollbar-width: auto;
+        }
+
+        .duc-scroll-area__scrollbar,
+        .duc-scroll-area__button,
+        .duc-scroll-area__shadow {
+            display: none;
+        }
+    }
+}

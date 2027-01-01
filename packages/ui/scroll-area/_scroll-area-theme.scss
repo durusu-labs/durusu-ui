@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './scroll-area-tokens';
+
+/// Emits validated token overrides for the scroll area.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        scroll-area-tokens.all-tokens(),
+        scroll-area
+    );
+}

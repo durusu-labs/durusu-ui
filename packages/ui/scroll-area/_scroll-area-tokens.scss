@@ -1,0 +1,49 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+
+/// Returns the scroll area's tokens. Theme them with `scroll-area-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface-muted: component.system-token($system, on-surface-muted);
+
+    @return (
+        // Thickness of the thumb with step buttons, widening the lane to aim at.
+        buttons-scrollbar-size: 8px,
+        // Lane behind the thumb, not drawn by default.
+        track-color: transparent,
+        drag-thumb-color: scrollbar.token(active-thumb-color),
+        // Thickness of the thumb, the one every scrollbar shares.
+        scrollbar-size: scrollbar.token(thumb-size),
+        // Inset of the thumb from its edge and of a bar from the edge's ends, the one every
+        // scrollbar shares. The lane is the thumb plus this on both sides.
+        scrollbar-inset: scrollbar.token(inset),
+        thumb-border-radius: component.system-token($system, radius-full),
+        // Shortest thumb length, so it can still be grabbed.
+        thumb-min-length: 32px,
+        // Greyed at rest, as every scrollbar thumb.
+        thumb-color: scrollbar.token(thumb-color),
+        hover-thumb-color: scrollbar.token(active-thumb-color),
+        // Reach of an edge shadow.
+        shadow-size: 16px,
+        shadow-color: component.color-with-opacity(
+                component.system-token($system, shadow-color),
+                0.18
+            ),
+        // Length of a step button along its bar.
+        button-size: 20px,
+        button-icon-size: 8px,
+        button-border-radius: component.system-token($system, radius-full),
+        // Step button arrow at rest, hovered, held, and at the edge it scrolls towards.
+        button-color: $on-surface-muted,
+        hover-button-color: component.system-token($system, on-surface),
+        hover-button-background-color: component.system-token($system, outline-subtle),
+        active-button-background-color: component.system-token($system, outline),
+        disabled-button-color: component.color-with-opacity(
+                component.system-token($system, on-surface),
+                component.system-token($system, opacity-disabled-content)
+            ),
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move)
+    );
+}
