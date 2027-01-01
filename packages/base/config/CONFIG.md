@@ -1,8 +1,6 @@
 # Durusu Base — Config
 
-`@durusu/base/config` is the configuration entry point of the base. Everything in Durusu that
-can be configured, in the base and in the components, exposes its defaults through it, and so
-all in the same way: an interface, and a pair of functions.
+`@durusu/base/config` is the configuration entry point of the base. Everything in Durusu that can be configured, in the base and in the components, exposes its defaults through it, and so all in the same way: an interface, and a pair of functions.
 
 ```ts
 providers: [provideBadgeConfig({ size: 'small' }), provideCopyToClipboardConfig({ attempts: 3 })];
@@ -57,8 +55,7 @@ The names follow NAMING.md: `<Thing>Config`, `provide<Thing>Config()` and `injec
 
 ## How overrides layer
 
-`provide…Config()` takes any of the options, and works in any provider list: the application's, a route's, a component's `providers` or `viewProviders`.
-Each layer is merged over the one above it, one level deep:
+`provide…Config()` takes any of the options, and works in any provider list: the application's, a route's, a component's `providers` or `viewProviders`. Each layer is merged over the one above it, one level deep:
 
 ```ts
 // The application
@@ -71,9 +68,7 @@ providers: [provideBadgeConfig({ size: 'small' })];
 Inside the component, badges are filled and small. Elsewhere, they are filled and medium.
 
 - An option a layer leaves out keeps the value configured above.
-- An option given as `undefined` counts as left out, so passing a value that
-  may be missing never erases one. `ConfigOverrides<T>` allows `undefined`
-  explicitly, so this works with `exactOptionalPropertyTypes`.
+- An option given as `undefined` counts as left out, so passing a value that may be missing never erases one. `ConfigOverrides<T>` allows `undefined` explicitly, so this works with `exactOptionalPropertyTypes`.
 - `null` is a real value, and replaces one.
 - Within one provider list, the last provider wins.
 - Siblings don't see each other's overrides.
@@ -84,10 +79,8 @@ The config is copied when provided, so changing the object afterwards has no eff
 
 `defineConfig` returns a `ConfigDef<T>`, with `provide` and these:
 
-- **`inject()`**, exported as `inject…Config()`, gives the config in effect in
-  the current injection context.
-- **`resolve(injector)`** gives it for an injector, outside an injection
-  context.
+- **`inject()`**, exported as `inject…Config()`, gives the config in effect in the current injection context.
+- **`resolve(injector)`** gives it for an injector, outside an injection context.
 - **`defaults`** is the frozen defaults.
 
 The result is complete and frozen. Each injector computes it once, and every read there gives the same object. With nothing provided, it is `defaults` itself.

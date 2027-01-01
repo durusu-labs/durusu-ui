@@ -1,9 +1,6 @@
 # Durusu Base — Meter
 
-`@durusu/base/meter` is the entry point for showing a measured value within a range and saying
-how good it is, as the HTML `<meter>` element does. It holds the numbers, the judging, the
-written value and the accessible name, with no drawing. The meter, the circular meter and the
-meter group each draw over it, so none of them depends on another.
+`@durusu/base/meter` is the entry point for showing a measured value within a range and saying how good it is, as the HTML `<meter>` element does. It holds the numbers, the judging, the written value and the accessible name, with no drawing. The meter, the circular meter and the meter group each draw over it, so none of them depends on another.
 
 Apps use the labels and the types. The rest is for building a meter.
 
@@ -39,8 +36,7 @@ These are the HTML `<meter>` element's rules, and its judging:
 | between: the middle is best    | fair        | good            | fair         |
 | above `high`: higher is better | poor        | fair            | good         |
 
-`low` and `high` themselves are in the middle region. With neither set, the value is not judged:
-its state is `none`, and the styled meters draw the bar or arc in primary.
+`low` and `high` themselves are in the middle region. With neither set, the value is not judged: its state is `none`, and the styled meters draw the bar or arc in primary.
 
 | State      | Colour in the styled meters | Said        |
 | ---------- | --------------------------- | ----------- |
@@ -51,17 +47,13 @@ its state is `none`, and the styled meters draw the bar or arc in primary.
 
 ## Writing the value
 
-`format` takes `Intl.NumberFormat` options, written in the app's `LOCALE_ID`, or a function
-`(value, { min, max }) => string`.
+`format` takes `Intl.NumberFormat` options, written in the app's `LOCALE_ID`, or a function `(value, { min, max }) => string`.
 
 ```html
 <durusu-meter label="Mailbox" value="42" max="50" [format]="{ style: 'unit', unit: 'gigabyte' }" />
 <durusu-meter label="Match" value="0.87" max="1" [format]="{ style: 'percent' }" />
 ```
 
-With `style: 'percent'`, the value is written as its share of the range, so 0 to 1, 0 to 100 and
-20 to 80 all read as percentages. Options that `Intl.NumberFormat` refuses write plain numbers,
-with a warning in development.
+With `style: 'percent'`, the value is written as its share of the range, so 0 to 1, 0 to 100 and 20 to 80 all read as percentages. Options that `Intl.NumberFormat` refuses write plain numbers, with a warning in development.
 
-The written value is said too, with the state's word. `valueText` is said in its place when the
-numbers alone would not say enough, such as "3 of 5 stars".
+The written value is said too, with the state's word. `valueText` is said in its place when the numbers alone would not say enough, such as "3 of 5 stars".

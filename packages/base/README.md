@@ -1,8 +1,6 @@
 # @durusu/base
 
-The base of Durusu UI for Angular: unstyled, accessible behaviours that components are built
-from, such as overlays, focus management, keyboard navigation, drag and drop and virtual
-scrolling. `@durusu/ui` is built on them, and they serve any component library the same way.
+The base of Durusu UI for Angular: unstyled, accessible behaviours that components are built from, such as overlays, focus management, keyboard navigation, drag and drop and virtual scrolling. `@durusu/ui` is built on them, and they serve any component library the same way.
 
 ## Install
 
@@ -10,8 +8,7 @@ scrolling. `@durusu/ui` is built on them, and they serve any component library t
 npm install @durusu/base @durusu/theming
 ```
 
-The package needs `@angular/core`, `@angular/common`, `@angular/forms` and
-`@angular/platform-browser`. `sass` is an optional peer dependency, needed only for the Sass mixins.
+The package needs `@angular/core`, `@angular/common`, `@angular/forms` and `@angular/platform-browser`. `sass` is an optional peer dependency, needed only for the Sass mixins.
 
 ## Use
 
@@ -50,8 +47,7 @@ The primary entry point, `@durusu/base`, holds no code.
 
 Each entry point has a guide beside its code, named after it, such as `overlay/OVERLAY.md`.
 
-The Sass entry point, `@use '@durusu/base' as base`, forwards the mixins that go with them:
-`base.a11y-*`, `base.disclosure-*`, `base.motion-*` and `base.overlay-*`.
+The Sass entry point, `@use '@durusu/base' as base`, forwards the mixins that go with them: `base.a11y-*`, `base.disclosure-*`, `base.motion-*` and `base.overlay-*`.
 
 ## Develop
 
@@ -62,9 +58,7 @@ The Sass entry point, `@use '@durusu/base' as base`, forwards the mixins that go
 | `nx typecheck @durusu/base` | Checks the sources and the specs                              |
 | `nx lint @durusu/base`      | Lints with the workspace ESLint config and the naming rules   |
 
-An entry point is a folder with an `ng-package.json` and an `index.ts`. After adding, moving or
-removing one, run `pnpm paths`. In TypeScript the entry points import only each other: no component
-and no theming code.
+An entry point is a folder with an `ng-package.json` and an `index.ts`. After adding, moving or removing one, run `pnpm paths`. In TypeScript the entry points import only each other: no component and no theming code.
 
 ## License
 

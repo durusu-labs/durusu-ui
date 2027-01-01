@@ -6,8 +6,7 @@
 import { DateLocale, parsePlainDate, toPlainDate } from '@durusu/base/datetime';
 ```
 
-It needs no date library. Everything it knows about locales and calendars comes from the
-browser's `Intl`.
+It needs no date library. Everything it knows about locales and calendars comes from the browser's `Intl`.
 
 ## Plain values
 
@@ -31,10 +30,7 @@ They are strings, so they sort as text, compare with `===`, and go into a form o
 | `toPlainDate()`, `toPlainTime()`, `toPlainDateTime()` | Read a `Date` or a string, or give `null`.                            |
 | `isPlainDate()`, `isPlainTime()`, `isPlainDateTime()` | Type guards.                                                          |
 
-The `to…` functions read a `Date`, or a string with `Z` or an offset, in the page's time zone, so
-a late evening never moves to the next day. An offset may be written with or without a colon. A
-`Date` outside the years 0 to 9999 is no value. `toPlainTime()` and `toPlainDateTime()` take a
-second argument that says whether to keep seconds.
+The `to…` functions read a `Date`, or a string with `Z` or an offset, in the page's time zone, so a late evening never moves to the next day. An offset may be written with or without a colon. A `Date` outside the years 0 to 9999 is no value. `toPlainTime()` and `toPlainDateTime()` take a second argument that says whether to keep seconds.
 
 ### Taking apart and counting
 

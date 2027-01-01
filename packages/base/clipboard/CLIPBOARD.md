@@ -1,7 +1,6 @@
 # Durusu Base — Clipboard
 
-`@durusu/base/clipboard` is the clipboard entry point of the base. It copies text to the clipboard, for the "Copy" button beside a code sample, a share link or an API key. It has a
-directive for the common case and a service for the rest.
+`@durusu/base/clipboard` is the clipboard entry point of the base. It copies text to the clipboard, for the "Copy" button beside a code sample, a share link or an API key. It has a directive for the common case and a service for the rest.
 
 ```ts
 import { ClipboardService, CopyToClipboard } from '@durusu/base/clipboard';
@@ -23,12 +22,8 @@ The directive copies the text as it was at the moment of the click, even if the 
 
 Browsers offer two ways in, and the clipboard uses both:
 
-- **`navigator.clipboard.writeText()`** is the modern one. It is asynchronous,
-  works only in a secure context, and may be refused by a permission or a
-  browser policy.
-- **A hidden textarea and `document.execCommand('copy')`** is the older one.
-  It works almost everywhere, but only while the user's activation holds: in
-  the task of the click itself, or very soon after.
+- **`navigator.clipboard.writeText()`** is the modern one. It is asynchronous, works only in a secure context, and may be refused by a permission or a browser policy.
+- **A hidden textarea and `document.execCommand('copy')`** is the older one. It works almost everywhere, but only while the user's activation holds: in the task of the click itself, or very soon after.
 
 The two fail differently, so the clipboard tries `navigator.clipboard` first and falls back to the textarea.
 
@@ -38,15 +33,9 @@ A browser lets a page write to the clipboard only in response to something the u
 
 That shapes how a copy has to run from an event handler:
 
-1. **Stage the textarea first,** during the click, before anything is
-   awaited. Filling a textarea makes the page lay out again, and for a large
-   string that can take longer than the activation lasts.
-2. **Await only when there is something to await.** If `navigator.clipboard`
-   isn't there, waiting for nothing still spends the activation, and the
-   textarea would then fail too. `canWriteAsync` says whether there is
-   anything to try.
-3. **After a refused write, fall back anyway,** but as best effort: the
-   activation may already be gone.
+1. **Stage the textarea first,** during the click, before anything is awaited. Filling a textarea makes the page lay out again, and for a large string that can take longer than the activation lasts.
+2. **Await only when there is something to await.** If `navigator.clipboard` isn't there, waiting for nothing still spends the activation, and the textarea would then fail too. `canWriteAsync` says whether there is anything to try.
+3. **After a refused write, fall back anyway,** but as best effort: the activation may already be gone.
 
 `CopyToClipboard` does all three. To do it yourself, use `prepareCopy()`:
 
@@ -82,11 +71,8 @@ None of them throws. A refused, missing or misbehaving `navigator.clipboard` giv
 
 `prepareCopy()` returns a `PreparedCopy`: the text, staged in a hidden textarea.
 
-- **`copy()`** selects the text, runs the copy command, and gives focus back
-  to the element that had it, including an SVG element. It returns whether the
-  text was copied, and `false` once destroyed.
-- **`destroy()`** removes the textarea. Call it when you are done, whether or
-  not you copied. Calling it again does nothing.
+- **`copy()`** selects the text, runs the copy command, and gives focus back to the element that had it, including an SVG element. It returns whether the text was copied, and `false` once destroyed.
+- **`destroy()`** removes the textarea. Call it when you are done, whether or not you copied. Calling it again does nothing.
 
 The textarea is read-only, hidden from assistive technology, and placed off screen to the side but at the top, so that focusing it neither moves the viewport on iOS Safari nor scrolls the page. In fullscreen, it is placed inside the fullscreen element, because the browser copies only from content there.
 

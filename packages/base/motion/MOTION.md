@@ -1,7 +1,6 @@
 # Durusu Base — Motion
 
-`@durusu/base/motion` is the one place the page's motion is decided and read. Components ask it
-whether to animate, and wait on it for a transition to end.
+`@durusu/base/motion` is the one place the page's motion is decided and read. Components ask it whether to animate, and wait on it for a transition to end.
 
 ```ts
 import { MotionService, provideMotionConfig, TransitionEndWatcher } from '@durusu/base/motion';
@@ -17,12 +16,9 @@ import { MotionService, provideMotionConfig, TransitionEndWatcher } from '@durus
 | `reduced`  | The user prefers reduced motion. It follows the preference as it changes.          |
 | `disabled` | `provideMotionConfig({ animationsDisabled: true })`, or Angular's noop animations. |
 
-It writes the state on the root element as `data-durusu-motion`, before the first render when
-`provideMotionConfig()` is in the application's providers. The theme reads that attribute to cap
-every duration, so stylesheets need no media query of their own.
+It writes the state on the root element as `data-durusu-motion`, before the first render when `provideMotionConfig()` is in the application's providers. The theme reads that attribute to cap every duration, so stylesheets need no media query of their own.
 
-For a rule that must change while motion is turned down, such as a slide that becomes a fade, use
-the Sass mixins. Each applies its content to the current selector:
+For a rule that must change while motion is turned down, such as a slide that becomes a fade, use the Sass mixins. Each applies its content to the current selector:
 
 ```scss
 @use '@durusu/base' as base;
@@ -62,8 +58,7 @@ scrollToTop(): void {
 | `resolveTime(element, value, fallback?)`   | Works a CSS time out against an element, such as a token's `var()`, in ms. |
 | `resolveEasing(element, value, fallback?)` | Works a CSS easing out against an element, such as a token's `var()`.      |
 
-A script reads a token where the stylesheet would: it passes the token's `var()` with its default, as the component's stylesheet writes it, and the browser works out the override, the default, a `calc()` or a capped `min()`. Nothing is copied into a private custom property for it to read. The value goes through one of the element's own properties (`transition-delay`, or
-`transition-timing-function`), whose inline value is put back.
+A script reads a token where the stylesheet would: it passes the token's `var()` with its default, as the component's stylesheet writes it, and the browser works out the override, the default, a `calc()` or a capped `min()`. Nothing is copied into a private custom property for it to read. The value goes through one of the element's own properties (`transition-delay`, or `transition-timing-function`), whose inline value is put back.
 
 ## Transitions
 

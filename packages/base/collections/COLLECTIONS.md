@@ -37,15 +37,11 @@ The constructor takes four arguments, all optional:
 | `toggle(value)`           | Selects a value that is not selected, or deselects it. |
 | `clear(flushEvent?)`      | Deselects everything.                                  |
 
-Each returns whether the selection changed, whether or not changes are emitted. Selecting what
-is already selected, or deselecting what is not, returns false and emits nothing.
+Each returns whether the selection changed, whether or not changes are emitted. Selecting what is already selected, or deselecting what is not, returns false and emits nothing.
 
-In single-selection mode, selecting a value deselects the one before it, in the same change.
-Giving one of these methods several values throws.
+In single-selection mode, selecting a value deselects the one before it, in the same change. Giving one of these methods several values throws.
 
-For large arrays, use `bulk.select(values)`, `bulk.deselect(values)` and
-`bulk.setSelection(values)`. They take an array, where spreading a large one into the methods
-above can exceed the engine's limit on arguments.
+For large arrays, use `bulk.select(values)`, `bulk.deselect(values)` and `bulk.setSelection(values)`. They take an array, where spreading a large one into the methods above can exceed the engine's limit on arguments.
 
 ### Reading the selection
 
@@ -89,8 +85,7 @@ selection.select({ id: 1, name: 'Ada' });
 selection.isSelected({ id: 1, name: 'Ada Lovelace' }); // true
 ```
 
-The model keeps the object it was first given. Selecting an equal one changes nothing, and
-`setSelection` keeps equal values without reporting them as removed and added again.
+The model keeps the object it was first given. Selecting an equal one changes nothing, and `setSelection` keeps equal values without reporting them as removed and added again.
 
 ## ValueSelection
 
@@ -133,8 +128,7 @@ identity is what you mean, and the selection looks values up in a set.
 
 ## UniqueSelectionDispatcher
 
-Radio buttons that share a `name` but not a parent must still uncheck each other. No component
-owns all of them, so they talk through this service:
+Radio buttons that share a `name` but not a parent must still uncheck each other. No component owns all of them, so they talk through this service:
 
 ```ts
 private readonly _dispatcher = inject(UniqueSelectionDispatcher);
@@ -154,8 +148,7 @@ select(): void {
 
 The dispatcher carries the id and the name, and each listener decides what that means for it.
 
-- **Names are not scoped**, as with native radio buttons: two unrelated groups that both use
-  `name="type"` hear each other.
+- **Names are not scoped**, as with native radio buttons: two unrelated groups that both use `name="type"` hear each other.
 - **A null name is no name.** It is not the same as an empty name, which a consumer can write.
 - **Each `listen` call is a registration of its own**, even for the same function. It returns a function that removes it.
 - **Errors are kept apart.** An error a listener throws goes to the `ErrorHandler`, and the other listeners still hear the selection. A listener removed while a selection is being sent does not hear it.

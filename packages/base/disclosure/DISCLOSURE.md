@@ -1,8 +1,6 @@
 # Durusu Base — Disclosure
 
-`@durusu/base/disclosure` is the entry point for content that opens and closes in place, under
-a header or a trigger. The accordion's items, the collapsible, a vertical stepper's steps and a
-treeview's groups are all built on it, so that they move, hide and are found by find in page
+`@durusu/base/disclosure` is the entry point for content that opens and closes in place, under a header or a trigger. The accordion's items, the collapsible, a vertical stepper's steps and a treeview's groups are all built on it, so that they move, hide and are found by find in page
 alike.
 
 ## What it does
@@ -31,8 +29,7 @@ private readonly _state = disclosure({
 });
 ```
 
-`disclosure()` makes a `DisclosureState`, in an injection context or with `injector`. Its
-`DisclosureOptions`:
+`disclosure()` makes a `DisclosureState`, in an injection context or with `injector`. Its `DisclosureOptions`:
 
 | Option                         | Is                                                                                              |
 | ------------------------------ | ----------------------------------------------------------------------------------------------- |
@@ -57,8 +54,7 @@ private readonly _state = disclosure({
 
 ## The directive
 
-`durusuDisclosure`, the `Disclosure` directive, puts the state on a template's region, for a
-component with no state of its own to add, such as the vertical stepper's.
+`durusuDisclosure`, the `Disclosure` directive, puts the state on a template's region, for a component with no state of its own to add, such as the vertical stepper's.
 
 ```html
 <div class="my-region" durusuDisclosure [(expanded)]="open" hiddenMode="hidden"
@@ -97,8 +93,7 @@ It is inert while closed, and carries `dub-disclosure`, `--open` and `--static`.
 
 Give `disclosure-region()` system duration tokens: the theming engine caps them under reduced motion, as it does everywhere else. `disclosure-region()` also takes the selectors that open it and hold it still, `$open` and `$static`, for a component whose own modifier says so: `'.duc-accordion-item--expanded > &'`. `disclosure-fade()` takes them too, relative to the body.
 
-`disclosure-region()` takes `$collapse-duration` too, for a region that closes faster than it opens. A transition takes the duration of the state it goes to, so the closed state carries
-`$collapse-duration` and the open state `$duration`. Left out, `$duration` serves both.
+`disclosure-region()` takes `$collapse-duration` too, for a region that closes faster than it opens. A transition takes the duration of the state it goes to, so the closed state carries `$collapse-duration` and the open state `$duration`. Left out, `$duration` serves both.
 
 ## Who uses it
 

@@ -11,11 +11,9 @@ import { injectModalData, ModalRef, ModalService } from '@durusu/base/modal';
 
 ## Opening
 
-`ModalService.open<Result>(content, surface, options)` takes a component or a
-`TemplateRef`, and returns a `ModalRef<Result>`.
+`ModalService.open<Result>(content, surface, options)` takes a component or a `TemplateRef`, and returns a `ModalRef<Result>`.
 
-- A **component** reads the data with `injectModalData()` and injects
-  `ModalRef`:
+- A **component** reads the data with `injectModalData()` and injects `ModalRef`:
 
   ```ts
   export class RenameFile {
@@ -24,9 +22,7 @@ import { injectModalData, ModalRef, ModalService } from '@durusu/base/modal';
   }
   ```
 
-- A **template** gets the data as `$implicit` and the ref under the key its
-  surface names, `_refKey`: `drawerRef` in a drawer,
-  `<ng-template #rename let-name let-ref="drawerRef">`.
+- A **template** gets the data as `$implicit` and the ref under the key its surface names, `_refKey`: `drawerRef` in a drawer, `<ng-template #rename let-name let-ref="drawerRef">`.
 
 `closeAll()` closes every open modal on every surface, as on signing out.
 
@@ -42,8 +38,7 @@ A surface is a `ModalSurface`:
 | `pane`               | The panel's config, such as `modalPanel()` or `drawerPanel(edge)`.                   |
 | `animationsDisabled` | Optional. Read at each phase; `true` ends it at once. Defaults to the page's motion. |
 
-The container renders the content in its own template, and provides itself as
-`ModalContainer` so that the content slots find it:
+The container renders the content in its own template, and provides itself as `ModalContainer` so that the content slots find it:
 
 ```ts
 @Component({
@@ -80,18 +75,10 @@ export class MySheetContainer extends ModalContainer {
 }
 ```
 
-Keep the resting classes static on the host, as `class` does here, so that the
-entrance starts from the hidden state. Classes that depend on the settings, such
-as the edge a drawer slides from, come from `inject(MODAL_SETTINGS)` in the
-constructor: the overlay reads layout as it attaches, before the `settings`
-input is set. Style the surface through its own host, not the overlay's pane or
-backdrop, which keep the overlay's classes and the caller's. Declare the exit transition on the base
-state and the entrance on `--open`.
+Keep the resting classes static on the host, as `class` does here, so that the entrance starts from the hidden state. Classes that depend on the settings, such as the edge a drawer slides from, come from `inject(MODAL_SETTINGS)` in the
+constructor: the overlay reads layout as it attaches, before the `settings` input is set. Style the surface through its own host, not the overlay's pane or backdrop, which keep the overlay's classes and the caller's. Declare the exit transition on the base state and the entrance on `--open`.
 
-`_block` names the BEM block the content slots class themselves under:
-`my-sheet__title`, `my-sheet__content`, `my-sheet__actions`. `_refKey` names
-the template context's key for the ref, so a template writes
-`let-ref="sheetRef"`. `ModalContext<Data, Result, 'sheetRef'>` types it.
+`_block` names the BEM block the content slots class themselves under: `my-sheet__title`, `my-sheet__content`, `my-sheet__actions`. `_refKey` names the template context's key for the ref, so a template writes `let-ref="sheetRef"`. `ModalContext<Data, Result, 'sheetRef'>` types it.
 
 ## Options
 
@@ -107,15 +94,9 @@ the template context's key for the ref, so a template writes
 | `injector`                                         | Parent of the content's injector. The panel takes the direction of its element, or of the focused element. |
 | `ariaLabel` / `ariaLabelledby` / `ariaDescribedby` | Override the title, and for an `alertdialog` the body, as the name and the description.                    |
 
-A surface that is not modal, such as a drawer with `modal: false`, is a
-complementary region named by its title, rather than a dialog: it has no
-`aria-modal`, no focus trap, and Escape closes it only while focus is inside.
-Its panel config leaves the page reachable, with `modal: false` and no
-backdrop.
+A surface that is not modal, such as a drawer with `modal: false`, is a complementary region named by its title, rather than a dialog: it has no `aria-modal`, no focus trap, and Escape closes it only while focus is inside. Its panel config leaves the page reachable, with `modal: false` and no backdrop.
 
-A guard that answers with a promise is asked once while it decides; further
-attempts wait for its answer. A guard that fails keeps the modal open, since
-losing the user's work is worse.
+A guard that answers with a promise is asked once while it decides; further attempts wait for its answer. A guard that fails keeps the modal open, since losing the user's work is worse.
 
 ## The ref
 
@@ -129,15 +110,11 @@ losing the user's work is worse.
 | `canDismiss`     | Read at each attempt; the content may change it.                                         |
 | `id`             | ID of the modal element.                                                                 |
 
-The page is in reach again as the exit starts, so that a click or a key during it reaches the page
-or the modal beneath. The backdrop fades with the surface, and the page's scroll stays locked until
-the modal has gone, so that nothing shifts under it.
+The page is in reach again as the exit starts, so that a click or a key during it reaches the page or the modal beneath. The backdrop fades with the surface, and the page's scroll stays locked until the modal has gone, so that nothing shifts under it.
 
 ## Content slots
 
-The slots are abstract directives with no selector. Each surface names them
-after itself, as a slot takes its component's name: the drawer declares
-`[drawerTitle]` and the rest, the dialog `[dialogTitle]`.
+The slots are abstract directives with no selector. Each surface names them after itself, as a slot takes its component's name: the drawer declares `[drawerTitle]` and the rest, the dialog `[dialogTitle]`.
 
 | Slot                | Drawer's selector    | What it does                                                                                                                                                                 |
 | ------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -149,8 +126,7 @@ after itself, as a slot takes its component's name: the drawer declares
 | `ModalClose`        | `drawerClose`        | Closes with the bound value, or `undefined` as a bare attribute. One in the header takes the place of a close button the surface draws.                                      |
 | `ModalInitialFocus` | `drawerInitialFocus` | Takes focus at open, in place of the first tabbable element.                                                                                                                 |
 
-A surface declares each slot as a subclass under its own selector. It inherits
-the host bindings, the inputs and the behaviour:
+A surface declares each slot as a subclass under its own selector. It inherits the host bindings, the inputs and the behaviour:
 
 ```ts
 @Directive({ selector: '[drawerTitle]' })

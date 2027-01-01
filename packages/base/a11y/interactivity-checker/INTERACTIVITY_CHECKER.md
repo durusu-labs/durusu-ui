@@ -9,16 +9,13 @@ import { InteractivityChecker } from '@durusu/base/a11y';
 ## Two questions
 
 - **`isFocusable(element)`** says whether `focus()` would do anything.
-- **`isTabbable(element)`** says whether Tab reaches the element. It assumes
-  the element has already passed `isFocusable()`.
+- **`isTabbable(element)`** says whether Tab reaches the element. It assumes the element has already passed `isFocusable()`.
 
-The answers differ most often for an element with `tabindex="-1"`, which takes
-focus from code but is left out of the tab order.
+The answers differ most often for an element with `tabindex="-1"`, which takes focus from code but is left out of the tab order.
 
 ## Finding where focus goes
 
-Most callers want the list, not the verdict on one element. `tabbables(root)`
-gives the descendants of an element that Tab can reach, in document order:
+Most callers want the list, not the verdict on one element. `tabbables(root)` gives the descendants of an element that Tab can reach, in document order:
 
 ```ts
 const first = this._checker.tabbables(this._host)[0];
@@ -64,13 +61,11 @@ For most elements, `isTabbable()` follows the browser's `tabIndex` property: an 
 
 iOS Safari puts only those few kinds in the tab order unless the user has switched on Full Keyboard Access, which a page cannot detect. The checker assumes it is off.
 
-A frame from another origin can't be inspected; reading its `frameElement`
-throws. The checker treats the element as not being in a frame.
+A frame from another origin can't be inspected; reading its `frameElement` throws. The checker treats the element as not being in a frame.
 
 ## Outside a browser
 
-On the server, nothing is visible and nothing is tabbable, so `isVisible()` and
-`isTabbable()` return `false`.
+On the server, nothing is visible and nothing is tabbable, so `isVisible()` and `isTabbable()` return `false`.
 
 ## In tests
 
