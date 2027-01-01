@@ -34,9 +34,14 @@ export class MockResizeObserver {
         if (this.disconnected) return;
         const entries = targets
             .filter(target => this.observed.has(target))
-            .map(target => ({ target }) as ResizeObserverEntry);
+            .map(target => ({ target, contentRect: contentRectOf(target) }) as ResizeObserverEntry);
         if (entries.length) this._callback(entries, this as unknown as ResizeObserver);
     }
+}
+
+/** The size an entry reports: the one a test gives the element, as jsdom lays nothing out. */
+function contentRectOf(target: Element): DOMRectReadOnly {
+    return { width: target.clientWidth, height: target.clientHeight } as DOMRectReadOnly;
 }
 
 /** Whether the mock is installed. */
