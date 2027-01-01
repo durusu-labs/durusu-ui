@@ -347,6 +347,21 @@ describe('every component stylesheet that uses the common styles', () => {
     );
 });
 
+describe('components that can hold one of their own', () => {
+    // A state on the outer one would reach the inner one's slots through a descendant combinator.
+    it.each(['carousel', 'marquee', 'timeline'])('%s styles its slots as children', name => {
+        const { css } = sass.compile(join(UI_ROOT, name, `${name}.scss`), {
+            importers: [importer],
+            loadPaths: [join(process.cwd(), 'node_modules')]
+        });
+        const reaching = new RegExp(`\\.duc-${name}--[\\w-]+[^\\s>+~,{]*\\s+[^\\s>+~{]`);
+        const selectors = [...css.matchAll(/([^{};]+)\{/g)].flatMap(([, list = '']) =>
+            list.split(',')
+        );
+        expect(selectors.filter(selector => reaching.test(selector))).toEqual([]);
+    });
+});
+
 describe('custom properties in component stylesheets', () => {
     // Sass writes a custom property's value as it stands, so a bare `$name` reaches the browser and
     // the declaration is dropped without an error.
