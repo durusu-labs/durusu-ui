@@ -27,7 +27,13 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IdGenerator, isHeldPress, LiveAnnouncer, trackLostFocus } from '@durusu/base/a11y';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
-import { optionalBooleanAttribute, optionalNumberAttribute, devWarning } from '@durusu/base/utils';
+import {
+    optionalBooleanAttribute,
+    optionalNumberAttribute,
+    devWarning,
+    textOr,
+    valueOr
+} from '@durusu/base/utils';
 import { isNoneValue, sameValue, ValueSelection } from '@durusu/base/collections';
 import { scrollIntoList } from '@durusu/base/scrolling';
 import { Checkbox } from '@durusu/ui/checkbox';
@@ -97,8 +103,10 @@ export class Listbox implements BoxedFieldControl, ControlValueAccessor, OptionP
     /** The words the listbox says. */
     protected readonly _labels = injectListboxLabels();
 
+    private readonly _generatedId = this._ids.nextId('duc-listbox');
+
     /** ID of the list, whose role is `listbox`. Generated when not given. */
-    readonly id = input(this._ids.nextId('duc-listbox'));
+    readonly id = input(this._generatedId, { transform: textOr(this._generatedId) });
 
     /** Items drawn as rows. When `null`, the rows are the `durusu-option`s written inside. */
     readonly options = input<readonly unknown[] | null>(null);
@@ -153,7 +161,7 @@ export class Listbox implements BoxedFieldControl, ControlValueAccessor, OptionP
     readonly showErrors = input<ShowErrors>();
 
     /** Function that compares two values. Defaults to `===`. */
-    readonly compareWith = input<ListboxCompareFn>(sameValue);
+    readonly compareWith = input(sameValue, { transform: valueOr<ListboxCompareFn>(sameValue) });
 
     /** Accessible name of a listbox outside a field. Inside one, the field's label names it. */
     readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
