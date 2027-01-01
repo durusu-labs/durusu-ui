@@ -22,7 +22,7 @@
         [attr.aria-activedescendant]="active()?.id ?? null"
         [attr.aria-label]="ariaLabel() ?? placeholder()"
         [attr.placeholder]="placeholder()"
-        [value]="query()"
+        [value]="_query()"
         (input)="_typed(field.value)"
         (keydown)="_keydown($event)"
     />

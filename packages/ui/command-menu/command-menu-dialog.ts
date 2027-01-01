@@ -16,7 +16,7 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { isCommandShortcut } from '@durusu/base/a11y';
-import { normalizeClasses } from '@durusu/base/utils';
+import { normalizeClasses, valueOr } from '@durusu/base/utils';
 import { DialogContext, DialogPosition, DialogRef, DialogService } from '@durusu/ui/dialog';
 import { injectCommandMenuConfig } from './command-menu-config';
 
@@ -55,7 +55,10 @@ export class CommandMenuDialog {
     readonly shortcut = input<string | null>(this._config.shortcut);
 
     /** Accessible name of the dialog. */
-    readonly ariaLabel = input<string>('Command menu', { alias: 'aria-label' });
+    readonly ariaLabel = input('Command menu', {
+        transform: valueOr<string>('Command menu'),
+        alias: 'aria-label'
+    });
 
     /** Classes added to the overlay pane, as a theming scope. */
     readonly panelClass = input<string | readonly string[]>();

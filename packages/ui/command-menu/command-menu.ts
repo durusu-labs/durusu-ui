@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { IdGenerator, isComposingEvent } from '@durusu/base/a11y';
 import { ModalRef } from '@durusu/base/modal';
-import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { optionalBooleanAttribute, valueOr } from '@durusu/base/utils';
 import { matches } from '@durusu/ui/option';
 import { injectCommandMenuConfig } from './command-menu-config';
 import { CommandMenuItem, CommandMenuParent, DURUSU_COMMAND_MENU } from './command-menu-item';
@@ -49,11 +49,18 @@ export class CommandMenu implements CommandMenuParent {
     /** The typed text. Two-way. */
     readonly query = model('');
 
+    /** Text typed. A model has no transform, so null is taken as none here. */
+    protected readonly _query = computed((): string => this.query() ?? '');
+
     /** How items are matched to the typed text. Defaults to the config's. */
-    readonly filter = input<CommandMenuFilter>(this._config.filter);
+    readonly filter = input(this._config.filter, {
+        transform: valueOr<CommandMenuFilter>(this._config.filter)
+    });
 
     /** Placeholder of the search field, which also names it. Defaults to the config's. */
-    readonly placeholder = input<string>(this._config.placeholder);
+    readonly placeholder = input(this._config.placeholder, {
+        transform: valueOr<string>(this._config.placeholder)
+    });
 
     /** Accessible name of the search field and of the list, in place of the placeholder. */
     readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
@@ -98,7 +105,7 @@ export class CommandMenu implements CommandMenuParent {
 
     /** @docs-private */
     _matches(item: CommandMenuItem): boolean {
-        const query = this.query();
+        const query = this._query();
         const filter = this.filter();
         if (filter === 'none' || query.trim() === '') return true;
         const text = item.getText();

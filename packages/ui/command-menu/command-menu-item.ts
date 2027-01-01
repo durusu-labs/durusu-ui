@@ -9,6 +9,7 @@ import {
     Signal
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
+import { valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 
 /**
@@ -66,7 +67,7 @@ export class CommandMenuItem {
     readonly value = input<string>();
 
     /** More words the item is found by, such as synonyms of its command. */
-    readonly keywords = input<readonly string[]>([]);
+    readonly keywords = input([], { transform: valueOr<readonly string[]>([]) });
 
     /** Whether the item is disabled: shown, but skipped by the keys and not chosen. */
     readonly disabled = input(false, { transform: booleanAttribute });
