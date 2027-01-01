@@ -26,7 +26,7 @@ import { IdGenerator } from '@durusu/base/a11y';
 import { sameValue } from '@durusu/base/collections';
 import { controlForm } from '@durusu/base/forms';
 import { SharedResizeObserver } from '@durusu/base/observers';
-import { devWarning, requestFrame } from '@durusu/base/utils';
+import { devWarning, requestFrame, valueOr } from '@durusu/base/utils';
 import { classMap, Orientation, Size } from '@durusu/ui/common';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Segment } from './segment';
@@ -90,7 +90,7 @@ export class SegmentGroup<T = unknown> implements ControlValueAccessor {
     readonly value = model<T>(null as T);
 
     /** Function that returns whether two values are the same choice. Defaults to `===`. */
-    readonly compareWith = input<SegmentCompareFn>(sameValue);
+    readonly compareWith = input(sameValue, { transform: valueOr<SegmentCompareFn>(sameValue) });
 
     /** Name the segments' radios share, for a form post. Defaults to a generated name. */
     readonly name = input<string | null | undefined>(undefined);
@@ -99,7 +99,7 @@ export class SegmentGroup<T = unknown> implements ControlValueAccessor {
     readonly size = input<Size>();
 
     /** Orientation of the group. */
-    readonly orientation = input<Orientation>('horizontal');
+    readonly orientation = input('horizontal', { transform: valueOr<Orientation>('horizontal') });
 
     /** Whether the group fills its container, with segments of equal size. */
     readonly fill = input(false, { transform: booleanAttribute });
