@@ -14,7 +14,7 @@ import {
     viewChild
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
-import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { optionalBooleanAttribute, valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { PopoverTrigger } from './popover-trigger';
 import { PopoverPosition } from './popover-types';
@@ -46,7 +46,7 @@ export class PopoverContent {
 })
 export class Popover {
     /** Preferred side of the trigger. Flips when there is no room. */
-    readonly position = input<PopoverPosition>('bottom');
+    readonly position = input('bottom', { transform: valueOr<PopoverPosition>('bottom') });
 
     /** Whether the popover draws an arrow. Defaults to the config's. */
     readonly showArrow = input(undefined, { transform: optionalBooleanAttribute });
@@ -139,7 +139,7 @@ export class PopoverTitle {
 })
 export class PopoverActions {
     /** Alignment of the buttons. Defaults to `'end'`. */
-    readonly align = input<'start' | 'center' | 'end'>('end');
+    readonly align = input('end', { transform: valueOr<'start' | 'center' | 'end'>('end') });
 
     /** Classes of the row. */
     protected readonly _hostClasses = computed(() => {
