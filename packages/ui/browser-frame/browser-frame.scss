@@ -1,0 +1,285 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/fill-container' as fill;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './browser-frame-tokens';
+
+$_tokens: browser-frame-tokens.all-tokens();
+
+/// Returns the CSS value of a browser frame token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, browser-frame);
+}
+
+@include component.layer {
+    .duc-browser-frame {
+        // Keeps the pause button's `z-index` inside the frame.
+        isolation: isolate;
+        // Containing block for the pause button.
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        border: _slot(border-width) solid _slot(border-color);
+        border-radius: _slot(border-radius);
+        background-color: _slot(screen-background-color);
+        box-shadow: _slot(elevation-shadow);
+        // Clips the toolbar and the page to the corners without creating a scroll container.
+        overflow: clip;
+    }
+
+    // The window's buttons at the start, the address bar in the middle whatever is beside it,
+    // and the actions at the end.
+    .duc-browser-frame__toolbar {
+        container: duc-browser-frame-toolbar / inline-size;
+        display: grid;
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, _slot(address-max-width)) minmax(
+                max-content,
+                1fr
+            );
+        align-items: center;
+        gap: _slot(toolbar-gap);
+        flex: none;
+        box-sizing: border-box;
+        min-block-size: _slot(toolbar-height);
+        padding-inline: _slot(toolbar-padding-inline);
+        border-block-end: _slot(border-width) solid _slot(toolbar-border-color);
+        background-color: _slot(toolbar-background-color);
+    }
+
+    .duc-browser-frame__chrome {
+        display: flex;
+        align-items: center;
+        gap: _slot(toolbar-gap);
+        color: _slot(icon-color);
+        @include vendor.prefix('user-select', none);
+    }
+
+    .duc-browser-frame__chrome:where(:not(.duc-browser-frame__chrome--end)) {
+        grid-column: 1;
+    }
+
+    .duc-browser-frame__controls {
+        display: flex;
+        gap: _slot(control-gap);
+    }
+
+    .duc-browser-frame__control {
+        inline-size: _slot(control-size);
+        block-size: _slot(control-size);
+        border-radius: 50%;
+        background-color: _slot(control-color);
+    }
+
+    .duc-browser-frame__icon {
+        display: block;
+        flex: none;
+        inline-size: _slot(icon-size);
+        block-size: _slot(icon-size);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .duc-browser-frame__icon--lock {
+        inline-size: calc(_slot(icon-size) * 0.75);
+        block-size: calc(_slot(icon-size) * 0.75);
+    }
+
+    // Forward, with no page to go forward to.
+    .duc-browser-frame__icon--dimmed {
+        opacity: 0.4;
+    }
+
+    // Back and forward point the other way in right-to-left text.
+    .duc-browser-frame__icon--directional:where(:dir(rtl)) {
+        transform: scaleX(-1);
+    }
+
+    .duc-browser-frame__address {
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: _slot(address-gap);
+        box-sizing: border-box;
+        min-inline-size: 0;
+        min-block-size: _slot(address-height);
+        padding-inline: _slot(address-padding-inline);
+        border-radius: _slot(address-border-radius);
+        background-color: _slot(address-background-color);
+        color: _slot(address-text-color);
+        font: _slot(address-font);
+        @include vendor.prefix('user-select', none);
+    }
+
+    .duc-browser-frame__url {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // At the bar's end, with the address still centred between the two ends.
+    .duc-browser-frame__icon--reload {
+        margin-inline-start: auto;
+    }
+
+    .duc-browser-frame__address:has(.duc-browser-frame__icon--reload)::before {
+        content: '';
+        flex: none;
+        inline-size: _slot(icon-size);
+        margin-inline-end: auto;
+    }
+
+    // The shield stands beside the address bar, at the far end of the window's side.
+    .duc-browser-frame__icon--shield {
+        margin-inline-start: auto;
+    }
+
+    // The half of the shield that is filled in.
+    .duc-browser-frame__icon-fill {
+        fill: currentColor;
+        stroke: none;
+    }
+
+    .duc-browser-frame__end {
+        grid-column: 3;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: _slot(toolbar-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-browser-frame__actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    // A frame of middling width keeps the arrows, and gives the rest of its room to the address.
+    @container duc-browser-frame-toolbar (inline-size < 40rem) {
+        .duc-browser-frame__icon--extra {
+            display: none;
+        }
+    }
+
+    // A narrow frame keeps the window's buttons, the address and the actions.
+    @container duc-browser-frame-toolbar (inline-size < 28rem) {
+        .duc-browser-frame__icon--navigation {
+            display: none;
+        }
+
+        .duc-browser-frame__address::before {
+            display: none;
+        }
+    }
+
+    .duc-browser-frame__screen {
+        // Containing block for media that fills the screen.
+        position: relative;
+        box-sizing: border-box;
+        min-block-size: 0;
+        // A page taller than the screen is cropped from the top.
+        overflow: hidden;
+    }
+
+    // The page is a size container, so the container queries of what it shows answer to the page's
+    // width, which is `viewportWidth` when the page is scaled.
+    .duc-browser-frame__page {
+        container-type: inline-size;
+        position: relative;
+        box-sizing: border-box;
+        block-size: 100%;
+    }
+
+    .duc-browser-frame--auto .duc-browser-frame__page,
+    .duc-browser-frame--scrollable .duc-browser-frame__page {
+        block-size: auto;
+    }
+
+    // A page shorter than a screen that scrolls still covers it.
+    .duc-browser-frame--scrollable:where(:not(.duc-browser-frame--auto)) .duc-browser-frame__page {
+        min-block-size: 100%;
+    }
+
+    .duc-browser-frame--scrollable .duc-browser-frame__screen {
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: calc(-1 * focus-ring.token(width));
+        }
+    }
+
+    // A page scaled to the screen's width would otherwise bring the scrollbar and take it away in
+    // turn, as it narrows the page enough to fit without it.
+    .duc-browser-frame--scaled.duc-browser-frame--scrollable .duc-browser-frame__screen {
+        scrollbar-gutter: stable;
+    }
+
+    // A picture, a video or an embedded page covers the screen, and keeps its top when cropped.
+    .duc-browser-frame__media {
+        @include fill.fill-container;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        border: 0;
+        object-fit: cover;
+        object-position: top;
+    }
+
+    // In a screen with no shape of its own, the media gives it one: as tall as it is.
+    .duc-browser-frame--auto .duc-browser-frame__media,
+    .duc-browser-frame--scrollable .duc-browser-frame__media {
+        position: static;
+        block-size: auto;
+    }
+
+    .duc-browser-frame > .duc-browser-frame__playback {
+        position: absolute;
+        z-index: 1;
+        inset-block-end: _slot(playback-inset);
+        inset-inline-end: _slot(playback-inset);
+    }
+
+    .duc-browser-frame__playback-icon {
+        display: block;
+        fill: currentColor;
+    }
+
+    @media (forced-colors: active) {
+        .duc-browser-frame__control {
+            background-color: GrayText;
+        }
+
+        .duc-browser-frame__address {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+    }
+
+    // On paper a page that scrolls shows whole.
+    @media print {
+        .duc-browser-frame--scrollable .duc-browser-frame__screen {
+            // Its content may then make it taller than its ratio.
+            min-block-size: auto;
+            overflow: visible;
+        }
+
+        .duc-browser-frame__playback {
+            display: none;
+        }
+    }
+}

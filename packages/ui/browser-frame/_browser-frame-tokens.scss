@@ -1,0 +1,45 @@
+@use '@durusu/theming/component';
+
+/// Returns the browser frame's tokens. Theme them with
+/// `browser-frame-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $muted: component.system-token($system, on-surface-muted);
+    $hairline: component.system-token($system, outline-subtle);
+
+    @return (
+        border-radius: component.system-token($system, radius-xl),
+        border-width: 1px,
+        // Space between the pause button and the screen's corner.
+        playback-inset: 12px,
+        border-color: $hairline,
+        // Behind the page, where it does not cover the screen.
+        screen-background-color: component.system-token($system, surface),
+        // The frame is flat until one is set.
+        elevation-shadow: none,
+        toolbar-height: 44px,
+        toolbar-padding-inline: 16px,
+        // Space between the window's buttons, the address bar and the actions.
+        toolbar-gap: 16px,
+        toolbar-background-color: component.system-token($system, surface-subtle),
+        // Line between the toolbar and the screen.
+        toolbar-border-color: $hairline,
+        // Diameter of one of the window's three buttons.
+        control-size: 12px,
+        control-gap: 8px,
+        control-color: component.system-token($system, outline),
+        address-height: 28px,
+        // Widest the address bar grows in a wide frame.
+        address-max-width: 28rem,
+        address-padding-inline: 12px,
+        address-border-radius: component.system-token($system, radius-md),
+        // Space between the padlock, the address and the reload arrow.
+        address-gap: 6px,
+        address-background-color: component.system-token($system, surface),
+        address-text-color: $muted,
+        address-font: component.font(body-small),
+        // Side of the back, forward and reload arrows. The padlock is three quarters of it.
+        icon-size: 16px,
+        icon-color: $muted
+    );
+}
