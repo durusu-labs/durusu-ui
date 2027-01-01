@@ -29,7 +29,7 @@ import {
 } from '@angular/forms';
 import { FocusOrigin, focusVia, IdGenerator } from '@durusu/base/a11y';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
-import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { optionalBooleanAttribute, devWarning, valueOr, finiteNumberOr } from '@durusu/base/utils';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { classMap } from '@durusu/ui/common';
 import { injectSwitchConfig } from './switch-config';
@@ -80,7 +80,7 @@ export class Switch implements ControlValueAccessor, Validator {
     /** Tab index of the button. */
     readonly tabIndex = input(
         numberAttribute(inject(new HostAttributeToken('tabindex'), { optional: true }), 0),
-        { transform: (value: unknown) => numberAttribute(value ?? 0, 0) }
+        { transform: finiteNumberOr(0) }
     );
 
     readonly ariaLabel = input<string | null | undefined>(undefined, { alias: 'aria-label' });
@@ -109,13 +109,15 @@ export class Switch implements ControlValueAccessor, Validator {
     /** Whether the switch must be on. */
     readonly required = input(false, { transform: booleanAttribute });
 
-    readonly labelPosition = input<SwitchLabelPosition>('after');
+    readonly labelPosition = input('after', { transform: valueOr<SwitchLabelPosition>('after') });
 
     /** Whether the switch fills the width of its container. */
     readonly fullWidth = input(false, { transform: booleanAttribute });
 
     /** Action on click, Space or Enter. Defaults to the config's. */
-    readonly clickAction = input<SwitchClickAction>(this._config.clickAction);
+    readonly clickAction = input(this._config.clickAction, {
+        transform: valueOr<SwitchClickAction>(this._config.clickAction)
+    });
 
     /** When an invalid switch shows its errors. Defaults to the forms config's. */
     readonly showErrors = input<ShowErrors>();

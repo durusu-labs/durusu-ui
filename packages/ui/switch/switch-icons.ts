@@ -1,5 +1,5 @@
 import { afterNextRender, Directive, input, isDevMode } from '@angular/core';
-import { devWarning } from '@durusu/base/utils';
+import { devWarning, valueOr } from '@durusu/base/utils';
 import { invalidSwitchIconStateWarning } from './switch-errors';
 import { SwitchIconState } from './switch-types';
 
@@ -36,7 +36,10 @@ function warnOnInvalidState(
 })
 export class SwitchThumbIcon {
     /** State that the icon shows in. Empty for both. */
-    readonly state = input<SwitchIconState | ''>('', { alias: 'switchThumbIcon' });
+    readonly state = input('', {
+        transform: valueOr<SwitchIconState | ''>(''),
+        alias: 'switchThumbIcon'
+    });
 
     constructor() {
         warnOnInvalidState('switchThumbIcon', this.state, [...ICON_STATES, '']);
