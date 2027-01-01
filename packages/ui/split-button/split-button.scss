@@ -1,0 +1,93 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use './split-button-tokens';
+
+$_tokens: split-button-tokens.all-tokens();
+
+/// Returns the CSS value of a split button token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, split-button);
+}
+
+/// Menu button size. Carries the pair's class to win over the button's size.
+/// @param {String} $size `small`, `medium` or `large`.
+@mixin _size($size) {
+    .duc-split-button__menu.duc-button {
+        inline-size: _slot($size + '-menu-width');
+        min-inline-size: _slot($size + '-menu-width');
+
+        &.duc-button--icon > .duc-split-button__chevron {
+            font-size: _slot($size + '-chevron-size');
+        }
+    }
+}
+
+@include component.layer {
+    .duc-split-button {
+        position: relative;
+        isolation: isolate;
+        display: inline-flex;
+        align-items: stretch;
+        vertical-align: middle;
+        max-inline-size: 100%;
+    }
+
+    .duc-split-button--small {
+        @include _size(small);
+    }
+
+    .duc-split-button--medium {
+        @include _size(medium);
+    }
+
+    .duc-split-button--large {
+        @include _size(large);
+    }
+
+    // The menu renders in the overlay.
+    .duc-split-button > durusu-menu {
+        display: none;
+    }
+
+    .duc-split-button > .duc-button-group {
+        flex: auto;
+        min-inline-size: 0;
+    }
+
+    // The action cuts a long label before the menu button gives any room.
+    .duc-split-button__action.duc-button {
+        flex: 0 1 auto;
+        min-inline-size: 0;
+    }
+
+    .duc-split-button__menu.duc-button {
+        flex: none;
+    }
+
+    .duc-split-button__chevron {
+        display: block;
+        inline-size: 1em;
+        block-size: 1em;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: _slot(chevron-stroke-width);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: rotate _slot(chevron-duration) _slot(chevron-easing);
+    }
+
+    .duc-split-button__menu[aria-expanded='true'] .duc-split-button__chevron {
+        rotate: _slot(chevron-open-rotation);
+    }
+
+    .duc-split-button__chevron {
+        @include base.motion-disabled {
+            transition: none;
+        }
+    }
+
+    .duc-split-button--loading .duc-split-button__menu.duc-button {
+        cursor: progress;
+    }
+}

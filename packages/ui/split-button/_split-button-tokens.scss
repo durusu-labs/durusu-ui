@@ -1,0 +1,48 @@
+@use 'sass:map';
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Menu button width and chevron size for each size.
+$sizes: (
+    small: (
+        menu-width: sizes.control(small, height),
+        chevron-size: sizes.control(small, icon)
+    ),
+    medium: (
+        menu-width: sizes.control(medium, height),
+        chevron-size: sizes.control(medium, icon)
+    ),
+    large: (
+        menu-width: sizes.control(large, height),
+        chevron-size: sizes.control(large, icon)
+    )
+) !default;
+
+/// Returns the split button's tokens.
+/// Theme them with `split-button-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return map.merge(
+        (
+            chevron-stroke-width: 1.5,
+            chevron-open-rotation: 180deg,
+            chevron-duration: component.system-token($system, duration-150),
+            chevron-easing: component.system-token($system, easing-move)
+        ),
+        _size($system)
+    );
+}
+
+/// Returns the size tokens.
+/// @param {Map} $system The system tokens.
+@function _size($system) {
+    $tokens: ();
+    @each $size, $properties in $sizes {
+        @each $property, $value in $properties {
+            $tokens: map.set($tokens, '#{$size}-#{$property}', $value);
+        }
+    }
+    @return $tokens;
+}

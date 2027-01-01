@@ -1,0 +1,14 @@
+@use '@durusu/theming/component';
+@use './split-button-tokens';
+
+/// Emits validated token overrides for the split button.
+/// Theme the halves with `button-overrides()`.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        split-button-tokens.all-tokens(),
+        split-button,
+        $scope-in-component: false
+    );
+}
