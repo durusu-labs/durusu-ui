@@ -23,7 +23,7 @@ import {
 import { hasModifierKey, IdGenerator, isComposingEvent, KeyManager } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
 import { Disclosure } from '@durusu/base/disclosure';
-import { optionalBooleanAttribute, devWarning, fold } from '@durusu/base/utils';
+import { optionalBooleanAttribute, devWarning, fold, valueOr } from '@durusu/base/utils';
 import { PseudoCheckbox, PseudoCheckboxState } from '@durusu/ui/checkbox';
 import { CircularProgress } from '@durusu/ui/circular-progress';
 import { classMap } from '@durusu/ui/common';
@@ -118,7 +118,7 @@ export class Treeview<T = unknown> {
     private _nextRowId = 0;
 
     /** Top-level nodes of the tree. */
-    readonly nodes = input<readonly TreeNode<T>[]>([]);
+    readonly nodes = input([], { transform: valueOr<readonly TreeNode<T>[]>([]) });
 
     /** Function that returns a node's key. Defaults to its `key`, then the node. */
     readonly trackBy = input<(node: TreeNode<T>) => unknown>();
