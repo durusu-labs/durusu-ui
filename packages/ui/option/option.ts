@@ -14,6 +14,7 @@ import {
     Signal,
     ViewEncapsulation
 } from '@angular/core';
+import { textOr } from '@durusu/base/utils';
 import { IdGenerator } from '@durusu/base/a11y';
 import { PseudoCheckbox } from '@durusu/ui/checkbox';
 import { classMap } from '@durusu/ui/common';
@@ -80,7 +81,7 @@ export class ListOption<T = unknown> {
     /** ID of the row, for the parent's `aria-activedescendant`. Generated when not given. */
     readonly id: InputSignalWithTransform<string, string | null | undefined> = input(
         this._generatedId,
-        { transform: (id: string | null | undefined) => id || this._generatedId }
+        { transform: textOr(this._generatedId) }
     );
 
     /** Value the option chooses. An option with no value, or `null`, clears the choice. */
