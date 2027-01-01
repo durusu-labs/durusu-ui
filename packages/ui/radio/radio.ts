@@ -28,7 +28,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IdGenerator } from '@durusu/base/a11y';
 import { sameValue, UniqueSelectionDispatcher } from '@durusu/base/collections';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
-import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { optionalBooleanAttribute, devWarning, valueOr, finiteNumberOr } from '@durusu/base/utils';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { classMap } from '@durusu/ui/common';
 import { injectRadioConfig } from './radio-config';
@@ -89,7 +89,7 @@ export class RadioGroup implements ControlValueAccessor {
     readonly value = model<unknown>(null);
 
     /** Function that returns whether two values are the same choice. Defaults to `===`. */
-    readonly compareWith = input<RadioCompareFn>(sameValue);
+    readonly compareWith = input(sameValue, { transform: valueOr<RadioCompareFn>(sameValue) });
 
     /** Whether every button is disabled. Also set by a disabled form control. */
     readonly disabled = input(false, { transform: booleanAttribute });
@@ -103,7 +103,7 @@ export class RadioGroup implements ControlValueAccessor {
     });
 
     /** Position of the buttons' labels. A button's own input wins. */
-    readonly labelPosition = input<RadioLabelPosition>('after');
+    readonly labelPosition = input('after', { transform: valueOr<RadioLabelPosition>('after') });
 
     /** IDs of the elements that name the group. A field's label is added after them. */
     readonly ariaLabelledby = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
@@ -406,7 +406,7 @@ export class RadioButton {
     readonly tabIndex = input(
         numberAttribute(inject(new HostAttributeToken('tabindex'), { optional: true }), 0),
         {
-            transform: (value: unknown) => numberAttribute(value ?? 0, 0)
+            transform: finiteNumberOr(0)
         }
     );
 
