@@ -1,0 +1,59 @@
+@for (pane of _layout().panes; track pane; let index = $index, last = $last) {
+    <div
+        class="duc-splitter__pane"
+        [class.duc-splitter__pane--collapsed]="_layout().collapsed[index]"
+        [class.duc-splitter__pane--hidden]="_hidden(index)"
+        [class.duc-splitter__pane--flush]="pane.flush()"
+        [attr.inert]="_hidden(index) ? '' : null"
+        [id]="pane._id"
+        [style.flex-grow]="_layout().sizes[index]"
+    >
+        <div class="duc-splitter__pane-content" [splitterPaneScroller]="pane.label()">
+            <ng-container [ngTemplateOutlet]="pane._content()" />
+        </div>
+    </div>
+    @if (!last) {
+        <div
+            class="duc-splitter__gutter"
+            [class.duc-splitter__gutter--start]="_edge(index) === 'start'"
+            [class.duc-splitter__gutter--end]="_edge(index) === 'end'"
+            [class.duc-splitter__gutter--active]="_activeGutter() === index"
+            [class.duc-splitter__gutter--hot]="_hotGutter() === index"
+            [class.duc-splitter__gutter--clear-low]="_clearSides()[index]?.low"
+            [class.duc-splitter__gutter--clear-high]="_clearSides()[index]?.high"
+            role="separator"
+            [attr.aria-orientation]="_vertical() ? 'horizontal' : 'vertical'"
+            [attr.aria-controls]="pane._id"
+            [attr.aria-label]="pane.label() || _labels.separator"
+            [attr.aria-valuenow]="disabled() ? null : _round(_layout().sizes[index])"
+            [attr.aria-valuemin]="disabled() ? null : _round(_lowest(index))"
+            [attr.aria-valuemax]="disabled() ? null : _round(_highest(index))"
+            [attr.tabindex]="disabled() ? null : 0"
+            (pointerdown)="_onPointerDown($event, index)"
+            (pointerenter)="_onGutterHover($event, index)"
+            (pointermove)="_onPointerMove($event); _onGutterHover($event, index)"
+            (pointerup)="_onPointerUp($event)"
+            (pointercancel)="_onPointerUp($event)"
+            (lostpointercapture)="_onPointerUp($event)"
+            (keydown)="_onKeydown($event, index)"
+            (keyup)="_onKeyup()"
+            (blur)="_onBlur()"
+            (dblclick)="_onDoubleClick($event, index)"
+        >
+            @if (_handle() !== 'none') {
+                <span class="duc-splitter__handle" aria-hidden="true"></span>
+            }
+            @for (corner of _cornersByGutter().get(index) ?? []; track $index) {
+                <span
+                    class="duc-splitter__corner"
+                    aria-hidden="true"
+                    [style.top.px]="_vertical() ? null : corner.offset"
+                    [style.left.px]="_vertical() ? corner.offset : null"
+                    (pointerdown)="_onCornerDown($event, corner)"
+                    (pointerenter)="_onCornerHover(corner, true)"
+                    (pointerleave)="_onCornerHover(corner, false)"
+                ></span>
+            }
+        </div>
+    }
+}
