@@ -1,5 +1,5 @@
 import { computed, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
-import { optionalIntegerAttribute } from '@durusu/base/utils';
+import { optionalIntegerAttribute, valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { ListItem } from './list-item';
 import { ListItemEndLayout } from './list-types';
@@ -29,7 +29,7 @@ export class ListItemStart {
 })
 export class ListItemEnd {
     /** Whether the children stack or sit in a line. Defaults to `'stacked'`. */
-    readonly layout = input<ListItemEndLayout>('stacked');
+    readonly layout = input('stacked', { transform: valueOr<ListItemEndLayout>('stacked') });
 
     protected readonly _hostClasses = computed(() =>
         classMap({

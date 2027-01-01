@@ -5,10 +5,10 @@ import {
     ElementRef,
     inject,
     input,
-    numberAttribute,
     signal,
     ViewEncapsulation
 } from '@angular/core';
+import { valueOr, finiteNumberOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { injectListConfig } from './list-config';
 import { ListDividers, ListLayout, ListMarker } from './list-types';
@@ -51,7 +51,7 @@ export class List {
     protected readonly _isOrdered = this._element.tagName.toLowerCase() === 'ol';
 
     /** Marker of the items. Defaults to `'auto'`, the element's own, or none for rows. */
-    readonly marker = input<ListMarker>('auto');
+    readonly marker = input('auto', { transform: valueOr<ListMarker>('auto') });
 
     /** Dividers between the items. Defaults to the config's. */
     readonly dividers = input<ListDividers | undefined>(undefined);
@@ -60,7 +60,7 @@ export class List {
     readonly layout = input<ListLayout | undefined>(undefined);
 
     /** Number of an ordered list's first item, as the native attribute. Defaults to `1`. */
-    readonly start = input(1, { transform: (value: unknown) => numberAttribute(value, 1) });
+    readonly start = input(1, { transform: finiteNumberOr(1) });
 
     /** The dividers in effect. */
     readonly resolvedDividers = computed<ListDividers>(
