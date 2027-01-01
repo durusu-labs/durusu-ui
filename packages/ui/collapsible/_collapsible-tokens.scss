@@ -1,0 +1,16 @@
+@use '@durusu/theming/component';
+
+/// Returns the collapsible's tokens.
+/// Theme them with `collapsible-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        expand-duration: component.system-token($system, duration-250),
+        // Shorter than opening, since leaving content needn't be watched.
+        collapse-duration: component.system-token($system, duration-200),
+        easing: component.system-token($system, easing-move),
+        // Shorter than opening, so the content shows before the height finishes.
+        content-fade-duration: component.system-token($system, duration-150)
+    );
+}

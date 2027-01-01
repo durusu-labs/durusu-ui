@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './collapsible-tokens';
+
+/// Emits validated token overrides for the collapsible.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        collapsible-tokens.all-tokens(),
+        collapsible
+    );
+}

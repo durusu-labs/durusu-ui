@@ -1,0 +1,54 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use './collapsible-tokens';
+
+$_tokens: collapsible-tokens.all-tokens();
+
+/// Returns the CSS value of a collapsible token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, collapsible);
+}
+
+$_expand-duration: _slot(expand-duration);
+$_collapse-duration: _slot(collapse-duration);
+$_easing: _slot(easing);
+$_fade-duration: _slot(content-fade-duration);
+
+@include component.layer {
+    // Transitions take the target state's duration; the engine caps them for reduced motion.
+    .duc-collapsible {
+        @include base.disclosure-region(
+            $_expand-duration,
+            $_easing,
+            $open: '&.duc-collapsible--expanded',
+            $static: '&.duc-collapsible--static',
+            $collapse-duration: $_collapse-duration
+        );
+    }
+
+    // Content fades in while opening and out while closing.
+    .duc-collapsible__body {
+        @include base.disclosure-body($settled: '.duc-collapsible--settled > &');
+        @include base.disclosure-fade(
+            $_fade-duration,
+            $_easing,
+            $open: '.duc-collapsible--expanded > &',
+            $static: '.duc-collapsible--static > &'
+        );
+    }
+
+    .duc-collapsible-trigger__icon {
+        transition: rotate $_collapse-duration $_easing;
+    }
+
+    .duc-collapsible-trigger[data-state='open'] .duc-collapsible-trigger__icon {
+        rotate: 180deg;
+        transition-duration: $_expand-duration;
+    }
+
+    // No transition on first paint, so an initially open icon is drawn turned.
+    .duc-collapsible-trigger--static .duc-collapsible-trigger__icon {
+        transition: none;
+    }
+}
