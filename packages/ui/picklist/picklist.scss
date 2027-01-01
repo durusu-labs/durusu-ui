@@ -1,0 +1,224 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/shape';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../listbox/listbox-tokens';
+@use '../option/option-tokens';
+@use './picklist-tokens';
+
+$_tokens: picklist-tokens.all-tokens();
+$_listbox-tokens: listbox-tokens.all-tokens();
+$_option-tokens: option-tokens.all-tokens();
+
+/// Returns the CSS value of a picklist token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, picklist);
+}
+
+/// Returns the CSS value of a listbox token, for the dragged row outside its listbox.
+/// @param {String} $name Name of the token.
+@function _listbox($name) {
+    @return component.slot($name, $_listbox-tokens, listbox);
+}
+
+/// Returns the CSS value of an option token, for the dragged row's state layer.
+/// @param {String} $name Name of the token.
+@function _option($name) {
+    @return component.slot($name, $_option-tokens, option);
+}
+
+/// Returns the dragged row's state layer over a background.
+/// @param {Color} $base Background the tint mixes into.
+@function _drag-tint($base) {
+    @return panel.row-tint(_option(overlay-color), component.token(opacity-drag), $base);
+}
+
+@include component.layer {
+    // Sized by its container, so a picklist in a side panel stacks there.
+    .duc-picklist {
+        container: duc-picklist / inline-size;
+        display: block;
+    }
+
+    // Source, move buttons, target and reorder buttons in a row.
+    .duc-picklist__layout {
+        display: flex;
+        align-items: center;
+        gap: _slot(gap);
+    }
+
+    // Heading over filter over box.
+    .duc-picklist__pane {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-self: stretch;
+        gap: _slot(header-gap);
+        min-inline-size: 0;
+    }
+
+    .duc-picklist__header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: _slot(header-gap);
+        @include vendor.font-smoothing;
+    }
+
+    .duc-picklist__heading {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: _slot(heading-text-color);
+        font: _slot(heading-font);
+        letter-spacing: component.slot(
+            heading-letter-spacing,
+            picklist-tokens.all-tokens(),
+            picklist
+        );
+    }
+
+    .duc-picklist__count {
+        flex: none;
+        color: _slot(count-text-color);
+        font: _slot(count-font);
+        letter-spacing: component.slot(
+            count-letter-spacing,
+            picklist-tokens.all-tokens(),
+            picklist
+        );
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Filter spans its list.
+    .duc-picklist__pane > .duc-picklist__filter {
+        inline-size: auto;
+    }
+
+    // Lists share one height, so the buttons beside them never move.
+    .duc-picklist__pane > .duc-picklist__list {
+        position: relative;
+        inline-size: auto;
+        max-inline-size: none;
+        block-size: _slot(list-height);
+        max-block-size: none;
+    }
+
+    // Column as tall as the boxes, so buttons centre on them rather than on the panes.
+    .duc-picklist__controls {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        align-self: flex-end;
+        block-size: _slot(list-height);
+        gap: _slot(controls-gap);
+    }
+
+    .duc-picklist--draggable .duc-picklist__list .duc-option:not(.duc-option--disabled) {
+        cursor: grab;
+    }
+
+    // Drop line in the gap beside a row, or along the top of an empty list.
+    .duc-picklist__list .duc-option:is(.duc-picklist__drop--before, .duc-picklist__drop--after) {
+        position: relative;
+    }
+
+    .duc-picklist__drop--before::after,
+    .duc-picklist__drop--after::after,
+    .duc-picklist__list--drop::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        block-size: _slot(drop-line-width);
+        border-radius: _slot(drop-line-width);
+        background-color: _slot(drop-line-color);
+        pointer-events: none;
+    }
+
+    // Centred in the gap between rows.
+    .duc-picklist__drop--before::after {
+        inset-block-start: calc((panel.row-gap-reference() + _slot(drop-line-width)) / -2);
+    }
+
+    .duc-picklist__drop--after::after {
+        inset-block-end: calc((panel.row-gap-reference() + _slot(drop-line-width)) / -2);
+    }
+
+    .duc-picklist__list--drop::after {
+        inset-block-start: _listbox(padding);
+        inset-inline: _listbox(padding);
+    }
+
+    // Place a dragged row left, faded; blank while over the other list.
+    .duc-picklist__placeholder {
+        opacity: _slot(placeholder-opacity);
+    }
+
+    .duc-picklist__placeholder--away {
+        opacity: 0;
+    }
+
+    // Row that follows the pointer, drawn at the end of the body in a frame of picklist classes.
+    .duc-picklist__preview {
+        display: block;
+        border-radius: shape.inner-radius(_listbox(border-radius), _listbox(padding));
+        background-color: _slot(drag-background-color);
+        box-shadow: _slot(drag-elevation-shadow);
+        cursor: grabbing;
+        overflow: hidden;
+
+        > .duc-option {
+            border-radius: inherit;
+            background-color: _drag-tint(transparent);
+        }
+
+        // A selected row with a check keeps its tint under the layer.
+        > .duc-option--selected:where(:not(.duc-option--checkbox)) {
+            background-color: _drag-tint(_option(selected-background-color));
+        }
+
+        > .duc-option--disabled {
+            background-color: _drag-tint(transparent);
+        }
+    }
+
+    // Move arrows mirror in right-to-left.
+    [dir='rtl'] .duc-picklist__arrow,
+    .duc-picklist:dir(rtl) .duc-picklist__arrow {
+        transform: scaleX(-1);
+    }
+
+    // Parts stack below 40rem of container width.
+    @container duc-picklist (inline-size < 40rem) {
+        .duc-picklist__layout {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .duc-picklist__controls {
+            flex-flow: row wrap;
+            justify-content: center;
+            align-self: auto;
+            block-size: auto;
+        }
+
+        // Arrows turn to point down when stacked.
+        .duc-picklist__arrow,
+        [dir='rtl'] .duc-picklist__arrow,
+        .duc-picklist:dir(rtl) .duc-picklist__arrow {
+            transform: rotate(90deg);
+        }
+    }
+
+    // Drop line takes the system highlight in forced colours.
+    @media (forced-colors: active) {
+        .duc-picklist__drop--before::after,
+        .duc-picklist__drop--after::after,
+        .duc-picklist__list--drop::after {
+            background-color: Highlight;
+        }
+    }
+}

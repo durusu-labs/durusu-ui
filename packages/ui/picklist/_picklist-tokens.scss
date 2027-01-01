@@ -1,0 +1,33 @@
+@use '@durusu/theming/component';
+
+/// Returns the picklist's tokens.
+/// Theme them with `picklist-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Gap between the lists and the button columns, or between stacked parts.
+        gap: 12px,
+        // Gap between buttons.
+        controls-gap: 8px,
+        // Gap between a list's heading, filter and box.
+        header-gap: 8px,
+        // Height of each list, kept as it fills and empties.
+        list-height: 12rem,
+        heading-text-color: component.system-token($system, on-surface),
+        heading-font: component.font(label-medium, medium),
+        heading-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        // Count beside each heading.
+        count-text-color: component.system-token($system, on-surface-muted),
+        count-font: component.font(body-medium),
+        count-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        // Place a dragged row left, faded like disabled content.
+        placeholder-opacity: component.system-token($system, opacity-disabled-content),
+        drag-elevation-shadow: component.system-token($system, elevation-2),
+        // Surface at the shadow's level, lighter in dark mode.
+        drag-background-color: component.system-token($system, surface),
+        // Thickness of the drop line.
+        drop-line-width: 2px,
+        drop-line-color: component.system-token($system, primary)
+    );
+}
