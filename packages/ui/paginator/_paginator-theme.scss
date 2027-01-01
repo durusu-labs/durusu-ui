@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './paginator-tokens';
+
+/// Emits validated token overrides for the paginatorss.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, paginator-tokens.all-tokens(), paginator);
+}

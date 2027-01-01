@@ -1,0 +1,60 @@
+@use '@durusu/theming/component';
+
+/// Returns the paginator's tokens.
+/// Theme them with `paginator-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $disabled: component.color-with-opacity(
+        $on-surface,
+        component.system-token($system, opacity-disabled-content)
+    );
+
+    @return (
+        // Space between the range, the group, the select and the page field.
+        section-gap: 16px,
+        // Space between a field and the words beside it.
+        label-gap: 8px,
+        // Outer corners of the group. Its inner segments are square.
+        border-radius: component.system-token($system, radius-lg),
+        // Width of the group's edge and dividers.
+        border-width: 1px,
+        // Focus ring inside the edge, so no neighbour covers it.
+        focus-ring-offset: -3px,
+        // Width of the page field's box, enough for three digits.
+        go-to-field-width: 3.5rem,
+        // Words beside the fields.
+        text-color: $on-surface,
+        range-text-color: $muted,
+        range-font: component.font(body-medium),
+        range-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        gap-text-color: $muted,
+        // Group edge and dividers. The current page's stretch takes its fill.
+        border-color: component.system-token($system, outline),
+        disabled-text-color: $disabled,
+        // Lines of a disabled paginator.
+        disabled-border-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        // Inline padding of a page, so up to two digits keep the button square.
+        page-padding-inline: 8px,
+        // Width of the select's box, enough for "100 per page" and the chevron.
+        page-size-field-width: 10rem,
+        // Page numbers and steps.
+        page-text-color: $on-surface,
+        page-font: component.font(label-medium, medium),
+        page-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        // Current page, as a filled button.
+        current-page-background-color: component.system-token($system, primary),
+        current-page-text-color: component.system-token($system, on-primary),
+        // Focus ring inside the current page, on its fill.
+        current-page-focus-ring-color: component.system-token($system, on-primary),
+        current-page-font-weight: component.system-token($system, font-weight-semibold),
+        move-duration: component.system-token($system, duration-200),
+        move-easing: component.system-token($system, easing-move),
+        font: component.font(body-medium),
+        letter-spacing: component.system-token($system, body-medium-letter-spacing)
+    );
+}

@@ -1,0 +1,262 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './paginator-tokens';
+
+$_tokens: paginator-tokens.all-tokens();
+
+/// Returns the CSS value of a paginator token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, paginator);
+}
+
+@include component.layer {
+    // Its parts in a row at the end of the line, wrapping on narrow screens.
+    .duc-paginator {
+        // Stacks the focused page's lift, so its `z-index` stays local.
+        isolation: isolate;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: _slot(section-gap);
+        // As wide as its place, not its buttons, so the pages fit to it.
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-inline-size: 0;
+        color: _slot(text-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+    }
+
+    .duc-paginator__range {
+        margin: 0;
+        color: _slot(range-text-color);
+        font: _slot(range-font);
+        letter-spacing: component.slot(
+            range-letter-spacing,
+            paginator-tokens.all-tokens(),
+            paginator
+        );
+        white-space: nowrap;
+        // Tabular figures, so the row doesn't shift as numbers change.
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Read out, not shown.
+    .duc-paginator__status {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    // One grouped set of Durusu buttons. The group draws the edge: each segment its top, bottom
+    // and leading divider, the last its end, so no lines overlap.
+    .duc-paginator__group {
+        --duc-button-outlined-text-color: #{_slot(page-text-color)};
+        --duc-button-disabled-text-color: #{_slot(disabled-text-color)};
+        display: flex;
+        align-items: stretch;
+        max-inline-size: 100%;
+    }
+
+    .duc-paginator__segment {
+        display: grid;
+    }
+
+    // Where even the current page alone doesn't fit, the steps narrow evenly and the page stays.
+    .duc-paginator__step {
+        grid-template-columns: minmax(0, auto);
+        flex: 0 1 auto;
+        min-inline-size: 0;
+
+        > .duc-button {
+            min-inline-size: 0;
+        }
+
+        > .duc-button--icon {
+            max-inline-size: 100%;
+        }
+    }
+
+    .duc-paginator__group .duc-paginator__segment > .duc-button,
+    .duc-paginator__group .duc-paginator__gap {
+        position: relative;
+        box-sizing: border-box;
+        margin: 0;
+        border-style: solid;
+        border-color: _slot(border-color);
+        border-width: _slot(border-width) 0 _slot(border-width) _slot(border-width);
+        border-radius: 0;
+    }
+
+    // The outer ends: the first segment rounds its start; the last draws and rounds its end.
+    .duc-paginator__group > .duc-paginator__segment:first-child > .duc-button,
+    .duc-paginator__group > .duc-paginator__pages:first-child > li:first-child > .duc-button,
+    .duc-paginator__group > .duc-paginator__pages:first-child > .duc-paginator__gap:first-child {
+        border-start-start-radius: _slot(border-radius);
+        border-end-start-radius: _slot(border-radius);
+    }
+
+    .duc-paginator__group > .duc-paginator__segment:last-child > .duc-button,
+    .duc-paginator__group > .duc-paginator__pages:last-child > li:last-child > .duc-button,
+    .duc-paginator__group > .duc-paginator__pages:last-child > .duc-paginator__gap:last-child {
+        border-inline-end-width: _slot(border-width);
+        border-start-end-radius: _slot(border-radius);
+        border-end-end-radius: _slot(border-radius);
+    }
+
+    // The current page's stretch of the edge, and the divider after it, take its fill.
+    .duc-paginator__group .duc-paginator__segment > .duc-paginator__page[aria-current='page'] {
+        border-color: _slot(current-page-background-color);
+    }
+
+    .duc-paginator__pages > li:has(> [aria-current='page']) + li > .duc-button,
+    .duc-paginator__pages > li:has(> [aria-current='page']) + .duc-paginator__gap,
+    .duc-paginator__pages:has(> li:last-child > [aria-current='page'])
+        + .duc-paginator__segment
+        > .duc-button {
+        border-inline-start-color: _slot(current-page-background-color);
+    }
+
+    // Focus inside the edge, above neighbours; on the current page, in its content colour.
+    .duc-paginator__group .duc-button:focus-visible {
+        z-index: 1;
+        outline-offset: _slot(focus-ring-offset);
+    }
+
+    .duc-paginator__group .duc-paginator__page[aria-current='page']:focus-visible {
+        outline-color: _slot(current-page-focus-ring-color);
+    }
+
+    // A step disabled at an end keeps the edge unbroken. A disabled paginator fades every line.
+    .duc-paginator__group .duc-paginator__segment > .duc-button.duc-button--disabled {
+        border-color: _slot(border-color);
+    }
+
+    .duc-paginator--disabled .duc-paginator__group .duc-paginator__segment > .duc-button,
+    .duc-paginator--disabled .duc-paginator__group .duc-paginator__gap {
+        border-color: _slot(disabled-border-color);
+    }
+
+    .duc-paginator--disabled .duc-paginator__gap {
+        color: _slot(disabled-text-color);
+    }
+
+    // Every page as wide as the widest number, so the row keeps its width.
+    .duc-paginator__pages {
+        display: grid;
+        flex: none;
+        grid-auto-columns: 1fr;
+        grid-auto-flow: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        > li {
+            // Set by the component on a move, from the old place.
+            transition:
+                translate _slot(move-duration) _slot(move-easing),
+                opacity _slot(move-duration) _slot(move-easing);
+        }
+    }
+
+    // Less padding for numbers, so the button stays square. The current page's number is bold.
+    .duc-paginator__page {
+        --duc-button-medium-padding-inline: #{_slot(page-padding-inline)};
+        --duc-button-filled-background-color: #{_slot(current-page-background-color)};
+        --duc-button-filled-text-color: #{_slot(current-page-text-color)};
+        font-variant-numeric: tabular-nums;
+    }
+
+    // The steps' and the pages' words, at the group's type.
+    .duc-paginator__group .duc-button {
+        --duc-button-font: #{_slot(page-font)};
+        letter-spacing: component.slot(
+            page-letter-spacing,
+            paginator-tokens.all-tokens(),
+            paginator
+        );
+    }
+
+    // The current page's number is bold, so it stays marked when disabled.
+    .duc-paginator__group .duc-paginator__page[aria-current='page'] {
+        font-weight: _slot(current-page-font-weight);
+    }
+
+    // A chevron is a line, as thin as the text beside it.
+    .duc-paginator__step svg path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    // The chevrons point the way the row reads.
+    .duc-paginator__step:dir(rtl) svg {
+        scale: -1 1;
+    }
+
+    // As wide as a page, so a gap takes a page's place.
+    .duc-paginator__gap {
+        place-items: center;
+        color: _slot(gap-text-color);
+    }
+
+    // The fields are outlined fields; the group takes their fill, edge and radius.
+    .duc-paginator__page-size {
+        --duc-field-width: #{_slot(page-size-field-width)};
+    }
+
+    .duc-paginator__go-to {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(label-gap);
+
+        .duc-paginator__field {
+            --duc-field-width: #{_slot(go-to-field-width)};
+        }
+
+        input {
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            // No spin arrows to crowd the number.
+            @include vendor.prefix('appearance', textfield);
+
+            &::-webkit-inner-spin-button,
+            &::-webkit-outer-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+        }
+    }
+
+    .duc-paginator__label {
+        white-space: nowrap;
+    }
+
+    // Forced colours: every button's edge, and the current page in selection colours.
+    @media (forced-colors: active) {
+        .duc-paginator__group .duc-paginator__page[aria-current='page'] {
+            forced-color-adjust: none;
+            border-color: SelectedItem;
+            background-color: SelectedItem;
+            color: SelectedItemText;
+        }
+    }
+
+    // In print, only the position, not inert controls.
+    @media print {
+        .duc-paginator__group,
+        .duc-paginator__page-size,
+        .duc-paginator__go-to {
+            display: none;
+        }
+    }
+}
