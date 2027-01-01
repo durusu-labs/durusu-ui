@@ -1,0 +1,656 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './table-tokens';
+
+$_tokens: table-tokens.all-tokens();
+
+/// Returns the CSS value of a table token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, table);
+}
+
+$_rule: _slot(border-width) solid _slot(border-color);
+$_transition: _slot(transition-duration) _slot(transition-easing);
+
+/// Sticks a row or its cells to one block edge, at the offset the table wrote.
+/// @param {String} $edge `start` or `end`.
+/// @param {Number} $z-index Stacking order.
+@mixin _stuck($edge, $z-index: $_z-row) {
+    position: sticky;
+    @if $edge == start {
+        inset-block-start: var(--dub-table-sticky-offset, 0);
+    } @else {
+        inset-block-end: var(--dub-table-sticky-offset, 0);
+    }
+    z-index: $z-index;
+}
+
+// A token, so a nested table takes its own row height.
+$_row-block-size: _slot(row-height);
+
+/// Fills a cell opaquely, with the state layers mixed in, so stuck cells cover what scrolls.
+/// @param {String} $ground Ground of the cell.
+@mixin _fill($ground) {
+    $tinted: component.color-with-opacity(
+        _slot(selected-state-layer-color),
+        _slot(selected-state-layer-opacity),
+        $ground
+    );
+    background-color: $ground;
+
+    &:where(.duc-table__row--selected > *) {
+        background-color: $tinted;
+    }
+
+    &:where(
+        .duc-table > * > .duc-table__row--body:hover > *,
+        .duc-table > .duc-table__row--body:hover > *
+    ) {
+        background-color: component.color-with-opacity(
+            _slot(hover-state-layer-color),
+            _slot(hover-state-layer-opacity),
+            $ground
+        );
+    }
+
+    &:where(
+        .duc-table > * > .duc-table__row--body.duc-table__row--selected:hover > *,
+        .duc-table > .duc-table__row--body.duc-table__row--selected:hover > *
+    ) {
+        background-color: component.color-with-opacity(
+            _slot(hover-state-layer-color),
+            _slot(hover-state-layer-opacity),
+            $tinted
+        );
+    }
+}
+
+// Stacking for stuck cells: columns, then rows, then corners.
+$_z-column: 1;
+$_z-row: 2;
+$_z-corner: 3;
+
+@include component.layer {
+    // Rules are all block-end. The frame is the container's.
+
+    // Separate borders, as collapsed ones scroll away from stuck cells.
+    .duc-table {
+        // Contains anything absolute inside, so it scrolls with the table.
+        position: relative;
+        isolation: isolate;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background-color: _slot(background-color);
+        color: _slot(text-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+    }
+
+    table.duc-table {
+        display: table;
+    }
+
+    // The div layout: rows are flex lines of equal columns, and stick as a whole.
+    durusu-table.duc-table {
+        display: block;
+
+        > .duc-table__row {
+            display: flex;
+        }
+
+        // Centred in the row's height, as a native cell is.
+        > .duc-table__row > .duc-table__cell {
+            flex: 1 1 0;
+            min-width: 0;
+            align-content: center;
+        }
+
+        > .duc-table__row > .duc-table__cell--select {
+            flex: 0 0 auto;
+        }
+
+        > .duc-table__row--header.duc-table__row--sticky,
+        > .duc-table__row--body.duc-table__row--sticky {
+            @include _stuck(start);
+        }
+
+        > .duc-table__row--footer.duc-table__row--sticky {
+            @include _stuck(end);
+        }
+    }
+
+    .duc-table--fixed-layout {
+        table-layout: fixed;
+    }
+
+    .duc-table__cell {
+        box-sizing: border-box;
+        padding-block: _slot(cell-padding-block);
+        padding-inline: _slot(cell-padding-inline);
+        text-align: start;
+        vertical-align: middle;
+        overflow-wrap: break-word;
+        @include _fill(_slot(background-color));
+    }
+
+    // Minimum row height: taller content grows the row.
+    table.duc-table > .duc-table__body > .duc-table__row--body > .duc-table__cell,
+    table.duc-table > .duc-table__body > .duc-table__row--placeholder > .duc-table__cell,
+    table.duc-table > .duc-table__foot > .duc-table__row > .duc-table__cell {
+        block-size: $_row-block-size;
+    }
+
+    durusu-table.duc-table > .duc-table__row--body > .duc-table__cell,
+    durusu-table.duc-table > .duc-table__row--placeholder > .duc-table__cell,
+    durusu-table.duc-table > .duc-table__row--footer > .duc-table__cell {
+        min-block-size: $_row-block-size;
+    }
+
+    // The header's wash sits over an opaque ground, so a stuck header hides the rows under it.
+    .duc-table__cell--header {
+        block-size: component.slot(header-height, $_tokens, table);
+        border-block-end: $_rule;
+        background-image: linear-gradient(
+            _slot(header-background-color),
+            _slot(header-background-color)
+        );
+        color: _slot(header-text-color);
+        font: _slot(header-font);
+        letter-spacing: _slot(header-letter-spacing);
+    }
+
+    durusu-table.duc-table > .duc-table__row > .duc-table__cell--header {
+        block-size: auto;
+        min-block-size: component.slot(header-height, $_tokens, table);
+    }
+
+    .duc-table__cell--footer {
+        border-block-start: $_rule;
+        color: _slot(footer-text-color);
+        font: _slot(footer-font);
+        letter-spacing: _slot(footer-letter-spacing);
+        @include _fill(_slot(footer-background-color));
+    }
+
+    // A stuck header's shadow, cast per cell and clipped below it, so no seams show.
+    .duc-table--header-stuck
+        > .duc-table__head
+        > .duc-table__row--sticky
+        > .duc-table__cell--header::after,
+    durusu-table.duc-table--header-stuck > .duc-table__row--header.duc-table__row--sticky::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline: -2rem;
+        box-shadow: _slot(sticky-header-elevation-shadow);
+        clip-path: inset(100% 2rem -1rem 2rem);
+        pointer-events: none;
+    }
+
+    // This table's own rows, never a nested table's.
+
+    .duc-table--divided > .duc-table__row--body + .duc-table__row > .duc-table__cell,
+    .duc-table--divided > * > .duc-table__row--body + .duc-table__row > .duc-table__cell,
+    .duc-table--divided > .duc-table__row--detail + .duc-table__row > .duc-table__cell,
+    .duc-table--divided > * > .duc-table__row--detail + .duc-table__row > .duc-table__cell {
+        border-block-start: $_rule;
+    }
+
+    // Stripes by the row's index, so a virtual window keeps them on their rows.
+    .duc-table--striped > .duc-table__row--alternate > .duc-table__cell,
+    .duc-table--striped > * > .duc-table__row--alternate > .duc-table__cell {
+        @include _fill(_slot(stripe-background-color));
+    }
+
+    .duc-table__cell--align-start {
+        text-align: start;
+    }
+
+    .duc-table__cell--align-center {
+        text-align: center;
+    }
+
+    .duc-table__cell--align-end {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .duc-table__cell--select {
+        inline-size: _slot(select-cell-width);
+        // Else a table wider than its place squeezes the column to its box.
+        min-inline-size: _slot(select-cell-width);
+        padding-inline: 0;
+        text-align: center;
+    }
+
+    .duc-table__row--header.duc-table__row--sticky > .duc-table__cell {
+        @include _stuck(start);
+    }
+
+    // Pinned rows stack under the stuck header rows.
+    .duc-table__row--body.duc-table__row--sticky > .duc-table__cell {
+        @include _stuck(start);
+        box-shadow: inset 0 calc(-1 * _slot(border-width)) 0 _slot(border-color);
+    }
+
+    .duc-table__row--footer.duc-table__row--sticky > .duc-table__cell {
+        @include _stuck(end);
+    }
+
+    .duc-table__cell--sticky,
+    .duc-table__cell--sticky-end {
+        position: sticky;
+        z-index: $_z-column;
+    }
+
+    // A corner, after the stuck-row rule so it wins.
+    .duc-table__row--sticky > .duc-table__cell.duc-table__cell--sticky,
+    .duc-table__row--sticky > .duc-table__cell.duc-table__cell--sticky-end {
+        z-index: $_z-corner;
+    }
+
+    // The last column of a stuck run carries the rule.
+    .duc-table__cell--sticky-edge-start {
+        border-inline-end: $_rule;
+    }
+
+    .duc-table__cell--sticky-edge-end {
+        border-inline-start: $_rule;
+    }
+
+    // Loading rows fade. Stuck rows don't, as opacity would break their stacking.
+    .duc-table--loading > .duc-table__row--body:not(.duc-table__row--sticky),
+    .duc-table--loading > * > .duc-table__row--body:not(.duc-table__row--sticky) {
+        opacity: _slot(loading-opacity);
+    }
+
+    .duc-table__placeholder {
+        display: block;
+        inline-size: 70%;
+        block-size: _slot(placeholder-height);
+        border-radius: _slot(placeholder-border-radius);
+        background-color: _slot(placeholder-background-color);
+        animation: duc-table-placeholder _slot(placeholder-pulse-duration) ease-in-out infinite;
+    }
+
+    .duc-table__row--placeholder:nth-child(3n + 2) .duc-table__placeholder {
+        inline-size: 55%;
+    }
+
+    .duc-table__row--placeholder:nth-child(3n) .duc-table__placeholder {
+        inline-size: 85%;
+    }
+
+    .duc-table__placeholder {
+        @include base.motion-reduced {
+            animation: none;
+        }
+    }
+
+    @keyframes duc-table-placeholder {
+        50% {
+            opacity: _slot(placeholder-pulse-opacity);
+        }
+    }
+
+    .duc-table__cell--loading {
+        padding: _slot(loading-padding);
+        text-align: center;
+    }
+
+    .duc-table__cell--no-data {
+        padding: _slot(no-data-padding);
+        color: _slot(no-data-text-color);
+        text-align: center;
+    }
+
+    .duc-table__cell--detail {
+        padding-block: _slot(detail-padding-block);
+        @include _fill(_slot(detail-background-color));
+    }
+
+    .duc-table-sort-header--sorted {
+        color: _slot(sorted-header-text-color);
+    }
+
+    .duc-table-sort-header__button,
+    .duc-table-sort-header__label {
+        display: inline-flex;
+        align-items: center;
+        gap: _slot(sort-gap);
+        max-width: 100%;
+        vertical-align: middle;
+    }
+
+    .duc-table-sort-header__button {
+        @include vendor.interactive-reset();
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: _slot(focus-ring-border-radius);
+        background: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        text-align: inherit;
+        cursor: pointer;
+        transition: color $_transition;
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: _slot(focus-ring-offset);
+        }
+
+        &:hover {
+            color: _slot(sort-hover-text-color);
+        }
+
+        &:active {
+            color: _slot(sort-press-text-color);
+        }
+    }
+
+    // End-aligned columns put the arrow before the text, so the text lines up below.
+    .duc-table__cell--align-end > .duc-table-sort-header__button,
+    .duc-table__cell--align-end > .duc-table-sort-header__label {
+        flex-direction: row-reverse;
+    }
+
+    .duc-table-sort-header__content {
+        min-width: 0;
+    }
+
+    // Hidden on an unsorted column until hovered or focused, then faint.
+    .duc-table-sort-header__indicator {
+        display: inline-flex;
+        flex: none;
+        width: _slot(sort-indicator-size);
+        height: _slot(sort-indicator-size);
+        color: _slot(sort-indicator-color);
+        opacity: 0;
+        transition:
+            opacity $_transition,
+            rotate $_transition;
+
+        > * {
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    .duc-table-sort-header__button:hover > .duc-table-sort-header__indicator,
+    .duc-table-sort-header__button:focus-visible > .duc-table-sort-header__indicator {
+        opacity: _slot(sort-indicator-idle-opacity);
+    }
+
+    .duc-table-sort-header--sorted .duc-table-sort-header__indicator {
+        color: _slot(sort-indicator-sorted-color);
+        opacity: 1;
+    }
+
+    .duc-table-sort-header__indicator--descending {
+        rotate: 180deg;
+    }
+
+    .duc-table-sort-header__arrow path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .duc-table-sort-header__indicator {
+        @include base.motion-reduced {
+            transition: none;
+        }
+    }
+
+    .duc-table__drag-handle {
+        // Only the handle refuses the pan, so a touch elsewhere still scrolls.
+        touch-action: none;
+        cursor: grab;
+    }
+
+    .duc-table__drag-handle:active {
+        cursor: grabbing;
+    }
+
+    .duc-table__drag-handle:disabled {
+        cursor: default;
+    }
+
+    // The dragged row's copy, lifted.
+    .duc-table__drag-preview {
+        background-color: _slot(drag-preview-background-color);
+        box-shadow: _slot(drag-preview-elevation-shadow);
+    }
+
+    .duc-table__row--drag-placeholder {
+        opacity: _slot(drag-placeholder-opacity);
+    }
+
+    // A key-driven move outlines the row and draws a gradient line where it would land.
+    .duc-table__row--grabbed {
+        outline: _slot(drop-line-width) solid _slot(drop-line-color);
+        outline-offset: calc(-1 * _slot(drop-line-width));
+    }
+
+    .duc-table__row--drop-before > .duc-table__cell {
+        background-image: linear-gradient(
+            to bottom,
+            _slot(drop-line-color) 0,
+            _slot(drop-line-color) _slot(drop-line-width),
+            transparent _slot(drop-line-width)
+        );
+    }
+
+    .duc-table__row--drop-after > .duc-table__cell {
+        background-image: linear-gradient(
+            to top,
+            _slot(drop-line-color) 0,
+            _slot(drop-line-color) _slot(drop-line-width),
+            transparent _slot(drop-line-width)
+        );
+    }
+
+    // Forced colours frame selected rows in Highlight. Widths are literal, not tokens.
+    @media (forced-colors: active) {
+        .duc-table__row--selected {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+
+        .duc-table__row--body.duc-table__row--sticky > .duc-table__cell {
+            border-block-end: 1px solid CanvasText;
+        }
+
+        .duc-table-sort-header__button:focus-visible {
+            outline-color: Highlight;
+        }
+
+        .duc-table__placeholder {
+            background-color: GrayText;
+        }
+
+        .duc-table__row--drop-before > .duc-table__cell {
+            border-block-start: 2px solid Highlight;
+        }
+
+        .duc-table__row--drop-after > .duc-table__cell {
+            border-block-end: 2px solid Highlight;
+        }
+
+        .duc-table__row--grabbed {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+
+        .duc-table--header-stuck
+            > .duc-table__head
+            > .duc-table__row--sticky
+            > .duc-table__cell::after,
+        durusu-table.duc-table--header-stuck
+            > .duc-table__row--header.duc-table__row--sticky::after {
+            box-shadow: none;
+        }
+    }
+}
+
+@include component.layer {
+    // Spacers above and below the window.
+    .duc-table__spacer,
+    .duc-table__spacer-cell {
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    // Rows of one height, as the window's arithmetic needs.
+    .duc-table--virtual > .duc-table__body > .duc-table__row--body > .duc-table__cell,
+    .duc-table--virtual > .duc-table__row--body > .duc-table__cell {
+        white-space: nowrap;
+    }
+
+    .duc-table__cell--resizable {
+        position: relative;
+    }
+
+    .duc-table__cell--resizable.duc-table__cell--sticky {
+        position: sticky;
+    }
+
+    // A strip over the cell's end edge, its line shown on hover, drag and focus.
+    .duc-table__resize-handle {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: calc(_slot(resize-handle-width) / -2);
+        z-index: 1;
+        inline-size: _slot(resize-handle-width);
+        cursor: col-resize;
+        touch-action: none;
+        outline: none;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset-block: 20%;
+            inset-inline-start: calc(50% - _slot(resize-line-width) / 2);
+            inline-size: _slot(resize-line-width);
+            border-radius: _slot(resize-line-width);
+            background-color: transparent;
+            transition: background-color $_transition;
+        }
+
+        &:hover::after {
+            background-color: _slot(resize-line-color);
+        }
+
+        &:focus-visible::after,
+        .duc-table--resizing &:active::after {
+            inset-block: 0;
+            background-color: _slot(resize-line-active-color);
+        }
+    }
+
+    // While a column is dragged, the resize cursor shows everywhere.
+    .duc-table--resizing {
+        cursor: col-resize;
+        user-select: none;
+    }
+
+    // Frame and scrolling box around the table, with a footer.
+    .duc-table-container {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        min-block-size: 0;
+        overflow: hidden;
+        border: _slot(container-border-width) solid _slot(container-border-color);
+        border-radius: _slot(container-border-radius);
+        background-color: _slot(container-background-color);
+    }
+
+    .duc-table-container__viewport {
+        flex: 1 1 auto;
+        min-block-size: 0;
+        overflow: auto;
+        outline: none;
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+
+        // Inside the frame, so the curve does not clip it.
+        &:focus-visible {
+            box-shadow: inset 0 0 0 focus-ring.token(width) focus-ring.token(color);
+        }
+    }
+
+    .duc-table-container__footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-block: _slot(container-footer-padding-block);
+        padding-inline: _slot(container-footer-padding-inline);
+        border-block-start: $_rule;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .duc-table-container__viewport:focus-visible {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+    }
+
+    .duc-column-picker {
+        display: inline-flex;
+    }
+
+    .duc-column-picker__list {
+        display: flex;
+        flex-direction: column;
+        gap: _slot(column-picker-gap);
+        min-inline-size: _slot(column-picker-min-width);
+        margin: 0;
+        padding: _slot(column-picker-padding);
+        list-style: none;
+    }
+
+    .duc-column-picker__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: _slot(column-picker-gap);
+    }
+
+    .duc-column-picker__moves {
+        display: inline-flex;
+        flex: none;
+    }
+
+    .duc-column-picker__footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 0 _slot(column-picker-padding) _slot(column-picker-padding);
+        border-block-start: $_rule;
+        padding-block-start: _slot(column-picker-padding);
+    }
+
+    @media (forced-colors: active) {
+        .duc-table__resize-handle:hover::after,
+        .duc-table__resize-handle:focus-visible::after {
+            background-color: Highlight;
+        }
+    }
+}

@@ -1,0 +1,98 @@
+@use '@durusu/theming/component';
+
+/// Returns the table's tokens. Theme them with `table-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $faded: component.system-token($system, opacity-disabled-content);
+    $surface: component.system-token($system, surface);
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $subtle: component.system-token($system, surface-subtle);
+    $hairline: component.system-token($system, outline-subtle);
+    $primary: component.system-token($system, primary);
+
+    @return (
+        // Minimum heights of the rows. Taller content grows the row.
+        row-height: 2.5rem,
+        // Rules under the header, between body rows, and beside stuck columns.
+        border-width: 1px,
+        // Select column, wide enough for a checkbox's touch target.
+        select-cell-width: 2.5rem,
+        loading-padding: 24px,
+        // Placeholder row's bar.
+        placeholder-height: 0.75rem,
+        placeholder-border-radius: component.system-token($system, radius-xs),
+        placeholder-pulse-duration: 1.6s,
+        placeholder-pulse-opacity: 0.45,
+        focus-ring-offset: -2px,
+        focus-ring-border-radius: component.system-token($system, radius-xs),
+        // Container frame and footer.
+        container-border-width: 1px,
+        container-border-radius: component.system-token($system, radius-xl),
+        container-footer-padding-block: 8px,
+        // Matches the cells' padding, so the footer lines up with the columns.
+        container-footer-padding-inline: 12px,
+        hover-state-layer-opacity: component.system-token($system, opacity-hover),
+        selected-state-layer-opacity: component.system-token($system, opacity-hover),
+        // Loading rows, an unsorted column's arrow, and a dragged row's gap.
+        loading-opacity: $faded,
+        drag-placeholder-opacity: $faded,
+        // Cells are opaque, so stuck cells cover rows scrolling beneath.
+        background-color: $surface,
+        text-color: $on-surface,
+        sorted-header-text-color: $on-surface,
+        border-color: $hairline,
+        stripe-background-color: $subtle,
+        hover-state-layer-color: $on-surface,
+        selected-state-layer-color: $primary,
+        placeholder-background-color: component.system-token($system, surface-strong),
+        container-background-color: $surface,
+        container-border-color: $hairline,
+        sticky-header-elevation-shadow: component.system-token($system, elevation-2),
+        drag-preview-elevation-shadow: component.system-token($system, elevation-2),
+        // Dragged row's copy, on its elevation's surface.
+        drag-preview-background-color: component.system-token($system, surface),
+        header-height: 2.5rem,
+        header-background-color: $subtle,
+        header-text-color: $muted,
+        header-font: component.font(label-medium, semibold),
+        header-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        // Padding of every cell.
+        cell-padding-inline: 12px,
+        cell-padding-block: 4px,
+        // Padding of the empty state, the loading row and the row detail.
+        no-data-padding: 32px,
+        no-data-text-color: $muted,
+        detail-padding-block: 12px,
+        detail-background-color: $subtle,
+        // Sort control.
+        sort-gap: 4px,
+        sort-indicator-size: 1rem,
+        sort-indicator-idle-opacity: $faded,
+        // Hover turns a sort button's text ink, a press primary.
+        sort-hover-text-color: $on-surface,
+        sort-press-text-color: component.system-token($system, primary),
+        sort-indicator-color: $muted,
+        sort-indicator-sorted-color: $on-surface,
+        // Line showing where a key-driven row move would land.
+        drop-line-width: 2px,
+        drop-line-color: $primary,
+        // Column resize handle.
+        resize-handle-width: 8px,
+        resize-line-width: 2px,
+        resize-line-color: component.system-token($system, outline),
+        resize-line-active-color: $primary,
+        // Column picker list.
+        column-picker-gap: 2px,
+        column-picker-padding: 8px,
+        column-picker-min-width: 14rem,
+        footer-background-color: $surface,
+        footer-text-color: $on-surface,
+        footer-font: component.font(label-medium, medium),
+        footer-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        font: component.font(body-medium),
+        letter-spacing: component.system-token($system, body-medium-letter-spacing)
+    );
+}
