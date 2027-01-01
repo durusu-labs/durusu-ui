@@ -14,7 +14,12 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
-import { optionalBooleanAttribute, optionalStringAttribute, devWarning } from '@durusu/base/utils';
+import {
+    optionalBooleanAttribute,
+    optionalStringAttribute,
+    devWarning,
+    textOr
+} from '@durusu/base/utils';
 import { Orientation, classMap, orientationAttribute } from '@durusu/ui/common';
 import { injectDividerConfig } from './divider-config';
 import {
@@ -45,8 +50,10 @@ export class DividerLabel {
         })
     );
 
+    private readonly _generatedId = inject(IdGenerator).nextId('duc-divider-label');
+
     /** ID of the label, which names its divider. */
-    readonly id = input(inject(IdGenerator).nextId('duc-divider-label'));
+    readonly id = input(this._generatedId, { transform: textOr(this._generatedId) });
 
     /** @docs-private */
     readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
