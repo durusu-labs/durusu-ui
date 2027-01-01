@@ -65,7 +65,7 @@ $_ring-room: calc(focus-ring.token(width) + focus-ring.token(offset));
         }
     }
 
-    &.duc-stepper--label-bottom .duc-stepper__item {
+    &.duc-stepper--label-below .duc-stepper__item {
         min-inline-size: $_mark-size;
     }
 }
@@ -342,7 +342,7 @@ $_ring-room: calc(focus-ring.token(width) + focus-ring.token(offset));
     }
 
     // Labels under the marks: equal cells, the line from one mark's edge to the next's.
-    .duc-stepper--label-bottom {
+    .duc-stepper--label-below {
         .duc-stepper__item,
         .duc-stepper__item:not(:first-child) {
             position: relative;

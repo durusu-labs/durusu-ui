@@ -45,7 +45,7 @@ The header of each step is a mark, a 32px disc, and a label with an optional des
 | ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `[(selectedIndex)]` | `0`                    | The open step, from 0. Writing it opens a step whatever the rules.                                                                       |
 | `orientation`       | config, `'horizontal'` | `horizontal`: the headers in a row, one panel below. `vertical`: each panel under its header, indented to the label. Core `Orientation`. |
-| `labelPosition`     | config, `'end'`        | Horizontal only: each label beside its mark, or `bottom`, under it.                                                                      |
+| `labelPosition`     | config, `'end'`        | Horizontal only: each label beside its mark, or `below` it.                                                                              |
 | `renderMode`        | config, `'lazy'`       | `lazy` builds a panel when its step first opens and keeps it; `eager`, all at once.                                                      |
 | `linear`            | config, `true`         | Each step must be done before the next opens.                                                                                            |
 | `aria-label`        |                        | Names the step list: "Checkout steps".                                                                                                   |
@@ -133,7 +133,7 @@ Use three to six steps; a development warning says so otherwise.
 
 ```ts
 providers: [
-    provideStepperConfig({ linear: false, labelPosition: 'bottom' }),
+    provideStepperConfig({ linear: false, labelPosition: 'below' }),
     provideStepperLabels({
         optional: 'Facultatif',
         position: (position, total) => `Étape ${position} sur ${total}`

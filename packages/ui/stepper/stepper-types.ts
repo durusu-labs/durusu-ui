@@ -2,7 +2,7 @@ import { InjectionToken } from '@angular/core';
 import { Step } from './step';
 
 /** Possible positions of a horizontal stepper's labels: beside the mark, or under it. */
-export type StepperLabelPosition = 'end' | 'bottom';
+export type StepperLabelPosition = 'end' | 'below';
 
 /** Possible times a step's panel is built: when it first opens, or all at once. */
 export type StepperRenderMode = 'lazy' | 'eager';
