@@ -1,0 +1,52 @@
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Returns the tabs' tokens. Theme them with `tabs-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $on-surface: component.system-token($system, on-surface);
+
+    @return (
+        height: sizes.$height-medium,
+        padding-inline: 16px,
+        gap: 8px,
+        icon-size: 20px,
+        // Corners away from the rule.
+        border-radius: component.system-token($system, radius-lg),
+        // Minimum hit area.
+        touch-target-size: sizes.$target-min,
+        // Inside the tab, because the bar clips outside it.
+        focus-ring-offset: -2px,
+        // A tab has no background, so hover and press recolour the label.
+        text-color: component.system-token($system, on-surface-muted),
+        hover-text-color: $on-surface,
+        press-text-color: $primary,
+        selected-text-color: $primary,
+        disabled-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Rule the indicator lies on.
+        divider-width: 1px,
+        divider-color: component.system-token($system, outline-subtle),
+        indicator-width: 2px,
+        indicator-border-radius: 0,
+        indicator-background-color: $primary,
+        // Indicator of a disabled current link.
+        indicator-disabled-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
+        indicator-transition-duration: component.system-token($system, duration-250),
+        indicator-transition-easing: component.system-token($system, easing-move),
+        // Space between the bar and the panel.
+        panel-padding: 24px,
+        // Panel dissolve. The height eases on the indicator's easing.
+        panel-animation-duration: component.system-token($system, duration-250),
+        panel-enter-easing: component.system-token($system, easing-enter),
+        panel-exit-easing: component.system-token($system, easing-exit),
+        font: component.font(label-medium, medium),
+        letter-spacing: component.system-token($system, label-medium-letter-spacing)
+    );
+}
