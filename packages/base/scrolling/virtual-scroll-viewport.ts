@@ -23,7 +23,7 @@ import {
 } from '@angular/core';
 import { getDirection } from '@durusu/base/bidi';
 import { SharedResizeObserver } from '@durusu/base/observers';
-import { cancelFrame, Listeners, ManagedTimeout, requestFrame } from '@durusu/base/utils';
+import { cancelFrame, Listeners, ManagedTimeout, requestFrame, valueOr } from '@durusu/base/utils';
 import { ExtendedScrollToOptions } from './scrollable';
 import { VirtualScrollRepeater } from './virtual-scroll-repeater';
 import { injectVirtualScrollStrategy, ListRange } from './virtual-scroll-strategy';
@@ -89,7 +89,9 @@ export class VirtualScrollViewport extends VirtualScrollable implements OnInit, 
     scrollable: VirtualScrollable = injectVirtualScrollable() ?? this;
 
     /** The direction the viewport scrolls in. */
-    readonly orientation = input<'horizontal' | 'vertical'>('vertical');
+    readonly orientation = input('vertical', {
+        transform: valueOr<'horizontal' | 'vertical'>('vertical')
+    });
 
     /** Whether items stay rendered once they have scrolled out of view. */
     readonly appendOnly = input(false, { transform: booleanAttribute });

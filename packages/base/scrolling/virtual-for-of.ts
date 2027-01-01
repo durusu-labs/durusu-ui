@@ -5,12 +5,11 @@ import {
     EmbeddedViewRef,
     inject,
     input,
-    numberAttribute,
     TemplateRef,
     untracked,
     ViewContainerRef
 } from '@angular/core';
-import { devWarning, Listeners } from '@durusu/base/utils';
+import { devWarning, Listeners, finiteNumberOr } from '@durusu/base/utils';
 import { VirtualScrollRepeater } from './virtual-scroll-repeater';
 import { ListRange } from './virtual-scroll-strategy';
 import { injectVirtualScrollViewport, VirtualScrollViewport } from './virtual-scroll-viewport';
@@ -125,7 +124,7 @@ export class VirtualFor<T> implements VirtualScrollRepeater<T> {
     );
 
     /** The number of views kept for reuse when fewer items are rendered. 0 keeps none. */
-    readonly durusuVirtualForTemplateCacheSize = input(20, { transform: numberAttribute });
+    readonly durusuVirtualForTemplateCacheSize = input(20, { transform: finiteNumberOr(20) });
 
     private _renderedRange: ListRange = { start: 0, end: 0 };
     private _viewCache: EmbeddedViewRef<VirtualForContext<T>>[] = [];

@@ -1,5 +1,5 @@
-import { Directive, effect, inject, input, numberAttribute } from '@angular/core';
-import { clamp, Listeners } from '@durusu/base/utils';
+import { Directive, effect, inject, input } from '@angular/core';
+import { clamp, Listeners, finiteNumberOr } from '@durusu/base/utils';
 import { provideVirtualScrollStrategy, VirtualScrollStrategy } from './virtual-scroll-strategy';
 import { VirtualScrollViewport } from './virtual-scroll-viewport';
 
@@ -210,13 +210,17 @@ export class FixedSizeVirtualScrollStrategy implements VirtualScrollStrategy {
 })
 export class FixedSizeVirtualScroll {
     /** The size of each item, in pixels. */
-    readonly itemSize = input(DEFAULT_ITEM_SIZE, { transform: numberAttribute });
+    readonly itemSize = input(DEFAULT_ITEM_SIZE, { transform: finiteNumberOr(DEFAULT_ITEM_SIZE) });
 
     /** The least that is rendered beyond the viewport, in pixels, before more is rendered. */
-    readonly minBufferPx = input(DEFAULT_MIN_BUFFER_PX, { transform: numberAttribute });
+    readonly minBufferPx = input(DEFAULT_MIN_BUFFER_PX, {
+        transform: finiteNumberOr(DEFAULT_MIN_BUFFER_PX)
+    });
 
     /** How much is rendered beyond the viewport, in pixels, when more is. */
-    readonly maxBufferPx = input(DEFAULT_MAX_BUFFER_PX, { transform: numberAttribute });
+    readonly maxBufferPx = input(DEFAULT_MAX_BUFFER_PX, {
+        transform: finiteNumberOr(DEFAULT_MAX_BUFFER_PX)
+    });
 
     /**
      * The strategy the viewport is given.
