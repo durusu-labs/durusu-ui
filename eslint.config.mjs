@@ -46,6 +46,8 @@ export default [
         plugins: { durusu },
         rules: {
             'durusu/docs-private-own-line': 'error',
+            'durusu/act-once-per-press': 'error',
+            'durusu/no-legacy-align': 'error',
             '@typescript-eslint/no-non-null-assertion': 'error',
             // A leading underscore marks a parameter the body ignores.
             '@typescript-eslint/no-unused-vars': [

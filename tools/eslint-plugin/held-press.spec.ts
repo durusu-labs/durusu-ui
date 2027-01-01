@@ -17,6 +17,8 @@ tester.run('act-once-per-press', actOncePerPress, {
         method("if (event.key === ' ' && !isHeldPress(event)) this.toggle();"),
         method("if (event.key === ' ' && !event.repeat) this.toggle();"),
         method("if (event.key === 'ArrowDown') this.next();"),
+        method("if (event.key === 'Enter') this.findNext();"),
+        method("if (event.key === 'Enter' && !isHeldPress(event)) this.toggle(1);"),
         // Not a key handler: the document's events, or text.
         method("if (event.key === ' ') this.release();", 'Event'),
         "class A { words(text: string) { return text === ' '; } }"
@@ -30,6 +32,11 @@ tester.run('act-once-per-press', actOncePerPress, {
         {
             name: 'a case',
             code: method("switch (event.key) { case ' ': this.toggle(); }"),
+            errors
+        },
+        {
+            name: 'a toggle on Enter',
+            code: method("if (event.key === 'Enter') { if (this._toggleAt(1)) return; }"),
             errors
         },
         {
