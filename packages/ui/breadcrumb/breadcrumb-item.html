@@ -1,0 +1,31 @@
+@if (_breadcrumb; as trail) {
+    @if (_index() > 0) {
+        <span class="duc-breadcrumb__separator" aria-hidden="true">
+            @if (trail._separatorTemplate(); as separator) {
+                <ng-container [ngTemplateOutlet]="separator" />
+            } @else if (trail._separator(); as text) {
+                {{ text }}
+            } @else {
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" />
+                </svg>
+            }
+        </span>
+    }
+    <!-- The first collapsed crumb renders the overflow button for the whole run. -->
+    @if (_state() === 'overflow' && trail._overflowMenu(); as menu) {
+        <button
+            type="button"
+            class="duc-breadcrumb__overflow"
+            [menuTriggerFor]="menu"
+            [attr.aria-label]="trail._labels.overflow(trail._foldedCount())"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                    d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
+                />
+            </svg>
+        </button>
+    }
+}
+<span class="duc-breadcrumb-item__content"><ng-content /></span>
