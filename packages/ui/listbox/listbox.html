@@ -1,0 +1,94 @@
+@if (_showSelectAll()) {
+    <div class="duc-listbox__header">
+        <durusu-checkbox
+            class="duc-listbox__select-all"
+            clickAction="noop"
+            [checked]="_allChosen()"
+            [indeterminate]="_someChosen()"
+            [disabled]="disabled() || !_choosable().length"
+            [aria-controls]="id()"
+            (toggleChange)="_onSelectAll()"
+            >{{ _labels.selectAll }}</durusu-checkbox
+        >
+    </div>
+}
+
+<!-- A row drawn from data: your template, or its label. -->
+<ng-template #content let-row>
+    @if (_optionTemplate(); as template) {
+        <ng-container
+            [ngTemplateOutlet]="template.template"
+            [ngTemplateOutletContext]="_contextFor(row)"
+        />
+    } @else {
+        {{ row.label }}
+    }
+</ng-template>
+
+<!-- The rows take focus themselves, so the list handles the keys for them. -->
+<div
+    #list
+    class="duc-listbox__list"
+    role="listbox"
+    aria-orientation="vertical"
+    [class.duc-listbox__list--empty]="!optionList().length"
+    [id]="id()"
+    [attr.tabindex]="_listTabIndex()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabel() ? null : _labelledBy()"
+    [attr.aria-describedby]="_describedBy()"
+    [attr.aria-multiselectable]="multiple()"
+    [attr.aria-required]="required() || null"
+    [attr.aria-invalid]="errorState() || null"
+    [attr.aria-disabled]="disabled() || null"
+    [attr.aria-busy]="loading() || null"
+    (keydown)="_onKeydown($event)"
+    (mousedown)="_onMousedown($event)"
+>
+    @if (_fromData()) {
+        @for (group of _groups(); track group.key) {
+            @if (group.label !== null) {
+                <durusu-optgroup [label]="group.label">
+                    @for (row of group.rows; track row.key) {
+                        <durusu-option [value]="row.value" [disabled]="row.disabled"
+                            ><ng-container
+                                [ngTemplateOutlet]="content"
+                                [ngTemplateOutletContext]="{ $implicit: row }"
+                            />
+                            @if (_descriptionOf(row.item); as description) {
+                                <span optionDescription>{{ description }}</span>
+                            }
+                        </durusu-option>
+                    }
+                </durusu-optgroup>
+            } @else {
+                @for (row of group.rows; track row.key) {
+                    <durusu-option [value]="row.value" [disabled]="row.disabled"
+                        ><ng-container
+                            [ngTemplateOutlet]="content"
+                            [ngTemplateOutletContext]="{ $implicit: row }"
+                        />
+                        @if (_descriptionOf(row.item); as description) {
+                            <span optionDescription>{{ description }}</span>
+                        }
+                    </durusu-option>
+                }
+            }
+        }
+    } @else {
+        <ng-content />
+    }
+</div>
+
+<!-- Outside the listbox, whose children are options. It describes the list while it shows. -->
+@if (_status(); as status) {
+    <div class="duc-listbox__status" [id]="_statusId">
+        @if (status === 'loading') {
+            {{ _labels.loading }}
+        } @else if (_emptyTemplate(); as template) {
+            <ng-container [ngTemplateOutlet]="template.template" />
+        } @else {
+            {{ _labels.empty }}
+        }
+    </div>
+}
