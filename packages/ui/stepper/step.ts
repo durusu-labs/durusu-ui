@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { IdGenerator } from '@durusu/base/a11y';
+import { valueOr } from '@durusu/base/utils';
 import { StepContent, StepLabel } from './stepper-slots';
 import { DURUSU_STEP, DURUSU_STEPPER, StepState } from './stepper-types';
 
@@ -36,10 +37,10 @@ export class Step {
     readonly _stepper = inject(DURUSU_STEPPER, { optional: true });
 
     /** Name of the step, shown in its header. */
-    readonly label = input('');
+    readonly label = input('', { transform: valueOr('') });
 
     /** Secondary line under the label. */
-    readonly description = input('');
+    readonly description = input('', { transform: valueOr('') });
 
     /** Whether the step is optional. */
     readonly optional = input(false, { transform: booleanAttribute });
