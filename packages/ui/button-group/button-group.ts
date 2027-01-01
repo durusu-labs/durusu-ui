@@ -7,7 +7,7 @@ import {
     input,
     ViewEncapsulation
 } from '@angular/core';
-import { devWarning } from '@durusu/base/utils';
+import { devWarning, valueOr } from '@durusu/base/utils';
 import { ButtonGroupContext, DURUSU_BUTTON_GROUP } from '@durusu/ui/button';
 import { ColorWithNeutral, Orientation, Size, classMap } from '@durusu/ui/common';
 import { injectButtonGroupConfig } from './button-group-config';
@@ -49,7 +49,7 @@ export class ButtonGroup implements ButtonGroupContext {
     });
 
     /** Orientation of the group. */
-    readonly orientation = input<Orientation>('horizontal');
+    readonly orientation = input('horizontal', { transform: valueOr<Orientation>('horizontal') });
 
     /** Whether every button is disabled. */
     readonly disabled = input(false, { transform: booleanAttribute });
