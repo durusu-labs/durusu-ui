@@ -60,6 +60,27 @@ export function optionalNumberAttribute(value: number | string | Unset): number 
     return Number.isFinite(number) ? number : undefined;
 }
 
+/**
+ * Gets a transform for an input with a default, which an unset value gives back. A template binds
+ * null or undefined while its data is on the way, as from `users$ | async`.
+ */
+export function valueOr<T>(fallback: T): (value: T | Unset) => T {
+    return value => value ?? fallback;
+}
+
+/** Gets a transform for a text input whose default, such as a generated ID, can't be blank. */
+export function textOr(fallback: string): (value: string | Unset) => string {
+    return value => value || fallback;
+}
+
+/** Gets a transform to a finite number, with a fallback for any other value. */
+export function finiteNumberOr(fallback: number): (value: unknown) => number {
+    return value => {
+        const number = numberAttribute(value, fallback);
+        return Number.isFinite(number) ? number : fallback;
+    };
+}
+
 /** Transforms an input value to a whole number. A fraction is dropped with a warning. */
 export function optionalIntegerAttribute(value: number | string | Unset): number | undefined {
     const number = optionalNumberAttribute(value);

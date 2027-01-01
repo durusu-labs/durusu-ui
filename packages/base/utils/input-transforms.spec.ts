@@ -2,13 +2,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     cssLengthAttribute,
     durationAttribute,
+    finiteNumberOr,
     nonNegativeNumberAttribute,
     optionalBooleanAttribute,
     optionalIntegerAttribute,
     optionalNumberAttribute,
     oneOfAttribute,
     optionalStringAttribute,
-    percentAttribute
+    percentAttribute,
+    textOr,
+    valueOr
 } from './input-transforms';
 
 afterEach(() => vi.restoreAllMocks());
@@ -80,5 +83,27 @@ describe('text transforms', () => {
         expect(oneOfAttribute(words, ' large ', 'size')).toBe('large');
         expect(oneOfAttribute(words, 'huge', 'size')).toBeUndefined();
         expect(warn).toHaveBeenCalledOnce();
+    });
+});
+
+describe('transforms with a default', () => {
+    it('give it back for an unset value, and keep every other', () => {
+        const none: readonly string[] = [];
+        expect([null, undefined].map(valueOr(none))).toEqual([none, none]);
+        expect([false, 0, ''].map(valueOr<unknown>('default'))).toEqual([false, 0, '']);
+    });
+
+    it('give it back for blank text, where text can not be blank', () => {
+        expect([null, undefined, '', 'mine'].map(textOr('made'))).toEqual([
+            'made',
+            'made',
+            'made',
+            'mine'
+        ]);
+    });
+
+    it('give it back for a number that is not finite', () => {
+        const values = [null, undefined, 'soon', Number.NaN, Infinity, -Infinity, '4', -2];
+        expect(values.map(finiteNumberOr(9))).toEqual([9, 9, 9, 9, 9, 9, 4, -2]);
     });
 });
