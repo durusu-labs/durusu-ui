@@ -13,7 +13,6 @@ import {
     TemplateRef,
     booleanAttribute,
     computed,
-    numberAttribute,
     inject,
     input,
     model,
@@ -25,7 +24,7 @@ import { hasModifierKey, IdGenerator } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
 import { SharedResizeObserver } from '@durusu/base/observers';
 import { scrollableAncestor } from '@durusu/base/scrolling';
-import { clamp } from '@durusu/base/utils';
+import { clamp, finiteNumberOr } from '@durusu/base/utils';
 import { duplicateColumnError, unknownColumnError } from './table-errors';
 import { endOffsets, startOffsets, stickyEdges } from './table-sticky';
 import {
@@ -187,10 +186,10 @@ export abstract class TableBase<T> implements AfterViewChecked {
     readonly pinned = input<((row: T, index: number) => boolean) | undefined>(undefined);
 
     /** Number of placeholder rows shown while loading. Defaults to `0`. */
-    readonly placeholderRows = input(0, { transform: numberAttribute });
+    readonly placeholderRows = input(0, { transform: finiteNumberOr(0) });
 
     /** Index of the first row shown among all the rows. */
-    readonly rowOffset = input(0, { transform: (value: unknown) => numberAttribute(value, 0) });
+    readonly rowOffset = input(0, { transform: finiteNumberOr(0) });
 
     /** Whether every header row sticks to the top as the table scrolls. */
     readonly stickyHeader = input(false, { transform: booleanAttribute });
@@ -202,10 +201,10 @@ export abstract class TableBase<T> implements AfterViewChecked {
     readonly virtual = input(false, { transform: booleanAttribute });
 
     /** Row height in pixels before one is measured, in a virtual table. Defaults to `40`. */
-    readonly itemSize = input(40, { transform: numberAttribute });
+    readonly itemSize = input(40, { transform: finiteNumberOr(40) });
 
     /** Rows rendered beyond each edge of the view, in a virtual table. Defaults to `6`. */
-    readonly buffer = input(6, { transform: numberAttribute });
+    readonly buffer = input(6, { transform: finiteNumberOr(6) });
 
     /** Element a virtual table scrolls in. Defaults to the nearest scrolling ancestor. */
     readonly scrollContainer = input<HTMLElement | null | undefined>(undefined);
@@ -442,13 +441,16 @@ export abstract class TableBase<T> implements AfterViewChecked {
         return names;
     });
 
+    /** The names asked for. A model has no transform, so null is taken as none here. */
+    private readonly _asked = computed((): readonly string[] => this.columns() ?? []);
+
     /**
      * The columns to render, in the order asked for. A name with no column yet
      * is skipped; `ngAfterViewChecked` reports the ones that stay unknown.
      */
     protected readonly _shown = computed(() => {
         const declared = this._byName();
-        const asked = this.columns();
+        const asked = this._asked();
         return this._resolve(asked.length ? asked : [...declared.keys()]);
     });
 
@@ -460,11 +462,16 @@ export abstract class TableBase<T> implements AfterViewChecked {
      */
     ngAfterViewChecked(): void {
         const declared = this._byName();
-        const asked = [this.columns(), ...this._registeredRows().map(row => row.columns() ?? [])];
+        const asked = [this._asked(), ...this._registeredRows().map(row => row.columns() ?? [])];
         for (const name of asked.flat()) {
             if (!declared.has(name)) throw unknownColumnError(name);
         }
     }
+
+    /** Each column's cell template. */
+    protected readonly _cellTemplates = computed(
+        () => new Map(this._registered().map(column => [column, column.cellTemplate()]))
+    );
 
     /** Resolves names to columns, skipping ones not registered yet. */
     private _resolve(names: readonly string[]): TableColumn<T>[] {
