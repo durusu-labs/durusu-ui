@@ -22,10 +22,12 @@ function restrictedSyntax(layer, { slots }) {
             // Inputs and models, `input.required()` included, and their aliases.
             'PropertyDefinition[key.name=/(^k|K)ind$/] > CallExpression:matches([callee.name=/^(input|model)$/], [callee.object.name=/^(input|model)$/])',
             "CallExpression:matches([callee.name=/^(input|model)$/], [callee.object.name=/^(input|model)$/]) Property[key.name='alias'] > Literal[value=/(^k|K)ind$/]",
-            'ExportNamedDeclaration > TSTypeAliasDeclaration[id.name=/Kind$/]'
+            'ExportNamedDeclaration > TSTypeAliasDeclaration[id.name=/Kind$/]',
+            // Fields of any type, private ones too, such as the tag that tells a union's members apart.
+            'TSPropertySignature[key.name=/(^k|K)ind$/]'
         ].map(selector => ({
             selector,
-            message: 'Public names say type, not kind, e.g. menuItemType (docs/NAMING.md, Types).'
+            message: 'Names say type, not kind, e.g. menuItemType (docs/NAMING.md, Types).'
         })),
         layer === 'ui'
             ? {

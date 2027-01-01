@@ -31,7 +31,7 @@ Where a class is named apart from its selector, such as `TextInput` and `[durusu
 
 ## Types
 
-What sort of thing it is takes `type` in inputs, config keys and public types, never `kind`: `menuItemType` with `MenuItemType`, `ChipContainerType`. On a `<button>` or an `<input>`, plain `type` is the native attribute, so there the input carries the directive's name.
+What sort of thing it is takes `type` in inputs, config keys and types, private ones included, never `kind`: `menuItemType` with `MenuItemType`, `ChipContainerType`. On a `<button>` or an `<input>`, plain `type` is the native attribute, so there the input carries the directive's name.
 
 ## Sizes
 
