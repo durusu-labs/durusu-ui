@@ -239,6 +239,8 @@ export class KeyManager<T> {
     }
 
     /** Adds a typed character to the search, and searches straight away. */
+    // A Space here is a letter of the search: held down, it types on.
+    // eslint-disable-next-line durusu/act-once-per-press
     private _handleTypeahead(event: KeyboardEvent): boolean {
         const label = this._options.label;
         if (!label) return false;

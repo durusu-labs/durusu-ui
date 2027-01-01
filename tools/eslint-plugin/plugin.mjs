@@ -3,6 +3,7 @@
 
 import { noOverwrittenAriaBinding } from './aria-bindings.mjs';
 import { docsPrivateOwnLine } from './docs-private.mjs';
+import { actOncePerPress } from './held-press.mjs';
 
 const lowerFirst = s => s.charAt(0).toLowerCase() + s.slice(1);
 const kebab = s => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -193,6 +194,7 @@ export default {
         'selector-matches-class': selectorMatchesClass,
         'no-native-attribute-selector': noNativeAttributeSelector,
         'no-overwritten-aria-binding': noOverwrittenAriaBinding,
-        'docs-private-own-line': docsPrivateOwnLine
+        'docs-private-own-line': docsPrivateOwnLine,
+        'act-once-per-press': actOncePerPress
     }
 };
