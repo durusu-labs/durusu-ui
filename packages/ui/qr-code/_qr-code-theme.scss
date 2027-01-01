@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './qr-code-tokens';
+
+/// Emits validated token overrides for the QR code.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, qr-code-tokens.all-tokens(), qr-code);
+}

@@ -1,0 +1,66 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './qr-code-tokens';
+
+$_tokens: qr-code-tokens.all-tokens();
+
+/// Returns the CSS value of a QR code token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, qr-code);
+}
+
+@include component.layer {
+    .duc-qr-code {
+        box-sizing: border-box;
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        vertical-align: top;
+        inline-size: _slot(size);
+        block-size: _slot(size);
+        padding: _slot(padding);
+        border-radius: _slot(border-radius);
+        background-color: _slot(background-color);
+    }
+
+    // Nothing to show: no value, or one too long for a code.
+    .duc-qr-code--empty {
+        visibility: hidden;
+    }
+
+    .duc-qr-code__modules {
+        display: block;
+        grid-area: 1 / 1;
+        inline-size: 100%;
+        block-size: 100%;
+        fill: _slot(module-color);
+    }
+
+    // On a plate in the code's ground colour, so the modules beside it stay clean.
+    .duc-qr-code__logo {
+        box-sizing: border-box;
+        grid-area: 1 / 1;
+        z-index: 0;
+        inline-size: _slot(logo-size);
+        block-size: _slot(logo-size);
+        padding: _slot(logo-padding);
+        border-radius: _slot(logo-border-radius);
+        color: _slot(module-color);
+        background-color: _slot(background-color);
+        object-fit: contain;
+    }
+
+    // Forced colors would repaint the ground and could leave a light code on dark.
+    @media (forced-colors: active) {
+        .duc-qr-code {
+            forced-color-adjust: none;
+        }
+    }
+
+    @media print {
+        .duc-qr-code {
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+    }
+}

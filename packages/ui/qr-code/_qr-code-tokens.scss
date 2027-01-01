@@ -1,0 +1,21 @@
+@use '@durusu/theming/component';
+
+/// Returns the QR code's tokens. Theme them with `qr-code-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Side of the whole code, with its padding.
+        size: 8rem,
+        // The light edge round the modules, which scanners need to find the code.
+        padding: 8px,
+        border-radius: component.system-token($system, radius-md),
+        // Fixed, not from the theme: a code must stay dark on light to scan everywhere.
+        module-color: #000,
+        background-color: #fff,
+        // Side of the logo's plate, as a share of the modules' side.
+        logo-size: 24%,
+        logo-padding: 4px,
+        logo-border-radius: component.system-token($system, radius-sm)
+    );
+}
