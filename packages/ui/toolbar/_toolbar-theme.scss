@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './toolbar-tokens';
+
+/// Emits validated token overrides for the toolbar.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        toolbar-tokens.all-tokens(),
+        toolbar,
+        $scope-in-component: false
+    );
+}

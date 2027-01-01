@@ -1,0 +1,36 @@
+@use '@durusu/theming/component';
+
+/// Returns the toolbar's tokens. Theme them with `toolbar-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $hairline: component.system-token($system, outline-subtle);
+
+    @return (
+        // Height of the bar, or width when vertical.
+        height: 3.5rem,
+        // Padding at the bar's ends.
+        padding-inline: 16px,
+        // Space between controls.
+        gap: 8px,
+        // Hairline along the bottom edge, or the inline end when vertical.
+        border-width: 1px,
+        background-color: component.system-token($system, surface),
+        text-color: component.system-token($system, on-surface),
+        border-color: $hairline,
+        // Icon colour of text icon buttons. Neutral rather than `primary`.
+        icon-button-text-color: component.system-token($system, on-surface),
+        separator-width: 1px,
+        // Length of a separator across the bar.
+        separator-height: 24px,
+        separator-color: $hairline,
+        // A stuck bar trades its hairline for a shadow.
+        stuck-border-color: component.system-token($system, outline-subtle),
+        // Surface at the shadow's level, lighter in dark mode.
+        stuck-background-color: component.system-token($system, surface),
+        stuck-elevation-shadow: component.system-token($system, elevation-2),
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        title-font: component.font(title-medium, semibold),
+        title-letter-spacing: component.system-token($system, title-medium-letter-spacing)
+    );
+}

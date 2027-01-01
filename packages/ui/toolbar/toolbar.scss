@@ -1,0 +1,145 @@
+@use '@durusu/theming/component';
+@use '../common/styles/layers';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './toolbar-tokens';
+
+$_tokens: toolbar-tokens.all-tokens();
+
+/// Returns the CSS value of a toolbar token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, toolbar);
+}
+
+$_hairline: _slot(border-width) solid _slot(border-color);
+
+@include component.layer {
+    // One row that never wraps. Controls that don't fit collapse into the "More" menu, and what
+    // still doesn't scrolls, the bar hidden, so that nothing is out of reach.
+    .duc-toolbar {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: _slot(gap);
+        box-sizing: border-box;
+        min-block-size: _slot(height);
+        min-inline-size: 0;
+        padding-inline: _slot(padding-inline);
+        overflow: auto hidden;
+        border-block-end: $_hairline;
+        background-color: _slot(background-color);
+        color: _slot(text-color);
+        transition:
+            box-shadow _slot(transition-duration) _slot(transition-easing),
+            background-color _slot(transition-duration) _slot(transition-easing),
+            border-color _slot(transition-duration) _slot(transition-easing);
+        @include vendor.hide-scrollbar;
+    }
+
+    // Controls keep their size; the bar collapses them instead.
+    .duc-toolbar > * {
+        flex: none;
+    }
+
+    // Vertical: the hairline runs along the inline end.
+    .duc-toolbar--vertical {
+        flex-direction: column;
+        min-block-size: 0;
+        min-inline-size: _slot(height);
+        inline-size: fit-content;
+        overflow: hidden auto;
+        padding-block: _slot(padding-inline);
+        padding-inline: 0;
+        border-block-end: 0;
+        border-inline-end: $_hairline;
+    }
+
+    .duc-toolbar--sticky {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: layers.$raised;
+    }
+
+    // Lifts once content scrolls under it.
+    .duc-toolbar--stuck {
+        border-color: _slot(stuck-border-color);
+        background-color: _slot(stuck-background-color);
+        box-shadow: _slot(stuck-elevation-shadow);
+    }
+
+    // Takes the room left, ending in an ellipsis when too long.
+    .duc-toolbar__title {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        margin: 0;
+        overflow: hidden;
+        font: _slot(title-font);
+        letter-spacing: _slot(title-letter-spacing);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    // While measuring, the title keeps its width, so actions collapse first.
+    .duc-toolbar--measuring > .duc-toolbar__title {
+        flex: none;
+        max-inline-size: 50%;
+    }
+
+    .duc-toolbar__separator {
+        display: block;
+        flex: none;
+        align-self: center;
+        inline-size: _slot(separator-width);
+        block-size: _slot(separator-height);
+        background-color: _slot(separator-color);
+    }
+
+    .duc-toolbar--vertical > .duc-toolbar__separator {
+        inline-size: _slot(separator-height);
+        block-size: _slot(separator-width);
+    }
+
+    .duc-toolbar__spacer {
+        flex: 1 1 0;
+        align-self: stretch;
+    }
+
+    // Text icon buttons are neutral. `:where()` keeps colour-role modifiers winning.
+    .duc-toolbar :where(.duc-button--icon) {
+        --duc-button-text-text-color: #{_slot(icon-button-text-color)};
+    }
+
+    // Collapsed items, orphaned separators, and the "More" button while unused.
+    .duc-toolbar__item--collapsed,
+    .duc-toolbar__separator--collapsed,
+    .duc-toolbar__more--hidden {
+        display: none !important;
+    }
+
+    .duc-toolbar__more-icon {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+
+    // Icon copied into a menu item, as drawn in the bar.
+    .duc-toolbar__menu-icon {
+        display: contents;
+
+        > svg {
+            inline-size: 100%;
+            block-size: 100%;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .duc-toolbar {
+            border-color: CanvasText;
+        }
+
+        .duc-toolbar__separator {
+            background-color: CanvasText;
+        }
+    }
+}
