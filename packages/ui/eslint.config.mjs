@@ -15,6 +15,12 @@ export default [
             ]
         }
     },
+    // What an app binds. A spec's hosts bind what they test.
+    {
+        files: ['**/*.ts'],
+        ignores: ['**/*.spec.ts'],
+        rules: { 'durusu/unset-input-falls-back': 'error' }
+    },
     ...angular.configs.templateRecommended.map(config => ({ ...config, files: ['**/*.html'] })),
     ...angular.configs.templateAccessibility.map(config => ({ ...config, files: ['**/*.html'] })),
     ...templateAccessibilityOverrides,
