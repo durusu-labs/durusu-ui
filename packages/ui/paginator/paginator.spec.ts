@@ -47,6 +47,11 @@ describe('fitWindow', () => {
         expect(fitWindow(1, 1, 4)).toEqual([0, 0]);
         expect(fitWindow(1, 1, 1)).toEqual([0, 0]);
     });
+
+    it('takes counts of any size at once', () => {
+        expect(fitWindow(1e9, 1, 9)).toEqual([2, 1]);
+        expect(fitWindow(1e9, 1e9, 9)).toEqual([0, 3]);
+    });
 });
 
 describe('pageWindow', () => {

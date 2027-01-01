@@ -168,10 +168,10 @@ export class Paginator {
     /** Whether the page field is shown, from the input or the config. */
     protected readonly _goTo = computed(() => this.showGoTo() ?? this._config.showGoTo);
 
-    /** Items per page in effect. A size below 1 is taken as the config's. */
+    /** Items per page in effect. A size below 1 or not finite is taken as the config's. */
     protected readonly _pageSize = computed(() => {
         const size = Math.floor(this.pageSize());
-        return size >= 1 ? size : this._config.pageSize;
+        return Number.isFinite(size) && size >= 1 ? size : this._config.pageSize;
     });
 
     /** Number of pages in all: 0 when there are no items. */

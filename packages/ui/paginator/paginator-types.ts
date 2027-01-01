@@ -37,13 +37,10 @@ function span(start: number, end: number): number[] {
  * @docs-private
  */
 export function fitWindow(siblings: number, boundaries: number, slots: number): [number, number] {
-    const width = (siblingCount: number, boundaryCount: number) =>
-        2 * siblingCount + 2 * boundaryCount + 3;
-    let siblingCount = siblings;
-    let boundaryCount = boundaries;
-    while (siblingCount > 0 && width(siblingCount, boundaryCount) > slots) siblingCount--;
-    while (boundaryCount > 0 && width(siblingCount, boundaryCount) > slots) boundaryCount--;
-    return [siblingCount, boundaryCount];
+    // The current page and a gap on each side take three slots; the rest go in pairs.
+    const pairs = Math.max(0, Math.floor((slots - 3) / 2));
+    const boundaryCount = Math.min(boundaries, pairs);
+    return [Math.min(siblings, pairs - boundaryCount), boundaryCount];
 }
 
 /**
