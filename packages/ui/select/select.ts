@@ -34,6 +34,7 @@ import {
     InteractivityChecker,
     isComposingEvent,
     isFocusStranded,
+    isHeldPress,
     LiveAnnouncer
 } from '@durusu/base/a11y';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
@@ -75,11 +76,6 @@ const OPENING_ARROWS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
 /** Whether two lists of names are equal, item by item. */
 function sameNames(first: readonly string[], second: readonly string[]): boolean {
     return first.length === second.length && first.every((name, index) => name === second[index]);
-}
-
-/** Whether a key is a repeat of Enter or Space held down, which presses once. */
-function isHeldPress(event: KeyboardEvent): boolean {
-    return event.repeat && (event.key === 'Enter' || event.key === ' ');
 }
 
 /** Component that chooses one value, or several, from a list of `durusu-option`s. */

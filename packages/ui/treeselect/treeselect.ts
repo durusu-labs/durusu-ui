@@ -28,7 +28,13 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { hasModifierKey, IdGenerator, isComposingEvent, isFocusStranded } from '@durusu/base/a11y';
+import {
+    hasModifierKey,
+    IdGenerator,
+    isComposingEvent,
+    isFocusStranded,
+    isHeldPress
+} from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
@@ -896,7 +902,7 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         const { key } = event;
         const alt = event.altKey && !event.ctrlKey && !event.metaKey;
 
-        if (event.repeat && (key === 'Enter' || key === ' ')) {
+        if (isHeldPress(event)) {
             event.preventDefault();
             return;
         }
