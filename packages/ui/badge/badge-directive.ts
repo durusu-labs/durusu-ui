@@ -74,13 +74,13 @@ const RTL_CORNERS: Readonly<Record<BadgePosition, PhysicalCorner>> = {
 
 /** Content of the badge, resolved from the input. */
 type Shown =
-    | { readonly kind: 'hidden' }
-    | { readonly kind: 'dot' }
-    | { readonly kind: 'text'; readonly text: string }
-    | { readonly kind: 'template'; readonly template: TemplateRef<unknown> };
+    | { readonly type: 'hidden' }
+    | { readonly type: 'dot' }
+    | { readonly type: 'text'; readonly text: string }
+    | { readonly type: 'template'; readonly template: TemplateRef<unknown> };
 
-const HIDDEN: Shown = { kind: 'hidden' };
-const DOT: Shown = { kind: 'dot' };
+const HIDDEN: Shown = { type: 'hidden' };
+const DOT: Shown = { type: 'dot' };
 
 /** Gets a corner's horizontal radius in pixels. */
 function radiusInPixels(corner: string, element: HTMLElement): number {
@@ -167,18 +167,18 @@ export class BadgeDirective {
     /** Content in effect. */
     private readonly _shown = computed<Shown>(() => {
         let content = this.content();
-        if (content instanceof TemplateRef) return { kind: 'template', template: content };
+        if (content instanceof TemplateRef) return { type: 'template', template: content };
         if (content === true) return DOT;
         if (content === false || content == null) return HIDDEN;
         if (typeof content === 'string') {
             const text = content.trim();
             if (!text) return DOT;
-            if (!DIGITS.test(text)) return { kind: 'text', text: content };
+            if (!DIGITS.test(text)) return { type: 'text', text: content };
             content = Number(text);
         }
         if (!(content >= 1)) return HIDDEN;
         const max = this.badgeMax() ?? this._config.badgeMax;
-        return { kind: 'text', text: formatBadgeCount(content, { max, locale: this._locale }) };
+        return { type: 'text', text: formatBadgeCount(content, { max, locale: this._locale }) };
     });
 
     constructor() {
@@ -195,7 +195,7 @@ export class BadgeDirective {
         const resizes = inject(SharedResizeObserver);
         effect(() => this._render(this._shown()));
         effect(() =>
-            this._describe(this._shown().kind === 'hidden' ? '' : this.badgeDescription())
+            this._describe(this._shown().type === 'hidden' ? '' : this.badgeDescription())
         );
 
         // Measure after render, and again when the corner changes.
@@ -247,7 +247,7 @@ export class BadgeDirective {
         const badge = (this._badge ??= this._createBadge());
         const last = this._lastShown;
         if (!last || !sameShown(last, shown)) {
-            if (last && shown.kind !== 'hidden') {
+            if (last && shown.type !== 'hidden') {
                 this._pops++;
                 this._popping = true;
             }
@@ -264,9 +264,9 @@ export class BadgeDirective {
                 this.badgeAppearance() ?? config.badgeAppearance,
                 this.badgeColor() ?? config.badgeColor,
                 this._position().replace(' ', '-'),
-                ['dot', shown.kind === 'dot'],
-                ['icon', shown.kind === 'template'],
-                ['hidden', shown.kind === 'hidden'],
+                ['dot', shown.type === 'dot'],
+                ['icon', shown.type === 'template'],
+                ['hidden', shown.type === 'hidden'],
                 ['pop', this._popping && pops % 2 === 1],
                 ['pop-again', this._popping && pops % 2 === 0]
             ]
@@ -278,8 +278,8 @@ export class BadgeDirective {
     private _showContent(badge: HTMLElement, shown: Shown): void {
         this._template?.destroy();
         this._template = null;
-        badge.textContent = shown.kind === 'text' ? shown.text : '';
-        if (shown.kind === 'template') {
+        badge.textContent = shown.type === 'text' ? shown.text : '';
+        if (shown.type === 'template') {
             const template = createComponent(_BadgeTemplate, {
                 environmentInjector: this._app.injector
             });
@@ -320,9 +320,9 @@ export class BadgeDirective {
 
 /** Whether two contents are the same, so the badge neither re-renders nor pops. */
 function sameShown(shown: Shown, other: Shown): boolean {
-    if (shown.kind !== other.kind) return false;
-    if (shown.kind === 'text' && other.kind === 'text') return shown.text === other.text;
-    if (shown.kind === 'template' && other.kind === 'template') {
+    if (shown.type !== other.type) return false;
+    if (shown.type === 'text' && other.type === 'text') return shown.text === other.text;
+    if (shown.type === 'template' && other.type === 'template') {
         return shown.template === other.template;
     }
     return true;
