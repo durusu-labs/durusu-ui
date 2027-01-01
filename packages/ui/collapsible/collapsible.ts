@@ -9,7 +9,6 @@ import {
     forwardRef,
     inject,
     input,
-    InputSignal,
     InputSignalWithTransform,
     output,
     OutputEmitterRef,
@@ -19,7 +18,7 @@ import {
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
 import { disclosure } from '@durusu/base/disclosure';
-import { optionalStringAttribute } from '@durusu/base/utils';
+import { optionalStringAttribute, valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { CollapsibleContent } from './collapsible-slots';
 import { CollapsibleHidden, CollapsibleState, DURUSU_COLLAPSIBLE } from './collapsible-types';
@@ -79,7 +78,10 @@ export class Collapsible {
     >(false, { transform: booleanAttribute });
 
     /** How the region is hidden once closed. `until-found` lets find in page open it. */
-    readonly hiddenMode: InputSignal<CollapsibleHidden> = input<CollapsibleHidden>('until-found');
+    readonly hiddenMode: InputSignalWithTransform<
+        CollapsibleHidden,
+        CollapsibleHidden | null | undefined
+    > = input('until-found', { transform: valueOr<CollapsibleHidden>('until-found') });
 
     /** ID of the collapsible, named by its triggers' `aria-controls`. Generated when unset. */
     readonly idInput: InputSignalWithTransform<string | undefined, string | null | undefined> =
