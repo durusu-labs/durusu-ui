@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCommandShortcut, isEscapeDismissal } from './key-events';
+import { isCommandShortcut, isEscapeDismissal, isHeldPress } from './key-events';
 
 describe('isEscapeDismissal', () => {
     const keydown = (init: KeyboardEventInit) =>
@@ -19,6 +19,17 @@ describe('isEscapeDismissal', () => {
 
     it('refuses an Escape that ends an input method composition', () => {
         expect(isEscapeDismissal(keydown({ key: 'Escape', isComposing: true }))).toBe(false);
+    });
+});
+
+describe('isHeldPress', () => {
+    const keydown = (init: KeyboardEventInit) => new KeyboardEvent('keydown', init);
+
+    it('is a repeat of Enter or Space, not their first press nor another key held', () => {
+        expect(isHeldPress(keydown({ key: 'Enter', repeat: true }))).toBe(true);
+        expect(isHeldPress(keydown({ key: ' ', repeat: true }))).toBe(true);
+        expect(isHeldPress(keydown({ key: 'Enter' }))).toBe(false);
+        expect(isHeldPress(keydown({ key: 'ArrowDown', repeat: true }))).toBe(false);
     });
 });
 

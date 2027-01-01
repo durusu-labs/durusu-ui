@@ -24,6 +24,14 @@ export function isComposingEvent(event: KeyboardEvent): boolean {
 }
 
 /**
+ * Whether a keydown is a repeat of Enter or Space held down. A control that acts once per press
+ * cancels it, as the browser clicks a button on every repeat of Enter.
+ */
+export function isHeldPress(event: KeyboardEvent): boolean {
+    return event.repeat && (event.key === 'Enter' || event.key === ' ');
+}
+
+/**
  * Whether a keydown is an Escape that an overlay should close on.
  * An Escape that ends an inpu method composition is not one.
  */
