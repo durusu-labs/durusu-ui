@@ -1,0 +1,250 @@
+@if (_count() === 0) {
+    <p class="duc-photo-viewer__empty">{{ _labels.empty }}</p>
+} @else {
+    @if (_stripFirst()) {
+        <ng-container [ngTemplateOutlet]="thumbnailStrip" />
+    }
+
+    <div class="duc-photo-viewer__stage">
+        @if (_slideShow()) {
+            <!-- First, before the photos, per the WAI-ARIA carousel pattern. -->
+            <button
+                durusuIconButton="raised"
+                size="small"
+                type="button"
+                class="duc-photo-viewer__slide-show"
+                [attr.aria-label]="_playing() ? _labels.stop : _labels.start"
+                (click)="_playing() ? pause() : play()"
+            >
+                @if (_playing()) {
+                    <svg
+                        class="duc-photo-viewer__icon duc-photo-viewer__icon--filled"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <rect x="6" y="5" width="4" height="14" rx="1" />
+                        <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                } @else {
+                    <svg
+                        class="duc-photo-viewer__icon duc-photo-viewer__icon--filled"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path
+                            d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"
+                        />
+                    </svg>
+                }
+            </button>
+        }
+
+        <!-- The carousel says the viewer's words: its own injector carries them. -->
+        <ng-container
+            [ngTemplateOutlet]="photosRow"
+            [ngTemplateOutletInjector]="_carouselInjector"
+        />
+
+        @if (_expandable()) {
+            <button
+                durusuIconButton="raised"
+                size="small"
+                type="button"
+                class="duc-photo-viewer__expand"
+                [attr.aria-label]="_labels.openFullscreen"
+                aria-haspopup="dialog"
+                (click)="openFullscreen()"
+            >
+                <svg
+                    class="duc-photo-viewer__icon"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                </svg>
+            </button>
+        }
+    </div>
+
+    @if (_captions() === 'below' && photo(); as shown) {
+        <div class="duc-photo-viewer__caption duc-photo-viewer__caption--below">
+            <ng-container
+                [ngTemplateOutlet]="caption"
+                [ngTemplateOutletContext]="{ $implicit: shown, index: _current() }"
+            />
+        </div>
+    }
+
+    @if (!_stripFirst()) {
+        <ng-container [ngTemplateOutlet]="thumbnailStrip" />
+    }
+
+    <!-- Said as the zoom changes, by a button or a key. -->
+    @if (_zoomable()) {
+        <span class="dub-assistive-only" aria-live="polite" aria-atomic="true">{{
+            _zoomStatus()
+        }}</span>
+    }
+}
+
+<ng-template #photosRow>
+    <durusu-carousel
+        class="duc-photo-viewer__carousel"
+        role="group"
+        [attr.aria-label]="_labels.photos"
+        [(index)]="index"
+        [loop]="loop()"
+        [autoplay]="_fullscreenOpen() ? 0 : autoplay()"
+        [navigation]="_navigation()"
+        [indicators]="_indicators()"
+        [peek]="false"
+        [mouseDrag]="_zoom() === 1"
+        (slideChange)="_onSlideChange($event)"
+        (rotationChange)="_onRotationChange($event)"
+    >
+        @for (photo of photos(); track $index; let index = $index) {
+            <durusu-carousel-slide class="duc-photo-viewer__slide" flush>
+                <ng-template carouselSlideContent>
+                    @let state = _load(photo);
+                    <!-- A pointer shortcut; keys have the full-screen button and zoom keys. -->
+                    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+                    <figure
+                        class="duc-photo-viewer__frame"
+                        [class.duc-photo-viewer__frame--loading]="state === 'loading'"
+                        [class.duc-photo-viewer__frame--easing]="_easeZoom()"
+                        [attr.aria-busy]="state === 'loading' ? 'true' : null"
+                        (click)="_onFrameClick($event)"
+                        (dblclick)="_onFrameDoubleClick($event, index)"
+                        (wheel)="_onFrameWheel($event, index)"
+                        (pointerdown)="_onFramePointerDown($event, index)"
+                        (pointermove)="_onFramePointerMove($event, index)"
+                        (pointerup)="_onFramePointerUp($event)"
+                        (pointercancel)="_onFramePointerUp($event)"
+                    >
+                        @if (state === 'loading') {
+                            <durusu-skeleton
+                                class="duc-photo-viewer__placeholder"
+                                shape="rectangle"
+                                width="100%"
+                                height="100%"
+                            />
+                        }
+                        @if (state === 'error') {
+                            <div class="duc-photo-viewer__error">
+                                <svg
+                                    class="duc-photo-viewer__icon"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+                                    <path d="m3.5 16 5-5 4 4M14 13l2-2 4.5 4.5M4 4l16 16" />
+                                </svg>
+                                <span>{{ _labels.error }}</span>
+                            </div>
+                        } @else {
+                            <img
+                                class="duc-photo-viewer__image"
+                                [src]="_src(photo)"
+                                [attr.srcset]="_srcset(photo)"
+                                [attr.sizes]="_sizes(photo)"
+                                [attr.width]="photo.width ?? null"
+                                [attr.height]="photo.height ?? null"
+                                [alt]="photo.alt"
+                                decoding="async"
+                                draggable="false"
+                                [style.transform]="index === _current() ? _transform() : null"
+                                (load)="_onLoad(photo, 'loaded')"
+                                (error)="_onLoad(photo, 'error')"
+                            />
+                        }
+                        @if (
+                            _captions() === 'overlay' &&
+                            (photo.title || photo.description || _captionTemplate())
+                        ) {
+                            <figcaption
+                                class="duc-photo-viewer__caption duc-photo-viewer__caption--overlay"
+                            >
+                                <ng-container
+                                    [ngTemplateOutlet]="caption"
+                                    [ngTemplateOutletContext]="{ $implicit: photo, index: index }"
+                                />
+                            </figcaption>
+                        }
+                    </figure>
+                </ng-template>
+            </durusu-carousel-slide>
+        }
+    </durusu-carousel>
+</ng-template>
+
+<ng-template #caption let-photo let-index="index">
+    @if (_captionTemplate(); as custom) {
+        <ng-container
+            [ngTemplateOutlet]="custom"
+            [ngTemplateOutletContext]="{ $implicit: photo, index: index, count: _count() }"
+        />
+    } @else {
+        @if (photo.title) {
+            <p class="duc-photo-viewer__caption-title">{{ photo.title }}</p>
+        }
+        @if (photo.description) {
+            <p class="duc-photo-viewer__caption-description">{{ photo.description }}</p>
+        }
+    }
+</ng-template>
+
+<!-- A tab list: one tab stop, the arrows along it, each tab going to its photo. -->
+<ng-template #thumbnailStrip>
+    @if (_thumbnails() !== 'none') {
+        <div
+            #strip
+            class="duc-photo-viewer__thumbnails"
+            role="tablist"
+            [id]="_stripId"
+            [attr.aria-label]="_labels.thumbnails"
+            [attr.aria-orientation]="_vertical() ? 'vertical' : 'horizontal'"
+        >
+            @for (photo of photos(); track $index; let index = $index) {
+                <button
+                    type="button"
+                    role="tab"
+                    class="duc-photo-viewer__thumbnail"
+                    [class.duc-photo-viewer__thumbnail--current]="index === _current()"
+                    [attr.aria-label]="_thumbnailLabel(index, photo)"
+                    [attr.aria-selected]="index === _current()"
+                    [attr.aria-controls]="_slideId(index)"
+                    [tabindex]="index === _current() ? 0 : -1"
+                    (click)="_onThumbnail(index)"
+                    (keydown)="_onThumbnailKeydown($event, index)"
+                >
+                    @if (_thumbnailTemplate(); as custom) {
+                        <ng-container
+                            [ngTemplateOutlet]="custom"
+                            [ngTemplateOutletContext]="{
+                                $implicit: photo,
+                                index: index,
+                                current: index === _current()
+                            }"
+                        />
+                    } @else {
+                        @if (_thumbnailLoad(photo) !== 'error') {
+                            <img
+                                class="duc-photo-viewer__thumbnail-image"
+                                [src]="photo.thumbnail ?? photo.src"
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                                (error)="_onThumbnailError(photo)"
+                            />
+                        }
+                    }
+                </button>
+            }
+        </div>
+    }
+</ng-template>
