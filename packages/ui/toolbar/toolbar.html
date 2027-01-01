@@ -1,0 +1,38 @@
+<ng-content />
+<button
+    #moreButton
+    type="button"
+    class="duc-toolbar__more"
+    [class.duc-toolbar__more--hidden]="_entries().length === 0"
+    durusuIconButton
+    color="neutral"
+    [attr.aria-label]="_moreLabel()"
+    [menuTriggerFor]="menu"
+>
+    <svg class="duc-toolbar__more-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M5 12h.01M12 12h.01M19 12h.01" />
+    </svg>
+</button>
+<durusu-menu #menu [aria-label]="_moreLabel()">
+    @for (entry of _entries(); track entry.control) {
+        @if (entry.separatorBefore) {
+            <durusu-menu-separator />
+        }
+        <button
+            menuItem
+            [menuItemType]="entry.type"
+            [checked]="entry.checked"
+            [disabled]="entry.disabled"
+            (click)="_choose(entry)"
+        >
+            @if (entry.icon) {
+                <span
+                    menuItemIcon
+                    class="duc-toolbar__menu-icon"
+                    [toolbarMenuIcon]="entry.icon"
+                ></span>
+            }
+            {{ entry.label }}
+        </button>
+    }
+</durusu-menu>
