@@ -5,7 +5,7 @@
         #input
         class="duc-chat-composer__input"
         rows="1"
-        [value]="value()"
+        [value]="_text()"
         [disabled]="disabled()"
         [attr.placeholder]="placeholder() ?? null"
         [attr.aria-label]="label() || _labels.message"

@@ -48,6 +48,9 @@ export class ChatComposer {
     /** Text in the box. */
     readonly value = model('');
 
+    /** Text drawn. A model has no transform, so null is taken as none here. */
+    protected readonly _text = computed((): string => this.value() ?? '');
+
     /** Hint shown while the box is empty. */
     readonly placeholder = input<string>();
 
@@ -98,7 +101,7 @@ export class ChatComposer {
 
     /** Whether there is something to send. */
     protected readonly _canSend = computed(
-        () => !this.disabled() && (this.allowEmpty() || this.value().trim() !== '')
+        () => !this.disabled() && (this.allowEmpty() || this._text().trim() !== '')
     );
 
     /** Classes applied to the host. */
@@ -118,7 +121,7 @@ export class ChatComposer {
         });
 
         afterRenderEffect(() => {
-            this.value();
+            this._text();
             this._maxRows();
             this._fit();
         });
@@ -140,7 +143,7 @@ export class ChatComposer {
     /** Sends the message, when there is one, and empties the box. */
     submit(): void {
         if (!this._canSend()) return;
-        const text = this.value().trim();
+        const text = this._text().trim();
         this.value.set('');
         this.send.emit(text);
     }
