@@ -45,7 +45,7 @@ function present<T>(value: T | null | undefined, what: string): T {
             [disabledInteractive]="disabledInteractive()"
             [labelPosition]="labelPosition()"
             [errorState]="errorState()"
-            (change)="groupChanges.push($event)"
+            (selectionChange)="groupChanges.push($event)"
         >
             @for (size of sizes(); track size) {
                 <durusu-radio-button
@@ -260,7 +260,7 @@ describe('a click', () => {
                 <durusu-radio-group
                     #g="durusuRadioGroup"
                     [(value)]="value"
-                    (change)="g.value.set('a')"
+                    (selectionChange)="g.value.set('a')"
                 >
                     <durusu-radio-button value="a">A</durusu-radio-button>
                     <durusu-radio-button value="b">B</durusu-radio-button>
@@ -999,7 +999,7 @@ describe('the order of events', () => {
             <durusu-radio-group
                 #g="durusuRadioGroup"
                 [formControl]="control"
-                (change)="seen.push('group ' + g.value())"
+                (selectionChange)="seen.push('group ' + g.value())"
             >
                 <durusu-radio-button
                     value="a"
@@ -1123,7 +1123,7 @@ describe('change detection inside the click', () => {
     @Component({
         imports: [RadioGroup, RadioButton],
         template: `
-            <durusu-radio-group [(value)]="value" (change)="render()">
+            <durusu-radio-group [(value)]="value" (selectionChange)="render()">
                 <durusu-radio-button value="a">A</durusu-radio-button>
                 <durusu-radio-button value="b">B</durusu-radio-button>
             </durusu-radio-group>
@@ -1258,7 +1258,7 @@ describe('scenarios: inside a group', () => {
     it('should not emit a change event from the group when its value changes in code', () => {
         const { componentFixture, group, labels } = inGroup();
         const changes: RadioChange[] = [];
-        group.change.subscribe(change => changes.push(change));
+        group.selectionChange.subscribe(change => changes.push(change));
         labels()[0]?.click();
         componentFixture.detectChanges();
         group.value.set('water');
@@ -1334,7 +1334,7 @@ describe('scenarios: group with ngModel', () => {
             <durusu-radio-group
                 [name]="groupName()"
                 [(ngModel)]="modelValue"
-                (change)="lastEvent = $event"
+                (selectionChange)="lastEvent = $event"
             >
                 @for (option of options; track option.value) {
                     <durusu-radio-button [value]="option.value">{{

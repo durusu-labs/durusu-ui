@@ -62,7 +62,7 @@ With `separated`, the toggles stand apart: each keeps its own border and corners
 
 Name the group, as you would a fieldset: `aria-label`, or `aria-labelledby` pointing at a visible label. Use two to five toggles; past five, use a select.
 
-`ToggleGroup` is generic: `[(value)]` takes the signal's own type, such as `signal<'day' | 'week'>`, and so does `(change)`. Keep the toggles' values to that type; an unbound value starts `null`.
+`ToggleGroup` is generic: `[(value)]` takes the signal's own type, such as `signal<'day' | 'week'>`, and so does `(selectionChange)`. Keep the toggles' values to that type; an unbound value starts `null`.
 
 ## API
 
@@ -99,7 +99,7 @@ Name the group, as you would a fieldset: `aria-label`, or `aria-labelledby` poin
 | `aria-describedby`      | `string`                     | —                 | What describes the group; a field's hints or errors follow it.                  |
 | `disabledInteractive`   | `boolean`                    | config            | Every toggle's; a toggle's own wins.                                            |
 | `selectionFollowsFocus` | `boolean`                    | config → `true`   | In a single-selection group without `allowEmpty`, the arrow keys select.        |
-| `(change)`              | `ToggleButtonChange<T>`      |                   | The user pressed a toggle and the value changed. Never for a value set in code. |
+| `(selectionChange)`     | `ToggleButtonChange<T>`      |                   | The user pressed a toggle and the value changed. Never for a value set in code. |
 
 `ToggleButtonChange` is `{ source, checked, value }`: the toggle pressed, whether it is now selected, and the group's value now. `errorState` read back from the group is a signal of whether it shows as invalid.
 

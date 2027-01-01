@@ -38,12 +38,12 @@ Offer two to six options; more is a select. Select one by default, unless "no ch
 | `aria-labelledby`     | `string`              | —                | What names the group; a field's label follows it.                            |
 | `aria-describedby`    | `string`              | —                | What describes the group; a field's hints or errors follow it.               |
 
-| Output / member | Notes                                                             |
-| --------------- | ----------------------------------------------------------------- |
-| `change`        | `RadioChange` `{ source, value }`, for the user's selection only. |
-| `valueChange`   | From the two-way `value`, for any change, a form write included.  |
-| `selected`      | Signal: the selected button, or `null`.                           |
-| `errorState`    | Signal: whether the group shows as invalid now.                   |
+| Output / member   | Notes                                                             |
+| ----------------- | ----------------------------------------------------------------- |
+| `selectionChange` | `RadioChange` `{ source, value }`, for the user's selection only. |
+| `valueChange`     | From the two-way `value`, for any change, a form write included.  |
+| `selected`        | Signal: the selected button, or `null`.                           |
+| `errorState`      | Signal: whether the group shows as invalid now.                   |
 
 `exportAs: 'durusuRadioGroup'`. The group is `role="radiogroup"`: name it after its visible label with a [field](#in-a-field), with `aria-labelledby`, or with `aria-label`. In dev mode a group with neither logs a warning.
 
@@ -72,7 +72,7 @@ Offer two to six options; more is a select. Select one by default, unless "no ch
 
 `exportAs: 'durusuRadioButton'`. The input's `value` attribute, for native submission, is written for a string or number value. `checked` is a model, so with strict templates bind it, `[checked]="true"`, rather than writing a bare attribute.
 
-A `(click)` on the host fires once per click, from the mark or the label. On a selection the group and the form control take the value first, so the button's `change`, then the group's, already see it in both. A `(change)` listener that sets the group's value back leaves every input showing it. A button whose value is `null` is selected while the group's value is `null`, its default, and after a form `reset()`.
+A `(click)` on the host fires once per click, from the mark or the label. On a selection the group and the form control take the value first, so the button's `change`, then the group's `selectionChange`, already see it in both. A `(selectionChange)` listener that sets the group's value back leaves every input showing it. A button whose value is `null` is selected while the group's value is `null`, its default, and after a form `reset()`.
 
 In dev mode, a button without a `value` selected in a group warns (every such button reads `undefined`, so selecting one selects them all), and so do buttons of one group sharing a value.
 
@@ -105,7 +105,7 @@ A press beats hover. A selected mark stays `primary` when invalid: selected alwa
 
 ## Selecting in code
 
-Set the group's `value`, or a button's `checked`. Neither is the user's: no `change` is emitted and the form control is not told, as with any value set in code; `valueChange` and `checkedChange` still fire for two-way bindings.
+Set the group's `value`, or a button's `checked`. Neither is the user's: no `change` or `selectionChange` is emitted and the form control is not told, as with any value set in code; `valueChange` and `checkedChange` still fire for two-way bindings.
 
 In a group, setting a button's `checked` (a binding such as `[checked]="true"`, or code) selects it, and unchecking the selected one clears the group's value; otherwise `checked` follows the group's value. If the group's value and a button's `checked` change at once, the value wins. `[checked]="true"` on a button selects it when the group starts, over the group's initial value.
 

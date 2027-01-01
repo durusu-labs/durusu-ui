@@ -37,20 +37,20 @@ import { SegmentGroupModule } from '@durusu/ui/segment-group';
 
 ### `<durusu-segment-group>`
 
-Exported as `durusuSegmentGroup`. `SegmentGroup` is generic: `[(value)]` and `(change)` take the signal's own type.
+Exported as `durusuSegmentGroup`. `SegmentGroup` is generic: `[(value)]` and `(selectionChange)` take the signal's own type.
 
-| Input / output     | Type                         | Default           | Notes                                                                        |
-| ------------------ | ---------------------------- | ----------------- | ---------------------------------------------------------------------------- |
-| `value`            | `T`                          | `null`            | Two-way. Also a form control: `formControlName`, `[formControl]`, `ngModel`. |
-| `size`             | `Size`                       | config → `medium` | As tall as a button or a field box of the same size.                         |
-| `orientation`      | `'horizontal' \| 'vertical'` | `horizontal`      | `vertical` stacks the segments.                                              |
-| `fill`             | `boolean`                    | `false`           | Fills the container, with segments of equal size.                            |
-| `disabled`         | `boolean`                    | `false`           | Disables every segment. A disabled form control does too.                    |
-| `compareWith`      | `SegmentCompareFn`           | `===`             | Whether two values are the same choice, for values that are objects.         |
-| `name`             | `string`                     | generated         | Name the radios share, for a plain form post.                                |
-| `aria-labelledby`  | `string`                     | —                 | What names the group; a field's label follows it.                            |
-| `aria-describedby` | `string`                     | —                 | What describes the group; a field's hints follow it.                         |
-| `(change)`         | `SegmentChange<T>`           |                   | The user chose a segment. Never for a value set in code.                     |
+| Input / output      | Type                         | Default           | Notes                                                                        |
+| ------------------- | ---------------------------- | ----------------- | ---------------------------------------------------------------------------- |
+| `value`             | `T`                          | `null`            | Two-way. Also a form control: `formControlName`, `[formControl]`, `ngModel`. |
+| `size`              | `Size`                       | config → `medium` | As tall as a button or a field box of the same size.                         |
+| `orientation`       | `'horizontal' \| 'vertical'` | `horizontal`      | `vertical` stacks the segments.                                              |
+| `fill`              | `boolean`                    | `false`           | Fills the container, with segments of equal size.                            |
+| `disabled`          | `boolean`                    | `false`           | Disables every segment. A disabled form control does too.                    |
+| `compareWith`       | `SegmentCompareFn`           | `===`             | Whether two values are the same choice, for values that are objects.         |
+| `name`              | `string`                     | generated         | Name the radios share, for a plain form post.                                |
+| `aria-labelledby`   | `string`                     | —                 | What names the group; a field's label follows it.                            |
+| `aria-describedby`  | `string`                     | —                 | What describes the group; a field's hints follow it.                         |
+| `(selectionChange)` | `SegmentChange<T>`           |                   | The user chose a segment. Never for a value set in code.                     |
 
 `SegmentChange` is `{ source, value }`: the segment chosen and the group's value now.
 

@@ -130,8 +130,7 @@ export class ToggleGroup<T = unknown> implements ControlValueAccessor {
     readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 
     /** Emits when the user changes the value. */
-    // eslint-disable-next-line @angular-eslint/no-output-native
-    readonly change = output<ToggleButtonChange<T>>();
+    readonly selectionChange = output<ToggleButtonChange<T>>();
 
     /** Whether the form disabled the group. */
     private readonly _formDisabled = signal(false);
@@ -300,7 +299,7 @@ export class ToggleGroup<T = unknown> implements ControlValueAccessor {
         }
         this.value.set(value);
         this._onChange(value);
-        this.change.emit({ source: toggle, checked: !selected, value });
+        this.selectionChange.emit({ source: toggle, checked: !selected, value });
     }
 
     /** Moves focus with the arrow keys, Home and End, and selects where selection follows it. */

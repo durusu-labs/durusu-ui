@@ -114,8 +114,7 @@ export class SegmentGroup<T = unknown> implements ControlValueAccessor {
     readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 
     /** Emits when the user chooses a segment. */
-    // eslint-disable-next-line @angular-eslint/no-output-native
-    readonly change = output<SegmentChange<T>>();
+    readonly selectionChange = output<SegmentChange<T>>();
 
     /** Whether the form disabled the group. */
     private readonly _formDisabled = signal(false);
@@ -329,7 +328,7 @@ export class SegmentGroup<T = unknown> implements ControlValueAccessor {
             const value = segment.value() as T;
             this.value.set(value);
             this._onChange(value);
-            this.change.emit({ source: segment, value });
+            this.selectionChange.emit({ source: segment, value });
         }
         // After the listeners, which may have set the value back.
         for (const each of this._segments()) each._syncInput();

@@ -125,9 +125,8 @@ export class RadioGroup implements ControlValueAccessor {
         }
     );
 
-    /** Emits when the user selects a button. Named like the native event. */
-    // eslint-disable-next-line @angular-eslint/no-output-native
-    readonly change = output<RadioChange>();
+    /** Emits when the user selects a button. */
+    readonly selectionChange = output<RadioChange>();
 
     /** Disabled state from `setDisabledState`. */
     private readonly _formDisabled = signal(false);
@@ -294,7 +293,7 @@ export class RadioGroup implements ControlValueAccessor {
         this._applyValue();
         this._onChange(value);
         emitButtonChange();
-        this.change.emit({ source: button, value });
+        this.selectionChange.emit({ source: button, value });
         // After the listeners, which may have set the value back.
         this._applyValue();
         for (const each of this._buttons()) each._syncInput();

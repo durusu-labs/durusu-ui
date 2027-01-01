@@ -222,7 +222,7 @@ describe('a toggle’s attributes', () => {
             [size]="size()"
             [orientation]="orientation()"
             [errorState]="invalid()"
-            (change)="changes.push($event)"
+            (selectionChange)="changes.push($event)"
         >
             <button durusuToggleButton value="day">Day</button>
             <button durusuToggleButton value="week" [disabled]="weekDisabled()">Week</button>
@@ -382,7 +382,7 @@ describe('a single-selection group', () => {
             showCheckmark
             aria-label="Days"
             [(value)]="days"
-            (change)="changes.push($event)"
+            (selectionChange)="changes.push($event)"
         >
             <button durusuToggleButton value="mon">Mon</button>
             <button durusuToggleButton value="tue">Tue</button>
@@ -465,7 +465,7 @@ describe('a multiple group', () => {
             [separated]="separated()"
             [errorState]="invalid()"
             [(value)]="align"
-            (change)="changes.push($event)"
+            (selectionChange)="changes.push($event)"
         >
             <button durusuToggleButton value="start">Start</button>
             <button durusuToggleButton value="center">Center</button>

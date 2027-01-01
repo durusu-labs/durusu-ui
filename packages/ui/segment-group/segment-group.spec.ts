@@ -83,7 +83,7 @@ const silence = () => vi.spyOn(console, 'warn').mockImplementation(() => undefin
             [disabled]="disabled()"
             [name]="name()"
             [(value)]="view"
-            (change)="changes.push($event)"
+            (selectionChange)="changes.push($event)"
         >
             @if (shown()) {
                 <durusu-segment value="list">List</durusu-segment>
