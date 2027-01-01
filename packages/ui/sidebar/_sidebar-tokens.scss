@@ -46,9 +46,9 @@
         item-icon-color: $muted,
         hover-item-text-color: $on-surface,
         // Current page, and a submenu hiding it.
-        active-item-text-color: color.chosen-text-color($system),
-        active-item-icon-color: $primary,
-        active-item-background-color: color-mix(
+        current-item-text-color: color.chosen-text-color($system),
+        current-item-icon-color: $primary,
+        current-item-background-color: color-mix(
                 in oklch,
                 component.system-token($system, primary)
                     calc(component.system-token($system, opacity-hover) * 100%),

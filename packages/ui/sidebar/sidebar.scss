@@ -395,18 +395,18 @@ $_floating-inset: _slot(floating-inset);
     }
 
     // The current page, and a submenu button hiding it.
-    .duc-sidebar-item--active,
+    .duc-sidebar-item--current,
     .duc-sidebar-item--current-within {
-        background-color: _slot(active-item-background-color);
-        @include _states(_slot(active-item-background-color));
+        background-color: _slot(current-item-background-color);
+        @include _states(_slot(current-item-background-color));
 
         &,
         &:hover {
-            color: _slot(active-item-text-color);
+            color: _slot(current-item-text-color);
         }
 
         .duc-sidebar-item__icon {
-            color: _slot(active-item-icon-color);
+            color: _slot(current-item-icon-color);
         }
     }
 
@@ -756,8 +756,8 @@ $_floating-inset: _slot(floating-inset);
             outline-offset: _slot(focus-ring-offset);
         }
 
-        .duc-sidebar-item--active ~ & {
-            color: _slot(active-item-text-color);
+        .duc-sidebar-item--current ~ & {
+            color: _slot(current-item-text-color);
         }
 
         .duc-sidebar--rail & {
@@ -823,7 +823,7 @@ $_floating-inset: _slot(floating-inset);
             color: CanvasText;
         }
 
-        .duc-sidebar-item--active,
+        .duc-sidebar-item--current,
         .duc-sidebar-item--current-within {
             &,
             &:hover {

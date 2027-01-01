@@ -16,7 +16,12 @@ export {
     SidebarText
 } from './sidebar-slots';
 export { SidebarModule } from './sidebar-module';
-export { provideSidebarConfig, type SidebarConfig } from './sidebar-config';
+export {
+    provideSidebarConfig,
+    provideSidebarLabels,
+    type SidebarConfig,
+    type SidebarLabels
+} from './sidebar-config';
 export type {
     SidebarCollapsible,
     SidebarPosition,

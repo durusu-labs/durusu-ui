@@ -155,8 +155,8 @@ export class SidebarSubmenu {
     });
 
     /** Whether the submenu holds the current page. */
-    readonly active: Signal<boolean> = computed(() =>
-        this._descendants().some(item => item !== this && item.active())
+    readonly current: Signal<boolean> = computed(() =>
+        this._descendants().some(item => item !== this && item.current())
     );
 
     protected readonly _triggerElement =
@@ -180,7 +180,7 @@ export class SidebarSubmenu {
     protected readonly _hidden = this._state.hidden;
 
     /** Whether the button is tinted for a hidden current page inside. */
-    protected readonly _currentWithin = computed(() => this.active() && !this._open());
+    protected readonly _currentWithin = computed(() => this.current() && !this._open());
 
     protected readonly _tooltip = computed(
         () => this._rail() && !this.disabled() && (this._sidebar?._railTooltips ?? false)
@@ -207,11 +207,11 @@ export class SidebarSubmenu {
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
     constructor() {
-        // Opens when an item inside becomes active.
+        // Opens when an item inside becomes current.
         effect(() => {
-            const active = this.active();
+            const current = this.current();
             untracked(() => {
-                if (active && this._sidebar?._expandActive !== false) this._set(true);
+                if (current && this._sidebar?._expandCurrent !== false) this._set(true);
             });
         });
         if (isDevMode()) {

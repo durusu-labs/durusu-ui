@@ -6,7 +6,7 @@ import {
     InputSignal,
     InputSignalWithTransform
 } from '@angular/core';
-import { injectSidebarConfig } from './sidebar-config';
+import { injectSidebarLabels } from './sidebar-config';
 import { DURUSU_SIDEBAR } from './sidebar-context';
 import { BooleanInput } from './sidebar-types';
 
@@ -90,9 +90,9 @@ export class SidebarGroupAction {}
 })
 export class SidebarRail {
     protected readonly _sidebar = inject(DURUSU_SIDEBAR, { optional: true });
-    protected readonly _defaultLabel = injectSidebarConfig().railLabel;
+    protected readonly _defaultLabel = injectSidebarLabels().rail;
 
-    /** Accessible name of the handle. Defaults to the config's. */
+    /** Accessible name of the handle. Defaults to the labels' `rail`. */
     readonly ariaLabel: InputSignal<string | undefined> = input<string | undefined>(undefined, {
         alias: 'aria-label'
     });

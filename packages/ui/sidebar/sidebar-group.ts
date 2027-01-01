@@ -120,7 +120,7 @@ export class SidebarGroup {
     private readonly _items = contentChildren(DURUSU_SIDEBAR_ACTIVATABLE, { descendants: true });
 
     /** Whether the group holds the current page. */
-    readonly active: Signal<boolean> = computed(() => this._items().some(item => item.active()));
+    readonly current: Signal<boolean> = computed(() => this._items().some(item => item.current()));
 
     /** Whether the sidebar is a rail. */
     protected readonly _rail = computed(() => this._sidebar?._rail() ?? false);
@@ -157,9 +157,9 @@ export class SidebarGroup {
 
     constructor() {
         effect(() => {
-            const active = this.active();
+            const current = this.current();
             untracked(() => {
-                if (active && this._sidebar?._expandActive !== false) this._set(true);
+                if (current && this._sidebar?._expandCurrent !== false) this._set(true);
             });
         });
     }

@@ -24,17 +24,11 @@ export interface SidebarConfig {
     /** Key that toggles the sidebar with Ctrl or Command, such as `'b'`. Defaults to `null`. */
     shortcut: string | null;
 
-    /** Accessible name of a `sidebarRail`. Defaults to `'Toggle sidebar'`. */
-    railLabel: string;
-
-    /** Accessible name of a sidebar's navigation. Defaults to `'Main'`. */
-    label: string;
-
     /** Whether choosing an item closes the drawer the sidebar is in. Defaults to `true`. */
     closeOnNavigation: boolean;
 
-    /** Whether a submenu or group opens when an item inside becomes active. Defaults to `true`. */
-    expandActive: boolean;
+    /** Whether a submenu or group opens when an item inside becomes current. Defaults to `true`. */
+    expandCurrent: boolean;
 
     /** Whether the rail shows each item's label in a tooltip. Defaults to `true`. */
     railTooltips: boolean;
@@ -49,10 +43,8 @@ const DEFAULTS: SidebarConfig = {
     openDelay: 150,
     closeDelay: 300,
     shortcut: null,
-    railLabel: 'Toggle sidebar',
-    label: 'Main',
     closeOnNavigation: true,
-    expandActive: true,
+    expandCurrent: true,
     railTooltips: true
 };
 
@@ -69,3 +61,27 @@ export const provideSidebarConfig = sidebarConfig.provide;
  * @docs-private
  */
 export const injectSidebarConfig = sidebarConfig.inject;
+
+/** Text used by sidebars, provided separately for localization. */
+export interface SidebarLabels {
+    /** Accessible name of a sidebar's navigation. Defaults to `'Main'`. */
+    navigation: string;
+
+    /** Accessible name of a `sidebarRail`. Defaults to `'Toggle sidebar'`. */
+    rail: string;
+}
+
+/** Label definition for sidebars. */
+const sidebarLabels = defineConfig<SidebarLabels>('SidebarLabels', {
+    navigation: 'Main',
+    rail: 'Toggle sidebar'
+});
+
+/** Provides the sidebar labels. Nested providers merge with their parents. */
+export const provideSidebarLabels = sidebarLabels.provide;
+
+/**
+ * Injects the current sidebar labels.
+ * @docs-private
+ */
+export const injectSidebarLabels = sidebarLabels.inject;

@@ -30,9 +30,9 @@ Set them with `sidebar-overrides()`. Each is the custom property `--duc-sidebar-
 | `item-text-color` | `on-surface-muted` (system) |
 | `item-icon-color` | `on-surface-muted` (system) |
 | `hover-item-text-color` | `on-surface` (system) |
-| `active-item-text-color` | `light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
-| `active-item-icon-color` | `primary` (system) |
-| `active-item-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
+| `current-item-text-color` | `light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `current-item-icon-color` | `primary` (system) |
+| `current-item-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
 | `disabled-item-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
 | `group-gap` | `16px` |
 | `group-label-text-color` | `on-surface-muted` (system) |

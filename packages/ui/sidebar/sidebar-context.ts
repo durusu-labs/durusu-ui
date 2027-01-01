@@ -12,8 +12,8 @@ export interface SidebarContext {
     readonly _position: Signal<SidebarPosition>;
     /** Whether the rail shows labels in tooltips. */
     readonly _railTooltips: boolean;
-    /** Whether a submenu or group opens when an item inside becomes active. */
-    readonly _expandActive: boolean;
+    /** Whether a submenu or group opens when an item inside becomes current. */
+    readonly _expandCurrent: boolean;
     /** Expands the sidebar. */
     expand(): void;
     /** Toggles the sidebar. */
@@ -50,7 +50,7 @@ export const DURUSU_SIDEBAR_SUBMENU = new InjectionToken<SidebarSubmenuContext>(
  * @docs-private
  */
 export interface SidebarActivatable {
-    readonly active: Signal<boolean>;
+    readonly current: Signal<boolean>;
 }
 
 /**

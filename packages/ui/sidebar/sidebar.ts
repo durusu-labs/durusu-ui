@@ -30,7 +30,7 @@ import {
 import { ManagedTimeout, oneOfAttribute, optionalBooleanAttribute } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { DrawerRef } from '@durusu/ui/drawer';
-import { injectSidebarConfig } from './sidebar-config';
+import { injectSidebarConfig, injectSidebarLabels } from './sidebar-config';
 import { DURUSU_SIDEBAR, SidebarContext } from './sidebar-context';
 import { matchesFocusVisible } from './sidebar-item';
 import { SidebarShortcuts } from './sidebar-shortcuts';
@@ -110,6 +110,7 @@ const ROW_HOLDER_SELECTOR = '.duc-sidebar__row, .duc-sidebar-group__header';
 })
 export class Sidebar implements SidebarContext {
     private readonly _config = injectSidebarConfig();
+    private readonly _labels = injectSidebarLabels();
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly _drawerRef = inject(DrawerRef, { optional: true });
 
@@ -233,9 +234,9 @@ export class Sidebar implements SidebarContext {
      * Implemented as part of `SidebarContext`.
      * @docs-private
      */
-    readonly _expandActive = this._config.expandActive;
+    readonly _expandCurrent = this._config.expandCurrent;
 
-    protected readonly _label = computed(() => this.ariaLabel() || this._config.label);
+    protected readonly _label = computed(() => this.ariaLabel() || this._labels.navigation);
 
     protected readonly _dataState = computed<SidebarState>(() =>
         this._rail() || this._offcanvas() ? 'collapsed' : 'expanded'

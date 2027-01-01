@@ -66,11 +66,11 @@ const PARTS = [
                     <span id="logo">K</span>
                     <span sidebarText>Kahawa</span>
                 </div>
-                <a sidebarItem id="home" href="#home" [active]="current() === 'home'">
+                <a sidebarItem id="home" href="#home" [current]="current() === 'home'">
                     <span sidebarItemIcon>H</span>
                     Home
                 </a>
-                <a sidebarItem id="inbox" href="#inbox" [active]="current() === 'inbox'">
+                <a sidebarItem id="inbox" href="#inbox" [current]="current() === 'inbox'">
                     <span sidebarItemIcon>I</span>
                     Inbox
                     <span sidebarItemMeta id="count">12</span>
@@ -85,11 +85,11 @@ const PARTS = [
                 >
                     <durusu-sidebar-submenu label="Projects" id="projects">
                         <span sidebarItemIcon>P</span>
-                        <a sidebarItem id="atlas" href="#atlas" [active]="current() === 'atlas'">
+                        <a sidebarItem id="atlas" href="#atlas" [current]="current() === 'atlas'">
                             Atlas
                         </a>
                         <durusu-sidebar-submenu label="Archive" id="archive">
-                            <a sidebarItem id="old" href="#old" [active]="current() === 'old'"
+                            <a sidebarItem id="old" href="#old" [current]="current() === 'old'"
                                 >Old</a
                             >
                         </durusu-sidebar-submenu>
@@ -188,7 +188,7 @@ describe('Sidebar inline', () => {
     it('marks the active link as the current page, and a button as current', async () => {
         const { fixture, host } = await setup();
         expect(query('#home').getAttribute('aria-current')).toBe('page');
-        expect(query('#home').classList).toContain('duc-sidebar-item--active');
+        expect(query('#home').classList).toContain('duc-sidebar-item--current');
         expect(query('#inbox').hasAttribute('aria-current')).toBe(false);
         expect(query('#new').getAttribute('type')).toBe('button');
         expect(query('#home').hasAttribute('type')).toBe(false);
@@ -292,7 +292,7 @@ describe('Sidebar inline', () => {
 
 describe('Sidebar submenus and groups', () => {
     it('opens and closes a submenu by its button, inert while closed', async () => {
-        const { fixture } = await setup([provideSidebarConfig({ expandActive: false })]);
+        const { fixture } = await setup([provideSidebarConfig({ expandCurrent: false })]);
         const button = query('#projects > button');
         const region = query('#projects > .duc-sidebar-submenu__region');
         const body = region.firstElementChild as HTMLElement;
@@ -337,7 +337,7 @@ describe('Sidebar submenus and groups', () => {
     });
 
     it('leaves a submenu closed when the config says so', async () => {
-        const { fixture, host } = await setup([provideSidebarConfig({ expandActive: false })]);
+        const { fixture, host } = await setup([provideSidebarConfig({ expandCurrent: false })]);
         host.current.set('atlas');
         await settle(fixture);
         expect(query('#projects > button').getAttribute('aria-expanded')).toBe('false');
@@ -400,7 +400,7 @@ describe('Sidebar submenus and groups', () => {
         expect(toggle.getAttribute('tabindex')).toBe('-1');
     });
 
-    it('opens a collapsed group when an item inside becomes active', async () => {
+    it('opens a collapsed group when an item inside becomes current', async () => {
         const { fixture, host } = await setup();
         host.collapsible.set(true);
         await settle(fixture);
@@ -416,7 +416,7 @@ describe('Sidebar submenus and groups', () => {
 
 describe('Sidebar keyboard', () => {
     it('moves between the rows in view with the arrows, Home and End', async () => {
-        const { fixture } = await setup([provideSidebarConfig({ expandActive: false })]);
+        const { fixture } = await setup([provideSidebarConfig({ expandCurrent: false })]);
         const home = query('#home');
         home.focus();
         key(home, 'ArrowDown');

@@ -11,7 +11,7 @@
         </div>
 
         <a sidebarItem routerLink="/inbox" routerLinkActive #inbox="routerLinkActive"
-           [active]="inbox.isActive">
+           [current]="inbox.isActive">
             <durusu-icon sidebarItemIcon name="inbox" />
             Inbox
             <durusu-badge sidebarItemMeta>12</durusu-badge>
@@ -192,20 +192,20 @@ It takes several sidebars: one on each side, such as the navigation and a chat p
 
 | Input      | Type      | Default | Description                                                                                        |
 | ---------- | --------- | ------- | -------------------------------------------------------------------------------------------------- |
-| `active`   | `boolean` | `false` | The page you are on: `aria-current="page"` (`"true"` on a button), primary over a primary tint.    |
+| `current`  | `boolean` | `false` | The page you are on: `aria-current="page"` (`"true"` on a button), primary over a primary tint.    |
 | `disabled` | `boolean` | `false` | Can't be chosen: `aria-disabled`, out of the tab order, and its click is stopped before any other. |
 
 | Method    | Description              |
 | --------- | ------------------------ |
 | `focus()` | Moves focus to the item. |
 
-Bind `active` to the router's `routerLinkActive`, or set it yourself. Inside it, project:
+Bind `current` to the router's `routerLinkActive`, or set it yourself. Inside it, project:
 
-| Part              | Description                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------- |
-| `sidebarItemIcon` | The icon, at the start: 20px, muted, primary when active. Hidden from assistive technology. |
-| The text          | The label. It ends in an ellipsis rather than wrapping.                                     |
-| `sidebarItemMeta` | The end: a count, a badge, a shortcut.                                                      |
+| Part              | Description                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| `sidebarItemIcon` | The icon, at the start: 20px, muted, primary when current. Hidden from assistive technology. |
+| The text          | The label. It ends in an ellipsis rather than wrapping.                                      |
+| `sidebarItemMeta` | The end: a count, a badge, a shortcut.                                                       |
 
 ### `[sidebarRow]`, `button[sidebarItemAction]`
 
@@ -243,10 +243,10 @@ The item leaves room at its end for the action. Name each action: it is your but
 | Member                                     | Type              | Description                                |
 | ------------------------------------------ | ----------------- | ------------------------------------------ |
 | `expanded`                                 | `Signal<boolean>` | Whether it is open.                        |
-| `active`                                   | `Signal<boolean>` | Whether the current page is inside it.     |
+| `current`                                  | `Signal<boolean>` | Whether the current page is inside it.     |
 | `open()`, `close()`, `toggle()`, `focus()` |                   | As its button would; `focus()` focuses it. |
 
-Project its icon with `sidebarItemIcon` and its end with `sidebarItemMeta`, as an item's. It opens by itself when an item inside becomes active, unless the config says otherwise. Closed, its items are inert, and hidden `until-found`, so find in page opens it.
+Project its icon with `sidebarItemIcon` and its end with `sidebarItemMeta`, as an item's. It opens by itself when an item inside becomes current, unless the config says otherwise. Closed, its items are inert, and hidden `until-found`, so find in page opens it.
 
 ### `<durusu-sidebar-group>`
 
@@ -262,7 +262,7 @@ Project its icon with `sidebarItemIcon` and its end with `sidebarItemMeta`, as a
 | ---------------- | --------- | --------------------------- |
 | `expandedChange` | `boolean` | It showed or hid its items. |
 
-`expanded` and `active` are signals, and `toggle()` shows or hides the items. In the rail a group's items always show. Put a `button[sidebarGroupAction]` inside it, such as an add button, and it sits at the end of the heading; it is hidden in the rail.
+`expanded` and `current` are signals, and `toggle()` shows or hides the items. In the rail a group's items always show. Put a `button[sidebarGroupAction]` inside it, such as an add button, and it sits at the end of the heading; it is hidden in the rail.
 
 ```html
 <durusu-sidebar-group label="Projects">
@@ -323,25 +323,25 @@ From an item's action, the arrows move on from its item. A control of your own i
 ## Configuration
 
 ```ts
-providers: [provideSidebarConfig({ label: 'Workspace', shortcut: 'b' })];
+providers: [provideSidebarConfig({ shortcut: 'b' }), provideSidebarLabels({ navigation: 'Workspace' })];
 ```
 
-| Option              | Type                 | Default            | Description                                                                                    |
-| ------------------- | -------------------- | ------------------ | ---------------------------------------------------------------------------------------------- |
-| `position`          | `SidebarPosition`    | `'start'`          | Side of a sidebar with no `position`.                                                          |
-| `collapsible`       | `SidebarCollapsible` | `'icon'`           | What a sidebar with no `collapsible` becomes collapsed.                                        |
-| `variant`           | `SidebarVariant`     | `'sidebar'`        | How a sidebar with no `variant` is drawn.                                                      |
-| `openOnHover`       | `boolean`            | `false`            | Whether rails open over the page on hover and focus.                                           |
-| `openDelay`         | `number`             | `150`              | Milliseconds the pointer rests on a rail before it opens.                                      |
-| `closeDelay`        | `number`             | `300`              | Milliseconds after the pointer leaves before it closes.                                        |
-| `shortcut`          | `string \| null`     | `null`             | Key that, with Ctrl (Command on a Mac), toggles every sidebar under the config, such as `'b'`. |
-| `railLabel`         | `string`             | `'Toggle sidebar'` | Name of a `sidebarRail` with none of its own.                                                  |
-| `label`             | `string`             | `'Main'`           | Name of a navigation with no `aria-label`.                                                     |
-| `closeOnNavigation` | `boolean`            | `true`             | Whether choosing an item closes the drawer a sidebar is in.                                    |
-| `expandActive`      | `boolean`            | `true`             | Whether a submenu or group opens when an item inside becomes active.                           |
-| `railTooltips`      | `boolean`            | `true`             | Whether the rail shows labels in tooltips.                                                     |
+| Option              | Type                 | Default     | Description                                                                                    |
+| ------------------- | -------------------- | ----------- | ---------------------------------------------------------------------------------------------- |
+| `position`          | `SidebarPosition`    | `'start'`   | Side of a sidebar with no `position`.                                                          |
+| `collapsible`       | `SidebarCollapsible` | `'icon'`    | What a sidebar with no `collapsible` becomes collapsed.                                        |
+| `variant`           | `SidebarVariant`     | `'sidebar'` | How a sidebar with no `variant` is drawn.                                                      |
+| `openOnHover`       | `boolean`            | `false`     | Whether rails open over the page on hover and focus.                                           |
+| `openDelay`         | `number`             | `150`       | Milliseconds the pointer rests on a rail before it opens.                                      |
+| `closeDelay`        | `number`             | `300`       | Milliseconds after the pointer leaves before it closes.                                        |
+| `shortcut`          | `string \| null`     | `null`      | Key that, with Ctrl (Command on a Mac), toggles every sidebar under the config, such as `'b'`. |
+| `closeOnNavigation` | `boolean`            | `true`      | Whether choosing an item closes the drawer a sidebar is in.                                    |
+| `expandCurrent`     | `boolean`            | `true`      | Whether a submenu or group opens when an item inside becomes current.                          |
+| `railTooltips`      | `boolean`            | `true`      | Whether the rail shows labels in tooltips.                                                     |
 
 Nested providers merge over the ones above, and a sidebar's inputs win over both.
+
+Words are apart, for localization: `provideSidebarLabels()` takes `navigation`, the name of a navigation with no `aria-label` (`'Main'`), and `rail`, that of a `sidebarRail` with none (`'Toggle sidebar'`).
 
 ## Sizes
 

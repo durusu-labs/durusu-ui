@@ -56,7 +56,7 @@ import { BooleanInput } from './sidebar-types';
         '[class]': '_hostClasses()',
         '[style.--_level]': '_level',
         '[attr.type]': '_isButton ? "button" : null',
-        '[attr.aria-current]': 'active() ? (_isButton ? "true" : "page") : null',
+        '[attr.aria-current]': 'current() ? (_isButton ? "true" : "page") : null',
         '[attr.aria-disabled]': 'disabled() ? "true" : null',
         '[attr.tabindex]': 'disabled() ? -1 : null',
         '[attr.data-duc-ripple]': '_rippleMode()',
@@ -80,10 +80,10 @@ export class SidebarItem {
         inject(DURUSU_SIDEBAR_SUBMENU, { optional: true })?._childLevel ?? 0;
 
     /** Whether the item is the current page. */
-    readonly active: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(
-        false,
-        { transform: booleanAttribute }
-    );
+    readonly current: InputSignalWithTransform<boolean, BooleanInput> = input<
+        boolean,
+        BooleanInput
+    >(false, { transform: booleanAttribute });
 
     /** Whether the item is disabled. */
     readonly disabled: InputSignalWithTransform<boolean, BooleanInput> = input<
@@ -115,7 +115,7 @@ export class SidebarItem {
         classMap({
             block: 'duc-sidebar-item',
             modifiers: [
-                ['active', this.active()],
+                ['current', this.current()],
                 ['disabled', this.disabled()],
                 ['nested', this._level > 0]
             ]
