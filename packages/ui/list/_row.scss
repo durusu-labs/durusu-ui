@@ -1,0 +1,353 @@
+// The row model: a start column, the content in the order it is written,
+// and an end column, of one height, with the state layer, the current and disabled states,
+// and an action whose target covers the row.
+// A surface takes the tokens into its own, under its own names, and emits the styles for its own block.
+@use 'sass:map';
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../common/styles/color';
+
+/// A row's least height, start box, start icon, column gap and padding. The start box is the
+/// medium avatar's size, in `rem` as the avatar's is, so a row holds one with its padding in 3.5rem.
+$row: (
+    row-height: 3.5rem,
+    start-size: 2.5rem,
+    start-icon-size: 1.5rem,
+    row-gap: 16px,
+    row-padding-inline: 16px,
+    row-padding-block: 8px
+);
+
+/// Returns the row's tokens, for a surface to merge into its own.
+/// @param {Map} $system The system tokens.
+@function tokens($system) {
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $primary: component.system-token($system, primary);
+
+    $dimensions: ();
+    @each $name, $value in $row {
+        $dimensions: map.set($dimensions, $name, $value);
+    }
+
+    @return map.merge(
+        $dimensions,
+        (
+            row-border-radius: component.system-token($system, radius-lg),
+            // Each row's ground; the state layer and the current wash are mixed into it.
+            row-background-color: transparent,
+            // Between the content's items, such as the title and the description.
+            text-gap: 2px,
+            // The title names the item, so it is a title; everything under it is one size.
+            title-font: component.font(title-medium, semibold),
+            title-letter-spacing: component.system-token($system, title-medium-letter-spacing),
+            title-text-color: $on-surface,
+            description-font: component.font(body-medium),
+            description-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+            description-text-color: $muted,
+            // Between the items the end stacks.
+            end-gap: 4px,
+            end-font: component.font(label-medium, medium),
+            end-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+            end-text-color: $muted,
+            // A bare icon at the start; an avatar brings its own colours.
+            start-icon-color: $muted,
+            divider-thickness: 1px,
+            divider-color: component.system-token($system, outline-subtle),
+            state-layer-color: $on-surface,
+            focus-ring-width: 2px,
+            // Inside the row, so the next row cannot cover it and a clipping card does not cut it.
+            focus-ring-offset: -2px,
+            focus-ring-color: $primary,
+            current-background-color: component.color-with-opacity(
+                    $primary,
+                    component.system-token($system, opacity-hover)
+                ),
+            current-title-text-color: color.chosen-text-color($system),
+            // None by default. A theme can lift the current row,
+            // such as to `elevation-1`, by its shadow alone.
+            current-elevation-shadow: none,
+            disabled-text-color: $on-surface,
+            disabled-content-opacity: component.system-token($system, opacity-disabled-content),
+            transition-duration: component.system-token($system, duration-150),
+            transition-easing: component.system-token($system, easing-move)
+        )
+    );
+}
+
+/// Sets one kind of text's font from a surface's slots.
+@mixin _text($slot, $part) {
+    font: meta.call($slot, $part + '-font');
+    letter-spacing: meta.call($slot, $part + '-letter-spacing');
+}
+
+/// The divider's start inside a row: the row's padding, and past its start box when
+/// `$past-start` is true, so that the hairline starts under the text.
+/// @param {Function} $slot The surface's slot function, from `meta.get-function()`.
+/// @param {Boolean} $past-start Whether the line starts past the start box.
+@function divider-inset($slot, $past-start: false) {
+    $padding: meta.call($slot, row-padding-inline);
+    @if not $past-start {
+        @return $padding;
+    }
+    @return calc($padding + meta.call($slot, start-size) + meta.call($slot, row-gap));
+}
+
+/// A row's state layer: the layer colour at `$opacity`, mixed into its `$ground`.
+@function _layer($slot, $opacity, $ground) {
+    @return component.state-layer(meta.call($slot, state-layer-color), $opacity, $ground);
+}
+
+/// A row's hover and press: the state layer mixed into its `$ground`.
+/// @param {String} $b The block's class.
+/// @param {Function} $s The surface's slot function.
+/// @param {Color} $ground The row's ground at rest.
+@mixin _states($b, $s, $ground) {
+    &#{$b}--interactive:hover {
+        background-color: _layer($s, component.token(opacity-hover), $ground);
+    }
+
+    &#{$b}--interactive:has(#{$b}__action:active) {
+        background-color: _layer($s, component.token(opacity-press), $ground);
+    }
+}
+
+/// Emits the row model for a surface's block.
+/// @param {String} $block The block's class, such as `.duc-list-item`.
+/// @param {Function} $slot The surface's slot function, from `meta.get-function()`.
+@mixin styles($block, $slot) {
+    $b: $block;
+    $s: $slot;
+    $controls: ':is(a, button, input, select, textarea, label, [tabindex])';
+    $ground: meta.call($s, row-background-color);
+    $disabled-ink: component.color-with-opacity(
+        meta.call($s, disabled-text-color),
+        meta.call($s, disabled-content-opacity)
+    );
+
+    #{$b}--row {
+        // The action's target is placed against the row, under its content.
+        position: relative;
+        isolation: isolate;
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: meta.call($s, end-gap) meta.call($s, row-gap);
+        min-block-size: meta.call($s, row-height);
+        padding-block: meta.call($s, row-padding-block);
+        padding-inline: meta.call($s, row-padding-inline);
+        border-radius: meta.call($s, row-border-radius);
+        background-color: $ground;
+        box-shadow: none;
+        color: meta.call($s, description-text-color);
+        list-style: none;
+        text-align: start;
+        transition:
+            background-color meta.call($s, transition-duration) meta.call($s, transition-easing),
+            box-shadow meta.call($s, transition-duration) meta.call($s, transition-easing);
+        @include _states($b, $s, $ground);
+
+        &::marker {
+            content: none;
+        }
+    }
+
+    // Start: a box of the start size, which centres an icon, so text lines up down the list.
+    #{$b}--row > #{$b}__start {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        gap: meta.call($s, row-gap);
+        min-inline-size: meta.call($s, start-size);
+
+        > img,
+        > picture,
+        > video {
+            inline-size: meta.call($s, start-size);
+            block-size: meta.call($s, start-size);
+            object-fit: cover;
+        }
+
+        > .duc-icon {
+            color: meta.call($s, start-icon-color);
+            font-size: meta.call($s, start-icon-size);
+        }
+    }
+
+    // Content: everything else, in the order it is written.
+    #{$b}--row > #{$b}__content {
+        // Its least width, past which the end goes to a line of its own. It is never more than what
+        // the start leaves, less a pixel for rounding, so the content itself stays on the first line.
+        $rest: calc(100% - #{meta.call($s, start-size)} - #{meta.call($s, row-gap)} - 1px);
+        display: flex;
+        flex: 1 1 min(5rem, $rest);
+        flex-direction: column;
+        align-items: stretch;
+        gap: meta.call($s, text-gap);
+        min-inline-size: 0;
+    }
+
+    #{$b}__title {
+        display: block;
+        margin: 0;
+        overflow: hidden;
+        color: meta.call($s, title-text-color);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        @include _text($s, title);
+    }
+
+    #{$b}__description {
+        display: -webkit-box;
+        margin: 0;
+        overflow: hidden;
+        color: meta.call($s, description-text-color);
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        // `--_lines` is the description's line count, which its script sets.
+        -webkit-line-clamp: var(--_lines, 1);
+        line-clamp: var(--_lines, 1);
+        @include _text($s, description);
+    }
+
+    // With a description of more than one line, the start and the end sit at the row's top.
+    #{$b}--row:has(> #{$b}__content > #{$b}__description--multiline) {
+        align-items: flex-start;
+    }
+
+    // End: what it holds stacks at the row's end, in tabular figures.
+    #{$b}--row > #{$b}__end {
+        display: flex;
+        flex: 0 1 auto;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: meta.call($s, end-gap);
+        min-inline-size: 0;
+        margin-inline-start: auto;
+        color: meta.call($s, end-text-color);
+        text-align: end;
+        @include _text($s, end);
+        // After the font, which would reset it.
+        font-variant-numeric: tabular-nums;
+    }
+
+    #{$b}--row > #{$b}__end--inline {
+        flex-flow: row wrap;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    // The boxes are always there; an empty one takes no room.
+    #{$b}__start:empty,
+    #{$b}__end:empty {
+        display: none;
+    }
+
+    // ── The action: it takes the colour of the part it is, so no specificity here.
+    :where(#{$b}__action) {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    :where(button#{$b}__action) {
+        max-inline-size: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    // Its target covers the row, which shows its focus.
+    #{$b}__action {
+        outline: none;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            border-radius: meta.call($s, row-border-radius);
+        }
+    }
+
+    // Other controls in the row sit over the action's target, and stay targets of their own.
+    #{$b}--interactive #{$controls}:not(#{$b}__action) {
+        position: relative;
+        z-index: 2;
+    }
+
+    #{$b}--interactive {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+
+        &:has(#{$b}__action:focus-visible) {
+            outline: meta.call($s, focus-ring-width) solid meta.call($s, focus-ring-color);
+            outline-offset: meta.call($s, focus-ring-offset);
+        }
+    }
+
+    // Current: a primary wash, or what a theme makes it.
+    #{$b}--row#{$b}--current {
+        z-index: 1;
+        background-color: meta.call($s, current-background-color);
+        box-shadow: meta.call($s, current-elevation-shadow);
+        @include _states($b, $s, meta.call($s, current-background-color));
+
+        #{$b}__title {
+            color: meta.call($s, current-title-text-color);
+        }
+    }
+
+    // Disabled: the content loses its colour.
+    #{$b}--disabled {
+        color: $disabled-ink;
+        cursor: default;
+
+        #{$b}__title {
+            color: $disabled-ink;
+        }
+
+        #{$b}__description,
+        > #{$b}__end {
+            color: inherit;
+        }
+
+        > #{$b}__start {
+            opacity: meta.call($s, disabled-content-opacity);
+            filter: grayscale(1);
+        }
+
+        #{$b}__action {
+            cursor: default;
+        }
+    }
+
+    @media (forced-colors: active) {
+        #{$b}--current {
+            outline: 1px solid Highlight;
+            outline-offset: -1px;
+        }
+
+        #{$b}--interactive:has(#{$b}__action:focus-visible) {
+            outline-color: Highlight;
+            outline-width: meta.call($s, focus-ring-width);
+        }
+
+        #{$b}--disabled {
+            color: GrayText;
+        }
+    }
+
+    @media print {
+        #{$b}--row,
+        #{$b}--row#{$b}--current {
+            box-shadow: none;
+            break-inside: avoid;
+        }
+    }
+}

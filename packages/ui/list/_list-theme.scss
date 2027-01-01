@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './list-tokens';
+
+/// Emits validated token overrides for the lists.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, list-tokens.all-tokens(), list);
+}

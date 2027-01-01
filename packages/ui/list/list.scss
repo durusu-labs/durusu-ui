@@ -1,0 +1,244 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '../list/row';
+@use './list-tokens';
+
+$_tokens: list-tokens.all-tokens();
+
+/// Returns the CSS value of a list token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, list);
+}
+
+/// Sets one kind of text's font from its tokens.
+/// @param {String} $part The kind of text.
+@mixin _text($part) {
+    font: _slot($part + '-font');
+    letter-spacing: _slot($part + '-letter-spacing');
+}
+
+/// The inset dividers under rows, from the row's padding or past its start box.
+@mixin _inset-dividers {
+    .duc-list--dividers-inset > &:not(:last-child)::after {
+        inset-inline-start: row.divider-inset(meta.get-function('_slot'));
+    }
+
+    .duc-list--dividers-inset > &:has(> .duc-list-item__start:not(:empty)):not(:last-child)::after,
+    ol.duc-list--dividers-inset:not(.duc-list--marker-none) > &:not(:last-child)::after {
+        inset-inline-start: row.divider-inset(meta.get-function('_slot'), true);
+    }
+}
+
+/// An ordered list's number in an empty start box, in the marker's style.
+/// @param {String} $marker The list style.
+@mixin _number($marker) {
+    display: flex;
+
+    &::before {
+        content: counter(duc-list, $marker) '.';
+        color: _slot(marker-color);
+        @include _text(end);
+        // After the font, which would reset it.
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// A check mask, drawn in the marker's colour.
+$_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+
+@include component.layer {
+    .duc-list {
+        // Stacks its rows' targets and the current row's lift, so its `z-index` stays local.
+        isolation: isolate;
+        margin: 0;
+        padding: 0;
+        // A word longer than its line breaks, also a term's, whose column is as wide as its words.
+        overflow-wrap: anywhere;
+    }
+
+    // A content list keeps the text it is in, indented past its markers.
+    :is(ul, ol).duc-list {
+        padding-inline-start: _slot(marker-indent);
+    }
+
+    :is(ul, ol).duc-list--marker-none {
+        padding-inline-start: 0;
+        list-style: none;
+    }
+
+    .duc-list--marker-disc {
+        list-style-type: disc;
+    }
+
+    .duc-list--marker-circle {
+        list-style-type: circle;
+    }
+
+    .duc-list--marker-square {
+        list-style-type: square;
+    }
+
+    .duc-list--marker-decimal {
+        list-style-type: decimal;
+    }
+
+    .duc-list--marker-decimal-leading-zero {
+        list-style-type: decimal-leading-zero;
+    }
+
+    .duc-list--marker-lower-alpha {
+        list-style-type: lower-alpha;
+    }
+
+    .duc-list--marker-upper-alpha {
+        list-style-type: upper-alpha;
+    }
+
+    .duc-list--marker-lower-roman {
+        list-style-type: lower-roman;
+    }
+
+    .duc-list--marker-upper-roman {
+        list-style-type: upper-roman;
+    }
+
+    .duc-list--marker-check {
+        list-style: none;
+    }
+
+    .duc-list > .duc-list-item:not(.duc-list-item--row) {
+        position: relative;
+
+        &::marker {
+            color: _slot(marker-color);
+        }
+    }
+
+    // Its text flows in the item itself, so the marker sits on its first line.
+    .duc-list-item:not(.duc-list-item--row) > :is(.duc-list-item__start, .duc-list-item__content) {
+        display: contents;
+    }
+
+    .duc-list > .duc-list-item:not(.duc-list-item--row) + .duc-list-item:not(.duc-list-item--row) {
+        margin-block-start: _slot(item-gap);
+    }
+
+    // A list in an item, under its text.
+    .duc-list-item:not(.duc-list-item--row) .duc-list {
+        margin-block-start: _slot(item-gap);
+    }
+
+    .duc-list--marker-check > .duc-list-item:not(.duc-list-item--row)::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: calc(-1 * _slot(marker-indent));
+        inset-block-start: calc((1lh - _slot(check-marker-size)) / 2);
+        inline-size: _slot(check-marker-size);
+        block-size: _slot(check-marker-size);
+        background-color: _slot(check-marker-color);
+        mask: $_check center / contain no-repeat;
+    }
+
+    @include row.styles('.duc-list-item', meta.get-function('_slot'));
+
+    // A list of rows keeps no indent and no markers of its own: its rows draw them.
+    :is(ul, ol).duc-list--rows {
+        padding-inline-start: 0;
+        list-style: none;
+    }
+
+    // An ordered list of rows numbers them in the start box, unless something else starts them.
+    ol.duc-list {
+        counter-reset: duc-list var(--_list-start, 0);
+    }
+
+    ol.duc-list--rows > .duc-list-item--row {
+        counter-increment: duc-list;
+    }
+
+    ol.duc-list--marker-decimal > .duc-list-item--row > .duc-list-item__start:empty {
+        @include _number(decimal);
+    }
+
+    ol.duc-list--marker-decimal-leading-zero > .duc-list-item--row > .duc-list-item__start:empty {
+        @include _number(decimal-leading-zero);
+    }
+
+    ol.duc-list--marker-lower-alpha > .duc-list-item--row > .duc-list-item__start:empty {
+        @include _number(lower-alpha);
+    }
+
+    ol.duc-list--marker-upper-alpha > .duc-list-item--row > .duc-list-item__start:empty {
+        @include _number(upper-alpha);
+    }
+
+    ol.duc-list--marker-lower-roman > .duc-list-item--row > .duc-list-item__start:empty {
+        @include _number(lower-roman);
+    }
+
+    ol.duc-list--marker-upper-roman > .duc-list-item--row > .duc-list-item__start:empty {
+        @include _number(upper-roman);
+    }
+
+    dl.duc-list > div {
+        position: relative;
+        padding-block: _slot(pair-padding-block);
+    }
+
+    dl.duc-list :is(dt, dd) {
+        margin: 0;
+    }
+
+    dl.duc-list dt {
+        color: _slot(term-text-color);
+        @include _text(term);
+    }
+
+    dl.duc-list dd {
+        color: _slot(value-text-color);
+        @include _text(value);
+    }
+
+    // Side by side: terms in one column, as wide as the widest up to a limit.
+    .duc-list--inline {
+        display: grid;
+        grid-template-columns: fit-content(_slot(term-max-width)) minmax(0, 1fr);
+        column-gap: _slot(term-gap);
+
+        > div {
+            display: grid;
+            grid-column: 1 / -1;
+            grid-template-columns: subgrid;
+        }
+
+        dt {
+            grid-column: 1;
+        }
+
+        dd {
+            grid-column: 2;
+        }
+    }
+
+    // A hairline under every item but the last. None touches the current row.
+    .duc-list--dividers-full > :not(:last-child)::after,
+    .duc-list--dividers-inset > :not(:last-child)::after {
+        content: '';
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline: 0;
+        block-size: _slot(divider-thickness);
+        background-color: _slot(divider-color);
+        pointer-events: none;
+    }
+
+    .duc-list-item--row {
+        @include _inset-dividers;
+    }
+
+    .duc-list > .duc-list-item--current::after,
+    .duc-list > :has(+ .duc-list-item--current)::after {
+        display: none;
+    }
+}

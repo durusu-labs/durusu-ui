@@ -1,0 +1,33 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+@use '../list/row';
+
+/// Returns the list's tokens. Theme them with `list-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $muted: component.system-token($system, on-surface-muted);
+
+    @return map.merge(
+        row.tokens($system),
+        (
+            // Space between a content list's items.
+            item-gap: 4px,
+            // A content item's marker, and the indent of its text past it.
+            marker-indent: 1.5em,
+            marker-color: $muted,
+            check-marker-size: 1em,
+            check-marker-color: component.system-token($system, success),
+            // A term, and the space between it and a value beside it.
+            term-gap: 16px,
+            term-max-width: 40%,
+            term-font: component.font(label-medium, medium),
+            term-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+            term-text-color: $muted,
+            value-font: component.font(body-medium),
+            value-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+            value-text-color: component.system-token($system, on-surface),
+            // Space above and below each term and value pair.
+            pair-padding-block: 8px
+        )
+    );
+}
