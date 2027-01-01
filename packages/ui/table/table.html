@@ -1,3 +1,6 @@
+<!-- Read once for all the rows: each cell drawn from a template makes the query that found it look again. -->
+@let cellTemplates = _cellTemplates();
+
 <ng-content select="caption" />
 <ng-content select="colgroup, col" />
 
@@ -230,7 +233,7 @@
         <ng-container [ngTemplateOutlet]="rowTemplate" [ngTemplateOutletContext]="view.context" />
     } @else {
         @for (column of view.columns; track column.name()) {
-            @if (column.cellTemplate(); as template) {
+            @if (cellTemplates.get(column); as template) {
                 <ng-container
                     [ngTemplateOutlet]="template"
                     [ngTemplateOutletContext]="view.context"

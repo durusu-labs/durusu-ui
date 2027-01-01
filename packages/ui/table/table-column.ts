@@ -6,7 +6,7 @@ import {
     inject,
     input
 } from '@angular/core';
-import { optionalBooleanAttribute, optionalNumberAttribute } from '@durusu/base/utils';
+import { optionalBooleanAttribute, optionalNumberAttribute, valueOr } from '@durusu/base/utils';
 import {
     CellContext,
     ColumnAlign,
@@ -62,7 +62,7 @@ export class Column<T = unknown> extends TableColumnBase<T> {
     readonly name = input.required<string>();
 
     /** Alignment of the content in every cell of the column. Defaults to `'start'`. */
-    readonly align = input<ColumnAlign>('start');
+    readonly align = input('start', { transform: valueOr<ColumnAlign>('start') });
 
     /** Name of the column in a column picker and on its resize handle. Defaults to its name. */
     readonly label = input<string | undefined>(undefined);

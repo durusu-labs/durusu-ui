@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { _A11yStylesLoader, IdGenerator } from '@durusu/base/a11y';
 import { SelectionModel } from '@durusu/base/collections';
-import { StylesRegistry } from '@durusu/base/utils';
+import { StylesRegistry, valueOr } from '@durusu/base/utils';
 import { CellContext, ColumnAlign, TableColumnBase } from '@durusu/base/table';
 import { Checkbox } from '@durusu/ui/checkbox';
 import { RadioButton } from '@durusu/ui/radio';
@@ -106,7 +106,7 @@ export class SelectColumn<T = unknown> extends TableColumnBase<T> {
     private readonly _cell = viewChild.required<TemplateRef<CellContext<T>>>('cell');
 
     /** Name the column is referred to by, in the table's `columns`. Defaults to `'select'`. */
-    readonly name = input('select');
+    readonly name = input('select', { transform: valueOr('select') });
 
     /** Selection to read and drive. Defaults to the table view's. */
     // Aliased, as `selection` is the resolved one.

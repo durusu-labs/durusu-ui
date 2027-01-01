@@ -16,7 +16,7 @@ import {
     forwardRef
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
-import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { optionalBooleanAttribute, valueOr } from '@durusu/base/utils';
 import {
     advanceSort,
     ariaSortOf,
@@ -74,10 +74,10 @@ export const DURUSU_TABLE_SORT = new InjectionToken<SortHost>('DURUSU_TABLE_SORT
 })
 export class TableSort implements SortHost {
     /** Sort state: which column is sorted, and which way. Defaults to `NO_SORT`. */
-    readonly sort = input<SortState>(NO_SORT);
+    readonly sort = input(NO_SORT, { transform: valueOr<SortState>(NO_SORT) });
 
     /** Direction a column takes when first pressed. Defaults to `'asc'`. */
-    readonly sortStart = input<SortDirection>('asc');
+    readonly sortStart = input('asc', { transform: valueOr<SortDirection>('asc') });
 
     /** Whether the cycle skips going back to unsorted. Defaults to `false`. */
     readonly sortClearDisabled = input(false, { transform: booleanAttribute });
@@ -242,7 +242,7 @@ export class TableSortHeader {
     private readonly _column = inject(Column, { optional: true });
 
     /** Name to sort by. Defaults to the name of the column the cell belongs to. */
-    readonly tableSortHeader = input('');
+    readonly tableSortHeader = input('', { transform: valueOr('') });
 
     /** Direction the first press gives, for this column alone. Defaults to the sort's. */
     readonly start = input<SortDirection | undefined>(undefined);

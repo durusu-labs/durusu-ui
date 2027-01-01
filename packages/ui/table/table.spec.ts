@@ -401,6 +401,19 @@ describe('Table', () => {
     });
 
     describe('rows', () => {
+        // A cell drawn from a template makes its query look through every cell again when next read.
+        it('looks a cell template up once, not once for each row', () => {
+            build();
+            const lookups = vi.spyOn(Column.prototype, 'cellTemplate');
+
+            host.rows.set(people(200));
+            fixture.detectChanges();
+
+            expect(rowsOf(fixture)).toHaveLength(200);
+            expect(lookups.mock.calls.length).toBeLessThan(20);
+            lookups.mockRestore();
+        });
+
         it('follows the data as it changes', () => {
             build();
             host.rows.set(people(5));

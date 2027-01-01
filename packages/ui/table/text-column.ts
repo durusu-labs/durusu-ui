@@ -8,7 +8,7 @@ import {
     input,
     viewChild
 } from '@angular/core';
-import { optionalBooleanAttribute, optionalNumberAttribute } from '@durusu/base/utils';
+import { optionalBooleanAttribute, optionalNumberAttribute, valueOr } from '@durusu/base/utils';
 import { CellContext, ColumnAlign, TableColumnBase } from '@durusu/base/table';
 import { injectTextColumnConfig } from './table-config';
 
@@ -50,7 +50,7 @@ export class TextColumn<T = unknown> extends TableColumnBase<T> {
     readonly value = input<(row: T, name: string) => unknown>();
 
     /** Place of the text in its cells, header included. Defaults to `'start'`. */
-    readonly align = input<ColumnAlign>('start');
+    readonly align = input('start', { transform: valueOr<ColumnAlign>('start') });
 
     /** Name of the column in a column picker and on its resize handle. Defaults to the header. */
     // Aliased, as `label()` is the column contract and falls back to the header text.
