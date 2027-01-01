@@ -1,0 +1,406 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './photo-viewer-tokens';
+
+$_tokens: photo-viewer-tokens.all-tokens();
+
+/// Returns the CSS value of a photo viewer token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, photo-viewer);
+}
+
+@include component.layer {
+    // The stage, caption and strip: a column, or the strip beside the stage and caption.
+    .duc-photo-viewer {
+        // Stacks its buttons and caption over the photo, so its `z-index` stays local.
+        isolation: isolate;
+        // The stage is the carousel's slide, in the viewer's shape and colour.
+        --duc-carousel-slide-border-radius: #{_slot(stage-border-radius)};
+        --duc-carousel-slide-background-color: #{_slot(stage-background-color)};
+        display: flex;
+        flex-direction: column;
+        gap: _slot(gap);
+        min-inline-size: 0;
+    }
+
+    .duc-photo-viewer--thumbnails-start,
+    .duc-photo-viewer--thumbnails-end {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: _slot(gap);
+        row-gap: _slot(gap);
+    }
+
+    .duc-photo-viewer--thumbnails-end {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .duc-photo-viewer--thumbnails-start {
+        > .duc-photo-viewer__thumbnails {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        > .duc-photo-viewer__stage,
+        > .duc-photo-viewer__caption {
+            grid-column: 2;
+        }
+    }
+
+    .duc-photo-viewer--thumbnails-end {
+        > .duc-photo-viewer__thumbnails {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        > .duc-photo-viewer__stage,
+        > .duc-photo-viewer__caption {
+            grid-column: 1;
+        }
+    }
+
+    .duc-photo-viewer__stage {
+        position: relative;
+        grid-row: 1;
+        min-inline-size: 0;
+        min-block-size: 0;
+    }
+
+    .duc-photo-viewer__caption--below {
+        grid-row: 2;
+    }
+
+    // The photos' row, in the stage's shape: the carousel's viewport takes it.
+    .duc-photo-viewer__carousel .duc-carousel__viewport {
+        aspect-ratio: var(--_ratio, auto);
+    }
+
+    .duc-photo-viewer__frame {
+        position: relative;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+        overflow: clip;
+    }
+
+    .duc-photo-viewer--expandable .duc-photo-viewer__frame {
+        cursor: zoom-in;
+    }
+
+    // The frame's whole box, with the photo fitted inside it.
+    .duc-photo-viewer__image {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+        transform-origin: center;
+        @include vendor.prefix('user-select', none);
+        -webkit-user-drag: none;
+    }
+
+    .duc-photo-viewer--cover .duc-photo-viewer__image {
+        object-fit: cover;
+    }
+
+    // A placeholder while the photo loads, which fades in over it.
+    .duc-photo-viewer__frame--loading .duc-photo-viewer__image {
+        opacity: 0;
+    }
+
+    .duc-photo-viewer__image {
+        transition: opacity _slot(transition-duration) _slot(transition-easing);
+    }
+
+    .duc-photo-viewer__frame--easing .duc-photo-viewer__image {
+        transition:
+            opacity _slot(transition-duration) _slot(transition-easing),
+            transform _slot(zoom-duration) _slot(zoom-easing);
+    }
+
+    .duc-photo-viewer__placeholder.duc-skeleton {
+        position: absolute;
+        inset: 0;
+        border-radius: 0;
+    }
+
+    .duc-photo-viewer__error {
+        display: grid;
+        justify-items: center;
+        gap: _slot(error-gap);
+        padding: _slot(overlay-caption-padding);
+        color: _slot(error-text-color);
+        font: _slot(caption-description-font);
+        text-align: center;
+
+        > .duc-photo-viewer__icon {
+            inline-size: _slot(error-icon-size);
+            block-size: _slot(error-icon-size);
+        }
+    }
+
+    .duc-photo-viewer__icon {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+
+        &--filled {
+            fill: currentColor;
+            stroke: none;
+        }
+        pointer-events: none;
+    }
+
+    // Full screen, a small raised button at the stage's top-end corner.
+    .duc-photo-viewer__stage > .duc-photo-viewer__expand {
+        position: absolute;
+        z-index: 2;
+        inset-block-start: _slot(expand-inset);
+        inset-inline-end: _slot(expand-inset);
+    }
+
+    // The slide show's play and stop, at the stage's top-start corner.
+    .duc-photo-viewer__stage > .duc-photo-viewer__slide-show {
+        position: absolute;
+        z-index: 2;
+        inset-block-start: _slot(expand-inset);
+        inset-inline-start: _slot(expand-inset);
+    }
+
+    // The caption: a title, and a line under it.
+    .duc-photo-viewer__caption {
+        display: grid;
+        gap: _slot(caption-gap);
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .duc-photo-viewer__caption-title {
+        color: _slot(caption-title-text-color);
+        font: _slot(caption-title-font);
+    }
+
+    .duc-photo-viewer__caption-description {
+        color: _slot(caption-description-text-color);
+        font: _slot(caption-description-font);
+    }
+
+    // Over the photo's foot: a band of scrim, its text in the dark scheme's colours.
+    .duc-photo-viewer__caption--overlay {
+        position: absolute;
+        z-index: 1;
+        inset-inline: 0;
+        inset-block-end: 0;
+        box-sizing: border-box;
+        padding: _slot(overlay-caption-padding);
+        color-scheme: dark;
+        background-color: _slot(overlay-caption-background-color);
+        text-align: start;
+        // Lets a press through to the photo, except on a control of its own.
+        pointer-events: none;
+
+        :is(a, button, input, label, select, summary, textarea, [tabindex]) {
+            pointer-events: auto;
+        }
+    }
+
+    // The strip: a row, or a column beside the stage, scrolling with thin native bars.
+    .duc-photo-viewer__thumbnails {
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+        display: flex;
+        gap: _slot(thumbnail-gap);
+        justify-content: safe center;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        padding: _slot(thumbnails-padding);
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+    }
+
+    .duc-photo-viewer--thumbnails-start,
+    .duc-photo-viewer--thumbnails-end {
+        > .duc-photo-viewer__thumbnails {
+            flex-direction: column;
+            // As tall as the stage, which sets the row's height.
+            block-size: 0;
+            min-block-size: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior-y: contain;
+        }
+    }
+
+    .duc-photo-viewer__thumbnail {
+        @include vendor.interactive-reset;
+        position: relative;
+        flex: none;
+        box-sizing: border-box;
+        inline-size: _slot(thumbnail-size);
+        block-size: _slot(thumbnail-size);
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        border-radius: _slot(thumbnail-border-radius);
+        background-color: _slot(thumbnail-background-color);
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+
+        // The ring, inside the edge so the strip never cuts it.
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            box-shadow: inset 0 0 0 _slot(current-thumbnail-ring-width) transparent;
+            transition: box-shadow _slot(transition-duration) _slot(transition-easing);
+            pointer-events: none;
+        }
+
+        &:hover::after {
+            box-shadow: inset 0 0 0 _slot(current-thumbnail-ring-width)
+                _slot(hover-thumbnail-ring-color);
+        }
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: calc(-1 * focus-ring.token(width));
+        }
+    }
+
+    .duc-photo-viewer__thumbnail--current::after,
+    .duc-photo-viewer__thumbnail--current:hover::after {
+        box-shadow: inset 0 0 0 _slot(current-thumbnail-ring-width)
+            _slot(current-thumbnail-ring-color);
+    }
+
+    // A set number to a view: each a share of the strip, in the stage's shape.
+    .duc-photo-viewer--per-view > .duc-photo-viewer__thumbnails > .duc-photo-viewer__thumbnail {
+        inline-size: calc(
+            (100% - (var(--_thumbnails-per-view) - 1) * _slot(thumbnail-gap)) /
+                var(--_thumbnails-per-view)
+        );
+        block-size: auto;
+        aspect-ratio: var(--_ratio, 3 / 2);
+    }
+
+    .duc-photo-viewer--per-view:is(
+            .duc-photo-viewer--thumbnails-start,
+            .duc-photo-viewer--thumbnails-end
+        )
+        > .duc-photo-viewer__thumbnails
+        > .duc-photo-viewer__thumbnail {
+        inline-size: _slot(thumbnail-size);
+        block-size: calc(
+            (100% - (var(--_thumbnails-per-view) - 1) * _slot(thumbnail-gap)) /
+                var(--_thumbnails-per-view)
+        );
+        aspect-ratio: auto;
+    }
+
+    .duc-photo-viewer__thumbnail-image {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        -webkit-user-drag: none;
+    }
+
+    .duc-photo-viewer__empty {
+        display: grid;
+        place-items: center;
+        aspect-ratio: var(--_ratio, 3 / 2);
+        margin: 0;
+        border-radius: _slot(stage-border-radius);
+        background-color: _slot(stage-background-color);
+        color: _slot(error-text-color);
+        font: _slot(caption-description-font);
+    }
+
+    // In full screen the stage fills the space below the bar, with square corners.
+    .duc-photo-viewer--fullscreen {
+        --duc-carousel-slide-border-radius: 0;
+        --duc-carousel-slide-background-color: transparent;
+        block-size: 100%;
+
+        > .duc-photo-viewer__stage {
+            flex: 1 1 0;
+        }
+
+        &:is(.duc-photo-viewer--thumbnails-start, .duc-photo-viewer--thumbnails-end) {
+            grid-template-rows: minmax(0, 1fr) auto;
+        }
+
+        .duc-photo-viewer__carousel {
+            block-size: 100%;
+        }
+    }
+
+    // Zoomed, the photo moves and the row stays put.
+    .duc-photo-viewer--zoomable .duc-photo-viewer__frame {
+        cursor: zoom-in;
+        touch-action: pan-x;
+    }
+
+    .duc-photo-viewer--zoomed {
+        .duc-photo-viewer__stage .duc-carousel__viewport {
+            overflow: hidden;
+        }
+
+        .duc-photo-viewer__frame {
+            cursor: grab;
+            touch-action: none;
+
+            &:active {
+                cursor: grabbing;
+            }
+        }
+    }
+
+    .duc-photo-viewer__image,
+    .duc-photo-viewer__thumbnail::after {
+        @include base.motion-reduced {
+            transition: none;
+        }
+    }
+
+    // Forced colours: edges on the stage and thumbnails, a Highlight ring, a Canvas caption.
+    @media (forced-colors: active) {
+        .duc-photo-viewer__thumbnail {
+            outline: 1px solid ButtonText;
+            outline-offset: -1px;
+        }
+
+        .duc-photo-viewer__thumbnail--current::after,
+        .duc-photo-viewer__thumbnail--current:hover::after {
+            forced-color-adjust: none;
+            box-shadow: inset 0 0 0 3px Highlight;
+        }
+
+        .duc-photo-viewer__caption--overlay {
+            background-color: Canvas;
+            color: CanvasText;
+        }
+    }
+}

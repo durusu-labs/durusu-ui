@@ -1,0 +1,58 @@
+@use '@durusu/theming/component';
+
+/// Returns the photo viewer's tokens. Theme them with
+/// `photo-viewer-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+    $muted: component.system-token($system, on-surface-muted);
+    $subtle: component.system-token($system, surface-subtle);
+    $move: component.system-token($system, easing-move);
+
+    @return (
+        // Space between the stage, the caption and the strip.
+        gap: 12px,
+        // Inset of the full-screen button from the stage's corner.
+        expand-inset: 12px,
+        // Room round the thumbnails inside the strip, so the rings are never cut.
+        thumbnails-padding: 4px,
+        error-gap: 8px,
+        // Icon over a photo that failed to load.
+        error-icon-size: 2rem,
+        error-text-color: $muted,
+        counter-text-color: $muted,
+        counter-font: component.font(label-small, medium),
+        stage-border-radius: component.system-token($system, radius-xl),
+        stage-background-color: $subtle,
+        thumbnail-size: 56px,
+        thumbnail-gap: 8px,
+        thumbnail-border-radius: component.system-token($system, radius-lg),
+        current-thumbnail-ring-width: 2px,
+        thumbnail-background-color: $subtle,
+        hover-thumbnail-ring-color: $muted,
+        current-thumbnail-ring-color: $primary,
+        caption-gap: 2px,
+        caption-title-text-color: component.system-token($system, on-surface),
+        caption-title-font: component.font(title-small, semibold),
+        caption-description-text-color: $muted,
+        caption-description-font: component.font(body-small),
+        overlay-caption-padding: 16px,
+        // Over the photo's foot, in the dark scheme regardless of the page.
+        overlay-caption-background-color: component.system-token($system, scrim),
+        fullscreen-bar-padding: 8px,
+        fullscreen-padding: 16px,
+        fullscreen-background-color: component.system-token($system, background),
+        fullscreen-text-color: component.system-token($system, on-surface),
+        // Zoom and close buttons in full screen's bar, muted as every overlay's close button.
+        fullscreen-icon-color: $muted,
+        zoom-duration: component.system-token($system, duration-200),
+        zoom-easing: $move,
+        // Reduced motion makes everything immediate.
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: $move,
+        enter-duration: component.system-token($system, duration-250),
+        enter-easing: component.system-token($system, easing-enter),
+        exit-duration: component.system-token($system, duration-200),
+        exit-easing: component.system-token($system, easing-exit)
+    );
+}

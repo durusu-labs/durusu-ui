@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './photo-viewer-tokens';
+
+/// Emits validated token overrides for the photo viewers under the selector it is in.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        photo-viewer-tokens.all-tokens(),
+        photo-viewer
+    );
+}
