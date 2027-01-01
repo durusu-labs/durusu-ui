@@ -1,8 +1,8 @@
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
+@use '../common/scrollbar-tokens' as scrollbar;
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/vendor-prefixes' as vendor;
-@use '../common/scrollbar-tokens' as scrollbar;
 @use './menu-tokens';
 
 $_tokens: menu-tokens.all-tokens();
@@ -53,8 +53,8 @@ $_available-width: var(--dub-overlay-available-width, 100vw);
 }
 
 @include component.layer {
-    // The outer box, child of the overlay pane. Its block padding holds the gap to the trigger
-    // and lets clicks through to the page.
+    // The outer box, child of the overlay pane.
+    // Its block padding holds the gap to the trigger and lets clicks through to the page.
     .duc-menu {
         display: flex;
         flex-direction: column;

@@ -1,9 +1,9 @@
 @use 'sass:meta';
 @use '@durusu/theming/component';
-@use '../alert/alert-tokens';
-@use '../common/styles/vendor-prefixes' as vendor;
-@use '../common/scrollbar-tokens' as scrollbar;
 @use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../alert/alert-tokens';
 @use './toast-tokens';
 
 $_tokens: toast-tokens.all-tokens();

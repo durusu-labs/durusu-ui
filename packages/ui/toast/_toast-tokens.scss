@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '@durusu/theming/component';
-@use '../alert/alert-tokens';
 @use '../common/focus-ring-tokens' as focus-ring;
+@use '../alert/alert-tokens';
 
 /// Returns the toast's tokens. Theme them with `toast-overrides()`.
 @function all-tokens() {

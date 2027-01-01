@@ -1,6 +1,6 @@
 @use '@durusu/theming/component';
-@use './field-tokens';
 @use './field-geometry' as geometry;
+@use './field-tokens';
 
 // The box a control draws round itself, and an input group draws round what it holds:
 // one edge, ground and corner, and the states that recolour them.

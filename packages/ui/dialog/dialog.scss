@@ -1,8 +1,8 @@
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
-@use '../common/styles/vendor-prefixes' as vendor;
 @use '../button/button-tokens';
 @use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
 @use './dialog-tokens';
 
 $_tokens: dialog-tokens.all-tokens();

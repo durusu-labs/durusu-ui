@@ -1,7 +1,7 @@
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
-@use '../common/styles/vendor-prefixes' as vendor;
 @use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
 @use './floating-panel-tokens';
 
 $_tokens: floating-panel-tokens.all-tokens();

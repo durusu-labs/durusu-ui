@@ -1,9 +1,9 @@
 @use 'sass:string';
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
 @use '../common/styles/state-layer';
 @use '../common/styles/vendor-prefixes' as vendor;
-@use '../common/focus-ring-tokens' as focus-ring;
 @use './calendar-tokens';
 
 $_tokens: calendar-tokens.all-tokens();

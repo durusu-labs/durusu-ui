@@ -1,9 +1,9 @@
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
+@use '../common/scrollbar-tokens' as scrollbar;
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/shape';
 @use '../common/styles/vendor-prefixes' as vendor;
-@use '../common/scrollbar-tokens' as scrollbar;
 @use '../field/box';
 @use './datepicker-tokens';
 
