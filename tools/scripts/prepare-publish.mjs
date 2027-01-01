@@ -1,5 +1,6 @@
 // Makes a built package in dist publishable: resolves pnpm's `catalog:` and `workspace:`
-// ranges, drops the workspace-only manifest fields and adds the licence.
+// ranges, drops the workspace-only manifest fields and adds the licence. Fails when the package's
+// types name a Durusu module that an app cannot import.
 //
 //   node tools/scripts/prepare-publish.mjs dist/ui
 import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -77,6 +78,33 @@ for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']
         }
     }
 }
+
+/** The modules a built Durusu package lets others import, or none if it has not been built. */
+function readExportedModules(name) {
+    const path = join(target, '..', name.slice('@durusu/'.length), 'package.json');
+    if (!existsSync(path)) return [];
+    return Object.keys(JSON.parse(readFileSync(path, 'utf8')).exports).map(key =>
+        join(name, key).replaceAll('\\', '/')
+    );
+}
+
+// TypeScript writes out the module of a type it infers. When a path in tsconfig.lib.json leads it
+// to a file the package does not export, apps get `any` or an error for that type.
+const types = join(target, 'types');
+const exported = new Map();
+const unreachable = new Set();
+for (const file of existsSync(types) ? readdirSync(types) : []) {
+    if (!file.endsWith('.d.ts')) continue;
+    const source = readFileSync(join(types, file), 'utf8');
+    for (const [, module, name] of source.matchAll(
+        /(?:from |import\()['"]((@durusu\/[\w-]+)[^'"]*)['"]/g
+    )) {
+        if (!exported.has(name)) exported.set(name, new Set(readExportedModules(name)));
+        if (!exported.get(name).has(module)) unreachable.add(`${file}: ${module}`);
+    }
+}
+if (unreachable.size > 0)
+    throw new Error(`Types name modules no package exports:\n${[...unreachable].join('\n')}`);
 
 delete manifest.nx;
 // The condition leads to TypeScript source, for the workspace's own tools.
