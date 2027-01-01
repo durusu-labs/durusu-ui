@@ -1,0 +1,42 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/sizes';
+
+/// Returns the splitter's tokens. Theme them with `splitter-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+
+    @return (
+        line-width: 1px,
+        // Width of the hover highlight when there's no pill.
+        indicator-width: 4px,
+        // Invisible grab area centered on the line.
+        hit-area-size: sizes.$target-min,
+        coarse-hit-area-size: sizes.$target-min-coarse,
+        pane-padding: 16px,
+        border-width: 1px,
+        border-radius: component.system-token($system, radius-xl),
+        drag-gutter-color: $primary,
+        drag-handle-color: $primary,
+        border-color: component.system-token($system, outline-subtle),
+        // Space between two panes. The line is centered in it.
+        gutter-width: 1px,
+        gutter-color: component.system-token($system, outline-subtle),
+        hover-gutter-color: $primary,
+        handle-width: 4px,
+        handle-length: 32px,
+        handle-border-radius: component.system-token($system, radius-full),
+        handle-color: component.system-token($system, outline),
+        hover-handle-color: $primary,
+        dot-size: 4px,
+        dot-gap: 4px,
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        // Delay before a hovered gutter is highlighted.
+        hover-delay: 0ms,
+        collapse-duration: component.system-token($system, duration-200),
+        collapse-easing: component.system-token($system, easing-move)
+    );
+}

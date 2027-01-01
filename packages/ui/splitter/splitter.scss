@@ -1,0 +1,490 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './splitter-tokens';
+
+$_tokens: splitter-tokens.all-tokens();
+
+/// Returns the CSS value of a splitter token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, splitter);
+}
+
+@include component.layer {
+    // The splitter renders the pane's content elsewhere.
+    durusu-splitter-pane {
+        display: none;
+    }
+
+    // Fills its container, which has to provide the height.
+    .duc-splitter {
+        // Keeps the gutters' `z-index` from leaking out.
+        isolation: isolate;
+        display: flex;
+        box-sizing: border-box;
+        inline-size: 100%;
+        block-size: 100%;
+        min-inline-size: 0;
+        min-block-size: 0;
+        overflow: hidden;
+    }
+
+    .duc-splitter--vertical {
+        flex-direction: column;
+    }
+
+    .duc-splitter--bordered {
+        border: _slot(border-width) solid _slot(border-color);
+        border-radius: _slot(border-radius);
+    }
+
+    // Keep the resize cursor and prevent text selection while dragging.
+    .duc-splitter--dragging {
+        @include vendor.prefix('user-select', none);
+        cursor: col-resize;
+    }
+
+    .duc-splitter--vertical.duc-splitter--dragging {
+        cursor: row-resize;
+    }
+
+    // Dragging a corner moves both axes.
+    .duc-splitter--moving,
+    .duc-splitter--vertical.duc-splitter--moving {
+        cursor: move;
+    }
+
+    // Iframes would otherwise swallow the pointer events mid-drag.
+    .duc-splitter--dragging iframe {
+        pointer-events: none;
+    }
+
+    // Sizes map to `flex-grow` from a zero basis.
+    // The stacking context keeps content under the gutters' grab areas.
+    .duc-splitter__pane {
+        position: relative;
+        isolation: isolate;
+        flex: 0 1 0%;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        min-block-size: 0;
+        overflow: hidden;
+    }
+
+    // Padding lives on the scroller so it doesn't hold a collapsed pane open.
+    .duc-splitter__pane-content {
+        box-sizing: border-box;
+        inline-size: 100%;
+        block-size: 100%;
+        padding: _slot(pane-padding);
+        overflow: auto;
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+    }
+
+    .duc-splitter__pane--flush > .duc-splitter__pane-content {
+        padding: 0;
+    }
+
+    // Inset ring, since the pane clips anything outside it.
+    .duc-splitter__pane-content:focus-visible {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: calc(-1 * focus-ring.token(width));
+    }
+
+    // Only collapse and expand animate. Drags, keys and window resizes apply immediately.
+    .duc-splitter--easing:not(.duc-splitter--dragging) > .duc-splitter__pane {
+        transition: flex-grow _slot(collapse-duration) _slot(collapse-easing);
+    }
+
+    // Hide collapsed panes once the animation is done.
+    .duc-splitter__pane--hidden {
+        visibility: hidden;
+    }
+
+    .duc-splitter--easing:not(.duc-splitter--dragging) > .duc-splitter__pane--hidden {
+        transition:
+            flex-grow _slot(collapse-duration) _slot(collapse-easing),
+            visibility 0s linear _slot(collapse-duration);
+    }
+
+    // The line is drawn as a background. The wider grab area is a pseudo-element.
+    .duc-splitter__gutter {
+        position: relative;
+        z-index: 1;
+        flex: none;
+        box-sizing: border-box;
+        inline-size: _slot(gutter-width);
+        background: linear-gradient(_slot(gutter-color), _slot(gutter-color)) center /
+            _slot(line-width) 100% no-repeat;
+        outline: none;
+        touch-action: none;
+        cursor: col-resize;
+        @include vendor.prefix('user-select', none);
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter {
+        inline-size: auto;
+        block-size: _slot(gutter-width);
+        background-size: 100% _slot(line-width);
+        cursor: row-resize;
+    }
+
+    // Highlight shown on hover, drag and focus. Wider when there's no pill.
+    .duc-splitter__gutter::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        inline-size: _slot(line-width);
+        background-color: _slot(hover-gutter-color);
+        translate: -50% 0;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity _slot(transition-duration) _slot(transition-easing);
+    }
+
+    .duc-splitter--handleless > .duc-splitter__gutter::before {
+        inline-size: _slot(indicator-width);
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter::before {
+        top: 50%;
+        right: 0;
+        left: 0;
+        bottom: auto;
+        inline-size: auto;
+        block-size: _slot(line-width);
+        translate: 0 -50%;
+    }
+
+    .duc-splitter--vertical.duc-splitter--handleless > .duc-splitter__gutter::before {
+        inline-size: auto;
+        block-size: _slot(indicator-width);
+    }
+
+    // Grab area. Uses physical insets to match the physical `translate` in RTL.
+    .duc-splitter__gutter::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        inline-size: _slot(hit-area-size);
+        translate: -50% 0;
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter::after {
+        top: 50%;
+        right: 0;
+        bottom: auto;
+        left: 0;
+        inline-size: auto;
+        block-size: _slot(hit-area-size);
+        translate: 0 -50%;
+    }
+
+    @media (pointer: coarse) {
+        .duc-splitter__gutter::after {
+            inline-size: _slot(coarse-hit-area-size);
+        }
+
+        .duc-splitter--vertical > .duc-splitter__gutter::after {
+            inline-size: auto;
+            block-size: _slot(coarse-hit-area-size);
+        }
+    }
+
+    // Centered on the line. States only change its color.
+    .duc-splitter__handle {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: 1;
+        box-sizing: border-box;
+        inline-size: _slot(handle-width);
+        block-size: _slot(handle-length);
+        border-radius: _slot(handle-border-radius);
+        // Painted with `currentColor` so the pill and the dots share state colors.
+        color: _slot(handle-color);
+        background-color: currentColor;
+        translate: -50% -50%;
+        pointer-events: none;
+        transition:
+            color _slot(transition-duration) _slot(transition-easing),
+            outline-color _slot(transition-duration) _slot(transition-easing);
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter > .duc-splitter__handle {
+        inline-size: _slot(handle-length);
+        block-size: _slot(handle-width);
+    }
+
+    // Three dots drawn as radial gradients.
+    $_dot-image: radial-gradient(circle closest-side, currentColor 92%, transparent);
+    .duc-splitter--dotted > .duc-splitter__gutter > .duc-splitter__handle {
+        inline-size: _slot(dot-size);
+        block-size: calc(3 * _slot(dot-size) + 2 * _slot(dot-gap));
+        border-radius: 0;
+        background-color: transparent;
+        background-image: $_dot-image, $_dot-image, $_dot-image;
+        background-size: _slot(dot-size) _slot(dot-size);
+        background-repeat: no-repeat;
+        background-position:
+            50% 0,
+            50% 50%,
+            50% 100%;
+    }
+
+    // Gutter too narrow for the dots. Kept in the layout so it can still be measured.
+    .duc-splitter--dotted:not(.duc-splitter--gapped)
+        > .duc-splitter__gutter
+        > .duc-splitter__handle {
+        visibility: hidden;
+    }
+
+    .duc-splitter--vertical.duc-splitter--dotted > .duc-splitter__gutter > .duc-splitter__handle {
+        inline-size: calc(3 * _slot(dot-size) + 2 * _slot(dot-gap));
+        block-size: _slot(dot-size);
+        background-position:
+            0 50%,
+            50% 50%,
+            100% 50%;
+    }
+
+    // Gutter pushed to an edge by collapsed panes. Keep the handle and its focus ring inside.
+    $_edge-inset: calc(focus-ring.token(width) + focus-ring.token(offset));
+
+    .duc-splitter--horizontal > .duc-splitter__gutter--start,
+    .duc-splitter--horizontal > .duc-splitter__gutter--end {
+        &::after,
+        > .duc-splitter__handle {
+            left: auto;
+            translate: 0 -50%;
+        }
+
+        &::after {
+            translate: none;
+        }
+    }
+
+    .duc-splitter--horizontal > .duc-splitter__gutter--start {
+        &::after {
+            inset-inline-start: 0;
+        }
+
+        > .duc-splitter__handle {
+            inset-inline-start: $_edge-inset;
+        }
+    }
+
+    .duc-splitter--horizontal > .duc-splitter__gutter--end {
+        &::after {
+            inset-inline-end: 0;
+        }
+
+        > .duc-splitter__handle {
+            inset-inline-end: $_edge-inset;
+        }
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter--start {
+        &::after {
+            top: 0;
+            translate: none;
+        }
+
+        > .duc-splitter__handle {
+            top: $_edge-inset;
+            translate: -50% 0;
+        }
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter--end {
+        &::after {
+            top: auto;
+            bottom: 0;
+            translate: none;
+        }
+
+        > .duc-splitter__handle {
+            top: auto;
+            bottom: $_edge-inset;
+            translate: -50% 0;
+        }
+    }
+
+    // Move the grab area off an adjacent scrollbar, or narrow it if there's one on each side.
+    // Uses physical sides, like scrollbars.
+    .duc-splitter--horizontal > .duc-splitter__gutter--clear-low::after {
+        left: 0;
+        translate: none;
+    }
+
+    .duc-splitter--horizontal > .duc-splitter__gutter--clear-high::after {
+        right: 0;
+        left: auto;
+        translate: none;
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter--clear-low::after {
+        top: 0;
+        translate: none;
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter--clear-high::after {
+        top: auto;
+        bottom: 0;
+        translate: none;
+    }
+
+    .duc-splitter--horizontal
+        > .duc-splitter__gutter--clear-low.duc-splitter__gutter--clear-high::after {
+        right: auto;
+        left: 50%;
+        inline-size: max(100%, _slot(indicator-width));
+        translate: -50% 0;
+    }
+
+    .duc-splitter--vertical
+        > .duc-splitter__gutter--clear-low.duc-splitter__gutter--clear-high::after {
+        top: 50%;
+        bottom: auto;
+        block-size: max(100%, _slot(indicator-width));
+        translate: 0 -50%;
+    }
+
+    // Corners follow the grab area.
+    .duc-splitter--horizontal > .duc-splitter__gutter--clear-low > .duc-splitter__corner {
+        translate: 0 -50%;
+    }
+
+    .duc-splitter--horizontal > .duc-splitter__gutter--clear-high > .duc-splitter__corner {
+        translate: -100% -50%;
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter--clear-low > .duc-splitter__corner {
+        translate: -50% 0;
+    }
+
+    .duc-splitter--vertical > .duc-splitter__gutter--clear-high > .duc-splitter__corner {
+        translate: -50% -100%;
+    }
+
+    .duc-splitter
+        > .duc-splitter__gutter--clear-low.duc-splitter__gutter--clear-high
+        > .duc-splitter__corner {
+        translate: -50% -50%;
+    }
+
+    // Hovered, or highlighted from a corner on the parent splitter.
+    .duc-splitter:not(.duc-splitter--disabled, .duc-splitter--dragging)
+        > .duc-splitter__gutter:is(:hover, .duc-splitter__gutter--hot) {
+        &::before {
+            opacity: 1;
+            transition-delay: _slot(hover-delay);
+        }
+
+        > .duc-splitter__handle {
+            color: _slot(hover-handle-color);
+            transition-delay: _slot(hover-delay);
+        }
+    }
+
+    // Gutter being dragged. Highlights without a delay.
+    .duc-splitter__gutter--active {
+        &::before {
+            opacity: 1;
+            background-color: _slot(drag-gutter-color);
+            transition-duration: 0s;
+        }
+
+        > .duc-splitter__handle {
+            color: _slot(drag-handle-color);
+        }
+    }
+
+    .duc-splitter__gutter:focus-visible > .duc-splitter__handle {
+        outline: focus-ring.token(width) solid focus-ring.token(color);
+        outline-offset: focus-ring.token(offset);
+    }
+
+    // Without a pill, the highlight acts as the focus indicator.
+    .duc-splitter--handleless > .duc-splitter__gutter:focus-visible::before {
+        opacity: 1;
+        background-color: focus-ring.token(color);
+    }
+
+    // Square grab area where a nested gutter meets this one. Drags both.
+    .duc-splitter__corner {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: 2;
+        inline-size: _slot(hit-area-size);
+        block-size: _slot(hit-area-size);
+        translate: -50% -50%;
+        touch-action: none;
+        cursor: move;
+    }
+
+    @media (pointer: coarse) {
+        .duc-splitter__corner {
+            inline-size: _slot(coarse-hit-area-size);
+            block-size: _slot(coarse-hit-area-size);
+        }
+    }
+
+    // Disabled gutters keep their line but lose the handle and grab area.
+    .duc-splitter--disabled > .duc-splitter__gutter {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    .duc-splitter--disabled > .duc-splitter__gutter > .duc-splitter__handle {
+        display: none;
+    }
+
+    // Forced colors would otherwise paint over the background-drawn line.
+    @media (forced-colors: active) {
+        .duc-splitter__gutter,
+        .duc-splitter__handle {
+            forced-color-adjust: none;
+        }
+
+        .duc-splitter__gutter {
+            background-image: linear-gradient(CanvasText, CanvasText);
+        }
+
+        .duc-splitter__gutter::before {
+            background-color: Highlight;
+        }
+
+        .duc-splitter__handle {
+            color: ButtonText;
+        }
+
+        .duc-splitter__gutter--active > .duc-splitter__handle {
+            color: Highlight;
+        }
+
+        .duc-splitter__gutter:focus-visible > .duc-splitter__handle {
+            color: Highlight;
+            outline-color: Highlight;
+        }
+
+        .duc-splitter--handleless > .duc-splitter__gutter:focus-visible::before {
+            background-color: Highlight;
+        }
+
+        .duc-splitter--bordered {
+            border-color: CanvasText;
+        }
+    }
+}
