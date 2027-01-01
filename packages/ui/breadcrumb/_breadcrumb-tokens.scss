@@ -1,0 +1,42 @@
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Returns the breadcrumb's tokens. Theme them with `breadcrumb-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $radius: component.system-token($system, radius-sm);
+    $muted: component.system-token($system, on-surface-muted);
+    $on-surface: component.system-token($system, on-surface);
+
+    @return (
+        // Space on either side of a separator.
+        gap: 8px,
+        // Maximum width of each crumb's text, truncated with an ellipsis. `none` never truncates.
+        item-max-width: none,
+        link-border-radius: component.system-token($system, radius-lg),
+        hover-text-decoration-line: underline,
+        // Opacity of the pressed overflow button's state layer, which uses its text color.
+        press-overlay-opacity: 0,
+        text-color: $muted,
+        hover-text-color: $on-surface,
+        // Links and the overflow button while pressed.
+        press-text-color: component.system-token($system, primary),
+        current-text-color: $on-surface,
+        current-font: component.font(label-small, medium),
+        current-letter-spacing: component.system-token($system, label-small-letter-spacing),
+        separator-size: 1em,
+        separator-color: $muted,
+        icon-size: 16px,
+        icon-gap: 8px,
+        // Overflow button. Overhangs the line so a folded trail isn't taller.
+        overflow-size: sizes.$target-min,
+        overflow-icon-size: 16px,
+        overflow-border-radius: component.system-token($system, radius-lg),
+        overflow-text-color: $muted,
+        overflow-hover-text-color: $on-surface,
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move),
+        font: component.font(label-small, medium),
+        letter-spacing: component.system-token($system, label-small-letter-spacing)
+    );
+}
