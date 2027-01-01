@@ -1,0 +1,139 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './scrollspy-tokens';
+
+$_tokens: scrollspy-tokens.all-tokens();
+
+/// Returns the CSS value of a scrollspy token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, scrollspy);
+}
+
+@include component.layer {
+    // The list, with the rail and indicator drawn on it from the script's `--_rail-*` and
+    // `--_indicator-*`.
+    .duc-scrollspy {
+        display: block;
+        position: relative;
+        inline-size: _slot(width);
+        max-inline-size: 100%;
+
+        &::before,
+        &::after {
+            content: '';
+            position: absolute;
+            inset-block-start: 0;
+            inset-inline-start: 0;
+            inline-size: _slot(rail-width);
+            pointer-events: none;
+        }
+
+        &::before {
+            translate: 0 var(--_rail-start, 0);
+            block-size: var(--_rail-size, 0);
+            background-color: _slot(rail-background-color);
+        }
+
+        // Indicator: one segment sliding along the rail.
+        &::after {
+            translate: 0 var(--_indicator-start, 0);
+            block-size: var(--_indicator-size, 0);
+            background-color: _slot(indicator-background-color);
+            opacity: 0;
+            transition-property: opacity;
+            transition-duration: _slot(indicator-transition-duration);
+            transition-timing-function: _slot(indicator-transition-easing);
+        }
+    }
+
+    .duc-scrollspy--indicator::after {
+        opacity: 1;
+    }
+
+    .duc-scrollspy--sliding::after {
+        transition-property: opacity, translate, block-size;
+    }
+
+    // Links stack along the rail, so a list's own indent and bullets go.
+    ul.duc-scrollspy,
+    ol.duc-scrollspy,
+    .duc-scrollspy :is(ul, ol) {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .duc-scrollspy__link {
+        @include vendor.font-smoothing;
+        display: block;
+        padding-block: _slot(link-padding-block);
+        padding-inline: _slot(link-padding-inline);
+        border-radius: _slot(link-border-radius);
+        color: _slot(link-text-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        overflow-wrap: anywhere;
+        text-decoration: none;
+        @include vendor.prefix('tap-highlight-color', transparent);
+        transition-property: color;
+        transition-duration: _slot(indicator-transition-duration);
+        transition-timing-function: _slot(indicator-transition-easing);
+
+        &:hover {
+            color: _slot(hover-link-text-color);
+        }
+
+        &:active {
+            color: _slot(press-link-text-color);
+        }
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: _slot(focus-ring-offset);
+        }
+    }
+
+    .duc-scrollspy__link--nested {
+        padding-inline-start: calc(_slot(link-padding-inline) + _slot(nested-indent));
+    }
+
+    .duc-scrollspy__link--active,
+    .duc-scrollspy__link--active:hover {
+        color: _slot(active-link-text-color);
+    }
+
+    .duc-scrollspy::after,
+    .duc-scrollspy__link {
+        @include base.motion-reduced {
+            transition: none;
+        }
+    }
+
+    // Forced colours: GrayText rail, Highlight indicator, and the current link underlined.
+    @media (forced-colors: active) {
+        .duc-scrollspy::before,
+        .duc-scrollspy::after {
+            forced-color-adjust: none;
+        }
+
+        .duc-scrollspy::before {
+            background-color: GrayText;
+        }
+
+        .duc-scrollspy::after {
+            background-color: Highlight;
+        }
+
+        .duc-scrollspy__link {
+            color: LinkText;
+        }
+
+        .duc-scrollspy__link--active {
+            text-decoration: underline;
+            text-decoration-thickness: _slot(rail-width);
+        }
+    }
+}

@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './scrollspy-tokens';
+
+/// Emits validated token overrides for the scrollspy.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, scrollspy-tokens.all-tokens(), scrollspy);
+}

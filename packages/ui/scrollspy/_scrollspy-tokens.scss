@@ -1,0 +1,32 @@
+@use '@durusu/theming/component';
+
+/// Returns the scrollspy's tokens.
+/// Theme them with `scrollspy-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $primary: component.system-token($system, primary);
+
+    @return (
+        width: 12rem,
+        // Extra indent of a second-level link.
+        nested-indent: 16px,
+        // Inset of the focus ring, since stacked links and the rail leave no room outside.
+        focus-ring-offset: -2px,
+        // Rail and indicator along the list's inline-start edge.
+        rail-width: 2px,
+        rail-background-color: component.system-token($system, outline-subtle),
+        link-padding-block: 8px,
+        link-padding-inline: 16px,
+        // Link corners, which the focus ring follows.
+        link-border-radius: component.system-token($system, radius-sm),
+        link-text-color: component.system-token($system, on-surface-muted),
+        hover-link-text-color: component.system-token($system, on-surface),
+        press-link-text-color: component.system-token($system, primary),
+        active-link-text-color: $primary,
+        indicator-background-color: $primary,
+        indicator-transition-duration: component.system-token($system, duration-250),
+        indicator-transition-easing: component.system-token($system, easing-move),
+        font: component.font(label-small, medium),
+        letter-spacing: component.system-token($system, label-small-letter-spacing)
+    );
+}
