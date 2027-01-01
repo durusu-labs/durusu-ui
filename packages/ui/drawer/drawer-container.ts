@@ -15,13 +15,13 @@ import { MODAL_SETTINGS, ModalContainer, ModalSettings } from '@durusu/base/moda
 import { devicePixelOffset, devWarning } from '@durusu/base/utils';
 import { IconButton } from '@durusu/ui/button';
 import { classMap } from '@durusu/ui/common';
-import { DrawerConfig, DrawerOptions } from './drawer-config';
+import { DrawerConfig, DrawerOptions, injectDrawerLabels } from './drawer-config';
 import { offAxisLengthWarning } from './drawer-errors';
 
 /** Settings a drawer opens with: the modal's, and the drawer's own. */
 type DrawerSettings = ModalSettings &
-    Partial<Pick<DrawerConfig, 'position' | 'floating' | 'showCloseButton' | 'closeLabel'>> &
-    Pick<DrawerOptions, 'width' | 'height'>;
+    Partial<Pick<DrawerConfig, 'position' | 'floating' | 'showCloseButton'>> &
+    Pick<DrawerOptions, 'width' | 'height' | 'closeLabel'>;
 
 /**
  * Container that renders a drawer's content in the overlay.
@@ -135,8 +135,12 @@ export class DrawerContainer extends ModalContainer {
         () => this._drawer().showCloseButton !== false && this._headerCloses() === 0
     );
 
+    private readonly _labels = injectDrawerLabels();
+
     /** Accessible name of the close button. */
-    protected readonly _closeLabel = computed(() => this._drawer().closeLabel ?? 'Close');
+    protected readonly _closeLabel = computed(
+        () => this._drawer().closeLabel || this._labels.close
+    );
 
     /** Closes the drawer from its close button, asking `canDismiss` first. */
     protected _dismiss(): void {

@@ -11,6 +11,12 @@ export {
     DrawerInitialFocus,
     DrawerTitle
 } from './drawer-content';
-export { provideDrawerConfig, type DrawerConfig, type DrawerOptions } from './drawer-config';
+export {
+    provideDrawerConfig,
+    provideDrawerLabels,
+    type DrawerConfig,
+    type DrawerLabels,
+    type DrawerOptions
+} from './drawer-config';
 export type { DrawerAutoFocus, DrawerCanDismiss, DrawerPosition, DrawerRole } from './drawer-types';
 export { DrawerModule } from './drawer-module';

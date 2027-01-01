@@ -21,7 +21,7 @@ import { ModalRef, ModalService } from '@durusu/base/modal';
 import { MotionService } from '@durusu/base/motion';
 import { emulateInert } from '@durusu/base/testing';
 import { Drawer } from './drawer';
-import { DrawerOptions, provideDrawerConfig } from './drawer-config';
+import { DrawerOptions, provideDrawerConfig, provideDrawerLabels } from './drawer-config';
 import { offAxisLengthWarning } from './drawer-errors';
 import {
     DrawerActions,
@@ -409,7 +409,7 @@ describe('DrawerService', () => {
         expect(document.querySelector('.duc-drawer__close')).toBeNull();
         host.modals.closeAll();
         render();
-        setup([provideDrawerConfig({ closeLabel: 'Fermer' })]);
+        setup([provideDrawerLabels({ close: 'Fermer' })]);
         host.drawers.open(NavDrawer, { injector: host.rtl().injector });
         render();
         expect(document.querySelector('.duc-drawer__close')?.getAttribute('aria-label')).toBe(

@@ -70,7 +70,7 @@ The content resolves its dependencies from the root injector, unless `options.in
 </durusu-drawer>
 ```
 
-It shows its template while `open` is true. Closing it by any means sets `open` back to `false` and emits `closed` with the result, `undefined` for Escape and the scrim. Its inputs are the options below, read as it opens. Its content resolves this element's providers. Destroyed while open, it closes.
+It shows its template while `open` is true, and emits `opened` once it has entered. Closing it by any means sets `open` back to `false` and emits `closed` with the result, `undefined` for Escape and the scrim. Its inputs are the options below, read as it opens. Its content resolves this element's providers. Destroyed while open, it closes.
 
 `show()`, `close(result?)`, `toggle()` and `ref()`, the open drawer's ref, are available through `exportAs: 'durusuDrawer'`.
 
@@ -87,8 +87,7 @@ It shows its template while `open` is true. Closing it by any means sets `open` 
 <ng-template #filters let-current let-ref="drawerRef">…</ng-template>
 ```
 
-`[drawerTriggerFor]` takes a `durusu-drawer`, a component or a template. A click opens the drawer, and the next click closes
-it. A component or a template opens with the trigger's injector, unless `drawerTriggerOptions` names another, and `drawerClosed` emits its result.
+`[drawerTriggerFor]` takes a `durusu-drawer`, a component or a template. A click opens the drawer, and the next click closes it. A component or a template opens with the trigger's injector, unless `drawerTriggerOptions` names another. `drawerOpened` emits once it has entered, and `drawerClosed` its result.
 
 The trigger carries `aria-expanded`, `aria-controls` while the drawer shows, and `aria-haspopup="dialog"` when the drawer is modal. Destroying the trigger closes a drawer it opened, since that drawer's content resolves through it.
 `open()`, `close()` and `toggle()` are available through `exportAs: 'drawerTrigger'`.
@@ -101,7 +100,7 @@ The trigger carries `aria-expanded`, `aria-controls` while the drawer shows, and
 | ------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `position`                           | `'end'`            | `start`, `end`, `top` or `bottom`. `start` and `end` mirror under RTL.                                                                                |
 | `showCloseButton`                    | `true`             | Draws a close button at the top-end corner. It asks `canDismiss`, as Escape does. See [The close button](#the-close-button).                          |
-| `closeLabel`                         | `'Close'`          | The close button's accessible name.                                                                                                                   |
+| `closeLabel`                         | labels' `close`    | The close button's accessible name.                                                                                                                   |
 | `modal`                              | `true`             | `false` leaves the page in use: no scrim, no scroll lock, no focus trap. Escape closes it only while focus is inside.                                 |
 | `floating`                           | `false`            | Holds it off every edge by the `inset` token, rounded on every corner by `border-radius`. Flush, its corners are square.                              |
 | `width`                              | token              | A `start` or `end` drawer's width, as a CSS length. Unset, the `width` token. A top or bottom drawer ignores it, with a development warning.          |
@@ -118,9 +117,7 @@ The trigger carries `aria-expanded`, `aria-controls` while the drawer shows, and
 | `ariaLabel`                          | —                  | Names a drawer that has no visible title. Wins over the title.                                                                                        |
 | `ariaLabelledby` / `ariaDescribedby` | title / —          | When something other than the parts names or describes it. An `alertdialog` is described by its content.                                              |
 
-The first eleven can also be set as defaults with `provideDrawerConfig()`. On
-`durusu-drawer` the ARIA inputs are `aria-label`, `aria-labelledby` and
-`aria-describedby`.
+The options down to `backdropClass` can also be set as defaults with `provideDrawerConfig()`, but for the close button's name, which `provideDrawerLabels({ close })` sets, the sizes and the durations. On `durusu-drawer` the ARIA inputs are `aria-label`, `aria-labelledby` and `aria-describedby`.
 
 ## Layout of the content
 

@@ -16,9 +16,6 @@ export interface DrawerConfig {
     /** Whether the drawer draws a close button in its header row. Defaults to `true`. */
     showCloseButton: boolean;
 
-    /** Accessible name of the close button. Defaults to `'Close'`. */
-    closeLabel: string;
-
     /** Role of a modal drawer. Defaults to `'dialog'`. */
     role: DrawerRole;
 
@@ -64,6 +61,9 @@ export interface DrawerOptions<Data = unknown> extends ConfigOverrides<DrawerCon
     /** How long the drawer and its scrim take to exit. Defaults to the theme's `exit-duration`. */
     exitDuration?: string | number | undefined;
 
+    /** Accessible name of the close button. Defaults to the labels' `close`. */
+    closeLabel?: string | undefined;
+
     /** Accessible name of the drawer, in place of its title. */
     ariaLabel?: string | undefined;
 
@@ -80,7 +80,6 @@ const drawerConfig = defineConfig<DrawerConfig>('DrawerConfig', {
     modal: true,
     floating: false,
     showCloseButton: true,
-    closeLabel: 'Close',
     role: 'dialog',
     autoFocus: 'first-tabbable',
     restoreFocus: true,
@@ -97,3 +96,23 @@ export const provideDrawerConfig = drawerConfig.provide;
  * @docs-private
  */
 export const resolveDrawerConfig = drawerConfig.resolve;
+
+/** Text used by drawers, provided separately for localization. */
+export interface DrawerLabels {
+    /** Accessible name of the drawer's own close button. Defaults to `'Close'`. */
+    close: string;
+}
+
+/** Label definition for drawers. */
+const drawerLabels = defineConfig<DrawerLabels>('DrawerLabels', {
+    close: 'Close'
+});
+
+/** Provides the drawer labels. Nested providers merge with their parents. */
+export const provideDrawerLabels = drawerLabels.provide;
+
+/**
+ * Injects the current drawer labels.
+ * @docs-private
+ */
+export const injectDrawerLabels = drawerLabels.inject;

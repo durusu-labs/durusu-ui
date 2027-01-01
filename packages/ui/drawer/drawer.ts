@@ -111,6 +111,9 @@ export class Drawer<Result = unknown, Data = unknown> {
         alias: 'aria-describedby'
     });
 
+    /** Emits once the drawer has entered. Not emitted if it closed before entering. */
+    readonly opened = output<void>();
+
     /** Emits the result once the drawer has closed, `undefined` for Escape and the scrim. */
     readonly closed = output<Result | undefined>();
 
@@ -182,6 +185,9 @@ export class Drawer<Result = unknown, Data = unknown> {
         if (isShowing(this._ref())) return;
         const ref = this._drawers.open<Result, Data>(this._template(), this._options());
         this._ref.set(ref);
+        void ref.opened.then(() => {
+            if (!this._destroyed && this._ref() === ref) this.opened.emit();
+        });
         void ref.closed.then(result => {
             if (this._destroyed) return;
             // A drawer opened again during the exit keeps `open` true.

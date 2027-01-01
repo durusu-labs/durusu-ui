@@ -63,6 +63,9 @@ export class DrawerTrigger<Result = unknown> {
     /** Options for a component or a template. Defaults the parent to the trigger's injector. */
     readonly drawerTriggerOptions = input({}, { transform: valueOr<DrawerOptions>({}) });
 
+    /** Emits once a component or template drawer has entered. */
+    readonly drawerOpened = output<void>();
+
     /** Emits the result once a component or template drawer has closed. */
     readonly drawerClosed = output<Result | undefined>();
 
@@ -123,6 +126,9 @@ export class DrawerTrigger<Result = unknown> {
                 ...this.drawerTriggerOptions()
             });
             this._own.set(ref);
+            void ref.opened.then(() => {
+                if (!this._destroyed) this.drawerOpened.emit();
+            });
             void ref.closed.then(result => {
                 if (this._own() === ref) this._own.set(null);
                 if (!this._destroyed) this.drawerClosed.emit(result);
