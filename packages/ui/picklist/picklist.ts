@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { LiveAnnouncer } from '@durusu/base/a11y';
 import { DragPoint, DragRef, DropContainerRef } from '@durusu/base/drag-drop';
-import { optionalBooleanAttribute } from '@durusu/base/utils';
+import { optionalBooleanAttribute, valueOr } from '@durusu/base/utils';
 import { IconButton } from '@durusu/ui/button';
 import { classMap } from '@durusu/ui/common';
 import { matches } from '@durusu/ui/option';
@@ -84,13 +84,17 @@ export class Picklist<T = unknown> implements PicklistRef {
     readonly targetLabel = input<string>();
 
     /** Function that returns an item's text, for rows, filter and typeahead. */
-    readonly displayWith = input<(item: T) => string>(item => String(item ?? ''));
+    readonly displayWith = input(item => String(item ?? ''), {
+        transform: valueOr<(item: T) => string>(item => String(item ?? ''))
+    });
 
     /** Function that returns an item's identity, such as an ID, so new copies keep selection. */
     readonly trackBy = input<(item: T) => unknown>();
 
     /** Function that returns whether an item is disabled: shown, but not selected or moved. */
-    readonly itemDisabled = input<(item: T) => boolean>(() => false);
+    readonly itemDisabled = input(() => false, {
+        transform: valueOr<(item: T) => boolean>(() => false)
+    });
 
     /** Whether each list has a filter field. Defaults to the config's. */
     readonly showFilter = input<boolean | undefined, boolean | string | null | undefined>(
@@ -223,7 +227,7 @@ export class Picklist<T = unknown> implements PicklistRef {
         const pane = this._targetPane();
         const moving = pane.selectedItems() as readonly T[];
         if (!moving.length) return;
-        const items = this.target();
+        const items = this._items('target');
         const next = this._stepped(moving, where);
         if (next.every((item, index) => item === items[index])) return;
         // The focused row redraws with another item, so focus follows its own.
@@ -254,7 +258,7 @@ export class Picklist<T = unknown> implements PicklistRef {
             return;
         }
         if (to === 'source' || !this._reorderOn()) return;
-        const items = this.target();
+        const items = this._items('target');
         const rest = items.filter(row => !set.has(row));
         const at = before === undefined ? rest.length : rest.indexOf(before);
         const next = [
@@ -337,13 +341,13 @@ export class Picklist<T = unknown> implements PicklistRef {
         if (this.disabled()) return false;
         const moving = this._targetPane().selectedItems() as readonly T[];
         if (!moving.length) return false;
-        const items = this.target();
+        const items = this._items('target');
         return this._stepped(moving, where).some((item, index) => item !== items[index]);
     }
 
     /** The target with these items a step or an end along. Items filtered out keep their places. */
     private _stepped(moving: readonly T[], where: PicklistReorder): readonly T[] {
-        const items = this.target();
+        const items = this._items('target');
         const visible = this._targetPane().visible() as readonly T[];
         const stepped = reorderItems(visible, new Set(moving), where);
         if (visible.length === items.length) return stepped;
@@ -360,8 +364,12 @@ export class Picklist<T = unknown> implements PicklistRef {
         return side === 'source' ? this._sourcePane() : this._targetPane();
     }
 
-    private _items(side: PicklistSide): readonly T[] {
-        return side === 'source' ? this.source() : this.target();
+    /**
+     * Items of a side. A model has no transform, so null is taken as none here.
+     * @docs-private
+     */
+    protected _items(side: PicklistSide): readonly T[] {
+        return (side === 'source' ? this.source() : this.target()) ?? [];
     }
 
     private _setItems(side: PicklistSide, items: readonly T[]): void {

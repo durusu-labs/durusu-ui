@@ -1,5 +1,10 @@
 <div class="duc-picklist__layout">
-    <durusu-picklist-pane #sourcePane side="source" [items]="source()" [label]="_sourceName()" />
+    <durusu-picklist-pane
+        #sourcePane
+        side="source"
+        [items]="_items('source')"
+        [label]="_sourceName()"
+    />
 
     <!-- Arrows turn when stacked and mirror in right-to-left. -->
     <div
@@ -57,7 +62,12 @@
         </button>
     </div>
 
-    <durusu-picklist-pane #targetPane side="target" [items]="target()" [label]="_targetName()" />
+    <durusu-picklist-pane
+        #targetPane
+        side="target"
+        [items]="_items('target')"
+        [label]="_targetName()"
+    />
 
     @if (_reorderOn()) {
         <div
