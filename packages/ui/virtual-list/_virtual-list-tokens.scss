@@ -1,0 +1,16 @@
+@use '@durusu/theming/component';
+
+/// Returns the virtual list's tokens.
+/// Theme them with `virtual-list-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        row-padding-inline: 16px,
+        row-divider-width: 1px,
+        row-text-color: component.system-token($system, on-surface),
+        row-divider-color: component.system-token($system, outline-subtle),
+        row-font: component.font(body-medium),
+        row-letter-spacing: component.system-token($system, body-medium-letter-spacing)
+    );
+}

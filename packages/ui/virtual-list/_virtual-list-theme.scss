@@ -1,0 +1,12 @@
+@use '@durusu/theming/component';
+@use './virtual-list-tokens';
+
+/// Emits validated token overrides for the virtual list.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        virtual-list-tokens.all-tokens(),
+        virtual-list
+    );
+}

@@ -1,0 +1,93 @@
+@use '@durusu/theming/component';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use './virtual-list-tokens';
+
+$_tokens: virtual-list-tokens.all-tokens();
+
+/// Returns the CSS value of a virtual list token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, virtual-list);
+}
+
+@include component.layer {
+    // Scrolls itself unless inside a scroll area. The host writes `--_row-size`.
+    .duc-virtual-list {
+        display: block;
+        min-inline-size: 0;
+        min-block-size: 0;
+    }
+
+    // Tells of a new root font size, by its own. Not drawn.
+    .duc-virtual-list__rem {
+        position: absolute;
+        inline-size: 1rem;
+        block-size: 0;
+        visibility: hidden;
+    }
+
+    .duc-virtual-list__viewport {
+        block-size: 100%;
+        inline-size: 100%;
+
+        &.dub-virtual-scrollable {
+            @include vendor.scrollbar-style(
+                scrollbar.token(thumb-color),
+                $hover-thumb-color: scrollbar.token(hover-thumb-color),
+                $active-thumb-color: scrollbar.token(active-thumb-color)
+            );
+        }
+    }
+
+    // Divider inside the box, so it never changes the row's size.
+    .duc-virtual-list__row {
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        block-size: var(--_row-size);
+        padding-inline: _slot(row-padding-inline);
+        overflow: hidden;
+        border-block-end: _slot(row-divider-width) solid _slot(row-divider-color);
+        color: _slot(row-text-color);
+        font: _slot(row-font);
+        letter-spacing: component.slot(
+            row-letter-spacing,
+            virtual-list-tokens.all-tokens(),
+            virtual-list
+        );
+
+        > * {
+            flex: 1 1 auto;
+            min-inline-size: 0;
+        }
+    }
+
+    .duc-virtual-list__row--last {
+        border-block-end-color: transparent;
+    }
+
+    .duc-virtual-list__placeholder {
+        flex: none;
+    }
+
+    // Horizontal: dividers stand at each row's inline end.
+    .duc-virtual-list--horizontal {
+        .dub-virtual-scroll-content-wrapper {
+            display: flex;
+            block-size: 100%;
+        }
+
+        .duc-virtual-list__row {
+            flex: none;
+            inline-size: var(--_row-size);
+            block-size: 100%;
+            border-block-end: 0;
+            border-inline-end: _slot(row-divider-width) solid _slot(row-divider-color);
+        }
+
+        .duc-virtual-list__row--last {
+            border-inline-end-color: transparent;
+        }
+    }
+}
