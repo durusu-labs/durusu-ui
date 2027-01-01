@@ -23,9 +23,9 @@ import { DURUSU_TAB_BAR } from './tabs-types';
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'duc-tab',
-        '[class.duc-tab--active]': 'active()',
+        '[class.duc-tab--active]': 'current()',
         '[class.duc-tab--disabled]': 'disabled()',
-        '[attr.aria-current]': '_bar._isNav && _isLink && active() ? "page" : null',
+        '[attr.aria-current]': '_bar._isNav && _isLink && current() ? "page" : null',
         // Links can't be disabled natively, so clicks are stopped in the constructor.
         '[attr.aria-disabled]': '_isLink && disabled() ? "true" : null',
         '[attr.disabled]': '!_isLink && disabled() ? "" : null',
@@ -46,7 +46,7 @@ export class TabLink {
     protected readonly _isLink = this._host.tagName === 'A';
 
     /** Whether the link is the current page. */
-    readonly active = input(false, { transform: booleanAttribute });
+    readonly current = input(false, { transform: booleanAttribute });
 
     /** Whether the link is disabled. */
     readonly disabled = input(false, { transform: booleanAttribute });

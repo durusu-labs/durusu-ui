@@ -40,7 +40,7 @@ export class TabsBar {
     protected readonly _labels = injectTabsLabels();
 
     /** Active item, which the indicator slides to. */
-    readonly active = input<unknown>();
+    readonly selected = input<unknown>();
 
     /** Items of the bar, measured for overflow. */
     readonly items = input<readonly unknown[]>([]);
@@ -98,7 +98,7 @@ export class TabsBar {
         let first = true;
         afterRenderEffect({
             earlyRead: () => {
-                this.active();
+                this.selected();
                 this.items();
                 // The paging buttons narrow the list.
                 this._overflowing();

@@ -21,7 +21,7 @@ import { DURUSU_TAB_BAR, TabBar, TabsAlign } from './tabs-types';
     exportAs: 'tabNav',
     imports: [TabsBar],
     template: `
-        <durusu-tabs-bar [active]="_active()" [items]="_links()"><ng-content /></durusu-tabs-bar>
+        <durusu-tabs-bar [selected]="_current()" [items]="_links()"><ng-content /></durusu-tabs-bar>
     `,
     styleUrl: './tabs.scss',
     encapsulation: ViewEncapsulation.None,
@@ -50,7 +50,7 @@ export class TabNav implements TabBar {
 
     protected readonly _links = contentChildren(TabLink, { descendants: true });
 
-    protected readonly _active = computed(() => this._links().find(link => link.active()));
+    protected readonly _current = computed(() => this._links().find(link => link.current()));
 
     protected readonly _hostClasses = computed(() => ({
         ...classMap({

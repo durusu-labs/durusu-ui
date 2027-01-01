@@ -614,7 +614,7 @@ describe('tabs config', () => {
                 <a
                     tabLink
                     [href]="'#' + page"
-                    [active]="current() === page"
+                    [current]="current() === page"
                     [disabled]="page === 'settings'"
                     tabindex="0"
                     (click)="clicked.push(page)"
@@ -673,7 +673,7 @@ describe('TabsModule', () => {
                     <durusu-tab label="Two">Two panel</durusu-tab>
                 </durusu-tab-group>
                 <nav tabNav aria-label="Pages">
-                    <a tabLink href="#a" active>A</a>
+                    <a tabLink href="#a" current>A</a>
                 </nav>
             `,
             changeDetection: ChangeDetectionStrategy.OnPush

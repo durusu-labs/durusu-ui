@@ -115,9 +115,9 @@ For tabs that are pages, each with its own address, use a nav of links, with the
 ```html
 <nav tabNav aria-label="Project">
     <a tabLink routerLink="overview" routerLinkActive #overview="routerLinkActive"
-       [active]="overview.isActive">Overview</a>
+       [current]="overview.isActive">Overview</a>
     <a tabLink routerLink="issues" routerLinkActive #issues="routerLinkActive"
-       [active]="issues.isActive">Issues</a>
+       [current]="issues.isActive">Issues</a>
 </nav>
 <router-outlet />
 ```
@@ -125,7 +125,7 @@ For tabs that are pages, each with its own address, use a nav of links, with the
 | On            | Input      | Type                                        | Notes                                    |
 | ------------- | ---------- | ------------------------------------------- | ---------------------------------------- |
 | `nav[tabNav]` | `align`    | `'start' \| 'center' \| 'end' \| 'stretch'` | config → `start`.                        |
-| `a[tabLink]`  | `active`   | `boolean`                                   | The current page: `aria-current="page"`. |
+| `a[tabLink]`  | `current`  | `boolean`                                   | The current page: `aria-current="page"`. |
 | `a[tabLink]`  | `disabled` | `boolean`                                   | `aria-disabled`, out of the tab order.   |
 
 A disabled link stops clicks, the router's too; a middle click or "open in new tab" still follows its `href`, so bind no `href` (or `routerLink`) to a link that must not be followed at all. Links may sit in list items, `<ul><li><a tabLink>`; `align="stretch"` shares the bar only between links that are its children.

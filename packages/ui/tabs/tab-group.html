@@ -1,5 +1,5 @@
 <durusu-tabs-bar
-    [active]="_selected()"
+    [selected]="_selected()"
     [items]="_tabs()"
     listRole="tablist"
     [listLabel]="ariaLabel()"
@@ -11,7 +11,7 @@
             tabLink
             role="tab"
             [id]="tab._tabId"
-            [active]="_selected() === index"
+            [current]="_selected() === index"
             [disabled]="tab.disabled()"
             [tabindex]="_tabStop() === index ? 0 : -1"
             [attr.aria-selected]="_selected() === index"
