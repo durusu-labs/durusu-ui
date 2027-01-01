@@ -1,0 +1,14 @@
+<ng-content select="[cursorPointer]">
+    <svg
+        class="duc-cursor__pointer duc-cursor__arrow"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+    >
+        <path d="M0 0l5 13.6 2.1-6 6-2.1z" />
+    </svg>
+</ng-content>
+<span class="duc-cursor__tag">
+    <span #title class="duc-cursor__title"><ng-content /></span>
+    <ng-content select="[cursorMessage]" />
+</span>
