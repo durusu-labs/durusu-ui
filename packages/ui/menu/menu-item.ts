@@ -12,7 +12,7 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { _A11yStylesLoader, FocusOrigin, focusVia, IdGenerator } from '@durusu/base/a11y';
-import { StylesRegistry, optionalBooleanAttribute } from '@durusu/base/utils';
+import { StylesRegistry, optionalBooleanAttribute, valueOr } from '@durusu/base/utils';
 import { injectRippleMode } from '@durusu/ui/ripple';
 import { MenuTriggerBase } from './menu-trigger';
 import { DURUSU_MENU, DURUSU_MENU_ITEM_CHOICE } from './menu-types';
@@ -107,7 +107,7 @@ export class MenuItem {
     readonly _submenu = signal<MenuTriggerBase | null>(null);
 
     /** Type of item, which sets its role. Defaults to `'action'`. */
-    readonly menuItemType = input<MenuItemType>('action');
+    readonly menuItemType = input('action', { transform: valueOr<MenuItemType>('action') });
 
     /** Whether a `checkbox` or `radio` item is on. Ignored on an action. */
     readonly checked = input(false, { transform: booleanAttribute });
@@ -213,7 +213,7 @@ export class MenuSeparator {}
 })
 export class MenuGroup {
     /** The heading shown above the items, which names the group. */
-    readonly label = input('');
+    readonly label = input('', { transform: valueOr('') });
 
     /** ID of the heading. */
     protected readonly _labelId = inject(IdGenerator).nextId('duc-menu-group-label');
