@@ -1,0 +1,517 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use './stepper-tokens';
+
+$_tokens: stepper-tokens.all-tokens();
+
+/// Returns the CSS value of a stepper token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, stepper);
+}
+
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+$_fill-transition: _slot(connector-fill-duration) _slot(connector-fill-easing);
+$_mark-size: _slot(mark-size);
+$_line-width: _slot(connector-width);
+$_padding-block: _slot(header-padding-block);
+$_padding-inline: _slot(header-padding-inline);
+$_connector-margin: _slot(connector-margin);
+// Room for a header's focus ring inside the row's scroll box.
+$_ring-room: calc(focus-ring.token(width) + focus-ring.token(offset));
+
+/// Sets a part's font from its tokens.
+/// @param {String} $part Prefix of the tokens: label, mark, description or panel.
+@mixin _type($part) {
+    font: _slot($part + '-font');
+    letter-spacing: _slot($part + '-letter-spacing');
+}
+
+/// Compact horizontal stepper: marks only, and the open step's label.
+@mixin _compact {
+    &.duc-stepper--horizontal {
+        // The headers' padding is the room between a mark and its lines.
+        .duc-stepper__header {
+            padding-inline: $_connector-margin;
+        }
+
+        .duc-stepper__connector {
+            min-inline-size: $_connector-margin;
+            margin-inline: 0;
+        }
+
+        // The other labels are visually hidden, still naming their headers.
+        .duc-stepper__header:not(.duc-stepper__header--selected) .duc-stepper__text {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        // The open step's label wraps rather than run over the next step.
+        .duc-stepper__header--selected {
+            flex: 0 1 auto;
+            min-inline-size: 0;
+        }
+
+        .duc-stepper__header--selected .duc-stepper__label {
+            white-space: normal;
+        }
+    }
+
+    &.duc-stepper--label-bottom .duc-stepper__item {
+        min-inline-size: $_mark-size;
+    }
+}
+
+/// Colours a header's label and outlined number mark.
+/// @param {Color} $color Colour of the state.
+@mixin _text-state($color) {
+    color: $color;
+
+    > .duc-stepper__mark--number {
+        border-color: $color;
+        color: $color;
+    }
+}
+
+@include component.layer {
+    // The stepper places a step's parts.
+    durusu-step {
+        display: none;
+    }
+
+    .duc-stepper {
+        // Compacts by its container's width, not the window's.
+        container: duc-stepper / inline-size;
+        display: block;
+        box-sizing: border-box;
+    }
+
+    .duc-stepper__list {
+        display: flex;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .duc-stepper--horizontal > .duc-stepper__list {
+        // Room for the focus ring inside the scroll box, given back outside so nothing moves.
+        align-items: flex-start;
+        margin: calc(-1 * $_ring-room);
+        padding: $_ring-room;
+        // Too many steps scroll the row, its bar hidden.
+        overflow-x: auto;
+        overflow-y: hidden;
+        @include vendor.hide-scrollbar;
+    }
+
+    .duc-stepper--vertical > .duc-stepper__list {
+        flex-direction: column;
+    }
+
+    .duc-stepper__item {
+        display: flex;
+        box-sizing: border-box;
+    }
+
+    // Each step but the first leads with a line that takes the room between. A step is never
+    // narrower than its header, so a full row scrolls rather than run its steps together.
+    .duc-stepper--horizontal .duc-stepper__item {
+        flex: 0 0 auto;
+        align-items: flex-start;
+
+        &:not(:first-child) {
+            flex: 1 1 auto;
+        }
+    }
+
+    .duc-stepper--vertical .duc-stepper__item {
+        position: relative;
+        flex-direction: column;
+        min-inline-size: 0;
+
+        // Line down the marks' gutter, filling as the step is done.
+        &:not(.duc-stepper__item--last)::before,
+        &:not(.duc-stepper__item--last)::after {
+            content: '';
+            position: absolute;
+            inset-block-start: calc($_padding-block + $_mark-size + $_connector-margin);
+            inset-block-end: calc($_connector-margin - $_padding-block);
+            inset-inline-start: calc($_padding-inline + $_mark-size / 2 - $_line-width / 2);
+            inline-size: $_line-width;
+            border-radius: _slot(connector-border-radius);
+            background-color: _slot(connector-color);
+        }
+
+        &:not(.duc-stepper__item--last)::after {
+            background-color: _slot(done-connector-color);
+            transform-origin: top;
+            scale: 1 0;
+            transition: scale $_fill-transition;
+        }
+    }
+
+    .duc-stepper--vertical .duc-stepper__item--done:not(.duc-stepper__item--last)::after {
+        scale: 1 1;
+    }
+
+    .duc-stepper__header {
+        @include vendor.interactive-reset;
+        @include vendor.font-smoothing;
+        position: relative;
+        isolation: isolate;
+        display: inline-flex;
+        align-items: flex-start;
+        gap: _slot(gap);
+        box-sizing: border-box;
+        min-block-size: _slot(header-min-height);
+        margin: 0;
+        padding: $_padding-block $_padding-inline;
+        border: 0;
+        border-radius: _slot(header-border-radius);
+        background: none;
+        color: _slot(label-text-color);
+        @include _type(label);
+        text-align: start;
+        cursor: pointer;
+        transition: color $_duration $_easing;
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: focus-ring.token(offset);
+        }
+    }
+
+    // Hover turns the label and an outlined mark ink, a press primary. Focus is the ring alone.
+    .duc-stepper__header:hover:not(
+            .duc-stepper__header--selected,
+            .duc-stepper__header--error,
+            .duc-stepper__header--unreachable,
+            .duc-stepper__header--disabled
+        ) {
+        @include _text-state(_slot(hover-label-text-color));
+    }
+
+    .duc-stepper__header:active:not(
+            .duc-stepper__header--selected,
+            .duc-stepper__header--error,
+            .duc-stepper__header--unreachable,
+            .duc-stepper__header--disabled
+        ) {
+        @include _text-state(_slot(press-label-text-color));
+    }
+
+    .duc-stepper__header--selected {
+        color: _slot(active-label-text-color);
+    }
+
+    .duc-stepper__header--error {
+        color: _slot(invalid-label-text-color);
+    }
+
+    // Can't be opened yet: still focusable, but no hover or press.
+    .duc-stepper__header--unreachable {
+        cursor: default;
+    }
+
+    // Disabled: the mark and text fade, not the focus ring.
+    .duc-stepper__header--disabled > :is(.duc-stepper__mark, .duc-stepper__text) {
+        opacity: _slot(disabled-opacity);
+    }
+
+    .duc-stepper--label-end .duc-stepper__header {
+        flex: none;
+    }
+
+    .duc-stepper--vertical .duc-stepper__header {
+        inline-size: 100%;
+    }
+
+    .duc-stepper__mark {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        inline-size: $_mark-size;
+        block-size: $_mark-size;
+        // An outline, filled in the other states so nothing shifts.
+        border: _slot(mark-border-width) solid _slot(mark-border-color);
+        border-radius: _slot(mark-border-radius);
+        background-color: transparent;
+        color: _slot(mark-text-color);
+        @include _type(mark);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        transition:
+            color $_duration $_easing,
+            border-color $_duration $_easing,
+            background-color $_duration $_easing;
+
+        svg {
+            inline-size: _slot(mark-icon-size);
+            block-size: _slot(mark-icon-size);
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            shape-rendering: geometricPrecision;
+        }
+    }
+
+    .duc-stepper__header--selected .duc-stepper__mark--number {
+        border-color: _slot(active-mark-background-color);
+        background-color: _slot(active-mark-background-color);
+        color: _slot(active-mark-text-color);
+    }
+
+    .duc-stepper__mark--done,
+    .duc-stepper__mark--edit {
+        border-color: _slot(done-mark-background-color);
+        background-color: _slot(done-mark-background-color);
+        color: _slot(done-mark-text-color);
+    }
+
+    .duc-stepper__mark--error {
+        border-color: _slot(invalid-mark-background-color);
+        background-color: _slot(invalid-mark-background-color);
+        color: _slot(invalid-mark-text-color);
+    }
+
+    // The label's first line is centred on the mark.
+    .duc-stepper__text {
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+        padding-block-start: calc(($_mark-size - 1lh) / 2);
+    }
+
+    .duc-stepper__label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .duc-stepper__description {
+        color: _slot(description-text-color);
+        @include _type(description);
+    }
+
+    .duc-stepper__connector {
+        position: relative;
+        overflow: hidden;
+        border-radius: _slot(connector-border-radius);
+        background-color: _slot(connector-color);
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: _slot(done-connector-color);
+            transform-origin: left;
+            scale: 0 1;
+            transition: scale $_fill-transition;
+        }
+
+        &:dir(rtl)::after {
+            transform-origin: right;
+        }
+    }
+
+    .duc-stepper__connector--done::after {
+        scale: 1 1;
+    }
+
+    // A rule between headers, at the marks' middle.
+    .duc-stepper--horizontal .duc-stepper__connector {
+        flex: 1 1 auto;
+        align-self: flex-start;
+        block-size: $_line-width;
+        min-inline-size: _slot(connector-min-width);
+        margin-block-start: calc($_padding-block + ($_mark-size - $_line-width) / 2);
+        margin-inline: $_connector-margin;
+    }
+
+    // Labels under the marks: equal cells, the line from one mark's edge to the next's.
+    .duc-stepper--label-bottom {
+        .duc-stepper__item,
+        .duc-stepper__item:not(:first-child) {
+            position: relative;
+            flex: 1 1 0;
+            min-inline-size: _slot(item-min-width);
+        }
+
+        .duc-stepper__header {
+            flex-direction: column;
+            align-items: center;
+            gap: $_connector-margin;
+            inline-size: 100%;
+            padding-inline: 0;
+            text-align: center;
+        }
+
+        .duc-stepper__text {
+            align-items: center;
+            padding-block-start: 0;
+        }
+
+        .duc-stepper__label {
+            white-space: normal;
+        }
+
+        .duc-stepper__item:not(:first-child) .duc-stepper__connector {
+            position: absolute;
+            inset-block-start: calc($_padding-block + ($_mark-size - $_line-width) / 2);
+            inset-inline-start: calc(-50% + $_mark-size / 2 + $_connector-margin);
+            inset-inline-end: calc(50% + $_mark-size / 2 + $_connector-margin);
+            min-inline-size: 0;
+            margin: 0;
+        }
+    }
+
+    .duc-stepper__panels {
+        position: relative;
+        min-inline-size: 0;
+    }
+
+    .duc-stepper__panel {
+        box-sizing: border-box;
+        padding: _slot(panel-padding-block) _slot(panel-padding-inline);
+        color: _slot(panel-text-color);
+        @include _type(panel);
+        animation: duc-stepper-panel-enter _slot(panel-enter-duration) _slot(panel-enter-easing);
+
+        // Kept, so what was typed stays, but out of the page and its tab order.
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    // A vertical step's body, indented to the label, opening to its panel's height.
+    .duc-stepper__region {
+        @include base.disclosure-region(
+            _slot(body-transition-duration),
+            _slot(body-transition-easing)
+        );
+        box-sizing: border-box;
+        min-block-size: calc($_connector-margin * 2);
+        padding-inline: calc($_padding-inline + $_mark-size + _slot(gap)) $_padding-inline;
+    }
+
+    .duc-stepper__body {
+        @include base.disclosure-body();
+        @include base.disclosure-fade(_slot(content-fade-duration), _slot(body-transition-easing));
+    }
+
+    // Vertical panels open instead of rising.
+    .duc-stepper--vertical .duc-stepper__panel {
+        padding-inline: 0;
+        animation: none;
+    }
+
+    .duc-stepper__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: _slot(actions-gap);
+        margin-block-start: _slot(actions-margin-block-start);
+    }
+
+    @keyframes duc-stepper-panel-enter {
+        from {
+            opacity: 0;
+            translate: 0 0.25rem;
+        }
+    }
+
+    .duc-stepper__panel {
+        @include base.motion-reduced {
+            animation: none;
+        }
+    }
+
+    // Compacts below 32.5rem of its own width, or when the labels overflow.
+    @container duc-stepper (inline-size < 32.5rem) {
+        :where(.duc-stepper) {
+            @include _compact;
+        }
+    }
+
+    .duc-stepper--compact {
+        @include _compact;
+    }
+
+    // Forced colours drop the fills, so the marks and lines take system colours.
+    @media (forced-colors: active) {
+        .duc-stepper__mark,
+        .duc-stepper__connector,
+        .duc-stepper--vertical .duc-stepper__item::before,
+        .duc-stepper--vertical .duc-stepper__item::after {
+            forced-color-adjust: none;
+        }
+
+        .duc-stepper__mark {
+            border-color: CanvasText;
+            background-color: Canvas;
+            color: CanvasText;
+        }
+
+        .duc-stepper__header--selected .duc-stepper__mark {
+            border-color: Highlight;
+            background-color: Highlight;
+            color: HighlightText;
+        }
+
+        .duc-stepper__mark--done,
+        .duc-stepper__mark--edit {
+            border-color: CanvasText;
+            background-color: CanvasText;
+            color: Canvas;
+        }
+
+        .duc-stepper__header--disabled .duc-stepper__mark {
+            border-color: GrayText;
+            background-color: Canvas;
+            color: GrayText;
+        }
+
+        .duc-stepper__header--disabled {
+            color: GrayText;
+        }
+
+        .duc-stepper__header--disabled > :is(.duc-stepper__mark, .duc-stepper__text) {
+            opacity: 1;
+        }
+
+        .duc-stepper__connector,
+        .duc-stepper--vertical .duc-stepper__item::before {
+            background-color: GrayText;
+        }
+
+        .duc-stepper__connector::after,
+        .duc-stepper--vertical .duc-stepper__item::after {
+            background-color: CanvasText;
+        }
+
+        .duc-stepper__header:focus-visible {
+            outline-color: Highlight;
+        }
+    }
+
+    @media print {
+        .duc-stepper__mark,
+        .duc-stepper__connector {
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+    }
+}

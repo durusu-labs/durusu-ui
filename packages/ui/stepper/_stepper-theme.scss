@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './stepper-tokens';
+
+/// Emits validated token overrides for the stepper.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        stepper-tokens.all-tokens(),
+        stepper,
+        $scope-in-component: false
+    );
+}

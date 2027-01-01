@@ -1,0 +1,83 @@
+@use 'sass:string';
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Returns the stepper's tokens. Theme them with `stepper-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $muted: component.system-token($system, on-surface-muted);
+    $on-surface: component.system-token($system, on-surface);
+    $primary: component.system-token($system, primary);
+    $on-primary: component.system-token($system, on-primary);
+    $danger: component.system-token($system, danger);
+    $move: component.system-token($system, easing-move);
+
+    @return (
+        // Gap between the mark and the label.
+        gap: 12px,
+        // Minimum cell width when labels sit under the marks.
+        item-min-width: 6rem,
+        // Header of a disabled step.
+        disabled-opacity: component.system-token($system, opacity-disabled-content),
+        label-text-color: $muted,
+        label-font: component.font(label-medium, medium),
+        label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        active-label-text-color: $on-surface,
+        // Hover turns the label and outlined mark ink, a press primary.
+        hover-label-text-color: $on-surface,
+        press-label-text-color: component.system-token($system, primary),
+        invalid-label-text-color: $danger,
+        description-text-color: $muted,
+        description-font: component.font(body-medium),
+        description-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        // Mark and its padding, 2.5rem as the other navigation headers.
+        header-min-height: sizes.$height-medium,
+        header-padding-block: 4px,
+        header-padding-inline: 8px,
+        header-border-radius: component.system-token($system, radius-lg),
+        mark-size: 32px,
+        mark-border-radius: component.system-token($system, radius-full),
+        // Outline of an upcoming step, transparent on the others so nothing shifts.
+        mark-border-width: 2px,
+        mark-icon-size: 16px,
+        mark-border-color: component.system-token($system, outline),
+        mark-text-color: $muted,
+        mark-font: string.unquote(
+                '#{component.token(font-weight-medium)} 0.875rem/#{component.token(label-medium-line-height)} #{component.token(font-family)}'
+            ),
+        mark-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        active-mark-background-color: $primary,
+        active-mark-text-color: $on-primary,
+        invalid-mark-background-color: $danger,
+        invalid-mark-text-color: component.system-token($system, on-danger),
+        // Thickness of the line between steps.
+        connector-width: 2px,
+        connector-min-width: 24px,
+        connector-border-radius: component.system-token($system, radius-full),
+        // Gap between a line's end and the mark or text it meets.
+        connector-margin: 8px,
+        connector-color: component.system-token($system, outline-subtle),
+        connector-fill-duration: component.system-token($system, duration-250),
+        connector-fill-easing: $move,
+        panel-padding-block: 16px,
+        // Matches the header's, so a panel lines up with the first mark.
+        panel-padding-inline: 8px,
+        panel-text-color: $on-surface,
+        panel-enter-duration: component.system-token($system, duration-200),
+        panel-enter-easing: component.system-token($system, easing-enter),
+        panel-font: component.font(body-medium),
+        panel-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        actions-gap: 8px,
+        actions-margin-block-start: 16px,
+        done-mark-background-color: $primary,
+        done-mark-text-color: $on-primary,
+        done-connector-color: $primary,
+        // Body of a vertical step opening, as the accordion's.
+        body-transition-duration: component.system-token($system, duration-250),
+        body-transition-easing: $move,
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: $move,
+        // Content fading in while it opens.
+        content-fade-duration: component.system-token($system, duration-150)
+    );
+}
