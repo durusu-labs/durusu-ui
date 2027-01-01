@@ -31,6 +31,7 @@ import { hasModifierKey, IdGenerator, isComposingEvent, LiveAnnouncer } from '@d
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
 import {
     devWarning,
+    fold,
     ManagedTimeout,
     normalizeClasses,
     optionalBooleanAttribute
@@ -45,7 +46,6 @@ import { connectToInputGroup, InputGroupContext } from '@durusu/ui/input-group';
 import {
     AnyOption,
     DURUSU_OPTION_PARENT,
-    fold,
     groupOptionRows,
     labelOf,
     ListOption,

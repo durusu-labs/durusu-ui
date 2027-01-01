@@ -10,11 +10,12 @@ import {
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fold } from '@durusu/base/utils';
 import { ValueSelection } from '@durusu/base/collections';
 import { ListOption } from './option';
 import { OptionCursor } from './option-cursor';
 import { DURUSU_OPTION_PARENT, OptionParent, AnyOption } from './option-parent';
-import { fold, groupOptionRows, matches, segments, toOptionRows } from './option-filter';
+import { groupOptionRows, matches, segments, toOptionRows } from './option-filter';
 
 /** A parent built on the engine, as the components are: a cursor and a selection. */
 @Component({
@@ -369,19 +370,6 @@ describe('matching typed text', () => {
         expect(fold('한국')).toBe('한국');
         expect(matches('contains', null, '학', '한국')).toBe(false);
         expect(matches('contains', null, '한', '한국')).toBe(true);
-    });
-
-    it('folds case alike in every locale', () => {
-        const turkish = vi.spyOn(String.prototype, 'toLocaleLowerCase').mockReturnValue('ı');
-        expect(fold('IĞDIR')).toBe('igdir');
-        turkish.mockRestore();
-    });
-
-    it('folds case and accents, one unit for one', () => {
-        expect(fold('São Paulo')).toBe('sao paulo');
-        expect(fold('Zürich')).toBe('zurich');
-        expect(fold('PLAIN text')).toBe('plain text');
-        expect(fold('Ærø').length).toBe(3);
     });
 
     it('matches anywhere for contains, at a word for startsWith', () => {

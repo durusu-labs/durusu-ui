@@ -23,13 +23,12 @@ import {
 import { hasModifierKey, IdGenerator, isComposingEvent, KeyManager } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
 import { Disclosure } from '@durusu/base/disclosure';
-import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { optionalBooleanAttribute, devWarning, fold } from '@durusu/base/utils';
 import { PseudoCheckbox, PseudoCheckboxState } from '@durusu/ui/checkbox';
 import { CircularProgress } from '@durusu/ui/circular-progress';
 import { classMap } from '@durusu/ui/common';
 import { TextInput } from '@durusu/ui/input';
 import { InputGroup, InputGroupAddon } from '@durusu/ui/input-group';
-import { fold } from '@durusu/ui/option';
 import { injectRippleMode } from '@durusu/ui/ripple';
 import { injectTreeviewConfig, injectTreeviewLabels } from './treeview-config';
 import { deepTreeviewWarning, unnamedTreeviewWarning } from './treeview-errors';

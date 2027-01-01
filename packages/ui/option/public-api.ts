@@ -3,7 +3,6 @@ export { OptionGroup } from './option-group';
 export { OptionModule } from './option-module';
 export { DURUSU_OPTION_PARENT, type AnyOption, type OptionParent } from './option-parent';
 export {
-    fold,
     groupOptionRows,
     labelOf,
     matches,
