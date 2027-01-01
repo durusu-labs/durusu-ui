@@ -33,6 +33,19 @@ Where a class is named apart from its selector, such as `TextInput` and `[durusu
 
 What sort of thing it is takes `type` in inputs, config keys and types, private ones included, never `kind`: `menuItemType` with `MenuItemType`, `ChipContainerType`. On a `<button>` or an `<input>`, plain `type` is the native attribute, so there the input carries the directive's name.
 
+## Inputs, outputs and config
+
+One behaviour has one name, whichever component has it.
+
+- **Open** is the two-way `[(open)]` on an overlay, and `[(menuOpen)]`, the trigger's name first, on a trigger. Beside it, `(opened)` and `(closed)` emit once the overlay has entered and left.
+- **The user's choice** among several is `(selectionChange)`. `(change)` is for a single control, as the native one is: a checkbox, a radio button, a switch.
+- **A row's identity** is `trackBy`, a function given the item first and its index second.
+- **A value's text** is `displayWith`, which returns all of it. What follows the value is its `unit`.
+- **Lines between what a component holds** are `dividers`, `'none'` or `'full'`.
+- **A corner** is hyphenated, block side first: `'top-end'`. Under something is `'below'`, and its bottom edge is `'bottom'`.
+- **The page you are on** is `current`, as in `aria-current`.
+- **Words a component writes or says by itself** come from `provide<Component>Labels()`, never from its config.
+
 ## Sizes
 
 Every `size` input takes exactly `small`, `medium` or `large`.

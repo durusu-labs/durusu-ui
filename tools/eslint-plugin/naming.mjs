@@ -8,6 +8,50 @@ const browserGlobals = Object.keys(globals.browser)
     .sort();
 const globalNames = new RegExp(`^(${browserGlobals.join('|')})$`).source;
 
+/** An input or a model named by `name`, a pattern, `input.required()` and aliases included. */
+const inputNamed = name => [
+    `PropertyDefinition[key.name=/${name}/] > CallExpression:matches([callee.name=/^(input|model)$/], [callee.object.name=/^(input|model)$/])`,
+    `CallExpression:matches([callee.name=/^(input|model)$/], [callee.object.name=/^(input|model)$/]) Property[key.name='alias'] > Literal[value=/${name}/]`
+];
+
+/**
+ * One behaviour, one name: names a component's siblings don't use, each with the one they do.
+ * They hold for components and for the engines components inherit inputs from.
+ */
+const oneName = [
+    ...[
+        ['^track$', "An item's identity is trackBy: (item, index) => key, as on every list."],
+        ['^divided$', "Lines between items are dividers: 'none' | 'full', as on the list."],
+        ['^active$', 'The page or item you are on is current, as in aria-current.']
+    ].flatMap(([name, message]) => inputNamed(name).map(selector => ({ selector, message }))),
+    {
+        selector: 'TSLiteralType > Literal[value=/^(top|bottom|center) (start|center|end)$/]',
+        message: "Two-word places are joined by a hyphen, e.g. 'top-end'."
+    },
+    {
+        selector:
+            'TSTypeAliasDeclaration[id.name=/LabelPosition$/] TSLiteralType > Literal[value=/^(top|bottom)$/]',
+        message: "A label sits 'above' or 'below' what it names."
+    },
+    {
+        selector:
+            "ClassBody:has(PropertyDefinition[key.name='value'][value.callee.name='model']) > PropertyDefinition[key.name='change'][value.callee.name='output']",
+        message: 'A picker of a value emits selectionChange. Only an on/off control emits change.'
+    },
+    {
+        selector:
+            "ClassBody:not(:has(PropertyDefinition[key.name=/(^o|O)pened$/][value.callee.name='output'])) > PropertyDefinition[key.name=/(^c|C)losed$/][value.callee.name='output']",
+        message: 'What emits closed emits opened too.'
+    },
+    {
+        // Text and functions that write it. A label's position or a switch for it is no text.
+        selector:
+            'TSInterfaceDeclaration[id.name=/Config$/] > TSInterfaceBody > TSPropertySignature[key.name=/(^l|L)abel$/] > TSTypeAnnotation > :matches(TSStringKeyword, TSFunctionType)',
+        message:
+            'Fixed words go in the Labels definition, with provide<Name>Labels(), not the config.'
+    }
+];
+
 const decorated = prop =>
     `ClassDeclaration > Decorator > CallExpression[callee.name=/^(Component|Directive)$/] > ObjectExpression > Property[key.name='${prop}']`;
 
@@ -29,6 +73,7 @@ function restrictedSyntax(layer, { slots }) {
             selector,
             message: 'Names say type, not kind, e.g. menuItemType (docs/NAMING.md, Types).'
         })),
+        ...oneName,
         layer === 'ui'
             ? {
                   selector:
