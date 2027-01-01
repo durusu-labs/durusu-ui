@@ -57,6 +57,9 @@ export class DialogTrigger<Result = unknown> {
     /** Options for a component or a template. A `<durusu-dialog>` takes its own inputs. */
     readonly dialogTriggerOptions = input({}, { transform: valueOr<DialogOptions>({}) });
 
+    /** Emits once a component or template dialog has entered. */
+    readonly dialogOpened = output<void>();
+
     /** Emits the result once a component or template dialog has closed. */
     readonly dialogClosed = output<Result | undefined>();
 
@@ -94,6 +97,9 @@ export class DialogTrigger<Result = unknown> {
                 ...this.dialogTriggerOptions()
             });
             this._own.set(ref);
+            void ref.opened.then(() => {
+                if (!this._destroyed) this.dialogOpened.emit();
+            });
             void ref.closed.then(result => {
                 if (this._own() === ref) this._own.set(null);
                 if (!this._destroyed) this.dialogClosed.emit(result);

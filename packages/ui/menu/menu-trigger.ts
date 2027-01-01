@@ -10,6 +10,7 @@ import {
     inject,
     Injector,
     input,
+    model,
     isDevMode,
     output,
     OutputEmitterRef,
@@ -34,6 +35,7 @@ import {
 } from '@durusu/base/utils';
 import { getDirection } from '@durusu/base/bidi';
 import {
+    bindOpen,
     ConnectedPanel,
     connectedFlipChain,
     ConnectedPosition,
@@ -564,6 +566,9 @@ export class MenuTrigger extends MenuTriggerBase {
     /** Whether the trigger is disabled. An open menu closes. */
     readonly menuDisabled = input(false, { transform: booleanAttribute });
 
+    /** Whether the menu is open. Two-way. An open it refuses, as while disabled, sets this back to `false`. */
+    readonly menuOpen = model(false);
+
     /** Emits once the menu has entered. */
     readonly menuOpened = output<void>();
 
@@ -593,6 +598,16 @@ export class MenuTrigger extends MenuTriggerBase {
 
     /** Whether the open menu came from a hover, which left focus where it was. */
     private _openedOnHover = false;
+
+    constructor() {
+        super();
+        bindOpen({
+            open: this.menuOpen,
+            shown: this._expanded,
+            show: () => this.open(),
+            hide: () => this.close()
+        });
+    }
 
     /** Opens the menu, and focuses its first item. */
     open(): void {

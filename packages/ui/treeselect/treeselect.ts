@@ -37,6 +37,7 @@ import {
 } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
 import { textOr, valueOr } from '@durusu/base/utils';
+import { bindOpen } from '@durusu/base/overlay';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
 import { devWarning, normalizeClasses, optionalBooleanAttribute } from '@durusu/base/utils';
@@ -213,6 +214,9 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
 
     /** Emits when a parent closes. */
     readonly nodeCollapse = output<TreeNode<T>>();
+
+    /** Whether the panel is open. Two-way. An open it refuses, as while disabled, sets this back to `false`. */
+    readonly openState = model(false, { alias: 'open' });
 
     /** Emits when the panel has opened. */
     readonly opened = output<void>();
@@ -598,6 +602,12 @@ export class Treeselect<T = unknown> implements BoxedFieldControl, ControlValueA
         }
 
         inject(DestroyRef).onDestroy(() => this._panel.dispose());
+        bindOpen({
+            open: this.openState,
+            shown: this._panelOpen,
+            show: () => this.open(),
+            hide: () => this.close()
+        });
     }
 
     /** Opens the panel. */

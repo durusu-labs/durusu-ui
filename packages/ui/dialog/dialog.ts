@@ -155,6 +155,9 @@ export class Dialog<Result = unknown, Data = unknown> {
         alias: 'aria-describedby'
     });
 
+    /** Emits once the dialog has entered. Not emitted if it closed before entering. */
+    readonly opened = output<void>();
+
     /** Emits the result once the dialog has closed, `undefined` for Escape and the backdrop. */
     readonly closed = output<Result | undefined>();
 
@@ -209,6 +212,9 @@ export class Dialog<Result = unknown, Data = unknown> {
         if (state === 'opening' || state === 'open') return;
         const ref = this._dialogs.open<Result, Data>(this._template(), this._options());
         this._ref.set(ref);
+        void ref.opened.then(() => {
+            if (!this._destroyed && this._ref() === ref) this.opened.emit();
+        });
         void ref.closed.then(result => {
             if (this._destroyed) return;
             // A dialog opened again during the exit keeps `open` true.

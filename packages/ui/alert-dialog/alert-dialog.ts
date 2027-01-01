@@ -72,6 +72,9 @@ export class AlertDialog<Result = boolean, Data = unknown> {
     /** Accessible name of the alert dialog, in place of its title. */
     readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 
+    /** Emits once the alert dialog has entered. Not emitted if it closed before entering. */
+    readonly opened = output<void>();
+
     /**
      * Emits the answer once the alert dialog has closed: `true` from `alertDialogAction`,
      * `false` from `alertDialogCancel`, and `undefined` for Escape.
@@ -141,6 +144,9 @@ export class AlertDialog<Result = boolean, Data = unknown> {
             ariaLabel: this.ariaLabel()
         });
         this._ref.set(ref);
+        void ref.opened.then(() => {
+            if (!this._destroyed && this._ref() === ref) this.opened.emit();
+        });
         void ref.closed.then(result => {
             if (this._destroyed) return;
             // One opened again during the exit keeps `open` true.

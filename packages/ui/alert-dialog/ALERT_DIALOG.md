@@ -84,6 +84,7 @@ provideAlertDialogLabels({ ok: 'D’accord', cancel: 'Annuler' })
 | `[(open)]`                 | Whether it is open. Two-way.                                                                                                     |
 | `data`                     | The template's `$implicit`.                                                                                                      |
 | options                    | `canDismiss`, `position`, `width`, `restoreFocus`, `panelClass`, `backdropClass`, `enterDuration`, `exitDuration`, `aria-label`. |
+| `(opened)`                 | Once it has entered. Not if it closed before then.                                                                               |
 | `(closed)`                 | The result, once closed: `false` for Cancel, `undefined` for Escape, and the action's value.                                     |
 | `show()`, `close(result?)` | Open it, as setting `open` does, and close it, as an action does.                                                                |
 | `ref()`                    | The open alert dialog's ref, or `null`.                                                                                          |

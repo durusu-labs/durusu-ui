@@ -44,11 +44,12 @@ Outside a field, name the picker: `<input [timepickerInput]="picker">`, `<durusu
 | `disabled`    | `boolean`                  | its input's state   | A disabled picker does not open; typing still works.                                      |
 | `aria-label`  | `string`                   | the field's label   | The list's name. Outside a field, the labels' `panel`.                                    |
 
-| Output         | Emits                      |
-| -------------- | -------------------------- |
-| `timeSelected` | A time picked in the list. |
-| `opened`       | Once the list has entered. |
-| `closed`       | Once the list has left.    |
+| Output         | Emits                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `timeSelected` | A time picked in the list.                                                                                     |
+| `openChange`   | Two-way, `[(open)]`: whether the list is open. An open it refuses, as while disabled, sets it back to `false`. |
+| `opened`       | Once the list has entered.                                                                                     |
+| `closed`       | Once the list has left.                                                                                        |
 
 | Member                          | Notes                                               |
 | ------------------------------- | --------------------------------------------------- |

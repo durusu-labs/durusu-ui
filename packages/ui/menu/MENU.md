@@ -100,6 +100,8 @@ Parts of an item, by attribute:
 | `menuOpenOnHover`                  | `boolean`     | `false`             | Open on hover. The pointer can travel into the menu.                                       |
 | `menuOpenDelay` / `menuCloseDelay` | `number`      | config (200/200 ms) | Hover timings.                                                                             |
 
+`[(menuOpen)]` is two-way: whether the menu is open. An open it refuses, as while disabled, sets it back to `false`.
+
 Outputs: `menuOpened` once the menu has entered, `menuClosed(reason)` once it has left. They pair up: a menu closed before it finished entering emits neither. Methods: `open()`, `close()`, `toggle()`, `isOpen()`. The trigger carries `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` while open.
 
 To open a menu at the pointer on a right click, use a [context menu](../context-menu/CONTEXT_MENU.md). For a row of menus that stays on screen, use a [menubar](../menubar/MENUBAR.md). Both hold the items described here.

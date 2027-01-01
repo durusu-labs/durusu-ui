@@ -107,6 +107,9 @@ export class FloatingPanel<Data = unknown> implements FloatingPanelHost {
     /** Classes added to the overlay pane, as a theming scope. */
     readonly panelClass = input<string | readonly string[]>();
 
+    /** Emits once the panel has entered. Not emitted if it closed before entering. */
+    readonly opened = output<void>();
+
     /** Emits once the panel has closed. */
     readonly closed = output<void>();
 
@@ -207,6 +210,9 @@ export class FloatingPanel<Data = unknown> implements FloatingPanelHost {
             }
         );
         this._ref.set(ref);
+        void ref.opened.then(() => {
+            if (!this._destroyed && this._ref() === ref) this.opened.emit();
+        });
         void ref.closed.then(() => {
             if (this._destroyed) return;
             // A panel opened again during the exit keeps `open` true.

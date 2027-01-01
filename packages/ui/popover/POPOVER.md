@@ -48,11 +48,12 @@ Outputs `opened` (once it has entered) and `closed` (once it has left). `id` is 
 
 ## Trigger
 
-| Input / output    | Notes                                                                     |
-| ----------------- | ------------------------------------------------------------------------- |
-| `popoverDisabled` | Ignores clicks, makes `open()` do nothing, and closes an open popover.    |
-| `popoverOpened`   | Fires once the popover has entered.                                       |
-| `popoverClosed`   | Fires once it has left. A popover closed before it entered fires neither. |
+| Input / output      | Notes                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `popoverDisabled`   | Ignores clicks, makes `open()` do nothing, and closes an open popover.                                                   |
+| `popoverOpenChange` | Two-way, `[(popoverOpen)]`: whether the popover is open. An open it refuses, as while disabled, sets it back to `false`. |
+| `popoverOpened`     | Fires once the popover has entered.                                                                                      |
+| `popoverClosed`     | Fires once it has left. A popover closed before it entered fires neither.                                                |
 
 Methods through `exportAs: 'popoverTrigger'`: `open()`, `close(restoreFocus?)`, `toggle()` and `isOpen()`, which turns false as soon as a close starts. The trigger carries `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` while open.
 

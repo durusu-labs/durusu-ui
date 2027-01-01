@@ -28,7 +28,13 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { hasModifierKey, IdGenerator, isComposingEvent, LiveAnnouncer } from '@durusu/base/a11y';
-import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
+import {
+    ConnectedPanel,
+    connectedFlipChain,
+    PanelConfig,
+    PanelRef,
+    bindOpen
+} from '@durusu/base/overlay';
 import {
     devWarning,
     fold,
@@ -225,6 +231,9 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
 
     /** Emits when an item made by `createWith` is chosen. */
     readonly created = output<ComboboxCreated>();
+
+    /** Whether the panel is open. Two-way. An open it refuses, as while disabled, sets this back to `false`. */
+    readonly openState = model(false, { alias: 'open' });
 
     /** Emits once the panel has finished entering. */
     readonly opened = output<void>();
@@ -639,6 +648,12 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
             this._announceTimer.cancel();
             this._cursor.destroy();
             this._panel.dispose();
+        });
+        bindOpen({
+            open: this.openState,
+            shown: this._panelOpen,
+            show: () => this.open(),
+            hide: () => this.close()
         });
     }
 

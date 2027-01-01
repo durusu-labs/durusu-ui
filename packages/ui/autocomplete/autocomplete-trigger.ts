@@ -15,6 +15,7 @@ import {
     inject,
     Injector,
     input,
+    model,
     isDevMode,
     Renderer2,
     signal,
@@ -24,7 +25,13 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { devWarning, ManagedTimeout } from '@durusu/base/utils';
 import { hasModifierKey, isComposingEvent, LiveAnnouncer } from '@durusu/base/a11y';
-import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
+import {
+    ConnectedPanel,
+    connectedFlipChain,
+    PanelConfig,
+    PanelRef,
+    bindOpen
+} from '@durusu/base/overlay';
 import { Platform } from '@durusu/base/platform';
 import { DURUSU_CHIP_INPUT } from '@durusu/ui/chips';
 import { injectFieldContext } from '@durusu/ui/field';
@@ -91,6 +98,9 @@ export class AutocompleteTrigger implements ControlValueAccessor {
 
     /** Element that the panel aligns with, instead of the field. */
     readonly autocompleteConnectedTo = input<AutocompleteOrigin | null>(null);
+
+    /** Whether the suggestions are open. Two-way. Set to `true`, it waits for suggestions to show. */
+    readonly autocompleteOpen = model(false);
 
     /** Whether the autocomplete is turned off, leaving a plain input. */
     readonly autocompleteDisabled = input(false, { transform: booleanAttribute });
@@ -341,6 +351,13 @@ export class AutocompleteTrigger implements ControlValueAccessor {
             this._release(this.autocomplete());
             const attached = this._attached();
             if (attached) this._release(attached);
+        });
+        bindOpen({
+            open: this.autocompleteOpen,
+            shown: this._panelOpen,
+            waiting: this._wanted,
+            show: () => this.open(),
+            hide: () => this.close()
         });
     }
 

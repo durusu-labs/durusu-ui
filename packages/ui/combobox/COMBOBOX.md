@@ -194,6 +194,7 @@ A single combobox closes as it chooses. Escape stops at the combobox, so a dialo
 | `selectionChange` | `ComboboxChange`, `{ source, value }`, when the user chooses, removes, creates or clears. A value written by a form or by `[value]` does not emit.                               |
 | `queryChange`     | What is typed, once typing rests.                                                                                                                                                |
 | `created`         | `ComboboxCreated`, `{ text, item }`, once a made item is chosen.                                                                                                                 |
+| `openChange`      | Two-way, `[(open)]`: whether the panel is open. An open it refuses, as while disabled, sets it back to `false`.                                                                  |
 | `opened`          | Once the panel has finished entering.                                                                                                                                            |
 | `closed`          | `ComboboxCloseReason` once the panel has finished leaving: `'select'`, `'escape'`, `'click'`, `'blur'`, `'tab'`, `'empty'` (nothing left to show), or `undefined` for `close()`. |
 

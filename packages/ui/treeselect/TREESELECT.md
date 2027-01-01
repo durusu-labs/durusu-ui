@@ -46,14 +46,15 @@ Use a treeselect when the choices form a hierarchy: places, folders, teams, cate
 | `aria-labelledby`  | `string`                      | —                           | Read before the field's label.                                                |
 | `aria-describedby` | `string`                      | —                           | Read before the field's hints or errors.                                      |
 
-| Output            | Payload                 | Notes                                                                                               |
-| ----------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `valueChange`     | `unknown`               | From the two-way `value`, for any change, a form's included.                                        |
-| `selectionChange` | `TreeselectChange<T>`   | `{ source, value, nodes }`: the user chose, checked, removed a chip or cleared.                     |
-| `nodeExpand`      | `TreeNode<T>`           | A parent opened in the panel: load children it does not have yet.                                   |
-| `nodeCollapse`    | `TreeNode<T>`           | A parent closed in the panel.                                                                       |
-| `opened`          | `void`                  | Once the panel has entered.                                                                         |
-| `closed`          | `TreeselectCloseReason` | Once the panel has left: `'click'`, `'escape'`, `'tab'`, `'select'`, or `undefined` from `close()`. |
+| Output            | Payload                 | Notes                                                                                                           |
+| ----------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `valueChange`     | `unknown`               | From the two-way `value`, for any change, a form's included.                                                    |
+| `selectionChange` | `TreeselectChange<T>`   | `{ source, value, nodes }`: the user chose, checked, removed a chip or cleared.                                 |
+| `nodeExpand`      | `TreeNode<T>`           | A parent opened in the panel: load children it does not have yet.                                               |
+| `nodeCollapse`    | `TreeNode<T>`           | A parent closed in the panel.                                                                                   |
+| `openChange`      | `boolean`               | Two-way, `[(open)]`: whether the panel is open. An open it refuses, as while disabled, sets it back to `false`. |
+| `opened`          | `void`                  | Once the panel has entered.                                                                                     |
+| `closed`          | `TreeselectCloseReason` | Once the panel has left: `'click'`, `'escape'`, `'tab'`, `'select'`, or `undefined` from `close()`.             |
 
 | Member                          | Notes                                                               |
 | ------------------------------- | ------------------------------------------------------------------- |

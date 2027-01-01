@@ -60,12 +60,13 @@ Outside a field, name the picker: `<input [datepickerInput]="picker">`, `<durusu
 | `showSeconds`     | `boolean`                          | config → `false`      | A date-time carries seconds.                         |
 | `disabled`        | `boolean`                          | its input's state     | A disabled picker does not open; typing still works. |
 
-| Output          | Emits when                         |
-| --------------- | ---------------------------------- |
-| `opened`        | The panel has entered.             |
-| `closed`        | The panel has left.                |
-| `monthSelected` | A month is picked in the calendar. |
-| `yearSelected`  | A year is picked in the calendar.  |
+| Output          | Emits when                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------- |
+| `openChange`    | Two-way, `[(open)]`: whether the panel is open. An open it refuses, as while disabled, sets it back to `false`. |
+| `opened`        | The panel has entered.                                                                                          |
+| `closed`        | The panel has left.                                                                                             |
+| `monthSelected` | A month is picked in the calendar.                                                                              |
+| `yearSelected`  | A year is picked in the calendar.                                                                               |
 
 | Member                          | Notes                      |
 | ------------------------------- | -------------------------- |

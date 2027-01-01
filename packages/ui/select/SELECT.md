@@ -43,12 +43,13 @@ Use a select for five or more options, or where space is tight; fewer read bette
 | `aria-labelledby`  | `string`             | —                  | Read before the field's label.                                            |
 | `aria-describedby` | `string`             | —                  | Read before the field's hints or errors.                                  |
 
-| Output            | Payload             | Notes                                                                                               |
-| ----------------- | ------------------- | --------------------------------------------------------------------------------------------------- |
-| `valueChange`     | `unknown`           | From the two-way `value`, for any change, a form's included.                                        |
-| `selectionChange` | `SelectChange`      | `{ source, value }`: the user chose or cleared. A form or `[value]` does not emit.                  |
-| `opened`          | `void`              | Once the panel has entered.                                                                         |
-| `closed`          | `SelectCloseReason` | Once the panel has left: `'click'`, `'escape'`, `'tab'`, `'select'`, or `undefined` from `close()`. |
+| Output            | Payload             | Notes                                                                                                           |
+| ----------------- | ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `valueChange`     | `unknown`           | From the two-way `value`, for any change, a form's included.                                                    |
+| `selectionChange` | `SelectChange`      | `{ source, value }`: the user chose or cleared. A form or `[value]` does not emit.                              |
+| `openChange`      | `boolean`           | Two-way, `[(open)]`: whether the panel is open. An open it refuses, as while disabled, sets it back to `false`. |
+| `opened`          | `void`              | Once the panel has entered.                                                                                     |
+| `closed`          | `SelectCloseReason` | Once the panel has left: `'click'`, `'escape'`, `'tab'`, `'select'`, or `undefined` from `close()`.             |
 
 | Member                          | Notes                                            |
 | ------------------------------- | ------------------------------------------------ |

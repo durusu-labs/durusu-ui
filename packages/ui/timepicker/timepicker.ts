@@ -9,6 +9,7 @@ import {
     inject,
     Injector,
     input,
+    model,
     isDevMode,
     output,
     signal,
@@ -26,7 +27,7 @@ import {
     isEscapeDismissal,
     KeyManager
 } from '@durusu/base/a11y';
-import { ConnectedPanel, PanelConfig, PanelRef } from '@durusu/base/overlay';
+import { bindOpen, ConnectedPanel, PanelConfig, PanelRef } from '@durusu/base/overlay';
 import { Platform } from '@durusu/base/platform';
 import { scrollIntoList } from '@durusu/base/scrolling';
 import { clamp, devWarning, normalizeClasses, optionalBooleanAttribute } from '@durusu/base/utils';
@@ -123,6 +124,9 @@ export class Timepicker implements TimepickerHost, OptionParent {
 
     /** Emits a time picked in the list. */
     readonly timeSelected = output<PlainTime>();
+
+    /** Whether the list is open. Two-way. An open it refuses, as while disabled, sets this back to `false`. */
+    readonly openState = model(false, { alias: 'open' });
 
     /** Emits when the list has opened. */
     readonly opened = output<void>();
@@ -287,6 +291,12 @@ export class Timepicker implements TimepickerHost, OptionParent {
         inject(DestroyRef).onDestroy(() => {
             this._keys.destroy();
             this._panel.dispose();
+        });
+        bindOpen({
+            open: this.openState,
+            shown: this._panelOpen,
+            show: () => this.open(),
+            hide: () => this.close()
         });
     }
 

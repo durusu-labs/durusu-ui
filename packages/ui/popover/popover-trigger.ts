@@ -10,6 +10,7 @@ import {
     inject,
     Injector,
     input,
+    model,
     output,
     signal,
     untracked
@@ -24,6 +25,7 @@ import {
 import { getDirection } from '@durusu/base/bidi';
 import {
     ArrowTracker,
+    bindOpen,
     CONNECTED_SIDE_POSITIONS,
     ConnectedPanel,
     ConnectedPosition,
@@ -86,6 +88,9 @@ export class PopoverTrigger implements CoordinatedPopover {
 
     /** Whether the trigger is disabled. An open popover closes. */
     readonly popoverDisabled = input(false, { transform: booleanAttribute });
+
+    /** Whether the popover is open. Two-way. An open it refuses, as while disabled, sets this back to `false`. */
+    readonly popoverOpen = model(false);
 
     /** Emits once the popover has entered. */
     readonly popoverOpened = output<void>();
@@ -202,6 +207,12 @@ export class PopoverTrigger implements CoordinatedPopover {
             this._coordinator.release(this);
             this._panel.dispose();
             this._release();
+        });
+        bindOpen({
+            open: this.popoverOpen,
+            shown: this._expanded,
+            show: () => this.open(),
+            hide: () => this.close()
         });
     }
 

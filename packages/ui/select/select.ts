@@ -37,7 +37,13 @@ import {
     isHeldPress,
     LiveAnnouncer
 } from '@durusu/base/a11y';
-import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
+import {
+    ConnectedPanel,
+    connectedFlipChain,
+    PanelConfig,
+    PanelRef,
+    bindOpen
+} from '@durusu/base/overlay';
 import {
     devWarning,
     normalizeClasses,
@@ -190,6 +196,9 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
 
     /** Emits when the user chooses or clears. */
     readonly selectionChange = output<SelectChange>();
+
+    /** Whether the panel is open. Two-way. An open it refuses, as while disabled, sets this back to `false`. */
+    readonly openState = model(false, { alias: 'open' });
 
     /** Emits once the panel has finished entering. */
     readonly opened = output<void>();
@@ -502,6 +511,12 @@ export class Select implements BoxedFieldControl, ControlValueAccessor, OptionPa
         inject(DestroyRef).onDestroy(() => {
             this._cursor.destroy();
             this._panel.dispose();
+        });
+        bindOpen({
+            open: this.openState,
+            shown: this._panelOpen,
+            show: () => this.open(),
+            hide: () => this.close()
         });
     }
 

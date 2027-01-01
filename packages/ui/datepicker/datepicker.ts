@@ -11,6 +11,7 @@ import {
     inject,
     Injector,
     input,
+    model,
     isDevMode,
     linkedSignal,
     output,
@@ -24,6 +25,7 @@ import {
 } from '@angular/core';
 import { FocusTrap, FocusTrapFactory, IdGenerator, isEscapeDismissal } from '@durusu/base/a11y';
 import {
+    bindOpen,
     ConnectedPanel,
     OVERLAY_VIEWPORT_MARGIN,
     PanelConfig,
@@ -201,6 +203,9 @@ export class Datepicker implements DatepickerHost, DatepickerActionsHost, Option
             transform: optionalBooleanAttribute
         }
     );
+
+    /** Whether the panel is open. Two-way. An open it refuses, as while disabled, sets this back to `false`. */
+    readonly openState = model(false, { alias: 'open' });
 
     /** Emits once the panel has entered. */
     readonly opened = output<void>();
@@ -429,6 +434,12 @@ export class Datepicker implements DatepickerHost, DatepickerActionsHost, Option
         inject(DestroyRef).onDestroy(() => {
             this._timeCursor.destroy();
             this._panel.dispose();
+        });
+        bindOpen({
+            open: this.openState,
+            shown: this._panelOpen,
+            show: () => this.open(),
+            hide: () => this.close()
         });
     }
 

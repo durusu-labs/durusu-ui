@@ -61,6 +61,7 @@ import {
 | `restoreFocus`  | `true`         | On close, focus goes back to where it was before opening.                                  |
 | `data`          | —              | The template's `$implicit`.                                                                |
 | `panelClass`    | —              | Classes on the pane.                                                                       |
+| `(opened)`      | —              | Emits once it has entered. Not if it closed before then.                                   |
 | `(closed)`      | —              | Emits once it has closed.                                                                  |
 
 `show()`, `close()` and `toggle()` do from code what `open` does, and `ref()` is the open panel's ref, or `null`. The template also gets the ref as `floatingPanelRef`.

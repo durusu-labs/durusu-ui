@@ -120,6 +120,7 @@ goes back to where it was.
 | `shortcut`                      | `'k'`            | The key that, with Ctrl or ⌘, opens and closes it, unless something else has handled the press. `null` binds none. |
 | `aria-label`                    | `'Command menu'` | Names the dialog.                                                                                                  |
 | `panelClass`                    | —                | Classes on the pane.                                                                                               |
+| `(opened)`                      | —                | Emits once it has entered. Not if it closed before then.                                                           |
 | `(closed)`                      | —                | Emits once it has closed.                                                                                          |
 | `show()`, `close()`, `toggle()` | —                | Do from code what `open` does.                                                                                     |
 

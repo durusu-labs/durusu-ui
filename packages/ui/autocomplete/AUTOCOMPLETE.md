@@ -60,12 +60,13 @@ With `durusuInput`, the input draws its own box, or sits in an input group's: a 
 | `aria-labelledby`        | `string`             | the field's label    | What names the listbox.                                                    |
 | `id`                     | `string`             | generated            | The listbox's: the input's `aria-controls`.                                |
 
-| Output           | Payload                     | Notes                                                                                                          |
-| ---------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `optionSelected` | `AutocompleteSelectedEvent` | `{ source, option, value }`: a click, or Enter or Tab on the suggestion arrowed to.                            |
-| `queryChange`    | `string`                    | What is typed, once typing rests (`searchDebounce`), for a server to search with.                              |
-| `opened`         | `void`                      | Once the panel has entered.                                                                                    |
-| `closed`         | `AutocompleteCloseReason`   | Once it has left: `select`, `enter`, `escape`, `click`, `blur`, `tab`, `empty`, or `undefined` from `close()`. |
+| Output                   | Payload                     | Notes                                                                                                                      |
+| ------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `optionSelected`         | `AutocompleteSelectedEvent` | `{ source, option, value }`: a click, or Enter or Tab on the suggestion arrowed to.                                        |
+| `queryChange`            | `string`                    | What is typed, once typing rests (`searchDebounce`), for a server to search with.                                          |
+| `autocompleteOpenChange` | `boolean`                   | On the input. Two-way, `[(autocompleteOpen)]`: whether the panel is open. Set to `true`, it waits for suggestions to show. |
+| `opened`                 | `void`                      | Once the panel has entered.                                                                                                |
+| `closed`                 | `AutocompleteCloseReason`   | Once it has left: `select`, `enter`, `escape`, `click`, `blur`, `tab`, `empty`, or `undefined` from `close()`.             |
 
 `exportAs: 'durusuAutocomplete'`. `options` is a signal of its suggestions, in the order listed, and `query` one of what is typed in the input that has the panel.
 
