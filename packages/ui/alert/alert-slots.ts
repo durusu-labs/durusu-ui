@@ -1,4 +1,5 @@
 import { computed, Directive, inject, InjectionToken, input } from '@angular/core';
+import { valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { AlertActionsPosition } from './alert-types';
 
@@ -39,7 +40,7 @@ export class AlertIcon {}
 })
 export class AlertActions {
     /** Position of the actions relative to the content. Defaults to `'below'`. */
-    readonly position = input<AlertActionsPosition>('below');
+    readonly position = input('below', { transform: valueOr<AlertActionsPosition>('below') });
 
     protected readonly _hostClasses = computed(() =>
         classMap({
