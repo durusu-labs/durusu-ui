@@ -1,0 +1,40 @@
+<durusu-button-group [appearance]="_appearance()" [color]="_color()" [size]="_size()">
+    <button
+        #actionButton
+        durusuButton
+        class="duc-split-button__action"
+        [type]="type()"
+        [disabled]="disabled()"
+        [disabledInteractive]="_disabledInteractive()"
+        [loading]="loading()"
+        (click)="action.emit($event)"
+    >
+        <!-- A projected icon is the button's icon, on the side it is written. -->
+        <ng-content />
+        @if (_chosenLabel(); as label) {
+            <span class="duc-split-button__label">{{ label }}</span>
+        }
+    </button>
+    <!-- Unavailable but focusable while the action is busy. -->
+    <button
+        durusuIconButton
+        class="duc-split-button__menu"
+        type="button"
+        [disabled]="_menuBlocked()"
+        [disabledInteractive]="_disabledInteractive() || loading()"
+        [menuTriggerFor]="_menu()"
+        [menuOrigin]="_host"
+        [menuDisabled]="_menuBlocked()"
+        [attr.aria-label]="_menuLabel()"
+    >
+        <svg
+            class="duc-split-button__chevron"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            focusable="false"
+        >
+            <path d="M4 6l4 4 4-4" />
+        </svg>
+    </button>
+</durusu-button-group>
+<ng-content select="durusu-menu" />
