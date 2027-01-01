@@ -1,6 +1,7 @@
 @use '@durusu/theming/component';
 
-/// Returns the divider's tokens. Theme them with `divider-overrides()`.
+/// Returns the divider's tokens.
+/// Theme them with `divider-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
 

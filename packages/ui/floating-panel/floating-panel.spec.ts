@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
-// Animations are off, so an open completes at the next render and a close at once. jsdom lays
-// nothing out, so the viewport is given a size.
+// Animations are off, so an open completes at the next render and a close at once.
+// jsdom lays nothing out, so the viewport is given a size.
 
 import { Component, Provider, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

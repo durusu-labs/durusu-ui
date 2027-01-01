@@ -37,7 +37,12 @@ const SINGLE = signal(false).asReadonly();
     styleUrl: './autocomplete.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    providers: [{ provide: DURUSU_OPTION_PARENT, useExisting: forwardRef(() => Autocomplete) }]
+    providers: [
+        {
+            provide: DURUSU_OPTION_PARENT,
+            useExisting: forwardRef(() => Autocomplete)
+        }
+    ]
 })
 export class Autocomplete implements OptionParent {
     private readonly _config = injectAutocompleteConfig();

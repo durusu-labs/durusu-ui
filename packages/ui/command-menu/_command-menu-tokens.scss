@@ -2,8 +2,8 @@
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/sizes';
 
-/// Returns the command menu's tokens. Theme them with
-/// `command-menu-overrides()`.
+/// Returns the command menu's tokens.
+/// Theme them with `command-menu-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
     $on-surface: component.system-token($system, on-surface);

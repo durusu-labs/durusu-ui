@@ -148,8 +148,8 @@ export abstract class MenuBase {
     }
 
     /**
-     * Hands a sideways arrow that has no submenu to enter or leave to the bar the menus are open
-     * from, which moves to its next menu. Returns whether there is such a bar.
+     * Hands a sideways arrow that has no submenu to enter or leave to the bar the menus are open from,
+     * which moves to its next menu. Returns whether there is such a bar.
      */
     private _leaves(event: KeyboardEvent, trigger: MenuTriggerBase): boolean {
         const { forward, back } = trigger._submenuKeys();

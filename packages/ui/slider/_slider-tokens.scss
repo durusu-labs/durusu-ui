@@ -2,7 +2,8 @@
 @use '@durusu/theming/component';
 @use '../common/styles/sizes';
 
-/// Returns the slider's tokens. Theme them with `slider-overrides()`.
+/// Returns the slider's tokens.
+/// Theme them with `slider-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
     $on-surface: component.system-token($system, on-surface);
@@ -94,7 +95,8 @@
     @return map.merge($tokens, role-colors($system));
 }
 
-/// Returns one colour role's tokens. Public, as `meta.get-function` can't reach private names.
+/// Returns one colour role's tokens.
+/// Public, as `meta.get-function` can't reach private names.
 /// @param {Map} $system The system tokens, with `primary` pointed at the role.
 @function role-colors($system) {
     $primary: component.system-token($system, primary);

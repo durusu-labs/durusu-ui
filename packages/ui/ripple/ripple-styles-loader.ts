@@ -1,8 +1,7 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 
 /**
- * Component that loads the ripple's styles the first time ripples are on. Its selector must be
- * unique, since Angular derives the component ID from the selector and template, not the styles.
+ * Component that loads the ripple's styles the first time ripples are on.
  * @docs-private
  */
 @Component({

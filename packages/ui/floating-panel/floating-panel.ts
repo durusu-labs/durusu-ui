@@ -33,9 +33,9 @@ import {
 export type FloatingPanelContext<Data = unknown> = ModalContext<Data, void, 'floatingPanelRef'>;
 
 /**
- * Component that declares a floating panel in a template, shown while `open` is true: a small
- * window over the page, moved by its title bar, resized from its edges and corners, and minimized
- * or maximized from its title bar. The page under it stays in use.
+ * Component that declares a floating panel in a template, shown while `open` is true:
+ * a small window over the page, moved by its title bar, resized from its edges and corners,
+ * and minimized or maximized from its title bar. The page under it stays in use.
  */
 @Component({
     selector: 'durusu-floating-panel',
@@ -61,8 +61,8 @@ export class FloatingPanel<Data = unknown> implements FloatingPanelHost {
     readonly data = input<Data>();
 
     /**
-     * Where the panel's top left corner is, in pixels from the viewport's. Two-way: a drag sets it.
-     * Left unset, the panel opens in the middle of the viewport.
+     * Where the panel's top left corner is, in pixels from the viewport's.
+     * Two-way: a drag sets it. Left unset, the panel opens in the middle of the viewport.
      */
     readonly position = model<FloatingPanelPosition | undefined>(undefined);
 

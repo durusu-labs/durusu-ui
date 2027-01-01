@@ -1,7 +1,8 @@
 @use '@durusu/theming/component';
 @use './ripple-tokens';
 
-/// Emits validated token overrides for the ripple. Unscoped, since any host's layer reads them.
+/// Emits validated token overrides for the ripple.
+/// Unscoped, since any host's layer reads them.
 /// @param {Map} $overrides Token names and their values.
 @mixin overrides($overrides) {
     @include component.validated-overrides(

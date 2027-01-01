@@ -1,7 +1,8 @@
 @use '@durusu/theming/component';
 @use '../common/styles/sizes';
 
-/// Returns the checkbox's tokens. Theme them with `checkbox-overrides()`.
+/// Returns the checkbox's tokens.
+/// Theme them with `checkbox-overrides()`.
 /// The pseudo checkbox uses the same tokens.
 @function all-tokens() {
     $system: component.system-tokens();

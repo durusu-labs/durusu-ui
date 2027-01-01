@@ -1,6 +1,7 @@
 @use '@durusu/theming/component';
 
-/// Returns the meter group's tokens. Theme them with `meter-group-overrides()`.
+/// Returns the meter group's tokens.
+/// Theme them with `meter-group-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
 

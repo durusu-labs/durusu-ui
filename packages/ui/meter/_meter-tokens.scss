@@ -1,6 +1,7 @@
 @use '@durusu/theming/component';
 
-/// Returns the meter's tokens. Theme them with `meter-overrides()`.
+/// Returns the meter's tokens.
+/// Theme them with `meter-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
 

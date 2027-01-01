@@ -276,8 +276,8 @@ export class ToastService extends _ToastStore {
                     : 'polite'
                 : content.live;
         if (live === 'off') return;
-        // The announcer speaks one text at a time, and a newer one takes its place. So the toasts
-        // it has not reached yet are said together.
+        // The announcer speaks one text at a time, and a newer one takes its place.
+        // So the toasts it has not reached yet are said together.
         this._unheard.push(content.title.trim(), content.message);
         this._urgent ||= live === 'assertive';
         void this._announcer
@@ -329,8 +329,8 @@ export class ToastService extends _ToastStore {
     }
 
     /**
-     * Brings outcomes to the front, then removes the oldest toasts past the maximum, unless the
-     * stack is being read. One with no timer stays: it waits to be dismissed, or for its work.
+     * Brings outcomes to the front, then removes the oldest toasts past the maximum,
+     * unless the stack is being read. One with no timer stays: it waits to be dismissed, or for its work.
      */
     private _arrange(position: ToastPosition): void {
         if (this._held.has(position)) return;

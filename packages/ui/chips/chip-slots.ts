@@ -5,7 +5,10 @@ import { IconPosition } from '@durusu/ui/common';
 /** Directive that marks a decorative avatar or initials at the start of a chip. */
 @Directive({
     selector: '[chipAvatar]',
-    host: { class: 'duc-chip__avatar', 'aria-hidden': 'true' }
+    host: {
+        class: 'duc-chip__avatar',
+        'aria-hidden': 'true'
+    }
 })
 export class ChipAvatar {}
 

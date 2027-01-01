@@ -37,8 +37,8 @@ export class DrawerService {
                 container: DrawerContainer,
                 // The sliding element, whose transition ends each phase.
                 animated: '.duc-drawer__surface',
-                // The pane and backdrop keep the overlay's classes. The drawer's element carries
-                // its own, and its stylesheet themes the backdrop.
+                // The pane and backdrop keep the overlay's classes.
+                // The drawer's element carries its own, and its stylesheet themes the backdrop.
                 pane: drawerPanel(position, {
                     ...(floating ? { inset: DRAWER_FLOATING_INSET } : {}),
                     panelClass: normalizeClasses(settings.panelClass),

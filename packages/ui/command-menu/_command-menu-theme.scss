@@ -1,7 +1,8 @@
 @use '@durusu/theming/component';
 @use './command-menu-tokens';
 
-/// Emits validated token overrides for the command menu. Unscoped, so they reach one in a dialog.
+/// Emits validated token overrides for the command menu.
+/// Unscoped, so they reach one in a dialog.
 /// @param {Map} $overrides Token names and their values.
 @mixin overrides($overrides) {
     @include component.validated-overrides(

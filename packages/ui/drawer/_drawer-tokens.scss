@@ -1,6 +1,7 @@
 @use '@durusu/theming/component';
 
-/// Returns the drawer's tokens. Theme them with `drawer-overrides()`.
+/// Returns the drawer's tokens.
+/// Theme them with `drawer-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
 

@@ -24,8 +24,8 @@ const circularMeterGroupConfig = defineConfig<CircularMeterGroupConfig>(
 );
 
 /**
- * Provides the default options for the circular meter group. Nested providers merge with their
- * parents. Its labels are the meter group's.
+ * Provides the default options for the circular meter group.
+ * Nested providers merge with their parents. Its labels are the meter group's.
  */
 export const provideCircularMeterGroupConfig = circularMeterGroupConfig.provide;
 

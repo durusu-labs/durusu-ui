@@ -1,7 +1,7 @@
 @use '@durusu/theming/component';
 @use './toast-tokens';
 
-/// Emits validated token overrides for the toast. Include it on `html`.
+/// Emits validated token overrides for the toast.
 /// @param {Map} $overrides Token names and their values.
 @mixin overrides($overrides) {
     @include component.validated-overrides(

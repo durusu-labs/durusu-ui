@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// Non-Gregorian locale calendars: the grid, lists and keys follow the calendar; the value stays a
-// Gregorian plain date.
+// Non-Gregorian locale calendars: the grid, lists and keys follow the calendar;
+// the value stays a Gregorian plain date.
 
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

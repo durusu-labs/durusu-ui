@@ -1,8 +1,7 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 
 /**
- * Component that loads the input's styles. Its selector must be unique,
- * since Angular derives component IDs from selectors and templates, not styles.
+ * Component that loads the input's styles.
  * @docs-private
  */
 @Component({

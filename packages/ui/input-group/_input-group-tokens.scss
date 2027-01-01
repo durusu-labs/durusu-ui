@@ -1,7 +1,8 @@
 @use '@durusu/theming/component';
 
-/// Returns the input group's tokens. Theme them with
-/// `input-group-overrides()`. The box itself is drawn from the field's tokens.
+/// Returns the input group's tokens.
+/// Theme them with `input-group-overrides()`.
+/// The box itself is drawn from the field's tokens.
 @function all-tokens() {
     $system: component.system-tokens();
 

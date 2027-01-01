@@ -22,7 +22,9 @@ export const DURUSU_EMBEDDED_ALERT = new InjectionToken<boolean>('DURUSU_EMBEDDE
 /** Title of an alert. Use the heading level the page's outline calls for. */
 @Directive({
     selector: '[alertTitle]',
-    host: { class: 'duc-alert__title' }
+    host: {
+        class: 'duc-alert__title'
+    }
 })
 export class AlertTitle {}
 
@@ -52,7 +54,10 @@ export class AlertActions {
 @Directive({
     selector: '[alertDismiss]',
     // Prevent form submission.
-    host: { type: 'button', '(click)': '_alert.dismiss()' }
+    host: {
+        type: 'button',
+        '(click)': '_alert.dismiss()'
+    }
 })
 export class AlertDismiss {
     protected readonly _alert = inject(_AlertHost);

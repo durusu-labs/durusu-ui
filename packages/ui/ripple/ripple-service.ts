@@ -226,8 +226,8 @@ export class RippleService implements EventListenerObject {
         const pending = this._pending;
         if (pending && pending.pointerId === event.pointerId) {
             this._cancelPending();
-            // A tap shorter than the wait still ripples. A cancelled touch, taken by the browser
-            // for a scroll or zoom, doesn't.
+            // A tap shorter than the wait still ripples.
+            // A cancelled touch, taken by the browser for a scroll or zoom, doesn't.
             if (event.type === 'pointercancel') return;
             this._start(pending.host, pending.pointerId, pending.x, pending.y);
         }
@@ -254,8 +254,8 @@ export class RippleService implements EventListenerObject {
     }
 
     /**
-     * Returns the nearest host a press landed in, across shadow roots, or `null` when the press
-     * landed on a control inside that host.
+     * Returns the nearest host a press landed in, across shadow roots,
+     * or `null` when the press landed on a control inside that host.
      */
     private _hostOf(event: Event): HTMLElement | null {
         for (const node of event.composedPath()) {
@@ -321,8 +321,8 @@ export class RippleService implements EventListenerObject {
         }
         if (oldest && waves >= MAX_WAVES) this._end(oldest);
 
-        // A new element per press, so the animation needs no forced layout. Placed as a share of
-        // the layer, so a scaled or zoomed host ripples where it was pressed.
+        // A new element per press, so the animation needs no forced layout.
+        // Placed as a share of the layer, so a scaled or zoomed host ripples where it was pressed.
         const wave = this._document.createElement('span');
         wave.className = WAVE_CLASS;
         const style = wave.style;
@@ -345,8 +345,9 @@ export class RippleService implements EventListenerObject {
             holder
         };
         this._presses.add(press);
-        // The growth is timed from the frame that first draws it. A page kept busy by the press's
-        // own handlers draws it late, and would otherwise fade a circle that had yet to spread.
+        // The growth is timed from the frame that first draws it.
+        // A page kept busy by the press's own handlers draws it late,
+        // and would otherwise fade a circle that had yet to spread.
         press.frame = requestFrame(this._document.defaultView, () => {
             press.frame = 0;
             press.start = performance.now();

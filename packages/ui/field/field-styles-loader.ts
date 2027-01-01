@@ -2,7 +2,6 @@ import { Component, ViewEncapsulation } from '@angular/core';
 
 /**
  * Component that loads the field, field group and field set styles.
- * Its selector must be unique, since Angular derives component IDs from selectors and templates, not styles.
  * @docs-private
  */
 @Component({

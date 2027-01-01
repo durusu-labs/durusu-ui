@@ -29,8 +29,8 @@ export interface MenuItemChoice {
 }
 
 /**
- * Injection token through which a directive on a menu item makes it a radio item and says whether
- * it is the chosen one.
+ * Injection token through which a directive on a menu item makes it a radio item
+ * and says whether it is the chosen one.
  * @docs-private
  */
 export const DURUSU_MENU_ITEM_CHOICE = new InjectionToken<MenuItemChoice>('MenuItemChoice');

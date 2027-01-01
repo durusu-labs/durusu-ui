@@ -1,7 +1,7 @@
 @use '@durusu/theming/component';
 @use './input-group-tokens';
 
-/// Emits validated token overrides for the input groups under the selector it is in.
+/// Emits validated token overrides for the input groups.
 /// @param {Map} $overrides Token names and their values.
 @mixin overrides($overrides) {
     @include component.validated-overrides(

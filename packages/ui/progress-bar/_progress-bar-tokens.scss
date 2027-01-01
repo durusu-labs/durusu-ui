@@ -1,8 +1,8 @@
 @use 'sass:map';
 @use '@durusu/theming/component';
 
-/// Returns the progress bar's tokens. Theme them with
-/// `progress-bar-overrides()`.
+/// Returns the progress bar's tokens.
+/// Theme them with `progress-bar-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
     $on-surface: component.system-token($system, on-surface);

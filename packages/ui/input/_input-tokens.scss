@@ -1,6 +1,7 @@
 @use '@durusu/theming/component';
 
-/// Returns the input's tokens. Theme them with `input-overrides()`.
+/// Returns the input's tokens.
+/// Theme them with `input-overrides()`.
 @function all-tokens() {
     $system: component.system-tokens();
     $primary: component.system-token($system, primary);

@@ -1,7 +1,7 @@
 @use '@durusu/theming/component';
 @use './field-tokens';
 
-/// Emits validated token overrides for the fields, field groups and field sets under the selector.
+/// Emits validated token overrides for the fields, field groups and field sets.
 /// @param {Map} $overrides Token names and their values.
 @mixin overrides($overrides) {
     @include component.validated-overrides($overrides, field-tokens.all-tokens(), field);

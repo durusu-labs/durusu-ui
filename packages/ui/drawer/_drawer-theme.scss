@@ -1,7 +1,8 @@
 @use '@durusu/theming/component';
 @use './drawer-tokens';
 
-/// Emits validated token overrides for the drawer. Unscoped, so they reach the overlay panel.
+/// Emits validated token overrides for the drawer.
+/// Unscoped, so they reach the overlay panel.
 /// @param {Map} $overrides Token names and their values.
 @mixin overrides($overrides) {
     @include component.validated-overrides(

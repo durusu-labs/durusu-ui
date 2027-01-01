@@ -115,8 +115,8 @@ interface CellState {
 }
 
 /**
- * Returns the first month shown, moving no further than needed to include the active day, and
- * leaving room for the others before the last month there is.
+ * Returns the first month shown, moving no further than needed to include the active day,
+ * and leaving room for the others before the last month there is.
  */
 function fitMonths(
     locale: DateLocale,
@@ -328,8 +328,8 @@ export class Calendar {
     private _titleMonths: readonly PlainDate[] = [];
 
     /**
-     * First month a later month's title can take: the one after the month before it, so months
-     * side by side stay in order.
+     * First month a later month's title can take: the one after the month before it,
+     * so months side by side stay in order.
      */
     private readonly _titleFloor = computed<PlainDate | null>(() => {
         const slot = this._titleSlot();
