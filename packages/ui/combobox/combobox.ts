@@ -34,7 +34,9 @@ import {
     fold,
     ManagedTimeout,
     normalizeClasses,
-    optionalBooleanAttribute
+    optionalBooleanAttribute,
+    textOr,
+    valueOr
 } from '@durusu/base/utils';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
 import { isNoneValue, sameValue, ValueSelection } from '@durusu/base/collections';
@@ -129,11 +131,13 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
     /** Text used by the combobox. */
     protected readonly _labels = injectComboboxLabels();
 
+    private readonly _generatedId = this._ids.nextId('duc-combobox');
+
     /** ID of the input, which the field's label is `for`. Generated when not given. */
-    readonly id = input(this._ids.nextId('duc-combobox'));
+    readonly id = input(this._generatedId, { transform: textOr(this._generatedId) });
 
     /** Items to choose from. */
-    readonly options = input<readonly unknown[]>([]);
+    readonly options = input([], { transform: valueOr<readonly unknown[]>([]) });
 
     /** Key or function that gives an item's label. Defaults to the item as text. */
     readonly optionLabel = input<OptionAccessor<string> | null>(null);
@@ -157,7 +161,7 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
     readonly multiple = input(false, { transform: booleanAttribute });
 
     /** Placeholder of the empty input. */
-    readonly placeholder = input('');
+    readonly placeholder = input('', { transform: valueOr('') });
 
     /** How items match the typed text. Defaults to the config's value. */
     readonly filter = input<OptionFilter | undefined>(undefined);
@@ -169,7 +173,7 @@ export class Combobox implements BoxedFieldControl, ControlValueAccessor, Option
     readonly createWith = input<ComboboxCreateFn | null>(null);
 
     /** Function that compares two values. Defaults to `===`. */
-    readonly compareWith = input<ComboboxCompareFn>(sameValue);
+    readonly compareWith = input(sameValue, { transform: valueOr<ComboboxCompareFn>(sameValue) });
 
     /** Whether a button clears the choice and the typed text. Defaults to the config's value. */
     readonly showClear = input<boolean | undefined, boolean | string | null | undefined>(
