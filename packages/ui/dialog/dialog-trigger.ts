@@ -12,6 +12,7 @@ import {
     Type,
     untracked
 } from '@angular/core';
+import { valueOr } from '@durusu/base/utils';
 import { Dialog } from './dialog';
 import { DialogOptions } from './dialog-config';
 import { DialogContext, DialogRef } from './dialog-ref';
@@ -54,7 +55,7 @@ export class DialogTrigger<Result = unknown> {
     >();
 
     /** Options for a component or a template. A `<durusu-dialog>` takes its own inputs. */
-    readonly dialogTriggerOptions = input<DialogOptions>({});
+    readonly dialogTriggerOptions = input({}, { transform: valueOr<DialogOptions>({}) });
 
     /** Emits the result once a component or template dialog has closed. */
     readonly dialogClosed = output<Result | undefined>();
