@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import { ModalContext, ModalRef, ModalService } from '@durusu/base/modal';
 import { modalPanel } from '@durusu/base/overlay';
-import { normalizeClasses, optionalBooleanAttribute } from '@durusu/base/utils';
+import { normalizeClasses, optionalBooleanAttribute, valueOr } from '@durusu/base/utils';
 import { injectFloatingPanelConfig } from './floating-panel-config';
 import { FloatingPanelContainer } from './floating-panel-container';
 import {
@@ -73,7 +73,9 @@ export class FloatingPanel<Data = unknown> implements FloatingPanelHost {
     readonly stage = model<FloatingPanelStage>('default');
 
     /** Smallest size the panel is resized to. Defaults to the config's. */
-    readonly minSize = input<FloatingPanelSize>(this._config.minSize);
+    readonly minSize = input(this._config.minSize, {
+        transform: valueOr<FloatingPanelSize>(this._config.minSize)
+    });
 
     /** Largest size the panel is resized to. Defaults to the viewport's. */
     readonly maxSize = input<FloatingPanelSize>();
