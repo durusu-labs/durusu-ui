@@ -1,0 +1,153 @@
+<!-- A step's header. A tab when the steps go in any order. -->
+<ng-template #headerTemplate let-view>
+    <button
+        #header
+        type="button"
+        class="duc-stepper__header"
+        [class.duc-stepper__header--selected]="view.selected"
+        [class.duc-stepper__header--done]="view.done"
+        [class.duc-stepper__header--error]="view.state === 'error'"
+        [class.duc-stepper__header--unreachable]="!view.reachable"
+        [class.duc-stepper__header--disabled]="view.step.disabled()"
+        [id]="view.step._headerId"
+        [attr.role]="_tabs() ? 'tab' : null"
+        [attr.aria-selected]="_tabs() ? view.selected : null"
+        [attr.tabindex]="view.index === _tabStop() ? 0 : -1"
+        [attr.aria-controls]="view.built ? view.step._panelId : null"
+        [attr.aria-current]="!_tabs() && view.selected ? 'step' : null"
+        [attr.aria-describedby]="view.step._statusId"
+        [attr.aria-expanded]="_vertical() ? view.selected : null"
+        [attr.aria-disabled]="view.reachable ? null : true"
+        (click)="_onHeaderClick(view.index)"
+        (focus)="_onHeaderFocus(view.index)"
+        (keydown)="_onKeydown($event)"
+    >
+        <span
+            class="duc-stepper__mark"
+            [class]="'duc-stepper__mark--' + view.state"
+            aria-hidden="true"
+        >
+            @if (view.icon; as icon) {
+                <ng-container
+                    [ngTemplateOutlet]="icon.template"
+                    [ngTemplateOutletContext]="view.iconContext"
+                />
+            } @else {
+                @switch (view.state) {
+                    @case ('done') {
+                        <svg viewBox="0 0 16 16" focusable="false">
+                            <path d="M3.5 8.25 6.5 11.25 12.5 5" />
+                        </svg>
+                    }
+                    @case ('edit') {
+                        <svg viewBox="0 0 16 16" focusable="false">
+                            <path d="M10.25 3.75 12.25 5.75M3.5 12.5l.5-2.5 6.75-6.75 2 2L6 12z" />
+                        </svg>
+                    }
+                    @case ('error') {
+                        <svg viewBox="0 0 16 16" focusable="false">
+                            <path d="M8 4v5M8 11.75v.25" />
+                        </svg>
+                    }
+                    @default {
+                        {{ view.index + 1 }}
+                    }
+                }
+            }
+        </span>
+        <span class="duc-stepper__text">
+            <span class="duc-stepper__label">
+                @if (view.step._labelTemplate(); as label) {
+                    <ng-container [ngTemplateOutlet]="label" />
+                } @else {
+                    {{ view.step.label() }}
+                }
+            </span>
+            @if (view.step.description()) {
+                <span class="duc-stepper__description">{{ view.step.description() }}</span>
+            }
+            @if (view.step.optional()) {
+                <span class="duc-stepper__description">{{ _labels.optional }}</span>
+            }
+        </span>
+    </button>
+    <!-- Its status, as a description: the label alone names it. -->
+    <span class="dub-assistive-only" [id]="view.step._statusId">{{ view.status }}</span>
+</ng-template>
+
+@if (!_vertical()) {
+    <ol
+        class="duc-stepper__list"
+        [id]="_listId"
+        [attr.role]="_tabs() ? 'tablist' : null"
+        [attr.aria-label]="ariaLabel() || null"
+    >
+        @for (view of _views(); track view.step; let first = $first) {
+            <li class="duc-stepper__item" [attr.role]="_tabs() ? 'presentation' : null">
+                @if (!first) {
+                    <span
+                        class="duc-stepper__connector"
+                        [class.duc-stepper__connector--done]="_views()[view.index - 1]?.done"
+                        aria-hidden="true"
+                    ></span>
+                }
+                <ng-container
+                    [ngTemplateOutlet]="headerTemplate"
+                    [ngTemplateOutletContext]="{ $implicit: view }"
+                />
+            </li>
+        }
+    </ol>
+    <div class="duc-stepper__panels">
+        @for (view of _views(); track view.step) {
+            @if (view.built) {
+                <div
+                    class="duc-stepper__panel"
+                    [attr.role]="_tabs() ? 'tabpanel' : 'region'"
+                    [id]="view.step._panelId"
+                    [attr.aria-labelledby]="_panelLabelledBy(view.step._headerId)"
+                    [hidden]="!view.selected"
+                >
+                    <ng-container [ngTemplateOutlet]="view.step._content()" />
+                </div>
+            }
+        }
+    </div>
+} @else {
+    <ol class="duc-stepper__list" [id]="_listId" [attr.aria-label]="ariaLabel() || null">
+        @for (view of _views(); track view.step; let last = $last) {
+            <li
+                class="duc-stepper__item"
+                [class.duc-stepper__item--last]="last"
+                [class.duc-stepper__item--done]="view.done"
+            >
+                <ng-container
+                    [ngTemplateOutlet]="headerTemplate"
+                    [ngTemplateOutletContext]="{ $implicit: view }"
+                />
+                <!-- Hidden, not until found, as a linear stepper decides what may open. -->
+                <div
+                    class="duc-stepper__region"
+                    durusuDisclosure
+                    [expanded]="view.selected"
+                    hiddenMode="hidden"
+                    #region="durusuDisclosure"
+                >
+                    <div class="duc-stepper__body">
+                        @if (view.built) {
+                            <div
+                                class="duc-stepper__panel"
+                                role="region"
+                                [id]="view.step._panelId"
+                                [attr.aria-labelledby]="_panelLabelledBy(view.step._headerId)"
+                                [hidden]="region.state.hidden() !== null"
+                            >
+                                <ng-container [ngTemplateOutlet]="view.step._content()" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            </li>
+        }
+    </ol>
+}
