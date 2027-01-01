@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
 import { sameValue } from '@durusu/base/collections';
-import { normalizeClasses, optionalBooleanAttribute } from '@durusu/base/utils';
+import { normalizeClasses, optionalBooleanAttribute, textOr, valueOr } from '@durusu/base/utils';
 import { AnyOption, DURUSU_OPTION_PARENT, ListOption, OptionParent } from '@durusu/ui/option';
 import { injectAutocompleteConfig } from './autocomplete-config';
 import { AutocompleteTrigger } from './autocomplete-trigger';
@@ -47,14 +47,18 @@ const SINGLE = signal(false).asReadonly();
 export class Autocomplete implements OptionParent {
     private readonly _config = injectAutocompleteConfig();
 
+    private readonly _generatedId = inject(IdGenerator).nextId('duc-autocomplete');
+
     /** ID of the listbox. Generated when not set. */
-    readonly id = input(inject(IdGenerator).nextId('duc-autocomplete'));
+    readonly id = input(this._generatedId, { transform: textOr(this._generatedId) });
 
     /** Function that gets a selected value's text. Defaults to the value as text. */
     readonly displayWith = input<AutocompleteDisplayFn | null>(null);
 
     /** Function that compares two values to find the selected suggestion. Defaults to `===`. */
-    readonly compareWith = input<AutocompleteCompareFn>(sameValue);
+    readonly compareWith = input(sameValue, {
+        transform: valueOr<AutocompleteCompareFn>(sameValue)
+    });
 
     /** Whether arrowing to a suggestion writes its text into the input. Defaults to the config. */
     readonly autoSelectActiveOption = input<

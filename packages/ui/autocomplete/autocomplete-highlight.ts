@@ -6,6 +6,7 @@ import {
     input,
     ViewEncapsulation
 } from '@angular/core';
+import { valueOr } from '@durusu/base/utils';
 import { OptionFilter, segments } from '@durusu/ui/option';
 import { Autocomplete } from './autocomplete';
 
@@ -31,7 +32,9 @@ export class AutocompleteHighlight {
     readonly text = input.required<string>();
 
     /** Where the typed text may match in the label. Defaults to `'contains'`. */
-    readonly filter = input<Extract<OptionFilter, 'contains' | 'startsWith'>>('contains');
+    readonly filter = input('contains', {
+        transform: valueOr<Extract<OptionFilter, 'contains' | 'startsWith'>>('contains')
+    });
 
     /** Label split into matching and non-matching runs. */
     protected readonly _segments = computed(() =>
