@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { IdGenerator, LiveAnnouncer } from '@durusu/base/a11y';
 import { FormBinding, ShowErrors } from '@durusu/base/forms';
-import { optionalBooleanAttribute, StylesRegistry } from '@durusu/base/utils';
+import { optionalBooleanAttribute, StylesRegistry, textOr } from '@durusu/base/utils';
 import { classMap, Size } from '@durusu/ui/common';
 import {
     BoxedFieldControl,
@@ -77,7 +77,7 @@ export class TextInput implements BoxedFieldControl {
     /** ID of the element. Generated when not given. */
     readonly id: InputSignalWithTransform<string, string | null | undefined> = input(
         this._generatedId,
-        { transform: (id: string | null | undefined) => id || this._generatedId }
+        { transform: textOr(this._generatedId) }
     );
 
     /** IDs of the input's own descriptions, read before the field's hints or errors. */
