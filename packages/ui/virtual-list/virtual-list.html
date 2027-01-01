@@ -1,0 +1,42 @@
+<span #rem class="duc-virtual-list__rem" aria-hidden="true"></span>
+<durusu-virtual-scroll-viewport
+    class="duc-virtual-list__viewport"
+    [itemSize]="_size()"
+    [minBufferPx]="_minBufferPx()"
+    [maxBufferPx]="_maxBufferPx()"
+    [orientation]="_orientation()"
+    [attr.role]="_role()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabelledby() || null"
+    [attr.aria-busy]="loading() ? 'true' : null"
+    (scrolledIndexChange)="scrolledIndexChange.emit($event)"
+>
+    <!-- Each row sits in a box of its size, so templates can't break the arithmetic. -->
+    <div
+        *durusuVirtualFor="let row of _rows(); track _trackRow()"
+        class="duc-virtual-list__row"
+        [class.duc-virtual-list__row--placeholder]="!_isItem(row)"
+        [class.duc-virtual-list__row--last]="row === _rows().length - 1"
+        [attr.role]="_isItem(row) ? _itemRole() : null"
+        [attr.aria-setsize]="_isItem(row) && _itemRole() ? _setSize() : null"
+        [attr.aria-posinset]="_isItem(row) && _itemRole() ? row + 1 : null"
+        [attr.aria-hidden]="_isItem(row) ? null : 'true'"
+    >
+        @if (_context(row); as context) {
+            <ng-container
+                [ngTemplateOutlet]="_itemTemplate().template"
+                [ngTemplateOutletContext]="context"
+            />
+        } @else if (_loadingIndicatorTemplate(); as loader) {
+            <ng-container
+                [ngTemplateOutlet]="loader.template"
+                [ngTemplateOutletContext]="{ index: row }"
+            />
+        } @else {
+            <durusu-skeleton
+                class="duc-virtual-list__placeholder"
+                [width]="_placeholderWidth(row)"
+            />
+        }
+    </div>
+</durusu-virtual-scroll-viewport>
