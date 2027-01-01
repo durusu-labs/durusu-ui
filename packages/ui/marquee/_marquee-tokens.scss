@@ -1,0 +1,15 @@
+@use '@durusu/theming/component';
+
+/// Returns the marquee's tokens. Theme them with `marquee-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Space between two items, and between two runs of them.
+        gap: 16px,
+        // Length over which the items fade out at each end, at most a quarter of the marquee.
+        fade-size: 3rem,
+        // Height of a vertical marquee, which has no height of its own.
+        vertical-height: 20rem
+    );
+}

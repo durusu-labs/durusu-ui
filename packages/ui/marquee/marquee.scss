@@ -1,0 +1,186 @@
+@use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './marquee-tokens';
+
+// Private properties, set by the component from what it measures:
+// --_marquee-distance   Distance the items travel in one loop.
+// --_marquee-duration   Time one loop takes at the marquee's speed.
+
+$_tokens: marquee-tokens.all-tokens();
+
+/// Returns the CSS value of a marquee token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, marquee);
+}
+
+/// Fades the two ends out along one axis. The mask is not clipped to the marquee across the
+/// axis, so an item's shadow or focus ring still shows there.
+/// @param {String} $towards Side the gradient runs to.
+@mixin _fade($towards) {
+    $size: min(_slot(fade-size), 25%);
+
+    mask-image: linear-gradient(
+        to $towards,
+        transparent,
+        #000 $size,
+        #000 calc(100% - $size),
+        transparent
+    );
+    mask-clip: no-clip;
+}
+
+@include component.layer {
+    .duc-marquee {
+        display: block;
+        box-sizing: border-box;
+    }
+
+    // Clipped along the axis only, and not a scroller, so focus cannot scroll the row.
+    .duc-marquee--horizontal {
+        overflow-x: clip;
+    }
+
+    .duc-marquee--vertical {
+        block-size: _slot(vertical-height);
+        overflow-y: clip;
+    }
+
+    .duc-marquee--horizontal.duc-marquee--fade {
+        @include _fade(right);
+    }
+
+    .duc-marquee--vertical.duc-marquee--fade {
+        @include _fade(bottom);
+    }
+
+    .duc-marquee__track,
+    .duc-marquee__content {
+        display: flex;
+        gap: _slot(gap);
+    }
+
+    .duc-marquee__track {
+        inline-size: max-content;
+    }
+
+    .duc-marquee__content {
+        flex: none;
+        align-items: center;
+    }
+
+    .duc-marquee__content > * {
+        flex: none;
+    }
+
+    // Child combinators, so a marquee among the items keeps its own axis.
+    .duc-marquee--vertical > .duc-marquee__track,
+    .duc-marquee--vertical > .duc-marquee__track > .duc-marquee__content {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .duc-marquee--vertical > .duc-marquee__track {
+        inline-size: auto;
+        block-size: max-content;
+    }
+
+    // On paper the items are still.
+    @media not print {
+        .duc-marquee--running > .duc-marquee__track {
+            // Kept after its last loop, where the items look as at their start, so it can play again.
+            animation: duc-marquee-horizontal var(--_marquee-duration) linear infinite forwards;
+            will-change: transform;
+        }
+    }
+
+    // Towards the line's start, which is the right in right-to-left text.
+    .duc-marquee--running.duc-marquee--horizontal > .duc-marquee__track:where(:dir(rtl)) {
+        animation-name: duc-marquee-horizontal-rtl;
+    }
+
+    .duc-marquee--running.duc-marquee--vertical > .duc-marquee__track {
+        animation-name: duc-marquee-vertical;
+    }
+
+    .duc-marquee--reverse > .duc-marquee__track {
+        animation-direction: reverse;
+    }
+
+    // Stopped by the input, under a pointer that hovers, and while the keyboard is on an item.
+    .duc-marquee--paused > .duc-marquee__track,
+    .duc-marquee--hovered > .duc-marquee__track,
+    .duc-marquee:has(:focus-visible) > .duc-marquee__track {
+        animation-play-state: paused;
+    }
+
+    // The item the keyboard is on shows whole, even at an end.
+    .duc-marquee--fade:has(:focus-visible) {
+        mask-image: none;
+    }
+
+    // Still, under reduced motion: one run of the items, which scrolls when it is too long.
+    .duc-marquee--static {
+        @include vendor.scrollbar-style(
+            scrollbar.token(thumb-color),
+            $hover-thumb-color: scrollbar.token(hover-thumb-color),
+            $active-thumb-color: scrollbar.token(active-thumb-color)
+        );
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: calc(-1 * focus-ring.token(width));
+        }
+    }
+
+    .duc-marquee--static.duc-marquee--horizontal {
+        overflow-x: auto;
+    }
+
+    .duc-marquee--static.duc-marquee--vertical {
+        overflow-y: auto;
+    }
+
+    // One loop moves the items by one run and its gap, where the next run looks the same.
+    @keyframes duc-marquee-horizontal {
+        to {
+            transform: translateX(calc(-1 * var(--_marquee-distance)));
+        }
+    }
+
+    @keyframes duc-marquee-horizontal-rtl {
+        to {
+            transform: translateX(var(--_marquee-distance));
+        }
+    }
+
+    @keyframes duc-marquee-vertical {
+        to {
+            transform: translateY(calc(-1 * var(--_marquee-distance)));
+        }
+    }
+
+    // On paper one run of the items shows, all of it, over as many lines as it takes.
+    @media print {
+        .duc-marquee.duc-marquee {
+            block-size: auto;
+            overflow: visible;
+            mask-image: none;
+        }
+
+        .duc-marquee > .duc-marquee__track {
+            inline-size: auto;
+        }
+
+        .duc-marquee > .duc-marquee__track > .duc-marquee__content {
+            flex: 1;
+            flex-wrap: wrap;
+        }
+
+        .duc-marquee__content + .duc-marquee__content {
+            display: none;
+        }
+    }
+}

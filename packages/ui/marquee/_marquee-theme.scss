@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './marquee-tokens';
+
+/// Emits validated token overrides for the marquee.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, marquee-tokens.all-tokens(), marquee);
+}
