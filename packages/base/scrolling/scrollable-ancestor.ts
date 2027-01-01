@@ -44,8 +44,8 @@ function scrollsOn(
 ): boolean {
     const style = element.ownerDocument.defaultView?.getComputedStyle(element);
     if (!style) return false;
-    // `overflow` is `<x> <y>`, or one value for both. It stands in for a longhand an engine leaves
-    // empty.
+    // `overflow` is `<x> <y>`, or one value for both.
+    // It stands in for a longhand an engine leaves empty.
     const [shorthandX = '', shorthandY = shorthandX] = style.overflow.trim().split(/\s+/);
     const block = SCROLLS.test(style.overflowY || shorthandY);
     const inline = SCROLLS.test(style.overflowX || shorthandX);

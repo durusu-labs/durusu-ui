@@ -33,8 +33,8 @@ export class InteractivityChecker {
 
         const frameElement = _getFrameElement(_getWindow(element));
         if (frameElement) {
-            // A frame's `tabindex` applies to everything inside it, and no browser tabs into a
-            // frame that is not visible.
+            // A frame's `tabindex` applies to everything inside it,
+            // and no browser tabs into a frame that is not visible.
             if (isNegative(_getTabIndexAttribute(frameElement))) return false;
             if (!this.isVisible(frameElement)) return false;
         }

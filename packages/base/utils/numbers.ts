@@ -19,8 +19,8 @@ export function decimalPlaces(value: number): number {
 /** Rounds a number to some decimal places, so that 0.1 + 0.2 gives 0.3. */
 export function roundTo(value: number, places: number): number {
     const factor = 10 ** places;
-    // Adding 0 turns -0 into 0. Past what a number can scale to, as for a step of 1e-320, the value
-    // is kept.
+    // Adding 0 turns -0 into 0. Past what a number can scale to, as for a step of 1e-320,
+    // the value is kept.
     if (!Number.isFinite(value * factor)) return value + 0;
     return Math.round(value * factor) / factor + 0;
 }
@@ -43,8 +43,8 @@ export function snapToStep(value: number, min: number, max: number, step: number
 }
 
 /**
- * Gets the offset that moves a position onto a whole device pixel, in CSS pixels. `round` picks
- * the pixel: the nearest by default, `Math.floor` or `Math.ceil` for the one on a side.
+ * Gets the offset that moves a position onto a whole device pixel, in CSS pixels.
+ * `round` picks the pixel: the nearest by default, `Math.floor` or `Math.ceil` for the one on a side.
  */
 export function devicePixelOffset(
     position: number,

@@ -1,5 +1,5 @@
-/// Applies its content to `&` while motion is reduced or off: by the root's `data-durusu-motion`
-/// mark, or by the user's setting before the page is marked.
+/// Applies its content to `&` while motion is reduced or off:
+/// by the root's `data-durusu-motion` mark, or by the user's setting before the page is marked.
 /// @param {Boolean} $disabled Whether motion that is off counts too.
 @mixin reduced($disabled: true) {
     @if $disabled {

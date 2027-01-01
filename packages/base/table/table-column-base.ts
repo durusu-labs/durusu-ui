@@ -18,8 +18,9 @@ import {
 } from './table-types';
 
 /**
- * Base of a table's columns, as an abstract directive with no selector. It joins the table it
- * is declared in and carries what every column shares; a column adds its name and its templates.
+ * Base of a table's columns, as an abstract directive with no selector.
+ * It joins the table it is declared in and carries what every column shares;
+ * a column adds its name and its templates.
  */
 @Directive()
 export abstract class TableColumnBase<T = unknown> implements TableColumn<T>, OnInit {

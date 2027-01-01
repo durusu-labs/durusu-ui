@@ -18,8 +18,8 @@ let waiting = new Map<number, FrameRequestCallback>();
 let nextId = 1;
 
 /**
- * Puts a frame queue in place of the window's `requestAnimationFrame`, so that a test says when a
- * frame passes. Forgets the callbacks of earlier tests.
+ * Puts a frame queue in place of the window's `requestAnimationFrame`,
+ * so that a test says when a frame passes. Forgets the callbacks of earlier tests.
  */
 export function installFrameMock(view: FrameWindow = window): FrameControl {
     waiting = new Map();

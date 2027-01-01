@@ -12,7 +12,10 @@ import { ModalRef } from './modal-ref';
 
 /** The modal's heading, which names the modal. */
 @Directive({
-    host: { '[class]': '_class', '[id]': 'id' }
+    host: {
+        '[class]': '_class',
+        '[id]': 'id'
+    }
 })
 export abstract class ModalTitle {
     private readonly _container = inject(ModalContainer);

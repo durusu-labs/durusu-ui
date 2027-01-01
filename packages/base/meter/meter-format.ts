@@ -5,8 +5,9 @@ import { MeterFormat, MeterRange } from './meter-types';
 export type MeterNumberWriter = (value: number, range: MeterRange) => string;
 
 /**
- * Creates the function that writes a meter's numbers in a locale. A percent format writes the
- * value's share of the range, and options `Intl.NumberFormat` refuses write plain numbers.
+ * Creates the function that writes a meter's numbers in a locale.
+ * A percent format writes the value's share of the range, and options
+ * `Intl.NumberFormat` refuses write plain numbers.
  */
 export function numberWriter(format: MeterFormat, locale: string): MeterNumberWriter {
     if (typeof format === 'function') return format;

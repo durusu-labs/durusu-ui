@@ -1,6 +1,7 @@
 /**
- * Works a CSS value out against an element, through a property of its own that takes that kind of value, and gives the computed value:
- * a token's `var()` and its fallback, a `calc()` or a capped `min()` come back as the browser computes them, where the element is.
+ * Works a CSS value out against an element, through a property of its own that takes that kind of value,
+ * and gives the computed value: a token's `var()` and its fallback, a `calc()`
+ * or a capped `min()` come back as the browser computes them, where the element is.
  * The element's own inline value of that property is put back.
  * Gives `''` where there is no style to read, or the property refuses the value outright.
  *

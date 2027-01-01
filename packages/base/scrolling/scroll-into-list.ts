@@ -1,8 +1,8 @@
 /** How `scrollIntoList()` moves a list to a row. */
 export interface ScrollIntoListOptions {
     /**
-     * Whether to centre the row, as a list does when it opens on its chosen row. By default the
-     * list moves no further than needed, as it does for the arrow keys.
+     * Whether to centre the row, as a list does when it opens on its chosen row.
+     * By default the list moves no further than needed, as it does for the arrow keys.
      */
     center?: boolean;
     /** Pixels kept clear at the list's top and bottom edges, such as its padding. */

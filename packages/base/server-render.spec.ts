@@ -1,7 +1,7 @@
 // @vitest-environment node
-// Renders a page that uses every base entry point on the server, with no DOM globals at all, as
-// server side rendering does. Anything that reaches for `window`, `document` or a browser API
-// without asking the platform first fails here.
+// Renders a page that uses every base entry point on the server, with no DOM globals at all,
+// as server side rendering does. Anything that reaches for `window`,
+// `document` or a browser API without asking the platform first fails here.
 
 import {
     AfterViewInit,

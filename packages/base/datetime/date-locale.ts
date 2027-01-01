@@ -404,8 +404,8 @@ export class DateLocale {
 
     /**
      * Gets what a calendar with the Gregorian months counts its years ahead of the Gregorian
-     * year, such as 543 in the Buddhist era. The Japanese calendar starts again with each era, so
-     * its years are the Gregorian ones.
+     * year, such as 543 in the Buddhist era. The Japanese calendar starts again with each era,
+     * so its years are the Gregorian ones.
      */
     private _yearOffset(): number {
         const calendar = this.calendar();

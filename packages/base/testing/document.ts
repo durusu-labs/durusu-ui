@@ -47,8 +47,8 @@ export function cssValue(property: string, value: string): string {
 }
 
 /**
- * Makes `CSS.supports()` answer by `test`, which gets each condition as `property: value`, so a
- * spec does not depend on what the DOM it runs in supports. Returns the undo.
+ * Makes `CSS.supports()` answer by `test`, which gets each condition as `property: value`,
+ * so a spec does not depend on what the DOM it runs in supports. Returns the undo.
  */
 export function emulateCssSupports(test: (condition: string) => boolean): () => void {
     interface CssNamespace {

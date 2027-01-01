@@ -1,7 +1,11 @@
 import { containsPierceShadowDom, getEventTarget } from './shadow-dom';
 
 /** Builds `<host>` with an open shadow root containing `<span>`. */
-function createOpenHost(): { host: HTMLElement; root: ShadowRoot; inner: HTMLElement } {
+function createOpenHost(): {
+    host: HTMLElement;
+    root: ShadowRoot;
+    inner: HTMLElement;
+} {
     const host = document.createElement('div');
     document.body.append(host);
 

@@ -33,8 +33,8 @@ function modeAttribute(value: ProgressMode | null | undefined): ProgressMode | u
 }
 
 /**
- * Base of every progress indicator: its value and mode, what it says to assistive technology, and
- * when its move to a new value is over. A progress indicator draws over it.
+ * Base of every progress indicator: its value and mode, what it says to assistive technology,
+ * and when its move to a new value is over. A progress indicator draws over it.
  * @docs-private
  */
 @Directive({
@@ -169,8 +169,8 @@ export abstract class ProgressBase {
     }
 
     /**
-     * Settles the move if no transition comes to end it: animations off, a zero duration, or an
-     * indicator that is not rendered. One frame restyles, and the next has heard `transitionrun`.
+     * Settles the move if no transition comes to end it: animations off, a zero duration,
+     * or an indicator that is not rendered. One frame restyles, and the next has heard `transitionrun`.
      */
     private _awaitTransition(): void {
         cancelFrame(this._view, this._frame);

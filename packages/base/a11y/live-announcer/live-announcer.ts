@@ -10,8 +10,8 @@ import { addAriaReferencedId, removeAriaReferencedId } from '../aria-describer/a
 export type AriaLivePoliteness = 'off' | 'polite' | 'assertive';
 
 /**
- * Injection token that provides an element for the live announcer to announce through, in place of
- * the one it creates.
+ * Injection token that provides an element for the live announcer to announce through,
+ * in place of the one it creates.
  */
 export const LIVE_ANNOUNCER_ELEMENT = new InjectionToken<HTMLElement | null>(
     'LIVE_ANNOUNCER_ELEMENT',

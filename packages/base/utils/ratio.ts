@@ -2,8 +2,8 @@ const NUMBER = /^\d*\.?\d+$/;
 const RATIO = /^(\d*\.?\d+)\s*[:/]\s*(\d*\.?\d+)$/;
 
 /**
- * Reads a width to height ratio as a CSS ratio, such as `'4 / 3'`, or `null` when it can't. It
- * takes a number, and text with a colon or a slash: `1.5`, `'4:3'`, `'16 / 9'`.
+ * Reads a width to height ratio as a CSS ratio, such as `'4 / 3'`, or `null` when it can't.
+ * It takes a number, and text with a colon or a slash: `1.5`, `'4:3'`, `'16 / 9'`.
  */
 export function parseRatio(value: number | string): string | null {
     if (typeof value === 'number') {

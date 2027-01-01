@@ -19,8 +19,7 @@ const CONTAINER_CLASS = 'dub-describedby-container';
 const DOCUMENT_FRAGMENT_NODE = 11;
 
 /**
- * Inline styles that keep a container out of sight where the `dub-assistive-only` rule does not
- * reach.
+ * Inline styles that keep a container out of sight where the `dub-assistive-only` rule does not reach.
  */
 const ASSISTIVE_ONLY_STYLE =
     'position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;' +
@@ -39,8 +38,7 @@ interface MessageEntry {
 }
 
 /**
- * Service that describes elements with text that assistive technology reads but the page doesn't
- * show.
+ * Service that describes elements with text that assistive technology reads but the page doesn't show.
  */
 @Service()
 export class AriaDescriber implements OnDestroy {
@@ -52,8 +50,8 @@ export class AriaDescriber implements OnDestroy {
     private readonly _id = this._idGenerator.nextId(DESCRIBEDBY_HOST_ATTRIBUTE);
 
     /**
-     * Registered messages of each root, by the key `_createRegistryKey` gives them, since an ID
-     * reference only resolves inside its own document or shadow root.
+     * Registered messages of each root, by the key `_createRegistryKey` gives them,
+     * since an ID reference only resolves inside its own document or shadow root.
      */
     private readonly _messages = new Map<
         Document | ShadowRoot,
@@ -183,8 +181,8 @@ export class AriaDescriber implements OnDestroy {
         if (existing) return existing;
         const inShadow = root !== this._document;
 
-        // We hold no reference to a container rendered on the server, so its messages would stay in
-        // the page beside ours.
+        // We hold no reference to a container rendered on the server,
+        // so its messages would stay in the page beside ours.
         if (!inShadow) {
             for (const stale of Array.from(
                 this._document.querySelectorAll(`.${CONTAINER_CLASS}[data-server]`)

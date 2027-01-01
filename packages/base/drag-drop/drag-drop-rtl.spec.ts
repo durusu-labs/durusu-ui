@@ -23,8 +23,8 @@ function box(
 const WIDTH = 40;
 
 /**
- * A row of items, each 40px wide, from the left in a left to right layout and from the right in a
- * right to left one.
+ * A row of items, each 40px wide, from the left in a left to right layout and
+ * from the right in a right to left one.
  */
 function buildRow(count: number, direction: 'ltr' | 'rtl') {
     const host = document.body.appendChild(document.createElement('div'));

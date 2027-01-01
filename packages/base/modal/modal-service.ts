@@ -61,8 +61,8 @@ export class ModalService {
         options: ModalOptions
     ): ModalRef<Result> {
         const parent = options.injector ?? this._injector;
-        // Read before anything renders, since it is where the user was when they opened it. The
-        // chains of the modals already open follow, so that focus still finds the page when this
+        // Read before anything renders, since it is where the user was when they opened it.
+        // The chains of the modals already open follow, so that focus still finds the page when this
         // one outlives the modal it opened from.
         const returnTo = this._isBrowser
             ? unique([
