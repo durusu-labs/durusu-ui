@@ -1,0 +1,262 @@
+<ng-content select="caption" />
+<ng-content select="colgroup, col" />
+
+@if (_native) {
+    <thead class="duc-table__head" role="rowgroup" [hidden]="!_hasHeader()">
+        @if (_hasHeader()) {
+            @for (headerRow of _headerRows(); track $index) {
+                <tr
+                    [class]="_sectionRowClasses(headerRow, 'header')"
+                    role="row"
+                    [attr.aria-rowindex]="_ariaRowIndex('header', $index)"
+                >
+                    <ng-container
+                        [ngTemplateOutlet]="headerCells"
+                        [ngTemplateOutletContext]="{ $implicit: headerRow.columns }"
+                    />
+                </tr>
+            }
+        }
+    </thead>
+    <tbody class="duc-table__body" role="rowgroup">
+        @if (_virtual()) {
+            <!-- Spacer for the rows above the window. -->
+            <tr class="duc-table__spacer duc-table__spacer--before" aria-hidden="true">
+                <td
+                    class="duc-table__spacer-cell"
+                    [attr.colspan]="_shown().length || null"
+                    [style.height.px]="_spaceBefore()"
+                ></td>
+            </tr>
+        }
+        @for (view of _bodyViews(); track _track()($index, view.context.$implicit)) {
+            @let index = view.context.index;
+            <tr
+                [class]="_bodyRowClasses(view)"
+                role="row"
+                [attr.aria-rowindex]="_ariaRowIndex('body', index)"
+            >
+                <ng-container
+                    [ngTemplateOutlet]="bodyCells"
+                    [ngTemplateOutletContext]="{ $implicit: view }"
+                />
+            </tr>
+            @if (_detailOf(view); as detail) {
+                <tr
+                    class="duc-table__row duc-table__row--detail"
+                    role="row"
+                    [id]="_detailIdAt(index)"
+                    [attr.aria-rowindex]="_ariaRowIndex('detail', index)"
+                >
+                    <td
+                        class="duc-table__cell duc-table__cell--detail"
+                        role="cell"
+                        [attr.colspan]="view.columns.length || null"
+                    >
+                        <ng-container
+                            [ngTemplateOutlet]="detail"
+                            [ngTemplateOutletContext]="view.context"
+                        />
+                    </td>
+                </tr>
+            }
+        }
+        @if (_virtual()) {
+            <tr class="duc-table__spacer duc-table__spacer--after" aria-hidden="true">
+                <td
+                    class="duc-table__spacer-cell"
+                    [attr.colspan]="_shown().length || null"
+                    [style.height.px]="_spaceAfter()"
+                ></td>
+            </tr>
+        }
+        @for (placeholder of _placeholders(); track placeholder) {
+            <tr class="duc-table__row duc-table__row--placeholder" aria-hidden="true">
+                @for (column of _shown(); track column.name()) {
+                    <td class="duc-table__cell">
+                        <span class="duc-table__placeholder"></span>
+                    </td>
+                }
+            </tr>
+        }
+        @if (_showLoading()) {
+            <tr class="duc-table__row duc-table__row--loading" role="row">
+                <td
+                    class="duc-table__cell duc-table__cell--loading"
+                    role="cell"
+                    [attr.colspan]="_shown().length || null"
+                >
+                    <ng-container [ngTemplateOutlet]="_loading()?.template ?? null" />
+                </td>
+            </tr>
+        }
+        @if (_showNoData()) {
+            <tr class="duc-table__row duc-table__row--no-data" role="row">
+                <td
+                    class="duc-table__cell duc-table__cell--no-data"
+                    role="cell"
+                    [attr.colspan]="_shown().length || null"
+                >
+                    <ng-container [ngTemplateOutlet]="_noData()?.template ?? null" />
+                </td>
+            </tr>
+        }
+    </tbody>
+    <tfoot class="duc-table__foot" role="rowgroup" [hidden]="!_hasFooter()">
+        @if (_hasFooter()) {
+            @for (footerRow of _footerRows(); track $index) {
+                <tr
+                    [class]="_sectionRowClasses(footerRow, 'footer')"
+                    role="row"
+                    [attr.aria-rowindex]="_ariaRowIndex('footer', $index)"
+                >
+                    <ng-container
+                        [ngTemplateOutlet]="footerCells"
+                        [ngTemplateOutletContext]="{ $implicit: footerRow.columns }"
+                    />
+                </tr>
+            }
+        }
+    </tfoot>
+} @else {
+    @if (_hasHeader()) {
+        @for (headerRow of _headerRows(); track $index) {
+            <div
+                [class]="_sectionRowClasses(headerRow, 'header')"
+                role="row"
+                [attr.aria-rowindex]="_ariaRowIndex('header', $index)"
+            >
+                <ng-container
+                    [ngTemplateOutlet]="headerCells"
+                    [ngTemplateOutletContext]="{ $implicit: headerRow.columns }"
+                />
+            </div>
+        }
+    }
+    @if (_virtual()) {
+        <div
+            class="duc-table__spacer duc-table__spacer--before"
+            aria-hidden="true"
+            [style.height.px]="_spaceBefore()"
+        ></div>
+    }
+    @for (view of _bodyViews(); track _track()($index, view.context.$implicit)) {
+        @let index = view.context.index;
+        <div
+            [class]="_bodyRowClasses(view)"
+            role="row"
+            [attr.aria-rowindex]="_ariaRowIndex('body', index)"
+        >
+            <ng-container
+                [ngTemplateOutlet]="bodyCells"
+                [ngTemplateOutletContext]="{ $implicit: view }"
+            />
+        </div>
+        @if (_detailOf(view); as detail) {
+            <div
+                class="duc-table__row duc-table__row--detail"
+                role="row"
+                [id]="_detailIdAt(index)"
+                [attr.aria-rowindex]="_ariaRowIndex('detail', index)"
+            >
+                <div class="duc-table__cell duc-table__cell--detail" role="cell">
+                    <ng-container
+                        [ngTemplateOutlet]="detail"
+                        [ngTemplateOutletContext]="view.context"
+                    />
+                </div>
+            </div>
+        }
+    }
+    @if (_virtual()) {
+        <div
+            class="duc-table__spacer duc-table__spacer--after"
+            aria-hidden="true"
+            [style.height.px]="_spaceAfter()"
+        ></div>
+    }
+    @for (placeholder of _placeholders(); track placeholder) {
+        <div class="duc-table__row duc-table__row--placeholder" aria-hidden="true">
+            @for (column of _shown(); track column.name()) {
+                <div class="duc-table__cell">
+                    <span class="duc-table__placeholder"></span>
+                </div>
+            }
+        </div>
+    }
+    @if (_showLoading()) {
+        <div class="duc-table__row duc-table__row--loading" role="row">
+            <div class="duc-table__cell duc-table__cell--loading" role="cell">
+                <ng-container [ngTemplateOutlet]="_loading()?.template ?? null" />
+            </div>
+        </div>
+    }
+    @if (_showNoData()) {
+        <div class="duc-table__row duc-table__row--no-data" role="row">
+            <div class="duc-table__cell duc-table__cell--no-data" role="cell">
+                <ng-container [ngTemplateOutlet]="_noData()?.template ?? null" />
+            </div>
+        </div>
+    }
+    @if (_hasFooter()) {
+        @for (footerRow of _footerRows(); track $index) {
+            <div
+                [class]="_sectionRowClasses(footerRow, 'footer')"
+                role="row"
+                [attr.aria-rowindex]="_ariaRowIndex('footer', $index)"
+            >
+                <ng-container
+                    [ngTemplateOutlet]="footerCells"
+                    [ngTemplateOutletContext]="{ $implicit: footerRow.columns }"
+                />
+            </div>
+        }
+    }
+}
+
+<!-- The cells, shared by both layouts; only the empty cell's element differs. -->
+<ng-template #headerCells let-columns>
+    @for (column of columns; track column.name()) {
+        @if (column.headerTemplate(); as template) {
+            <ng-container [ngTemplateOutlet]="template" />
+        } @else {
+            <ng-container [ngTemplateOutlet]="emptyCell" />
+        }
+    }
+</ng-template>
+
+<ng-template #bodyCells let-view>
+    @if (view.template; as rowTemplate) {
+        <ng-container [ngTemplateOutlet]="rowTemplate" [ngTemplateOutletContext]="view.context" />
+    } @else {
+        @for (column of view.columns; track column.name()) {
+            @if (column.cellTemplate(); as template) {
+                <ng-container
+                    [ngTemplateOutlet]="template"
+                    [ngTemplateOutletContext]="view.context"
+                />
+            } @else {
+                <ng-container [ngTemplateOutlet]="emptyCell" />
+            }
+        }
+    }
+</ng-template>
+
+<ng-template #footerCells let-columns>
+    @for (column of columns; track column.name()) {
+        @if (column.footerTemplate(); as template) {
+            <ng-container [ngTemplateOutlet]="template" />
+        } @else {
+            <ng-container [ngTemplateOutlet]="emptyCell" />
+        }
+    }
+</ng-template>
+
+<!-- A column with no template for a section still takes its place. -->
+<ng-template #emptyCell>
+    @if (_native) {
+        <td class="duc-table__cell"></td>
+    } @else {
+        <div class="duc-table__cell"></div>
+    }
+</ng-template>
