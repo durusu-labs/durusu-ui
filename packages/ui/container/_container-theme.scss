@@ -1,0 +1,8 @@
+@use '@durusu/theming/component';
+@use './container-tokens';
+
+/// Emits validated token overrides for the container.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides($overrides, container-tokens.all-tokens(), container);
+}

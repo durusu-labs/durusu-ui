@@ -1,0 +1,94 @@
+@use '@durusu/theming/component';
+@use './container-tokens';
+
+$_tokens: container-tokens.all-tokens();
+
+/// Returns the CSS value of a container token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, container);
+}
+
+/// Sets the inline padding and adds it to each size's cap, so the cap is the content's width.
+/// @param {String} $padding Padding on each side.
+@mixin _padding-inline($padding) {
+    padding-inline: $padding;
+
+    &:where(.duc-container--small) {
+        max-inline-size: calc(_slot(small-max-width) + 2 * $padding);
+    }
+
+    &:where(.duc-container--medium) {
+        max-inline-size: calc(_slot(medium-max-width) + 2 * $padding);
+    }
+
+    &:where(.duc-container--large) {
+        max-inline-size: calc(_slot(large-max-width) + 2 * $padding);
+    }
+}
+
+/// Returns the `auto` padding: a share of the room, between the small and large steps.
+/// @param {String} $axis `inline` or `block`.
+@function _auto-padding($axis) {
+    @return clamp(
+        _slot('small-padding-' + $axis),
+        _slot('padding-' + $axis + '-auto-ratio'),
+        _slot('large-padding-' + $axis)
+    );
+}
+
+@include component.layer {
+    // Centred and capped; percentages resolve against the parent's width, not the viewport's.
+    .duc-container {
+        box-sizing: border-box;
+        inline-size: 100%;
+        // As a flex or grid item, wide content would otherwise widen it past its room.
+        min-inline-size: 0;
+        max-inline-size: none;
+        margin-inline: auto;
+        padding-block: 0px;
+        @include _padding-inline(0px);
+    }
+
+    // The element is a block; attribute hosts keep their own display.
+    durusu-container {
+        display: block;
+    }
+
+    .duc-container--padding-inline-small {
+        @include _padding-inline(_slot(small-padding-inline));
+    }
+
+    .duc-container--padding-inline-medium {
+        @include _padding-inline(_slot(medium-padding-inline));
+    }
+
+    .duc-container--padding-inline-large {
+        @include _padding-inline(_slot(large-padding-inline));
+    }
+
+    .duc-container--padding-inline-auto {
+        @include _padding-inline(_auto-padding(inline));
+    }
+
+    .duc-container--padding-block-small {
+        padding-block: _slot(small-padding-block);
+    }
+
+    .duc-container--padding-block-medium {
+        padding-block: _slot(medium-padding-block);
+    }
+
+    .duc-container--padding-block-large {
+        padding-block: _slot(large-padding-block);
+    }
+
+    .duc-container--padding-block-auto {
+        padding-block: _auto-padding(block);
+    }
+
+    // No cap, whatever the padding.
+    .duc-container--fluid {
+        max-inline-size: none;
+    }
+}

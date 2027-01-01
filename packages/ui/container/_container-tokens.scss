@@ -1,0 +1,25 @@
+@use '@durusu/theming/component';
+
+/// Returns the container's tokens. Theme them with `container-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    @return (
+        // Maximum content width at each size.
+        small-max-width: 48rem,
+        medium-max-width: 64rem,
+        large-max-width: 80rem,
+        // Inline padding steps.
+        small-padding-inline: 16px,
+        medium-padding-inline: 32px,
+        large-padding-inline: 64px,
+        // `auto` inline padding: 16px up to a 400px room, 64px from 1600px.
+        padding-inline-auto-ratio: 4%,
+        // Block padding steps.
+        small-padding-block: 24px,
+        medium-padding-block: 32px,
+        large-padding-block: 48px,
+        // `auto` block padding: 24px up to an 800px room, 48px from 1600px.
+        padding-block-auto-ratio: 3%
+    );
+}
