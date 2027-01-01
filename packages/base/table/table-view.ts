@@ -1,6 +1,6 @@
 import { computed, linkedSignal, Signal, signal, WritableSignal } from '@angular/core';
 import { SelectionModel } from '@durusu/base/collections';
-import { clamp } from '@durusu/base/utils';
+import { clamp, fold } from '@durusu/base/utils';
 import { NO_SORT, SortState } from './table-sort';
 
 /** Function that reads a value off a row, to sort or search by. */
@@ -40,11 +40,6 @@ export interface TableViewOptions<T> {
 
     /** What select-all covers: the page, or every filtered row. Defaults to `'page'`. */
     readonly selectAll?: 'page' | 'filtered';
-}
-
-/** Normalizes text for comparison, ignoring case and accents. */
-function fold(text: string): string {
-    return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
 }
 
 const COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });

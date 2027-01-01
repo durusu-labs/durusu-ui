@@ -21,7 +21,7 @@ import {
     signal,
     untracked
 } from '@angular/core';
-import { IdGenerator } from '@durusu/base/a11y';
+import { hasModifierKey, IdGenerator } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
 import { SharedResizeObserver } from '@durusu/base/observers';
 import { scrollableAncestor } from '@durusu/base/scrolling';
@@ -67,8 +67,11 @@ const WIDTH_STAMPED = new WeakSet<HTMLElement>();
 /** Resize handle the table put in a header cell. */
 const HANDLES = new WeakMap<Element, HTMLElement>();
 
-/** Custom property that carries a stuck row's offset from its edge. */
-const STICKY_OFFSET = '--dub-table-sticky-offset';
+/**
+ * Custom property that carries a stuck row's offset from its edge.
+ * @docs-private
+ */
+export const STICKY_OFFSET = '--dub-table-sticky-offset';
 
 /** Default minimum width of a column. */
 const DEFAULT_MIN_WIDTH = 48;
@@ -187,7 +190,7 @@ export abstract class TableBase<T> implements AfterViewChecked {
     readonly placeholderRows = input(0, { transform: numberAttribute });
 
     /** Index of the first row shown among all the rows. */
-    readonly rowOffset = input(0, { transform: numberAttribute });
+    readonly rowOffset = input(0, { transform: (value: unknown) => numberAttribute(value, 0) });
 
     /** Whether every header row sticks to the top as the table scrolls. */
     readonly stickyHeader = input(false, { transform: booleanAttribute });
@@ -564,6 +567,9 @@ export abstract class TableBase<T> implements AfterViewChecked {
         const first = Math.min(start, count);
         return { start: first, end: clamp(end, first, count) };
     });
+
+    /** Index in `rows` of the first body row rendered, past `0` as a virtual table scrolls. */
+    readonly firstRendered = computed(() => (this._virtual() ? this._windowIn().start : 0));
 
     /** Height of the rows above the window. */
     protected readonly _spaceBefore = computed(() => this._windowIn().start * this._rowExtent());
@@ -980,6 +986,8 @@ export abstract class TableBase<T> implements AfterViewChecked {
     }
 
     private _keyEdge(event: KeyboardEvent, cell: HTMLElement, column: TableColumn<T>): void {
+        // Keys with a modifier are the browser's, such as Alt and Left to go back.
+        if (hasModifierKey(event, 'ctrlKey', 'altKey', 'metaKey')) return;
         const now = this._widthOf(column) ?? cell.getBoundingClientRect().width;
         const step = event.shiftKey ? RESIZE_STEP * 4 : RESIZE_STEP;
         // Right to left, the edge is on the left: ← widens.

@@ -1,4 +1,5 @@
 export {
+    STICKY_OFFSET,
     TableBase,
     type TableRowView,
     type TableSectionRowView,

@@ -108,6 +108,10 @@ export interface TableHost {
     isNative(): boolean;
     /** Rows shown. */
     readonly rows: Signal<readonly unknown[]>;
+    /** Whether only the rows in view render. */
+    readonly virtual: Signal<boolean>;
+    /** Index in `rows` of the first body row rendered, past `0` as a virtual table scrolls. */
+    readonly firstRendered: Signal<number>;
     /** Rows that select-all covers. */
     readonly selectAllRows?: Signal<readonly unknown[]>;
     /** View of the table, if any. */
