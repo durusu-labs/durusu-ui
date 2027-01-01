@@ -1,0 +1,13 @@
+@use '@durusu/theming/component';
+@use './sidebar-tokens';
+
+/// Emits validated token overrides for the sidebar. Unscoped, so they reach sidebars in drawers.
+/// @param {Map} $overrides Token names and their values.
+@mixin overrides($overrides) {
+    @include component.validated-overrides(
+        $overrides,
+        sidebar-tokens.all-tokens(),
+        sidebar,
+        $scope-in-component: false
+    );
+}

@@ -1,0 +1,860 @@
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/layers';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/sizes';
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './sidebar-tokens';
+
+$_tokens: sidebar-tokens.all-tokens();
+
+/// Returns the CSS value of a sidebar token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, sidebar);
+}
+
+$_duration: _slot(transition-duration);
+$_easing: _slot(transition-easing);
+$_fade: _slot(label-fade-duration) _slot(collapse-easing);
+$_item-padding: _slot(item-padding-inline);
+$_icon-size: _slot(icon-size);
+// Indent of each submenu level, lining a child's label up with its parent's.
+$_indent: calc($_icon-size + _slot(item-gap));
+$_border: _slot(border-width) solid _slot(border-color);
+$_floating-inset: _slot(floating-inset);
+
+/// Returns the rail's width, which keeps the icons in place.
+/// @param {Number} $inset Inset of the variant from the window's edges.
+/// @param {Number} $edges Number of hairlines the variant draws across its width.
+@function _rail-width($inset, $edges) {
+    @return calc(
+        2 * _slot(padding-inline) + 2 * $_item-padding + $_icon-size + 2 * $inset + $edges *
+            _slot(border-width)
+    );
+}
+
+/// Returns the open panel's width.
+/// @param {Number} $inset Inset of the variant from the window's edges.
+@function _open-width($inset) {
+    @return calc(_slot(width) - 2 * $inset);
+}
+
+/// Hover and press tints of a row.
+/// @param {Color} $base Ground the tint mixes into.
+@mixin _states($base) {
+    &:where(:hover) {
+        background-color: panel.row-tint(
+            _slot(overlay-color),
+            component.token(opacity-hover),
+            $base
+        );
+    }
+
+    &:where(:active:not([data-duc-ripple])) {
+        background-color: panel.row-tint(
+            _slot(overlay-color),
+            component.token(opacity-press),
+            $base
+        );
+    }
+}
+
+/// Resting state and transition of a part with a state layer.
+@mixin _layer {
+    background-color: transparent;
+    transition:
+        background-color $_duration $_easing,
+        color $_duration $_easing;
+}
+
+/// Thin scrollbar in the library's colours.
+@mixin _scrollbar {
+    @include vendor.scrollbar-style(
+        scrollbar.token(thumb-color),
+        $hover-thumb-color: scrollbar.token(hover-thumb-color),
+        $active-thumb-color: scrollbar.token(active-thumb-color)
+    );
+}
+
+@include component.layer {
+    .duc-sidebar-layout {
+        display: flex;
+        align-items: flex-start;
+        min-block-size: 100%;
+
+        > :not(durusu-sidebar) {
+            flex: 1 1 0;
+            min-inline-size: 0;
+        }
+
+        // An end sidebar comes after the page, wherever it is in the markup.
+        > .duc-sidebar--end {
+            order: 1;
+        }
+    }
+
+    // Beside an inset sidebar, the page is a raised panel.
+    .duc-sidebar-layout--inset {
+        background-color: _slot(inset-ground-color);
+
+        > :not(durusu-sidebar) {
+            align-self: stretch;
+            box-sizing: border-box;
+            margin: _slot(inset-gap);
+            border: _slot(border-width) solid _slot(inset-page-border-color);
+            border-radius: _slot(inset-page-border-radius);
+            background-color: _slot(inset-page-color);
+            box-shadow: _slot(inset-page-elevation-shadow);
+        }
+
+        > durusu-sidebar ~ :not(durusu-sidebar) {
+            margin-inline-start: 0;
+        }
+
+        > .duc-sidebar--end ~ :not(durusu-sidebar) {
+            margin-inline: _slot(inset-gap) 0;
+        }
+    }
+
+    .duc-sidebar {
+        position: sticky;
+        inset-block-start: _slot(sticky-offset);
+        display: flex;
+        flex: none;
+        box-sizing: border-box;
+        inline-size: _slot(width);
+        max-inline-size: 100%;
+        block-size: _slot(height);
+        // The panel clips its content, so a floating panel's shadow shows.
+        overflow: visible;
+        background-color: _slot(container-color);
+        border-inline-end: $_border;
+        color: _slot(text-color);
+        font-family: component.token(font-family);
+        transition: inline-size _slot(collapse-duration) _slot(collapse-easing);
+
+        @include vendor.font-smoothing;
+    }
+
+    .duc-sidebar--end {
+        justify-content: flex-end;
+        border-inline-end: none;
+        border-inline-start: $_border;
+    }
+
+    .duc-sidebar--floating {
+        padding: $_floating-inset;
+        border: none;
+        background: none;
+
+        > .duc-sidebar__panel {
+            border: _slot(border-width) solid _slot(floating-border-color);
+            border-radius: _slot(floating-border-radius);
+            background-color: _slot(floating-container-color);
+            box-shadow: _slot(floating-elevation-shadow);
+        }
+    }
+
+    .duc-sidebar--inset {
+        border: none;
+        background: none;
+    }
+
+    .duc-sidebar--rail,
+    .duc-sidebar--peek {
+        inline-size: _rail-width(0px, 1);
+
+        // `:where()` keeps the variants at the rail's weight.
+        &:where(.duc-sidebar--floating) {
+            inline-size: _rail-width($_floating-inset, 2);
+        }
+
+        &:where(.duc-sidebar--inset) {
+            inline-size: _rail-width(0px, 0);
+        }
+    }
+
+    // The panel keeps its width, so it slides out rather than squeezing.
+    .duc-sidebar--offcanvas {
+        inline-size: 0;
+        padding-inline: 0;
+        border-inline-width: 0;
+    }
+
+    .duc-sidebar[data-collapsible='offcanvas'] {
+        overflow: hidden;
+    }
+
+    .duc-sidebar[data-collapsible='offcanvas'] > .duc-sidebar__panel {
+        flex: none;
+        inline-size: _open-width(0px);
+    }
+
+    .duc-sidebar[data-collapsible='offcanvas']:where(.duc-sidebar--floating) > .duc-sidebar__panel {
+        inline-size: _open-width($_floating-inset);
+    }
+
+    // A peeking rail grows over the page while the layout keeps the rail's room.
+    .duc-sidebar--peek {
+        z-index: layers.$above-raised;
+        overflow: visible;
+
+        > .duc-sidebar__panel {
+            position: absolute;
+            inset-block: 0px;
+            inset-inline-start: 0px;
+            inline-size: _open-width(0px);
+            background-color: _slot(peek-container-color);
+            box-shadow: _slot(peek-elevation-shadow);
+        }
+
+        &:where(.duc-sidebar--floating) > .duc-sidebar__panel {
+            inset-block: $_floating-inset;
+            inset-inline-start: $_floating-inset;
+            inline-size: _open-width($_floating-inset);
+        }
+    }
+
+    .duc-sidebar--peek.duc-sidebar--end > .duc-sidebar__panel {
+        inset-inline: auto 0px;
+    }
+
+    .duc-sidebar--peek.duc-sidebar--end:where(.duc-sidebar--floating) > .duc-sidebar__panel {
+        inset-inline: auto $_floating-inset;
+    }
+
+    .duc-sidebar--peek.duc-sidebar--sidebar > .duc-sidebar__panel {
+        border-inline-end: $_border;
+    }
+
+    .duc-sidebar--peek.duc-sidebar--sidebar.duc-sidebar--end > .duc-sidebar__panel {
+        border-inline-end: none;
+        border-inline-start: $_border;
+    }
+
+    // A drawer holding a sidebar drops its padding.
+    .duc-drawer:has(.duc-sidebar--contained) {
+        --duc-drawer-padding: 0px;
+        --duc-drawer-gap: 0px;
+    }
+
+    // In a drawer, the sidebar fills it.
+    .duc-sidebar--contained {
+        position: static;
+        flex: 1 1 auto;
+        inline-size: auto;
+        block-size: auto;
+        min-block-size: 0;
+        border: none;
+        background: none;
+        transition: none;
+    }
+
+    // Inline, the panel is the sidebar's width, so the items narrow with it.
+    .duc-sidebar__panel {
+        // The navigation measures its items by it.
+        container-type: inline-size;
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-inline-size: 0;
+        // Too short for its header, footer and a few items, it scrolls as a whole.
+        overflow-x: hidden;
+        overflow-y: auto;
+        transition:
+            inline-size _slot(peek-duration) _slot(collapse-easing),
+            box-shadow _slot(peek-duration) _slot(collapse-easing);
+        block-size: 100%;
+        min-block-size: 0;
+        color: _slot(text-color);
+        font-family: component.token(font-family);
+        @include _scrollbar;
+
+        .duc-sidebar--rail > & {
+            @include vendor.hide-scrollbar;
+        }
+    }
+
+    .duc-sidebar__header,
+    .duc-sidebar__footer {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: _slot(item-gap);
+        box-sizing: border-box;
+        min-block-size: _slot(header-min-height);
+        padding-block: _slot(padding-block);
+        padding-inline: calc(_slot(padding-inline) + $_item-padding / 2);
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .duc-sidebar__footer {
+        border-block-start: _slot(border-width) solid _slot(footer-border-color);
+    }
+
+    .duc-sidebar__text {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 1;
+        transition: opacity $_fade;
+
+        .duc-sidebar--rail & {
+            opacity: 0;
+        }
+    }
+
+    // The rail hides the scrollbar, so it never takes the items' room.
+    .duc-sidebar__nav {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        box-sizing: border-box;
+        // Room for two items on a screen too short for more.
+        min-block-size: calc(2 * _slot(item-height));
+        padding: _slot(padding-block) _slot(padding-inline);
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        outline: none;
+        @include _scrollbar;
+
+        .duc-sidebar__header + & {
+            padding-block-start: 0;
+        }
+
+        .duc-sidebar--rail & {
+            @include vendor.hide-scrollbar;
+        }
+    }
+
+    // Beside a scrollbar the items take back the padding,
+    // so its gap to them is its gap to the edge.
+    // `100%` falls short of the panel less its padding only where there is a scrollbar.
+    .duc-sidebar__items {
+        display: flex;
+        flex: 1 0 auto;
+        flex-direction: column;
+        gap: _slot(item-margin);
+        margin-inline-end: max(
+            -1 * _slot(padding-inline),
+            100% - 100cqi + 2 * _slot(padding-inline)
+        );
+    }
+
+    // Items and submenu buttons. Nested ones indent by a level each.
+    .duc-sidebar-item {
+        @include vendor.interactive-reset;
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: _slot(item-gap);
+        box-sizing: border-box;
+        align-self: stretch;
+        inline-size: auto;
+        min-block-size: component.slot(item-height, $_tokens, sidebar);
+        margin: 0;
+        // `--_level` is set by script.
+        margin-inline-start: calc(var(--_level, 0) * $_indent);
+        padding-block: _slot(item-padding-block);
+        padding-inline: $_item-padding;
+        overflow: hidden;
+        border: none;
+        border-radius: _slot(item-border-radius);
+        color: _slot(item-text-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        text-align: start;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        outline: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+
+        @include _layer;
+        @include _states(transparent);
+
+        &:where(:hover) {
+            color: _slot(hover-item-text-color);
+        }
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: _slot(focus-ring-offset);
+        }
+    }
+
+    // The current page, and a submenu button hiding it.
+    .duc-sidebar-item--active,
+    .duc-sidebar-item--current-within {
+        background-color: _slot(active-item-background-color);
+        @include _states(_slot(active-item-background-color));
+
+        &,
+        &:hover {
+            color: _slot(active-item-text-color);
+        }
+
+        .duc-sidebar-item__icon {
+            color: _slot(active-item-icon-color);
+        }
+    }
+
+    // Last, so disabled wins at the same weight.
+    .duc-sidebar-item--disabled {
+        &,
+        &:hover,
+        &:active {
+            background-color: transparent;
+            color: _slot(disabled-item-text-color);
+            cursor: default;
+        }
+
+        .duc-sidebar-item__icon {
+            color: inherit;
+        }
+    }
+
+    .duc-sidebar-item__icon {
+        --duc-icon-size: #{$_icon-size};
+        position: relative;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: $_icon-size;
+        block-size: $_icon-size;
+        color: _slot(item-icon-color);
+        transition: color $_duration $_easing;
+
+        > svg,
+        > img {
+            inline-size: 100%;
+            block-size: 100%;
+        }
+    }
+
+    .duc-sidebar-item__label {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 1;
+        transition: opacity $_fade;
+
+        .duc-sidebar--rail & {
+            opacity: 0;
+        }
+    }
+
+    // The rail swaps end content for a dot on the icon.
+    .duc-sidebar-item__meta {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        margin-inline-start: auto;
+        transition: opacity $_fade;
+
+        .duc-sidebar--rail & {
+            opacity: 0;
+        }
+    }
+
+    .duc-sidebar-item__chevron {
+        flex: none;
+        inline-size: _slot(chevron-size);
+        block-size: _slot(chevron-size);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        shape-rendering: geometricPrecision;
+        transition:
+            rotate $_duration $_easing,
+            opacity $_fade;
+
+        .duc-sidebar-submenu--open > .duc-sidebar-submenu__trigger > & {
+            rotate: 180deg;
+        }
+
+        .duc-sidebar--rail & {
+            opacity: 0;
+        }
+    }
+
+    .duc-sidebar-item:has(> .duc-sidebar-item__meta) > .duc-sidebar-item__icon::after {
+        content: '';
+        position: absolute;
+        inset-block-start: calc(_slot(rail-dot-size) / -4);
+        inset-inline-end: calc(_slot(rail-dot-size) / -4);
+        inline-size: _slot(rail-dot-size);
+        block-size: _slot(rail-dot-size);
+        border-radius: 50%;
+        background-color: _slot(rail-dot-color);
+        box-shadow: 0 0 0 2px _slot(container-color);
+        opacity: 0;
+        scale: 0.5;
+        transition:
+            opacity $_fade,
+            scale $_fade;
+
+        .duc-sidebar--rail & {
+            opacity: 1;
+            scale: 1;
+        }
+    }
+
+    // Cover for the rail's tooltip. Elsewhere the pointer goes through it.
+    .duc-sidebar-item__hit {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        .duc-sidebar--rail & {
+            pointer-events: auto;
+        }
+    }
+
+    .duc-sidebar-group {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+
+        &:not(:first-child) {
+            margin-block-start: _slot(group-gap);
+        }
+    }
+
+    // The rail swaps the label for a hairline in the same room, so the icons stay put.
+    .duc-sidebar-group__label {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: _slot(item-gap);
+        box-sizing: border-box;
+        inline-size: 100%;
+        // Item height, so headings and rows keep one rhythm.
+        min-block-size: component.slot(item-height, $_tokens, sidebar);
+        margin: 0;
+        padding-block: _slot(item-padding-block);
+        padding-inline: $_item-padding;
+        overflow: hidden;
+        border: none;
+        border-radius: _slot(item-border-radius);
+        background: none;
+        color: _slot(group-label-text-color);
+        font: _slot(group-label-font);
+        letter-spacing: component.slot(
+            group-label-letter-spacing,
+            sidebar-tokens.all-tokens(),
+            sidebar
+        );
+        text-align: start;
+        white-space: nowrap;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset-inline: $_item-padding;
+            inset-block-start: 50%;
+            block-size: _slot(border-width);
+            background-color: _slot(rail-separator-color);
+            opacity: 0;
+            transition: opacity $_fade;
+
+            .duc-sidebar--rail & {
+                opacity: 1;
+            }
+        }
+    }
+
+    .duc-sidebar-group__text {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: opacity $_fade;
+
+        .duc-sidebar--rail & {
+            opacity: 0;
+        }
+    }
+
+    .duc-sidebar-group__toggle {
+        cursor: pointer;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+        @include _layer;
+        @include _states(transparent);
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: _slot(focus-ring-offset);
+        }
+
+        .duc-sidebar--rail & {
+            pointer-events: none;
+        }
+    }
+
+    .duc-sidebar-group__chevron {
+        flex: none;
+        inline-size: _slot(chevron-size);
+        block-size: _slot(chevron-size);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        shape-rendering: geometricPrecision;
+        rotate: -90deg;
+        transition:
+            rotate $_duration $_easing,
+            opacity $_fade;
+
+        .duc-sidebar-group--open > .duc-sidebar-group__header > .duc-sidebar-group__label > & {
+            rotate: 0deg;
+        }
+
+        .duc-sidebar--rail & {
+            opacity: 0;
+        }
+    }
+
+    [dir='rtl'] .duc-sidebar-group__chevron,
+    .duc-sidebar-group__chevron:dir(rtl) {
+        rotate: 90deg;
+    }
+
+    .duc-sidebar-group__region,
+    .duc-sidebar-submenu__region {
+        @include base.disclosure-region(
+            _slot(expand-duration),
+            _slot(expand-easing),
+            $open: '.duc-sidebar-group--open > &, .duc-sidebar-submenu--open > &',
+            $static: '.duc-sidebar-group--static > &, .duc-sidebar-submenu--static > &',
+            $collapse-duration: _slot(submenu-collapse-duration)
+        );
+    }
+
+    .duc-sidebar-group__body,
+    .duc-sidebar-submenu__body {
+        @include base.disclosure-body($settled: null);
+        @include base.disclosure-fade(
+            _slot(content-fade-duration),
+            _slot(expand-easing),
+            $open: '.duc-sidebar-group--open > * > &, .duc-sidebar-submenu--open > * > &',
+            $static: '.duc-sidebar-group--static > * > &, .duc-sidebar-submenu--static > * > &'
+        );
+        display: flex;
+        flex-direction: column;
+        gap: _slot(item-margin);
+    }
+
+    .duc-sidebar-submenu {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+    }
+
+    // The gap is the first item's margin, so a closed submenu is its button's height.
+    .duc-sidebar-submenu__body {
+        position: relative;
+
+        > :first-child {
+            margin-block-start: _slot(item-margin);
+        }
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset-block: _slot(item-margin) 0;
+            inset-inline-start: calc(
+                $_item-padding + var(--_level, 0) * $_indent + ($_icon-size - _slot(guide-width)) /
+                    2
+            );
+            inline-size: _slot(guide-width);
+            background-color: _slot(guide-color);
+        }
+    }
+
+    .duc-sidebar-group__header {
+        position: relative;
+        display: flex;
+        flex: none;
+
+        > .duc-sidebar-group__label {
+            flex: 1 1 auto;
+        }
+
+        &:has(> .duc-sidebar-group__action) > .duc-sidebar-group__label {
+            padding-inline-end: calc(_slot(action-size) + _slot(action-inset));
+        }
+    }
+
+    .duc-sidebar__row {
+        position: relative;
+        display: flex;
+        flex: none;
+        flex-direction: column;
+
+        &:has(> .duc-sidebar-item__action) > .duc-sidebar-item {
+            padding-inline-end: calc(_slot(action-size) + _slot(action-inset));
+        }
+    }
+
+    .duc-sidebar-action {
+        @include vendor.interactive-reset;
+        --duc-icon-size: #{_slot(action-icon-size)};
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-end: _slot(action-inset);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        inline-size: _slot(action-size);
+        block-size: _slot(action-size);
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: _slot(action-border-radius);
+        color: _slot(action-color);
+        cursor: pointer;
+        outline: none;
+        translate: 0 -50%;
+        transition: opacity $_fade;
+        @include _layer;
+        @include _states(transparent);
+
+        > svg {
+            inline-size: _slot(action-icon-size);
+            block-size: _slot(action-icon-size);
+        }
+
+        // Coarse target, capped at the row's height so it never reaches into neighbours.
+        @include sizes.touch-target($block-size: calc(100% + 2 * _slot(action-inset)));
+
+        &:where(:hover) {
+            color: _slot(hover-action-color);
+        }
+
+        &:focus-visible {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: _slot(focus-ring-offset);
+        }
+
+        .duc-sidebar-item--active ~ & {
+            color: _slot(active-item-text-color);
+        }
+
+        .duc-sidebar--rail & {
+            visibility: hidden;
+            opacity: 0;
+        }
+    }
+
+    @media (any-hover: hover) {
+        .duc-sidebar-action--on-hover:not(:focus-visible) {
+            opacity: 0;
+
+            .duc-sidebar__row:is(:hover, :focus-within) > & {
+                opacity: 1;
+            }
+        }
+    }
+
+    .duc-sidebar__rail {
+        position: absolute;
+        z-index: 1;
+        inset-block: 0;
+        inset-inline-end: 0;
+        inline-size: _slot(rail-handle-width);
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: ew-resize;
+        outline: none;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset-block: 0;
+            inset-inline-end: 0;
+            inline-size: _slot(rail-handle-line-width);
+            background-color: _slot(rail-handle-color);
+            opacity: 0;
+            transition: opacity $_duration $_easing;
+        }
+
+        &:hover::after {
+            opacity: 1;
+        }
+
+        .duc-sidebar--end & {
+            inset-inline: 0 auto;
+
+            &::after {
+                inset-inline: 0 auto;
+            }
+        }
+
+        [data-collapsible='none'] > .duc-sidebar__panel > & {
+            display: none;
+        }
+    }
+
+    @media (forced-colors: active) {
+        // Links take the text colour, so the current page stands out.
+        .duc-sidebar-item {
+            color: CanvasText;
+        }
+
+        .duc-sidebar-item--active,
+        .duc-sidebar-item--current-within {
+            &,
+            &:hover {
+                color: Highlight;
+                outline: 1px solid Highlight;
+                outline-offset: -1px;
+            }
+
+            .duc-sidebar-item__icon {
+                color: Highlight;
+            }
+        }
+
+        .duc-sidebar-item:focus-visible,
+        .duc-sidebar-group__toggle:focus-visible,
+        .duc-sidebar-action:focus-visible {
+            outline-color: Highlight;
+        }
+
+        .duc-sidebar-item--disabled {
+            color: GrayText;
+        }
+
+        .duc-sidebar-item:has(> .duc-sidebar-item__meta) > .duc-sidebar-item__icon::after {
+            background-color: CanvasText;
+        }
+    }
+
+    @media print {
+        .duc-sidebar {
+            display: none;
+        }
+    }
+}

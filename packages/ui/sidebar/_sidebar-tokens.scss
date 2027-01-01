@@ -1,0 +1,119 @@
+@use '@durusu/theming/component';
+@use '../common/styles/color';
+@use '../common/styles/sizes';
+
+/// Returns the sidebar's tokens. Theme them with `sidebar-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $muted: component.system-token($system, on-surface-muted);
+    $primary: component.system-token($system, primary);
+    $outline-subtle: component.system-token($system, outline-subtle);
+    $easing: component.system-token($system, easing-move);
+
+    @return (
+        // Expanded width. In a drawer, the drawer's width.
+        width: 16rem,
+        // Height, and sticky offset from the viewport's top. Set both under an app bar.
+        height: 100dvh,
+        sticky-offset: 0px,
+        border-width: 1px,
+        // Padding around the items, and between sections.
+        padding-inline: 12px,
+        padding-block: 12px,
+        // Minimum height of the header and footer.
+        header-min-height: 3.5rem,
+        icon-size: 20px,
+        chevron-size: 16px,
+        // Focus ring inside the item, so the next item never covers it.
+        focus-ring-offset: -2px,
+        container-color: component.system-token($system, surface),
+        border-color: $outline-subtle,
+        text-color: $on-surface,
+        // State layer in the item's text colour, so the active item's takes its accent.
+        overlay-color: currentColor,
+        footer-border-color: $outline-subtle,
+        item-height: sizes.$height-small,
+        item-padding-inline: 8px,
+        // Padding around a wrapping item's text.
+        item-padding-block: 8px,
+        // Gap between the icon, label and end.
+        item-gap: 12px,
+        // Gap between items, keeping neighbouring tints apart.
+        item-margin: 2px,
+        item-border-radius: component.system-token($system, radius-lg),
+        item-text-color: $muted,
+        item-icon-color: $muted,
+        hover-item-text-color: $on-surface,
+        // Current page, and a submenu hiding it.
+        active-item-text-color: color.chosen-text-color($system),
+        active-item-icon-color: $primary,
+        active-item-background-color: color-mix(
+                in oklch,
+                component.system-token($system, primary)
+                    calc(component.system-token($system, opacity-hover) * 100%),
+                transparent
+            ),
+        disabled-item-text-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-content)
+            ),
+        // Gap between groups.
+        group-gap: 16px,
+        group-label-text-color: $muted,
+        group-label-font: component.font(label-medium, medium),
+        group-label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
+        // Line beside a submenu's items.
+        guide-width: 1px,
+        guide-color: $outline-subtle,
+        // Dot on a rail icon whose item has hidden end content.
+        rail-dot-size: 8px,
+        // Handle along the inner edge, and the line it shows on hover.
+        rail-handle-width: 8px,
+        rail-handle-line-width: 2px,
+        rail-separator-color: $outline-subtle,
+        rail-dot-color: $primary,
+        rail-handle-color: component.system-token($system, outline),
+        // Floating sidebar's inset from the window's edges, corners and shadow.
+        floating-inset: 8px,
+        floating-border-radius: component.system-token($system, radius-xl),
+        floating-elevation-shadow: component.system-token($system, elevation-2),
+        // Floating panel and opened rail, each on its elevation's surface.
+        floating-container-color: component.system-token($system, surface),
+        floating-border-color: component.system-token($system, outline-subtle),
+        // Raised page beside an inset sidebar.
+        inset-gap: 8px,
+        inset-page-border-radius: component.system-token($system, radius-xl),
+        inset-page-elevation-shadow: component.system-token($system, elevation-1),
+        // Layout ground beside an inset sidebar, and the raised page on it.
+        inset-ground-color: component.system-token($system, surface-subtle),
+        inset-page-color: component.system-token($system, surface),
+        // Edges of the raised panels.
+        inset-page-border-color: component.system-token($system, outline-subtle),
+        // Rail opened over the page by hover or focus.
+        peek-elevation-shadow: component.system-token($system, elevation-3),
+        peek-container-color: component.system-token($system, surface-overlay),
+        // Rail opening over the page.
+        peek-duration: component.system-token($system, duration-200),
+        // Action buttons of items and groups.
+        action-size: 1.75rem,
+        action-icon-size: 16px,
+        action-border-radius: component.system-token($system, radius-sm),
+        action-inset: 6px,
+        action-color: $muted,
+        hover-action-color: $on-surface,
+        // Width change, which the content beside it follows.
+        collapse-duration: component.system-token($system, duration-200),
+        collapse-easing: $easing,
+        // Labels fade faster than the width closes.
+        label-fade-duration: component.system-token($system, duration-150),
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: $easing,
+        expand-duration: component.system-token($system, duration-250),
+        submenu-collapse-duration: component.system-token($system, duration-200),
+        expand-easing: $easing,
+        content-fade-duration: component.system-token($system, duration-150),
+        font: component.font(label-medium, medium),
+        letter-spacing: component.system-token($system, label-medium-letter-spacing)
+    );
+}
