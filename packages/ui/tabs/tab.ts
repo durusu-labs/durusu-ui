@@ -12,6 +12,7 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
+import { valueOr } from '@durusu/base/utils';
 import { TabContent } from './tab-content';
 import { TabLabel } from './tab-label';
 import { DURUSU_TAB, DURUSU_TAB_GROUP } from './tabs-types';
@@ -34,7 +35,7 @@ export class Tab {
     readonly _group = inject(DURUSU_TAB_GROUP, { optional: true });
 
     /** Text label of the tab. */
-    readonly label = input('');
+    readonly label = input('', { transform: valueOr('') });
 
     /** Value of the tab, used by the group's `value`. */
     readonly value = input<unknown>();
