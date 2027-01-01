@@ -22,17 +22,11 @@ export interface ToastConfig {
     /** Whether a toast can be dismissed. Defaults to `true`. */
     dismissible: boolean;
 
-    /** Accessible name of the dismiss button. Defaults to `'Dismiss notification'`. */
-    dismissLabel: string;
-
     /** Maximum toasts per position, or `0` for no limit. Defaults to `3`. */
     maxVisible: number;
 
     /** Whether toasts show in full as a list, rather than a deck. Defaults to `false`. */
     expanded: boolean;
-
-    /** Accessible name of the region. Defaults to `'Notifications'`. */
-    regionLabel: string;
 
     /** Key that moves focus to the newest toast, or `null`. Defaults to `'F8'`. */
     hotkey: string | null;
@@ -46,10 +40,8 @@ const toastConfig = defineConfig<ToastConfig>('ToastConfig', {
     color: 'neutral',
     icon: true,
     dismissible: true,
-    dismissLabel: 'Dismiss notification',
     maxVisible: 3,
     expanded: false,
-    regionLabel: 'Notifications',
     hotkey: 'F8'
 });
 
@@ -61,3 +53,27 @@ export const provideToastConfig = toastConfig.provide;
  * @docs-private
  */
 export const injectToastConfig = toastConfig.inject;
+
+/** Text used by the toast, provided separately for localization. */
+export interface ToastLabels {
+    /** Accessible name of the dismiss button. Defaults to `'Dismiss notification'`. */
+    dismiss: string;
+
+    /** Accessible name of the region. Defaults to `'Notifications'`. */
+    region: string;
+}
+
+/** Label definition for the toast. */
+const toastLabels = defineConfig<ToastLabels>('ToastLabels', {
+    dismiss: 'Dismiss notification',
+    region: 'Notifications'
+});
+
+/** Provides the toast labels. Nested providers merge with their parents. */
+export const provideToastLabels = toastLabels.provide;
+
+/**
+ * Injects the current toast labels.
+ * @docs-private
+ */
+export const injectToastLabels = toastLabels.inject;

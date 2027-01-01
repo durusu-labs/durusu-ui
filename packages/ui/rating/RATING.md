@@ -35,8 +35,8 @@ Use five stars unless the domain has another scale. Beside a read-only rating, s
 | `aria-label`       | `string`                 | —                       | The rating's name. Read-only, the value is read after it.                           |
 | `aria-labelledby`  | `string`                 | —                       | The id of a visible label. Wins over `aria-label`.                                  |
 | `aria-describedby` | `string`                 | —                       | A hint or an error message.                                                         |
-| `starLabel`        | `(score, max) => string` | config → "3 of 5"       | Names each radio by its score: "3 of 5", "2.5 of 5".                                |
-| `valueText`        | `(value, max) => string` | config → "4.2 out of 5" | A read-only rating's value in words.                                                |
+| `starLabel`        | `(score, max) => string` | labels → "3 of 5"       | Names each radio by its score: "3 of 5", "2.5 of 5".                                |
+| `valueText`        | `(value, max) => string` | labels → "4.2 out of 5" | A read-only rating's value in words.                                                |
 
 | Output          | Payload  | Notes                                                                        |
 | --------------- | -------- | ---------------------------------------------------------------------------- |
@@ -168,26 +168,29 @@ Put the rating in a [`<durusu-field>`](../field/FIELD.md) to give it a visible l
 ## Configuration
 
 ```ts
-import { provideRatingConfig } from '@durusu/ui/rating';
+import { provideRatingConfig, provideRatingLabels } from '@durusu/ui/rating';
 
 providers: [
-    provideRatingConfig({
-        resettable: true,
-        starLabel: (star, max) => `${star} sur ${max}`,
-        valueText: (value, max) => `${value} sur ${max}`
+    provideRatingConfig({ resettable: true }),
+    provideRatingLabels({
+        star: (star, max) => `${star} sur ${max}`,
+        value: (value, max) => `${value} sur ${max}`
     })
 ];
 ```
 
-| `RatingConfig` | Default                          |
+| `RatingConfig` | Default    |
+| -------------- | ---------- |
+| `max`          | `5`        |
+| `size`         | `'medium'` |
+| `precision`    | `'full'`   |
+| `resettable`   | `false`    |
+| `showValue`    | `false`    |
+
+| `RatingLabels` | Default                          |
 | -------------- | -------------------------------- |
-| `max`          | `5`                              |
-| `size`         | `'medium'`                       |
-| `precision`    | `'full'`                         |
-| `resettable`   | `false`                          |
-| `showValue`    | `false`                          |
-| `starLabel`    | `(star, max) => "3 of 5"`        |
-| `valueText`    | `(value, max) => "4.2 out of 5"` |
+| `star`         | `(star, max) => "3 of 5"`        |
+| `value`        | `(value, max) => "4.2 out of 5"` |
 
 Nested providers merge over the ones above them, key by key, and a rating's own inputs win over both.
 

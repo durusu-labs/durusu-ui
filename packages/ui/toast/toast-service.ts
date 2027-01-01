@@ -14,7 +14,7 @@ import {
 import { IdGenerator, LiveAnnouncer } from '@durusu/base/a11y';
 import { MODELESS_ATTRIBUTE, TopLayer } from '@durusu/base/overlay';
 import { Platform } from '@durusu/base/platform';
-import { injectToastConfig } from './toast-config';
+import { injectToastConfig, injectToastLabels } from './toast-config';
 import { ToastRef } from './toast-ref';
 import { ToastRegion } from './toast-region';
 import { _ToastContent, _ToastState, _ToastStore } from './toast-store';
@@ -40,6 +40,7 @@ interface Timer {
 @Service()
 export class ToastService extends _ToastStore {
     private readonly _config = injectToastConfig();
+    private readonly _labels = injectToastLabels();
     private readonly _document = inject(DOCUMENT);
     private readonly _isBrowser = inject(Platform).isBrowser;
     private readonly _ids = inject(IdGenerator);
@@ -78,7 +79,7 @@ export class ToastService extends _ToastStore {
      * Implemented as part of `_ToastStore`.
      * @docs-private
      */
-    readonly regionLabel = this._config.regionLabel;
+    readonly regionLabel = this._labels.region;
 
     /**
      * Implemented as part of `_ToastStore`.
@@ -221,7 +222,7 @@ export class ToastService extends _ToastStore {
             color,
             icon: options.icon ?? config.icon,
             dismissible: options.dismissible ?? config.dismissible,
-            dismissLabel: options.dismissLabel ?? config.dismissLabel,
+            dismissLabel: options.dismissLabel ?? this._labels.dismiss,
             action: options.action,
             duration: options.duration,
             live: options.live ?? 'auto',

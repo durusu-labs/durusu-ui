@@ -53,7 +53,7 @@ A row of buttons that are not one set, such as a dialog's actions or a form's Sa
 | `orientation`                   | `'horizontal' \| 'vertical'` | `'horizontal'`   | A bar, moved along by ← and →; or a column, by ↑ and ↓. Sets `aria-orientation`.                            |
 | `wrap`                          | `boolean`                    | config, `true`   | Whether the arrows go round, from the last control to the first.                                            |
 | `sticky`                        | `boolean`                    | `false`          | Whether the bar sticks to the top of what scrolls it. It gains `elevation-2` once content scrolls under it. |
-| `moreLabel`                     | `string`                     | config, `'More'` | The name of the "More" button and its menu.                                                                 |
+| `moreLabel`                     | `string`                     | labels, `'More'` | The name of the "More" button and its menu.                                                                 |
 | `aria-label`, `aria-labelledby` | `string`                     | unset            | Its name. Unset, its title names it. With neither, development warns.                                       |
 
 | Method            | Description                                                                              |
@@ -137,15 +137,16 @@ The toolbar has no size. It is 56px tall, and holds medium controls with 8px of 
 ## Configuration
 
 ```ts
-providers: [provideToolbarConfig({ wrap: false, moreLabel: 'More actions' })];
+providers: [provideToolbarConfig({ wrap: false }), provideToolbarLabels({ more: 'More actions' })];
 ```
 
-| Option      | Default  | Description                                 |
-| ----------- | -------- | ------------------------------------------- |
-| `wrap`      | `true`   | Whether the arrows go round.                |
-| `moreLabel` | `'More'` | The name of the "More" button and its menu. |
+| Option | Default | Description                  |
+| ------ | ------- | ---------------------------- |
+| `wrap` | `true`  | Whether the arrows go round. |
 
 Nested providers merge over the ones above them, and a toolbar's own inputs win over both.
+
+Words are apart, for localization: `provideToolbarLabels()` takes `more`, the name of the "More" button and its menu, `'More'` unless set.
 
 ## Theming
 

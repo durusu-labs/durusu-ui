@@ -46,16 +46,16 @@ When the user dismisses an alert, its dismiss button goes with it, and focus wou
 
 ## Inputs
 
-Unset inputs take their value from `provideAlertConfig()`, then the defaults.
+Unset inputs take their value from `provideAlertConfig()`, and the dismiss button's name from `provideAlertLabels()`, then the defaults.
 
-| Input          | Default     | Notes                                                                                                                                                                   |
-| -------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `color`        | `'neutral'` | `info`, `success`, `warning` or `danger`, each with its own icon; or `neutral`, for a message that is neither good nor bad news, with the info icon.                    |
-| `appearance`   | `'tonal'`   | `tonal`: the status's container and its content colour. `outlined`: the surface, with an edge and an icon in the status's colour. `filled`: a solid fill, for a banner. |
-| `icon`         | `true`      | Whether to show the colour's icon, or a projected `alertIcon`.                                                                                                          |
-| `dismissible`  | `false`     | Whether to show a dismiss button.                                                                                                                                       |
-| `dismissLabel` | `'Dismiss'` | The dismiss button's accessible name. Say what it dismisses where several alerts share a page.                                                                          |
-| `live`         | `'auto'`    | How it is announced; see Accessibility.                                                                                                                                 |
+| Input          | Default                        | Notes                                                                                                                                                                   |
+| -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color`        | `'neutral'`                    | `info`, `success`, `warning` or `danger`, each with its own icon; or `neutral`, for a message that is neither good nor bad news, with the info icon.                    |
+| `appearance`   | `'tonal'`                      | `tonal`: the status's container and its content colour. `outlined`: the surface, with an edge and an icon in the status's colour. `filled`: a solid fill, for a banner. |
+| `icon`         | `true`                         | Whether to show the colour's icon, or a projected `alertIcon`.                                                                                                          |
+| `dismissible`  | `false`                        | Whether to show a dismiss button.                                                                                                                                       |
+| `dismissLabel` | labels' `dismiss`, `'Dismiss'` | The dismiss button's accessible name. Say what it dismisses where several alerts share a page.                                                                          |
+| `live`         | `'auto'`                       | How it is announced; see Accessibility.                                                                                                                                 |
 
 | Output      | Notes                                        |
 | ----------- | -------------------------------------------- |
@@ -64,7 +64,8 @@ Unset inputs take their value from `provideAlertConfig()`, then the defaults.
 `dismiss()` does what the dismiss button does. The alert's `exportAs` is `durusuAlert`.
 
 ```ts
-provideAlertConfig({ appearance: 'outlined', dismissLabel: 'Close' });
+provideAlertConfig({ appearance: 'outlined' });
+provideAlertLabels({ dismiss: 'Close' });
 ```
 
 ## Parts

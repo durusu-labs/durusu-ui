@@ -55,7 +55,7 @@ exportAs `durusuSplitButton`
 | `menuDisabled`        | `boolean`                                       | `false`                  | Turns off the menu button alone; closes an open menu.                                                               |
 | `loading`             | `boolean`                                       | `false`                  | The action is busy: see [Loading](#loading).                                                                        |
 | `disabledInteractive` | `boolean`                                       | config, `false`          | A disabled split button stays focusable and hoverable, marked `aria-disabled`.                                      |
-| `menuLabel`           | `string`                                        | config, `'More options'` | The menu button's accessible name.                                                                                  |
+| `menuLabel`           | `string`                                        | labels, `'More options'` | The menu button's accessible name.                                                                                  |
 | `value`               | `T`                                             | —                        | Two-way. The value of the option the action takes: see [A menu option as the action](#a-menu-option-as-the-action). |
 
 | Output   | Type         | Description                                                                      |
@@ -177,22 +177,24 @@ The action button takes Enter and Space as any button does. Inside the menu, the
 ## Configuration
 
 ```ts
-import { provideSplitButtonConfig } from '@durusu/ui/split-button';
+import { provideSplitButtonConfig, provideSplitButtonLabels } from '@durusu/ui/split-button';
 
 providers: [
-    provideSplitButtonConfig({ appearance: 'tonal', size: 'small', menuLabel: 'More actions' })
+    provideSplitButtonConfig({ appearance: 'tonal', size: 'small' }),
+    provideSplitButtonLabels({ menu: 'More actions' })
 ];
 ```
 
-| Option                | Default          |
-| --------------------- | ---------------- |
-| `appearance`          | `'filled'`       |
-| `color`               | `'primary'`      |
-| `size`                | `'medium'`       |
-| `disabledInteractive` | `false`          |
-| `menuLabel`           | `'More options'` |
+| Option                | Default     |
+| --------------------- | ----------- |
+| `appearance`          | `'filled'`  |
+| `color`               | `'primary'` |
+| `size`                | `'medium'`  |
+| `disabledInteractive` | `false`     |
 
-Nested providers merge over the ones above them, and a split button's inputs win over both. `SplitButtonAppearance` types the appearances.
+Nested providers merge over the ones above them, and a split button's inputs win over both.
+
+Words are apart, for localization: `provideSplitButtonLabels()` takes `menu`, the menu button's name, `'More options'` unless set. `SplitButtonAppearance` types the appearances.
 
 ## Development warnings
 

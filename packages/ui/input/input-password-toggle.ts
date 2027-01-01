@@ -1,7 +1,7 @@
 import { Directive, effect, input, isDevMode, signal } from '@angular/core';
 import { devWarning } from '@durusu/base/utils';
 import { TextInput } from './input';
-import { injectInputConfig } from './input-config';
+import { injectInputLabels } from './input-config';
 import { notAPasswordWarning } from './input-errors';
 
 /** Directive that makes a toggle button show and hide a password input's text. */
@@ -10,7 +10,7 @@ import { notAPasswordWarning } from './input-errors';
     exportAs: 'inputPasswordToggle',
     host: {
         type: 'button',
-        '[attr.aria-label]': 'ariaLabel() ?? _config.showPasswordLabel',
+        '[attr.aria-label]': 'ariaLabel() ?? _labels.showPassword',
         '[attr.aria-pressed]': 'revealed()',
         '[attr.aria-controls]': 'inputPasswordToggle().id()',
         '[attr.disabled]': 'inputPasswordToggle().disabled() || null',
@@ -20,12 +20,12 @@ import { notAPasswordWarning } from './input-errors';
     }
 })
 export class InputPasswordToggle {
-    protected readonly _config = injectInputConfig();
+    protected readonly _labels = injectInputLabels();
 
     /** The password input the button shows and hides. */
     readonly inputPasswordToggle = input.required<TextInput>();
 
-    /** Accessible name of the button. Defaults to the config's `showPasswordLabel`. */
+    /** Accessible name of the button. Defaults to the labels' `showPassword`. */
     readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 
     private readonly _revealed = signal(false);

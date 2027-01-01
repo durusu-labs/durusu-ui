@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { required } from '@durusu/base/testing';
 import { Alert } from './alert';
-import { provideAlertConfig } from './alert-config';
+import { provideAlertConfig, provideAlertLabels } from './alert-config';
 import { DURUSU_EMBEDDED_ALERT } from './alert-slots';
 import { AlertAppearance, AlertColor, AlertLive } from './alert-types';
 import { AlertModule } from './alert-module';
@@ -300,9 +300,9 @@ describe('Alert', () => {
                         color: 'info',
                         appearance: 'outlined',
                         icon: false,
-                        dismissible: true,
-                        dismissLabel: 'Close'
-                    })
+                        dismissible: true
+                    }),
+                    provideAlertLabels({ dismiss: 'Close' })
                 ]
             });
             const { fixture, alert } = host();

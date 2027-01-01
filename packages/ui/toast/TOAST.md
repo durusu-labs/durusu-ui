@@ -45,33 +45,34 @@ A closed toast's ref does nothing.
 
 Unset options take their value from `provideToastConfig()`, then the defaults. Provide the config at the application's root: the service is the application's.
 
-| Option         | Default                       | Notes                                                                                                                                    |
-| -------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`        | —                             | A short heading above the message, with a word for the status: "Saved", "Not sent".                                                      |
-| `color`        | `'neutral'`                   | `info`, `success`, `warning` or `danger`, each with its own icon in its colour, or `neutral`. The toast takes the tonal alert's colours. |
-| `position`     | `'top-end'`                   | `top-start`, `top-center`, `top-end`, `bottom-start`, `bottom-center`, `bottom-end`. Logical: `start` and `end` mirror under RTL.        |
-| `duration`     | `5000`, `8000` with an action | Milliseconds shown. `0` or `Infinity` keeps it until it is dismissed.                                                                    |
-| `action`       | —                             | `{ label, handler?, dismissOnClick? }`: one filled button. The handler runs once the toast has closed.                                   |
-| `icon`         | `true`                        | Whether the colour's icon shows. A toast with work in progress shows its spinner either way.                                             |
-| `dismissible`  | `true`                        | Whether a dismiss button shows, and Escape and a swipe dismiss it.                                                                       |
-| `dismissLabel` | `'Dismiss notification'`      | The dismiss button's accessible name.                                                                                                    |
-| `live`         | `'auto'`                      | How it is announced: `auto`, where `danger` interrupts and the rest wait their turn; `polite`; `assertive`; or `off`.                    |
+| Option         | Default                          | Notes                                                                                                                                    |
+| -------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`        | —                                | A short heading above the message, with a word for the status: "Saved", "Not sent".                                                      |
+| `color`        | `'neutral'`                      | `info`, `success`, `warning` or `danger`, each with its own icon in its colour, or `neutral`. The toast takes the tonal alert's colours. |
+| `position`     | `'top-end'`                      | `top-start`, `top-center`, `top-end`, `bottom-start`, `bottom-center`, `bottom-end`. Logical: `start` and `end` mirror under RTL.        |
+| `duration`     | `5000`, `8000` with an action    | Milliseconds shown. `0` or `Infinity` keeps it until it is dismissed.                                                                    |
+| `action`       | —                                | `{ label, handler?, dismissOnClick? }`: one filled button. The handler runs once the toast has closed.                                   |
+| `icon`         | `true`                           | Whether the colour's icon shows. A toast with work in progress shows its spinner either way.                                             |
+| `dismissible`  | `true`                           | Whether a dismiss button shows, and Escape and a swipe dismiss it.                                                                       |
+| `dismissLabel` | labels, `'Dismiss notification'` | The dismiss button's accessible name.                                                                                                    |
+| `live`         | `'auto'`                         | How it is announced: `auto`, where `danger` interrupts and the rest wait their turn; `polite`; `assertive`; or `off`.                    |
 
 The config also sets:
 
-| Config               | Default           | Notes                                                                                                                                                            |
-| -------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `durationWithAction` | `8000`            | The duration of a toast with an action, to reach it.                                                                                                             |
-| `maxVisible`         | `3`               | Toasts per position. Past it, the oldest make room, once the stack is no longer read. Those with work in progress or a `duration` of `0` stay. `0` for no limit. |
-| `expanded`           | `false`           | Whether every toast shows in full, as a list. Else a deck; see The deck.                                                                                         |
-| `regionLabel`        | `'Notifications'` | The region's accessible name.                                                                                                                                    |
-| `hotkey`             | `'F8'`            | The key, as `KeyboardEvent.key`, that moves focus to the newest toast; `null` for none.                                                                          |
+| Config               | Default | Notes                                                                                                                                                            |
+| -------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `durationWithAction` | `8000`  | The duration of a toast with an action, to reach it.                                                                                                             |
+| `maxVisible`         | `3`     | Toasts per position. Past it, the oldest make room, once the stack is no longer read. Those with work in progress or a `duration` of `0` stay. `0` for no limit. |
+| `expanded`           | `false` | Whether every toast shows in full, as a list. Else a deck; see The deck.                                                                                         |
+| `hotkey`             | `'F8'`  | The key, as `KeyboardEvent.key`, that moves focus to the newest toast; `null` for none.                                                                          |
 
 ```ts
 bootstrapApplication(App, {
   providers: [provideToastConfig({ position: 'bottom-end', expanded: true })]
 });
 ```
+
+Words are apart, for localization: `provideToastLabels()` takes `dismiss`, the dismiss button's name (`'Dismiss notification'`), and `region`, the region's (`'Notifications'`).
 
 ## Anatomy
 

@@ -37,7 +37,7 @@ import { controlForm, ShowErrors } from '@durusu/base/forms';
 import { clamp, devWarning, optionalBooleanAttribute, roundTo } from '@durusu/base/utils';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Size, classMap } from '@durusu/ui/common';
-import { injectRatingConfig } from './rating-config';
+import { injectRatingConfig, injectRatingLabels } from './rating-config';
 import { exactInputWarning, ratingMaxWarning, unnamedRatingWarning } from './rating-errors';
 import {
     RatingPrecision,
@@ -154,6 +154,7 @@ export class RatingStar {
 })
 export class Rating implements ControlValueAccessor {
     private readonly _config = injectRatingConfig();
+    private readonly _labels = injectRatingLabels();
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly _locale = inject(LOCALE_ID);
     private readonly _items = viewChildren<ElementRef<HTMLElement>>('item');
@@ -247,12 +248,12 @@ export class Rating implements ControlValueAccessor {
         { alias: 'aria-describedby' }
     );
 
-    /** Function that names each radio by its score. Defaults to the config's. */
+    /** Function that names each radio by its score. Defaults to the labels' `star`. */
     readonly starLabel: InputSignal<RatingStarLabel | undefined> = input<
         RatingStarLabel | undefined
     >();
 
-    /** Function that words a read-only rating's value. Defaults to the config's. */
+    /** Function that words a read-only rating's value. Defaults to the labels' `value`. */
     readonly valueText: InputSignal<RatingValueText | undefined> = input<
         RatingValueText | undefined
     >();
@@ -357,7 +358,7 @@ export class Rating implements ControlValueAccessor {
         const max = this._max();
         const parts = this._divisions();
         const value = this._value();
-        const label = this.starLabel() ?? this._config.starLabel;
+        const label = this.starLabel() ?? this._labels.star;
         // Tab reaches the checked radio, else the part the value is in, else the first.
         const scaled = value * parts;
         const whole = Math.abs(scaled - Math.round(scaled)) < EPSILON;
@@ -389,7 +390,7 @@ export class Rating implements ControlValueAccessor {
     /** Value in words for a read-only rating: "4.2 out of 5". */
     protected readonly _valueWords = computed(() =>
         // An average is read to the hundredth the stars show, not to its last decimal.
-        (this.valueText() ?? this._config.valueText)(roundTo(this._value(), 2), this._max())
+        (this.valueText() ?? this._labels.value)(roundTo(this._value(), 2), this._max())
     );
 
     protected readonly _hostLabel = computed(() => {

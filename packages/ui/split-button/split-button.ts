@@ -22,7 +22,7 @@ import { Button, IconButton } from '@durusu/ui/button';
 import { ButtonGroup } from '@durusu/ui/button-group';
 import { ColorWithNeutral, Size, classMap } from '@durusu/ui/common';
 import { Menu, MenuTrigger, provideMenuConfig } from '@durusu/ui/menu';
-import { injectSplitButtonConfig } from './split-button-config';
+import { injectSplitButtonConfig, injectSplitButtonLabels } from './split-button-config';
 import {
     unmatchedSplitButtonValueWarning,
     unsupportedAppearanceWarning
@@ -53,6 +53,7 @@ import {
 })
 export class SplitButton<T = unknown> implements SplitButtonOptionHost {
     private readonly _config = injectSplitButtonConfig();
+    private readonly _labels = injectSplitButtonLabels();
 
     /** Host element, which the menu hangs from. */
     protected readonly _host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -134,7 +135,7 @@ export class SplitButton<T = unknown> implements SplitButtonOptionHost {
     protected readonly _disabledInteractive = computed(
         () => this.disabledInteractive() ?? this._config.disabledInteractive
     );
-    protected readonly _menuLabel = computed(() => this.menuLabel() ?? this._config.menuLabel);
+    protected readonly _menuLabel = computed(() => this.menuLabel() ?? this._labels.menu);
 
     /** Whether the menu cannot be opened. */
     protected readonly _menuBlocked = computed(

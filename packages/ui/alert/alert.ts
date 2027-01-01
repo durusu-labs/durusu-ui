@@ -14,7 +14,7 @@ import {
 import { optionalBooleanAttribute } from '@durusu/base/utils';
 import { IconButton } from '@durusu/ui/button';
 import { classMap } from '@durusu/ui/common';
-import { injectAlertConfig } from './alert-config';
+import { injectAlertConfig, injectAlertLabels } from './alert-config';
 import { enterAlert, leaveAlert } from './alert-motion';
 import { _AlertHost, DURUSU_EMBEDDED_ALERT, AlertIcon } from './alert-slots';
 import { AlertAppearance, AlertColor, AlertLive } from './alert-types';
@@ -42,6 +42,7 @@ type AlertGlyph = 'info' | 'success' | 'warning' | 'danger';
 })
 export class Alert extends _AlertHost {
     private readonly _config = injectAlertConfig();
+    private readonly _labels = injectAlertLabels();
     private readonly _embedded = inject(DURUSU_EMBEDDED_ALERT);
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -83,9 +84,7 @@ export class Alert extends _AlertHost {
         () => this.dismissible() ?? this._config.dismissible
     );
 
-    protected readonly _dismissLabel = computed(
-        () => this.dismissLabel() || this._config.dismissLabel
-    );
+    protected readonly _dismissLabel = computed(() => this.dismissLabel() || this._labels.dismiss);
 
     /** Default icon for the color. `neutral` uses the info glyph. */
     protected readonly _glyph = computed<AlertGlyph>(() => {

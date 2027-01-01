@@ -12,7 +12,7 @@ import { compile } from 'sass';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiveAnnouncer } from '@durusu/base/a11y';
 import { MODELESS_ATTRIBUTE, TopLayer } from '@durusu/base/overlay';
-import { provideToastConfig } from './toast-config';
+import { provideToastConfig, provideToastLabels } from './toast-config';
 import { ToastRef } from './toast-ref';
 import { ToastService } from './toast-service';
 import { ToastPosition } from './toast-types';
@@ -166,7 +166,10 @@ describe('ToastService', () => {
         });
 
         it('takes its position and label from the config', () => {
-            setup([provideToastConfig({ position: 'bottom-start', regionLabel: 'Alerts (F8)' })]);
+            setup([
+                provideToastConfig({ position: 'bottom-start' }),
+                provideToastLabels({ region: 'Alerts (F8)' })
+            ]);
             toasts.show('Hello');
             render();
             expect(text('bottom-start')).toEqual(['Hello']);

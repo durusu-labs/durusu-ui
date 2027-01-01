@@ -8,7 +8,7 @@ import { createPointerEvent, required } from '@durusu/base/testing';
 import { Field, FieldLabel } from '@durusu/ui/field';
 import { Size } from '@durusu/ui/common';
 import { Rating, RatingStar } from './rating';
-import { provideRatingConfig } from './rating-config';
+import { provideRatingConfig, provideRatingLabels } from './rating-config';
 import { RatingPrecision, RatingStarLabel, RatingValueText } from './rating-types';
 import { RatingModule } from './rating-module';
 
@@ -1019,9 +1019,9 @@ describe('configuration', () => {
                 max: 3,
                 size: 'small',
                 resettable: true,
-                showValue: true,
-                starLabel: star => `Star ${String(star)}`
-            })
+                showValue: true
+            }),
+            provideRatingLabels({ star: star => `Star ${String(star)}` })
         ]);
         set(component => component.max.set(undefined));
         expect(items().length).toBe(3);

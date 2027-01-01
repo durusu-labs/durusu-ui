@@ -8,7 +8,7 @@ import { Orientation } from '@durusu/ui/common';
 import { Button, IconButton } from '@durusu/ui/button';
 import { ToggleButtonModule } from '@durusu/ui/toggle-button';
 import { Toolbar } from './toolbar';
-import { provideToolbarConfig } from './toolbar-config';
+import { provideToolbarConfig, provideToolbarLabels } from './toolbar-config';
 import { ToolbarModule } from './toolbar-module';
 
 /** Animations off, so the menu opens and closes at once. */
@@ -581,7 +581,7 @@ describe('collapsing into the "More" menu', () => {
 
     it('takes the "More" label from the input or the config', () => {
         TestBed.configureTestingModule({
-            providers: [provideToolbarConfig({ moreLabel: 'More actions' })]
+            providers: [provideToolbarLabels({ more: 'More actions' })]
         });
         editor(100);
         expect(more().getAttribute('aria-label')).toBe('More actions');

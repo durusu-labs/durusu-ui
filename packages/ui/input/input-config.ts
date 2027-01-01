@@ -12,21 +12,13 @@ export interface InputConfig {
 
     /** Size of the box an input draws when it stands alone. Defaults to `'medium'`. */
     size: Size;
-
-    /** Accessible name of the button that clears an input. Defaults to `'Clear'`. */
-    clearLabel: string;
-
-    /** Accessible name of the password toggle. Defaults to `'Show password'`. */
-    showPasswordLabel: string;
 }
 
 /** Config definition for inputs. */
 const inputConfig = defineConfig<InputConfig>('InputConfig', {
     disabledInteractive: false,
     showErrors: undefined,
-    size: 'medium',
-    clearLabel: 'Clear',
-    showPasswordLabel: 'Show password'
+    size: 'medium'
 });
 
 /** Provides the default options for inputs. Nested providers merge with their parents. */
@@ -37,3 +29,27 @@ export const provideInputConfig = inputConfig.provide;
  * @docs-private
  */
 export const injectInputConfig = inputConfig.inject;
+
+/** Text used by inputs, provided separately for localization. */
+export interface InputLabels {
+    /** Accessible name of the button that clears an input. Defaults to `'Clear'`. */
+    clear: string;
+
+    /** Accessible name of the password toggle. Defaults to `'Show password'`. */
+    showPassword: string;
+}
+
+/** Label definition for inputs. */
+const inputLabels = defineConfig<InputLabels>('InputLabels', {
+    clear: 'Clear',
+    showPassword: 'Show password'
+});
+
+/** Provides the input labels. Nested providers merge with their parents. */
+export const provideInputLabels = inputLabels.provide;
+
+/**
+ * Injects the current input labels.
+ * @docs-private
+ */
+export const injectInputLabels = inputLabels.inject;

@@ -15,9 +15,6 @@ export interface SplitButtonConfig {
 
     /** Whether a disabled split button stays focusable and hoverable. Defaults to `false`. */
     disabledInteractive: boolean;
-
-    /** Accessible name of the menu button. Defaults to `'More options'`. */
-    menuLabel: string;
 }
 
 /** Config definition for the split button. */
@@ -25,8 +22,7 @@ const splitButtonConfig = defineConfig<SplitButtonConfig>('SplitButtonConfig', {
     appearance: 'filled',
     color: 'primary',
     size: 'medium',
-    disabledInteractive: false,
-    menuLabel: 'More options'
+    disabledInteractive: false
 });
 
 /**
@@ -39,3 +35,23 @@ export const provideSplitButtonConfig = splitButtonConfig.provide;
  * @docs-private
  */
 export const injectSplitButtonConfig = splitButtonConfig.inject;
+
+/** Text used by split buttons, provided separately for localization. */
+export interface SplitButtonLabels {
+    /** Accessible name of the menu button. Defaults to `'More options'`. */
+    menu: string;
+}
+
+/** Label definition for split buttons. */
+const splitButtonLabels = defineConfig<SplitButtonLabels>('SplitButtonLabels', {
+    menu: 'More options'
+});
+
+/** Provides the split button labels. Nested providers merge with their parents. */
+export const provideSplitButtonLabels = splitButtonLabels.provide;
+
+/**
+ * Injects the current split button labels.
+ * @docs-private
+ */
+export const injectSplitButtonLabels = splitButtonLabels.inject;

@@ -1,6 +1,6 @@
 import { Directive, input } from '@angular/core';
 import { TextInput } from './input';
-import { injectInputConfig } from './input-config';
+import { injectInputLabels } from './input-config';
 
 /** Directive that makes a button empty an input and focus it again. */
 @Directive({
@@ -8,7 +8,7 @@ import { injectInputConfig } from './input-config';
     exportAs: 'inputClear',
     host: {
         type: 'button',
-        '[attr.aria-label]': 'ariaLabel() ?? _config.clearLabel',
+        '[attr.aria-label]': 'ariaLabel() ?? _labels.clear',
         '[attr.aria-controls]': 'inputClear().id()',
         // `hidden` alone loses to the button's own `display`.
         '[attr.hidden]': '_hidden() || null',
@@ -19,12 +19,12 @@ import { injectInputConfig } from './input-config';
     }
 })
 export class InputClear {
-    protected readonly _config = injectInputConfig();
+    protected readonly _labels = injectInputLabels();
 
     /** The input the button empties. */
     readonly inputClear = input.required<TextInput>();
 
-    /** Name of the button. Defaults to the config's `clearLabel`. */
+    /** Name of the button. Defaults to the labels' `clear`. */
     readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 
     /** Whether the button is hidden, when there's nothing to clear or it can't be cleared. */

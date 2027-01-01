@@ -9,7 +9,7 @@ import { MotionService } from '@durusu/base/motion';
 import { Color, Size } from '@durusu/ui/common';
 import { MenuCloseReason } from '@durusu/ui/menu';
 import { SplitButton } from './split-button';
-import { provideSplitButtonConfig } from './split-button-config';
+import { provideSplitButtonConfig, provideSplitButtonLabels } from './split-button-config';
 import {
     unmatchedSplitButtonValueWarning,
     unsupportedAppearanceWarning
@@ -286,7 +286,7 @@ describe('SplitButton', () => {
         });
 
         it('names it from the config', () => {
-            render([provideSplitButtonConfig({ menuLabel: 'Other actions' })]);
+            render([provideSplitButtonLabels({ menu: 'Other actions' })]);
             expect(menuButton().getAttribute('aria-label')).toBe('Other actions');
         });
 

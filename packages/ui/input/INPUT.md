@@ -225,10 +225,9 @@ providers: [
         size: 'medium',
         disabledInteractive: false,
         // undefined follows provideFormsConfig(), whose default is 'touched'.
-        showErrors: undefined,
-        clearLabel: 'Clear',
-        showPasswordLabel: 'Show password'
-    })
+        showErrors: undefined
+    }),
+    provideInputLabels({ clear: 'Clear', showPassword: 'Show password' })
 ];
 ```
 

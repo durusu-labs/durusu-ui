@@ -12,7 +12,7 @@ import { FieldModule } from '@durusu/ui/field';
 import { InputGroupModule } from '@durusu/ui/input-group';
 import { TextInput } from './input';
 import { InputClear } from './input-clear';
-import { provideInputConfig } from './input-config';
+import { provideInputLabels } from './input-config';
 import { notAPasswordWarning } from './input-errors';
 import { InputPasswordToggle } from './input-password-toggle';
 
@@ -327,7 +327,7 @@ describe('the character count and the steppers', () => {
         ReactiveFormsModule
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [provideInputConfig({ clearLabel: 'Clear search' })],
+    providers: [provideInputLabels({ clear: 'Clear search' })],
     template: `
         <durusu-field>
             <label fieldLabel>Search</label>

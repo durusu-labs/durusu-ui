@@ -35,7 +35,7 @@ import {
     MenuTrigger,
     provideMenuConfig
 } from '@durusu/ui/menu';
-import { injectToolbarConfig } from './toolbar-config';
+import { injectToolbarConfig, injectToolbarLabels } from './toolbar-config';
 import { fieldItemWarning, filledButtonsWarning, unnamedToolbarWarning } from './toolbar-errors';
 import { DURUSU_TOOLBAR, ToolbarItem, ToolbarTitle } from './toolbar-slots';
 import { ToolbarSeparator } from './toolbar-separator';
@@ -155,6 +155,7 @@ export class ToolbarMenuIcon {
 export class Toolbar {
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly _config = injectToolbarConfig();
+    private readonly _labels = injectToolbarLabels();
     private readonly _injector = inject(Injector);
 
     /** Orientation of the toolbar. */
@@ -202,7 +203,7 @@ export class Toolbar {
     readonly _vertical = computed(() => this.orientation() === 'vertical');
 
     private readonly _wrap = computed(() => this.wrap() ?? this._config.wrap);
-    protected readonly _moreLabel = computed(() => this.moreLabel() ?? this._config.moreLabel);
+    protected readonly _moreLabel = computed(() => this.moreLabel() ?? this._labels.more);
 
     /** Whether the bar is stuck with content scrolled under it. */
     private readonly _stuck = signal(false);

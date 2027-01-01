@@ -1,6 +1,11 @@
 export { ToastService } from './toast-service';
 export { ToastRef } from './toast-ref';
-export { provideToastConfig, type ToastConfig } from './toast-config';
+export {
+    provideToastConfig,
+    provideToastLabels,
+    type ToastConfig,
+    type ToastLabels
+} from './toast-config';
 export {
     type ToastAction,
     type ToastCloseReason,
