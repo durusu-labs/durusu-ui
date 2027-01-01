@@ -70,6 +70,9 @@ export class DisclosureState {
     /** Its phase, closed, opening, open or closing. */
     readonly phase: Signal<TransitionPhase>;
 
+    /** Whether it is open and at rest, when its body no longer needs to clip its content. */
+    readonly settled: Signal<boolean>;
+
     /** Whether its lazy content should be rendered, from its first opening on. */
     readonly rendered: Signal<boolean>;
 
@@ -97,6 +100,7 @@ export class DisclosureState {
         this._expanded = linkedSignal(() => _options.expanded());
         this.expanded = this._expanded.asReadonly();
         this.phase = this._phase.asReadonly();
+        this.settled = computed(() => this._phase() === 'open');
         this.rendered = this._rendered.asReadonly();
         this.ready = this._ready.asReadonly();
         this.hidden = computed(() =>

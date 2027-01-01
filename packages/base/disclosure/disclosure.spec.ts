@@ -119,6 +119,22 @@ describe('a disclosure', () => {
         expect(host.events).toEqual(['after-expand']);
     });
 
+    it('is settled only while open and at rest', () => {
+        const host = setup();
+        const settled = () => $('region').classList.contains('dub-disclosure--settled');
+        expect(settled()).toBe(false);
+        host.duration.set('200ms');
+        host.open.set(true);
+        render();
+        expect(settled()).toBe(false);
+        transitionEnd($('region'), 'grid-template-rows');
+        render();
+        expect(settled()).toBe(true);
+        host.open.set(false);
+        render();
+        expect(settled()).toBe(false);
+    });
+
     it('opens when find in page reaches it, and says so', () => {
         const host = setup();
         $('body').dispatchEvent(new Event('beforematch'));

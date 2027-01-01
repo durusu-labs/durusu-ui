@@ -11,6 +11,7 @@ import { disclosure, DisclosureHidden } from './disclosure-state';
     host: {
         class: 'dub-disclosure',
         '[class.dub-disclosure--open]': 'state.expanded()',
+        '[class.dub-disclosure--settled]': 'state.settled()',
         '[class.dub-disclosure--static]': '!state.ready()',
         '[attr.inert]': 'state.expanded() ? null : ""'
     }

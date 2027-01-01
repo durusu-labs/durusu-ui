@@ -19,6 +19,8 @@
     }
 
     display: grid;
+    // The body takes the region's width, where a column of its own would grow to wide content.
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 0fr;
     // A transition takes the duration of the state it goes to.
     transition: grid-template-rows $closing-duration $easing;
@@ -36,10 +38,19 @@
     }
 }
 
-/// Styles the region's one child, which clips its content while the row grows.
-@mixin body() {
+/// Styles the region's one child, which clips its content while the row moves.
+/// Open and at rest it clips nothing, so focus rings and shadows at its edges show whole.
+/// @param {String} $settled Selector, relative to the body, that marks its region open and at rest.
+///   `null` keeps the clip, for content that draws nothing outside itself.
+@mixin body($settled: '.dub-disclosure--settled > &') {
     min-block-size: 0;
     overflow: hidden;
+
+    @if $settled {
+        #{$settled} {
+            overflow: visible;
+        }
+    }
 }
 
 /// Fades a region's body in while it opens and out while it closes. Put it beside `body()`.
