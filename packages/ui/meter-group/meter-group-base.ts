@@ -11,11 +11,10 @@ import {
     isDevMode,
     linkedSignal,
     LOCALE_ID,
-    numberAttribute,
     viewChildren
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
-import { devWarning, optionalBooleanAttribute } from '@durusu/base/utils';
+import { devWarning, optionalBooleanAttribute, finiteNumberOr } from '@durusu/base/utils';
 import { MeterFormat, MeterRange, numberWriter } from '@durusu/base/meter';
 import { Tooltip } from '@durusu/ui/tooltip';
 import { injectMeterGroupLabels, MeterGroupDefaults } from './meter-group-config';
@@ -269,14 +268,6 @@ export abstract class MeterGroupBase {
             if (!named) devWarning(noAccessibleNameWarning(this._selector));
         });
     }
-}
-
-/** Transforms an input value to a finite number, or to a fallback for a value that is not one. */
-function finiteNumberOr(fallback: number): (value: unknown) => number {
-    return value => {
-        const number = numberAttribute(value, fallback);
-        return Number.isFinite(number) ? number : fallback;
-    };
 }
 
 /** Drops the last digits of a sum, where float error sits, so that 0.1 + 0.2 gives 0.3. */

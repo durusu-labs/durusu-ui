@@ -4,9 +4,9 @@ import {
     Directive,
     inject,
     input,
-    numberAttribute,
     TemplateRef
 } from '@angular/core';
+import { finiteNumberOr } from '@durusu/base/utils';
 
 /** Icon of a meter group's part, drawn in its legend entry in place of the swatch. */
 @Directive({ selector: 'ng-template[meterItemIcon]' })
@@ -28,7 +28,7 @@ export class MeterItem {
     readonly label = input.required<string>();
 
     /** Length of the part along the bar. A negative value counts as none. */
-    readonly value = input(0, { transform: (value: unknown) => numberAttribute(value, 0) });
+    readonly value = input(0, { transform: finiteNumberOr(0) });
 
     /** Whether the part is "Other", the small parts folded into one, drawn in `outline`. */
     readonly other = input(false, { transform: booleanAttribute });
