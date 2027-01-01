@@ -26,7 +26,8 @@ import {
     nonNegativeNumberAttribute,
     optionalIntegerAttribute,
     optionalStringAttribute,
-    devWarning
+    devWarning,
+    valueOr
 } from '@durusu/base/utils';
 import { classMap, orientationAttribute } from '@durusu/ui/common';
 import { Skeleton } from '@durusu/ui/skeleton';
@@ -41,6 +42,9 @@ import { VirtualListRange, VirtualListRole } from './virtual-list-types';
 
 /** Largest scrollable size in pixels; Firefox's is the lowest. */
 const MAX_SCROLL_SIZE = 16_000_000;
+
+/** Size in pixels that no browser scrolls past, so rows beyond it are never made. */
+const SCROLL_SIZE_LIMIT = 2 ** 25;
 
 /** Root font size used where it cannot be read, as on the server. */
 const DEFAULT_ROOT_FONT_SIZE = 16;
@@ -99,7 +103,7 @@ export class VirtualList<T> {
     private readonly _document = inject(DOCUMENT);
 
     /** Items of the list. `undefined` entries are drawn as placeholders. */
-    readonly items = input<readonly (T | undefined)[]>([]);
+    readonly items = input([], { transform: valueOr<readonly (T | undefined)[]>([]) });
 
     /** Function that tracks items, as `@for`'s `track`. Defaults to reusing rows by position. */
     readonly track = input<(index: number, item: T) => unknown>();
@@ -217,6 +221,7 @@ export class VirtualList<T> {
         if (this.loading() && this.total() === undefined) {
             count += Math.max(0, this.placeholderRows() ?? this._config.placeholderRows);
         }
+        count = Math.min(count, Math.ceil(SCROLL_SIZE_LIMIT / this._size()));
         const rows = new Array<number>(count);
         for (let index = 0; index < count; index++) rows[index] = index;
         return rows;

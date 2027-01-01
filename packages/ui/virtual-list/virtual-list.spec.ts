@@ -377,6 +377,15 @@ describe('VirtualList', () => {
             expect(placeholders(host)).toHaveLength(1);
         });
 
+        it('makes no rows past what a browser can scroll to', async () => {
+            vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+            const { host, fixture } = await create(Host);
+            fixture.componentInstance.items.set(contacts(2));
+            fixture.componentInstance.total.set(1e9);
+            await settle(fixture as ComponentFixture<unknown>);
+            expect(itemRows(host)[0]?.getAttribute('aria-setsize')).toBe('1000000000');
+        });
+
         it('adds no rows while loading when total is known', async () => {
             const { host, fixture } = await create(Host);
             fixture.componentInstance.items.set(contacts(2));
