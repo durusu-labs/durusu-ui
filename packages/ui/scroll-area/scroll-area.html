@@ -1,0 +1,122 @@
+<!-- The viewport scrolls natively, its own scrollbars hidden. -->
+<div
+    class="duc-scroll-area__viewport"
+    #viewport
+    [attr.tabindex]="_tabStop() ? 0 : null"
+    [attr.role]="_role()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabelledby() || null"
+    (scroll)="_onViewportScroll()"
+>
+    <div class="duc-scroll-area__content" #content>
+        <ng-content />
+    </div>
+</div>
+
+<!-- Shadows mark each edge with more content beyond it. -->
+@if (_shadows()) {
+    <span class="duc-scroll-area__shadow duc-scroll-area__shadow--top" aria-hidden="true"></span>
+    <span class="duc-scroll-area__shadow duc-scroll-area__shadow--bottom" aria-hidden="true"></span>
+    <span class="duc-scroll-area__shadow duc-scroll-area__shadow--start" aria-hidden="true"></span>
+    <span class="duc-scroll-area__shadow duc-scroll-area__shadow--end" aria-hidden="true"></span>
+}
+
+<!-- Scrollbars and step buttons for the pointer, hidden from assistive technology. -->
+@if (_overflowY()) {
+    <div
+        #barY
+        class="duc-scroll-area__scrollbar duc-scroll-area__scrollbar--vertical"
+        [class.duc-scroll-area__scrollbar--active]="_dragging() === 'y'"
+        aria-hidden="true"
+        (wheel)="_onBarWheel($event, 'y')"
+        (pointerdown)="_onTrackPointerDown($event, 'y')"
+        (pointermove)="_onDragMove($event)"
+        (pointerup)="_onRelease($event)"
+        (pointercancel)="_onRelease($event)"
+        (lostpointercapture)="_onRelease($event)"
+    >
+        <div
+            class="duc-scroll-area__thumb"
+            [style.block-size.px]="_thumbY().size"
+            [style.translate]="'0 ' + _thumbY().offset + 'px'"
+            (pointerdown)="_onThumbPointerDown($event, 'y')"
+        ></div>
+    </div>
+    @if (_buttons() !== 'none') {
+        <span
+            class="duc-scroll-area__button duc-scroll-area__button--up"
+            [class.duc-scroll-area__button--disabled]="position().atTop"
+            [class.duc-scroll-area__button--active]="_held() === 'up'"
+            aria-hidden="true"
+            (wheel)="_onBarWheel($event, 'y')"
+            (pointerdown)="_onButtonPointerDown($event, 'up')"
+            (pointerup)="_onRelease($event)"
+            (pointercancel)="_onRelease($event)"
+            (lostpointercapture)="_onRelease($event)"
+        >
+            <svg viewBox="0 0 8 8" focusable="false"><path d="M4 2 7 6H1z" /></svg>
+        </span>
+        <span
+            class="duc-scroll-area__button duc-scroll-area__button--down"
+            [class.duc-scroll-area__button--disabled]="position().atBottom"
+            [class.duc-scroll-area__button--active]="_held() === 'down'"
+            aria-hidden="true"
+            (wheel)="_onBarWheel($event, 'y')"
+            (pointerdown)="_onButtonPointerDown($event, 'down')"
+            (pointerup)="_onRelease($event)"
+            (pointercancel)="_onRelease($event)"
+            (lostpointercapture)="_onRelease($event)"
+        >
+            <svg viewBox="0 0 8 8" focusable="false"><path d="M1 2h6L4 6z" /></svg>
+        </span>
+    }
+}
+@if (_overflowX()) {
+    <div
+        #barX
+        class="duc-scroll-area__scrollbar duc-scroll-area__scrollbar--horizontal"
+        [class.duc-scroll-area__scrollbar--active]="_dragging() === 'x'"
+        aria-hidden="true"
+        (wheel)="_onBarWheel($event, 'x')"
+        (pointerdown)="_onTrackPointerDown($event, 'x')"
+        (pointermove)="_onDragMove($event)"
+        (pointerup)="_onRelease($event)"
+        (pointercancel)="_onRelease($event)"
+        (lostpointercapture)="_onRelease($event)"
+    >
+        <div
+            class="duc-scroll-area__thumb"
+            [style.inline-size.px]="_thumbX().size"
+            [style.inset-inline-start.px]="_thumbX().offset"
+            (pointerdown)="_onThumbPointerDown($event, 'x')"
+        ></div>
+    </div>
+    @if (_buttons() !== 'none') {
+        <span
+            class="duc-scroll-area__button duc-scroll-area__button--start"
+            [class.duc-scroll-area__button--disabled]="position().atStart"
+            [class.duc-scroll-area__button--active]="_held() === 'start'"
+            aria-hidden="true"
+            (wheel)="_onBarWheel($event, 'x')"
+            (pointerdown)="_onButtonPointerDown($event, 'start')"
+            (pointerup)="_onRelease($event)"
+            (pointercancel)="_onRelease($event)"
+            (lostpointercapture)="_onRelease($event)"
+        >
+            <svg viewBox="0 0 8 8" focusable="false"><path d="M2 4 6 1v6z" /></svg>
+        </span>
+        <span
+            class="duc-scroll-area__button duc-scroll-area__button--end"
+            [class.duc-scroll-area__button--disabled]="position().atEnd"
+            [class.duc-scroll-area__button--active]="_held() === 'end'"
+            aria-hidden="true"
+            (wheel)="_onBarWheel($event, 'x')"
+            (pointerdown)="_onButtonPointerDown($event, 'end')"
+            (pointerup)="_onRelease($event)"
+            (pointercancel)="_onRelease($event)"
+            (lostpointercapture)="_onRelease($event)"
+        >
+            <svg viewBox="0 0 8 8" focusable="false"><path d="M6 4 2 1v6z" /></svg>
+        </span>
+    }
+}
