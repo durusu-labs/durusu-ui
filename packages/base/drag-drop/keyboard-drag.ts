@@ -1,3 +1,4 @@
+import { isHeldPress } from '@durusu/base/a11y';
 import { Listeners } from '@durusu/base/utils';
 import { DragRef } from './drag-ref';
 import { DropContainerRef, DropEvent, DropTarget, DropZone } from './drop-container-ref';
@@ -73,6 +74,9 @@ export class KeyboardDrag {
     handleKey(event: KeyboardEvent, item: DragRef): boolean {
         const container = item.container;
         if (!container) return false;
+
+        // Held down, it would pick up and drop in turn.
+        if (isHeldPress(event)) return true;
 
         if (!this.isDragging) {
             if (event.key === ' ' || event.key === 'Enter') {

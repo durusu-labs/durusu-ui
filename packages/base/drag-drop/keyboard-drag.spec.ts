@@ -53,6 +53,18 @@ describe('KeyboardDrag', () => {
             });
         }
 
+        it('picks up once while the key is held down', () => {
+            const { items } = buildList();
+            const keyboard = new KeyboardDrag();
+            const held = new KeyboardEvent('keydown', { key: ' ', repeat: true });
+            expect(keyboard.handleKey(held, at(items, 0))).toBe(true);
+            expect(keyboard.isDragging).toBe(false);
+            keyboard.handleKey(key(' '), at(items, 0));
+            expect(keyboard.handleKey(held, at(items, 0))).toBe(true);
+            expect(keyboard.isDragging).toBe(true);
+            keyboard.destroy();
+        });
+
         it('leaves other keys to the page', () => {
             const { items } = buildList();
             const keyboard = new KeyboardDrag();

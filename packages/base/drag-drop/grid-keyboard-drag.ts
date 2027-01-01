@@ -1,3 +1,4 @@
+import { isHeldPress } from '@durusu/base/a11y';
 import { Listeners } from '@durusu/base/utils';
 import { DragRef } from './drag-ref';
 import { DropGridRef, GridCell, GridDropTarget } from './drop-grid-ref';
@@ -88,6 +89,8 @@ export class GridKeyboardDrag {
      * Space or Enter picks the item up from `cell` in `grid`.
      */
     handleKey(event: KeyboardEvent, item: DragRef, grid: DropGridRef, cell: GridCell): boolean {
+        // Held down, it would pick up and drop in turn.
+        if (isHeldPress(event)) return true;
         if (!this._item) {
             if (event.key !== ' ' && event.key !== 'Enter') return false;
             this.grab(item, grid, cell);

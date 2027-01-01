@@ -53,6 +53,14 @@ function build(direction: 'ltr' | 'rtl' = 'ltr') {
 describe('GridKeyboardDrag', () => {
     afterEach(() => document.body.replaceChildren());
 
+    it('picks up once while the key is held down', () => {
+        const { item, grid, keyboard, press } = build();
+        press(' ');
+        const held = new KeyboardEvent('keydown', { key: ' ', repeat: true });
+        expect(keyboard.handleKey(held, item, grid, { column: 1, row: 2 })).toBe(true);
+        expect(keyboard.isDragging).toBe(true);
+    });
+
     it('picks the item up with Space and announces where it is', () => {
         const { keyboard, press, said, hovers } = build();
         expect(press(' ')).toBe(true);
