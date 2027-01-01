@@ -36,7 +36,7 @@ Use it above a few hundred rows. Below that, render everything with `@for`: find
 | ------------------------------- | ----------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `items`                         | `readonly (T \| undefined)[]` | `[]`                  | The items. Replace the array to change them, as for `@for`. An `undefined` entry is an item not loaded yet: a placeholder row.                                                              |
 | `itemSize`                      | `number \| string`            | config → `'2.5rem'`   | Every row's size along the list: its height, or its width when horizontal. A number of pixels, or text in `px` or `rem`.                                                                    |
-| `track`                         | `(index, item) => unknown`    | by position           | Keeps a row with its item, as `@for`'s `track`. Unset, a row is reused for whatever item scrolls into its place, which is cheapest. Give one when a row holds state, a checkbox or a field. |
+| `trackBy`                       | `(item, index) => unknown`    | by position           | Keeps a row with its item, as `@for`'s `track`. Unset, a row is reused for whatever item scrolls into its place, which is cheapest. Give one when a row holds state, a checkbox or a field. |
 | `orientation`                   | `'vertical' \| 'horizontal'`  | config → `'vertical'` | The axis the list runs along.                                                                                                                                                               |
 | `total`                         | `number`                      | none                  | How many rows the list has, when `items` holds fewer. Rows past the items are placeholders, and a screen reader hears it as the size.                                                       |
 | `loading`                       | `boolean`                     | `false`               | More items are on their way: the list is `aria-busy`, and one with no `total` shows `placeholderRows` placeholders after its items. The scroll position holds.                              |
@@ -81,7 +81,7 @@ The whole list is the rows times the item size. Browsers stop scrolling near 16 
 - Placeholder rows are `aria-hidden`, and the list is `aria-busy` while `loading`.
 - The role and name are the list's alone: the host carries neither.
 - Rows with focusable content, links or checkboxes, are the tab stops; the scroll area round the list is one only when nothing in it is. Focus moves through the rendered rows; give a long list a way to jump, as a letter index does, with `scrollToIndex()`.
-- Views are recycled by position: do not keep state in a row's DOM, or give a `track`.
+- Views are recycled by position: do not keep state in a row's DOM, or give a `trackBy`.
 - Find-in-page cannot see rows that are not rendered: offer a search.
 
 ## On its own

@@ -105,8 +105,8 @@ export class VirtualList<T> {
     /** Items of the list. `undefined` entries are drawn as placeholders. */
     readonly items = input([], { transform: valueOr<readonly (T | undefined)[]>([]) });
 
-    /** Function that tracks items, as `@for`'s `track`. Defaults to reusing rows by position. */
-    readonly track = input<(index: number, item: T) => unknown>();
+    /** Function that returns an item's identity, such as an ID. Defaults to reusing rows by position. */
+    readonly trackBy = input<(item: T, index: number) => unknown>();
 
     /** Size of every row along the list. Defaults to the config's value. */
     readonly itemSize = input<number | string | undefined, number | string | null | undefined>(
@@ -227,13 +227,13 @@ export class VirtualList<T> {
         return rows;
     });
 
-    /** Tracks rows by position unless `track` is given; placeholders apart from items. */
+    /** Tracks rows by position unless `trackBy` is given; placeholders apart from items. */
     protected readonly _trackRow = computed(() => {
-        const track = this.track();
-        if (!track) return undefined;
+        const trackBy = this.trackBy();
+        if (!trackBy) return undefined;
         return (_: number, index: number): unknown => {
             const item = untracked(this.items)[index];
-            return item === undefined ? `\u0000placeholder-${index}` : track(index, item);
+            return item === undefined ? `\u0000placeholder-${index}` : trackBy(item, index);
         };
     });
 

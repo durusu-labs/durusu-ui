@@ -85,7 +85,7 @@ const contacts = (count: number, from = 0): Contact[] =>
             [role]="role()"
             [buffer]="buffer()"
             [orientation]="orientation()"
-            [track]="track()"
+            [trackBy]="track()"
             aria-label="Contacts"
             (rangeChange)="ranges.push($event)"
         >
@@ -118,7 +118,7 @@ class Host {
     readonly role = signal<VirtualListRole | undefined>(undefined);
     readonly buffer = signal<number | undefined>(undefined);
     readonly orientation = signal<'vertical' | 'horizontal' | undefined>(undefined);
-    readonly track = signal<((index: number, contact: Contact) => unknown) | undefined>(undefined);
+    readonly track = signal<((contact: Contact, index: number) => unknown) | undefined>(undefined);
     readonly customLoader = signal(false);
     readonly ranges: VirtualListRange[] = [];
     readonly list = viewChild.required(VirtualList<Contact>);
@@ -459,7 +459,7 @@ describe('VirtualList', () => {
         });
     });
 
-    describe('track', () => {
+    describe('trackBy', () => {
         it('reuses rows by position unless a track is given', async () => {
             const { host, fixture } = await create(Host);
             const field = required(host.querySelector<HTMLInputElement>('.field'), 'a field');
@@ -467,7 +467,7 @@ describe('VirtualList', () => {
             await settle(fixture as ComponentFixture<unknown>);
             expect(host.querySelector('.field')).toBe(field);
 
-            fixture.componentInstance.track.set((_, contact) => contact.id);
+            fixture.componentInstance.track.set(contact => contact.id);
             await settle(fixture as ComponentFixture<unknown>);
             const tracked = required(host.querySelector<HTMLElement>('.row'), 'a row');
             const firstField = required(host.querySelector<HTMLInputElement>('.field'), 'a field');
