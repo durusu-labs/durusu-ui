@@ -8,7 +8,6 @@ import {
     ElementRef,
     inject,
     input,
-    InputSignal,
     InputSignalWithTransform,
     linkedSignal,
     output,
@@ -20,6 +19,7 @@ import {
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
 import { disclosure } from '@durusu/base/disclosure';
+import { valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { DURUSU_SIDEBAR, DURUSU_SIDEBAR_ACTIVATABLE } from './sidebar-context';
 import { BooleanInput, SidebarState } from './sidebar-types';
@@ -88,7 +88,9 @@ export class SidebarGroup {
     protected readonly _regionId = this._ids.nextId('duc-sidebar-group');
 
     /** Heading of the group. */
-    readonly label: InputSignal<string> = input('');
+    readonly label: InputSignalWithTransform<string, string | null | undefined> = input('', {
+        transform: valueOr('')
+    });
 
     /** Whether the label toggles the items. */
     readonly collapsible: InputSignalWithTransform<boolean, BooleanInput> = input<

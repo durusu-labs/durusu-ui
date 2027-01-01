@@ -9,7 +9,6 @@ import {
     forwardRef,
     inject,
     input,
-    InputSignal,
     InputSignalWithTransform,
     isDevMode,
     linkedSignal,
@@ -22,7 +21,7 @@ import {
 } from '@angular/core';
 import { IdGenerator } from '@durusu/base/a11y';
 import { disclosure } from '@durusu/base/disclosure';
-import { devWarning } from '@durusu/base/utils';
+import { devWarning, valueOr } from '@durusu/base/utils';
 import { classMap } from '@durusu/ui/common';
 import { Tooltip } from '@durusu/ui/tooltip';
 import {
@@ -121,7 +120,9 @@ export class SidebarSubmenu {
     protected readonly _regionId = this._ids.nextId('duc-sidebar-submenu');
 
     /** Text of the submenu's button. */
-    readonly label: InputSignal<string> = input('');
+    readonly label: InputSignalWithTransform<string, string | null | undefined> = input('', {
+        transform: valueOr('')
+    });
 
     /** Whether the submenu is open. */
     readonly expandedInput: InputSignalWithTransform<boolean, BooleanInput> = input<
