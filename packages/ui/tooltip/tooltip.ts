@@ -38,7 +38,8 @@ import {
     normalizeClasses,
     dataContext,
     nonNegativeNumberAttribute,
-    optionalBooleanAttribute
+    optionalBooleanAttribute,
+    valueOr
 } from '@durusu/base/utils';
 import { TransitionPhase } from '@durusu/base/motion';
 import { classMap } from '@durusu/ui/common';
@@ -197,10 +198,12 @@ export class Tooltip {
     readonly tooltipDisabled = input(false, { transform: booleanAttribute });
 
     /** Preferred side of the trigger. Flips when there is no room. */
-    readonly tooltipPosition = input<TooltipPosition>('top');
+    readonly tooltipPosition = input('top', { transform: valueOr<TooltipPosition>('top') });
 
     /** Interactions that show the tooltip. Defaults to `['hover', 'focus']`. */
-    readonly tooltipTrigger = input<TooltipTrigger | readonly TooltipTrigger[]>(['hover', 'focus']);
+    readonly tooltipTrigger = input(['hover', 'focus'], {
+        transform: valueOr<TooltipTrigger | readonly TooltipTrigger[]>(['hover', 'focus'])
+    });
 
     /** Delay in milliseconds before showing on hover. Defaults to the config's. */
     readonly tooltipOpenDelay = input(undefined, {
