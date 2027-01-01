@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
-import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { optionalBooleanAttribute, devWarning, valueOr } from '@durusu/base/utils';
 import { getDirection } from '@durusu/base/bidi';
 import { connectToField, joinIds } from '@durusu/ui/field';
 import { Orientation, Size, classMap } from '@durusu/ui/common';
@@ -77,7 +77,7 @@ export class ToggleGroup<T = unknown> implements ControlValueAccessor {
     readonly separated = input(false, { transform: booleanAttribute });
 
     /** Orientation of the group. */
-    readonly orientation = input<Orientation>('horizontal');
+    readonly orientation = input('horizontal', { transform: valueOr<Orientation>('horizontal') });
 
     /** Size of the group. Defaults to the config's. */
     readonly size = input<Size>();
