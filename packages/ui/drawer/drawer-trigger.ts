@@ -12,6 +12,7 @@ import {
     Type,
     untracked
 } from '@angular/core';
+import { valueOr } from '@durusu/base/utils';
 import { Drawer } from './drawer';
 import { DrawerOptions, resolveDrawerConfig } from './drawer-config';
 import { DrawerContext, DrawerRef } from './drawer-ref';
@@ -60,7 +61,7 @@ export class DrawerTrigger<Result = unknown> {
     >();
 
     /** Options for a component or a template. Defaults the parent to the trigger's injector. */
-    readonly drawerTriggerOptions = input<DrawerOptions>({});
+    readonly drawerTriggerOptions = input({}, { transform: valueOr<DrawerOptions>({}) });
 
     /** Emits the result once a component or template drawer has closed. */
     readonly drawerClosed = output<Result | undefined>();
