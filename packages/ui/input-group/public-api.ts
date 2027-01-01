@@ -9,6 +9,7 @@ export { InputGroupModule } from './input-group-module';
 export { InputGroupAddon } from './input-group-slots';
 export {
     type InputGroupAddonAlign,
+    type InputGroupDividers,
     type InputGroupFloatLabel,
     type InputGroupLabelPosition
 } from './input-group-types';

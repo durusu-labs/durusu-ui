@@ -14,7 +14,7 @@ An input on its own needs no group: `durusuInput` draws its own box. Reach for t
     </durusu-input-group>
 </durusu-field>
 
-<durusu-input-group divided>
+<durusu-input-group dividers="full">
     <span inputGroupAddon>https://</span>
     <input durusuInput aria-label="Website" />
     <span inputGroupAddon>.com</span>
@@ -43,13 +43,13 @@ In a `<durusu-field>`, the field names the group, describes it with its hints an
 
 Selector `durusu-input-group`, exported as `durusuInputGroup`.
 
-| Input           | Type                             | Default           | Notes                                                                      |
-| --------------- | -------------------------------- | ----------------- | -------------------------------------------------------------------------- |
-| `size`          | `'small' \| 'medium' \| 'large'` | config → `medium` | Height of the box. Unset, the size of the field round it, then the config. |
-| `disabled`      | `boolean`                        | `false`           | Disables every control in the group.                                       |
-| `divided`       | `boolean`                        | `false`           | A line between what the group holds, and a tint under what only shows.     |
-| `labelPosition` | `'edge' \| 'inside'`             | config → `edge`   | Where a label written in the group floats.                                 |
-| `floatLabel`    | `'auto' \| 'always'`             | config → `auto`   | `always` keeps the label floated, so a placeholder shows.                  |
+| Input           | Type                             | Default           | Notes                                                                          |
+| --------------- | -------------------------------- | ----------------- | ------------------------------------------------------------------------------ |
+| `size`          | `'small' \| 'medium' \| 'large'` | config → `medium` | Height of the box. Unset, the size of the field round it, then the config.     |
+| `disabled`      | `boolean`                        | `false`           | Disables every control in the group.                                           |
+| `dividers`      | `'none' \| 'full'`               | `'none'`          | `full`: a line between what the group holds, and a tint under what only shows. |
+| `labelPosition` | `'edge' \| 'inside'`             | config → `edge`   | Where a label written in the group floats.                                     |
+| `floatLabel`    | `'auto' \| 'always'`             | config → `auto`   | `always` keeps the label floated, so a placeholder shows.                      |
 
 `focus(options?)` focuses the first control that isn't disabled. `focused`, `disabled` and
 `errorState` read back as signals.
@@ -114,7 +114,7 @@ A group may hold more than one control. It is then a `group`, named by the field
 ```html
 <durusu-field>
     <label fieldLabel>Price range</label>
-    <durusu-input-group divided>
+    <durusu-input-group dividers="full">
         <input durusuInput inputmode="decimal" placeholder="Least" />
         <input durusuInput inputmode="decimal" placeholder="Most" aria-label="Highest price" />
     </durusu-input-group>

@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 import { DISABLED_GROUP } from '@durusu/base/forms';
 import { SharedResizeObserver } from '@durusu/base/observers';
-import { devWarning, requestFrame, roundTo } from '@durusu/base/utils';
+import { devWarning, requestFrame, roundTo, valueOr } from '@durusu/base/utils';
 import { classMap, Size } from '@durusu/ui/common';
 import {
     BoxedFieldControl,
@@ -37,7 +37,11 @@ import {
     unnamedControlWarning
 } from './input-group-errors';
 import { InputGroupAddon } from './input-group-slots';
-import { InputGroupFloatLabel, InputGroupLabelPosition } from './input-group-types';
+import {
+    InputGroupDividers,
+    InputGroupFloatLabel,
+    InputGroupLabelPosition
+} from './input-group-types';
 
 /** The place and room of a label written in a group, in pixels. */
 interface LabelBox {
@@ -119,8 +123,8 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
     // eslint-disable-next-line @angular-eslint/no-input-rename
     readonly disabledInput = input(false, { alias: 'disabled', transform: booleanAttribute });
 
-    /** Whether a line divides what the group holds, and text addons are tinted. */
-    readonly divided = input(false, { transform: booleanAttribute });
+    /** Dividers between what the group holds. With them, text addons are tinted. */
+    readonly dividers = input('none', { transform: valueOr<InputGroupDividers>('none') });
 
     /** Where a label written in the group floats. Defaults to the config's value. */
     readonly labelPosition = input<InputGroupLabelPosition>();
@@ -323,7 +327,7 @@ export class InputGroup implements InputGroupHost, FieldLabelBox, BoxedFieldCont
             block: 'duc-input-group',
             modifiers: [
                 this.size(),
-                this.divided() && 'divided',
+                this.dividers() === 'full' && 'dividers-full',
                 hasLabel && 'has-label',
                 hasLabel && inside && 'label-inside',
                 // A label that floats onto the edge, which it cuts a gap in.

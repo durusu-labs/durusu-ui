@@ -22,6 +22,7 @@ import {
     unnamedControlWarning
 } from './input-group-errors';
 import { InputGroupModule } from './input-group-module';
+import { InputGroupDividers } from './input-group-types';
 
 afterEach(() => {
     for (const element of Array.from(document.body.children)) element.remove();
@@ -83,7 +84,7 @@ const imports = [InputGroupModule, FieldModule, TextInput, ReactiveFormsModule];
     imports,
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <durusu-input-group [size]="size()" [divided]="divided()" [disabled]="disabled()">
+        <durusu-input-group [size]="size()" [dividers]="dividers()" [disabled]="disabled()">
             <span inputGroupAddon>$</span>
             <input durusuInput aria-label="Amount" />
             <button inputGroupAddon type="button">Clear</button>
@@ -92,7 +93,7 @@ const imports = [InputGroupModule, FieldModule, TextInput, ReactiveFormsModule];
 })
 class Basic {
     readonly size = signal<Size | undefined>(undefined);
-    readonly divided = signal(false);
+    readonly dividers = signal<InputGroupDividers>('none');
     readonly disabled = signal(false);
 }
 
@@ -197,10 +198,10 @@ describe('InputGroup', () => {
 
         it('marks a divided group', () => {
             const { host, has, detect } = render(Basic);
-            expect(has('divided')).toBe(false);
-            host.divided.set(true);
+            expect(has('dividers-full')).toBe(false);
+            host.dividers.set('full');
             detect();
-            expect(has('divided')).toBe(true);
+            expect(has('dividers-full')).toBe(true);
         });
 
         it('has no group role round one control', () => {

@@ -6,3 +6,6 @@ export type InputGroupFloatLabel = 'auto' | 'always';
 
 /** Possible places of an addon: in the row beside the control, or a row above or below it. */
 export type InputGroupAddonAlign = 'inline' | 'block-start' | 'block-end';
+
+/** Possible dividers between what an input group holds. */
+export type InputGroupDividers = 'none' | 'full';

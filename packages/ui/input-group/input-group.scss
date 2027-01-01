@@ -195,14 +195,14 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
     }
 
     // An icon at either end sits in the corner, as far from the side as from the top.
-    &:not(.duc-input-group--divided) > svg.duc-input-group__addon:first-child,
-    &:not(.duc-input-group--divided)
+    &:not(.duc-input-group--dividers-full) > svg.duc-input-group__addon:first-child,
+    &:not(.duc-input-group--dividers-full)
         > #{$_static-addon}:first-child:where(:has(> :is(svg, img):only-child)) {
         margin-inline-start: calc(($height - 1em) / 2 - $_edge - $padding);
     }
 
-    &:not(.duc-input-group--divided) > svg.duc-input-group__addon:last-child,
-    &:not(.duc-input-group--divided)
+    &:not(.duc-input-group--dividers-full) > svg.duc-input-group__addon:last-child,
+    &:not(.duc-input-group--dividers-full)
         > #{$_static-addon}:last-child:where(:has(> :is(svg, img):only-child)) {
         margin-inline-end: calc(($height - 1em) / 2 - $_edge - $padding);
     }
@@ -216,14 +216,14 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         // The button is the addon, or the one thing in it, as a picker's toggle is.
         $button: '.duc-button--icon.duc-button--#{$button-size}';
 
-        &:not(.duc-input-group--divided) > .duc-input-group__addon:first-child {
+        &:not(.duc-input-group--dividers-full) > .duc-input-group__addon:first-child {
             &#{$button},
             & > #{$button}:only-child {
                 margin-inline-start: $inset;
             }
         }
 
-        &:not(.duc-input-group--divided) > .duc-input-group__addon:last-child {
+        &:not(.duc-input-group--dividers-full) > .duc-input-group__addon:last-child {
             &#{$button},
             & > #{$button}:only-child {
                 margin-inline-end: $inset;
@@ -235,40 +235,40 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
     // The box's corner, for a full-size button at either end, whose own corner outranks this rule.
     --_duc-input-group-radius: #{$radius};
 
-    &:not(.duc-input-group--divided) > .duc-button:not(.duc-input-group__addon):first-child {
+    &:not(.duc-input-group--dividers-full) > .duc-button:not(.duc-input-group__addon):first-child {
         margin-inline-start: calc(0px - $_edge - $padding);
     }
 
-    &:not(.duc-input-group--divided) > .duc-button:not(.duc-input-group__addon):last-child {
+    &:not(.duc-input-group--dividers-full) > .duc-button:not(.duc-input-group__addon):last-child {
         margin-inline-end: calc(0px - $_edge - $padding);
     }
 
-    &.duc-input-group--divided > :first-child {
+    &.duc-input-group--dividers-full > :first-child {
         border-start-start-radius: calc($radius - $_edge);
         border-end-start-radius: calc($radius - $_edge);
     }
 
-    &.duc-input-group--divided > :last-child {
+    &.duc-input-group--dividers-full > :last-child {
         border-start-end-radius: calc($radius - $_edge);
         border-end-end-radius: calc($radius - $_edge);
     }
 
-    &.duc-input-group--divided {
+    &.duc-input-group--dividers-full {
         // The padding a control has in its cell, for one that paints an icon at its end.
         --_duc-field-box-inset: #{$padding};
     }
 
     // A label starts where the value does, past the padding of its control.
-    &.duc-input-group--divided > .duc-field-label {
+    &.duc-input-group--dividers-full > .duc-field-label {
         inset-inline-start: $padding;
     }
 
-    &.duc-input-group--divided > .duc-input-group__control,
-    &.duc-input-group--divided > .duc-input-group__addon {
+    &.duc-input-group--dividers-full > .duc-input-group__control,
+    &.duc-input-group--dividers-full > .duc-input-group__addon {
         padding-inline: $padding;
     }
 
-    &.duc-input-group--divided > .duc-input-group__addon:is(svg, img) {
+    &.duc-input-group--dividers-full > .duc-input-group__addon:is(svg, img) {
         padding-block: calc(($height - 2 * $_edge - 1em) / 2);
     }
 
@@ -499,36 +499,36 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
 
     // Divided: a line between what the group holds, and a tinted ground under what only shows.
 
-    .duc-input-group--divided {
+    .duc-input-group--dividers-full {
         padding-inline: 0;
         --_duc-input-group-gap: 0px;
     }
 
-    .duc-input-group--divided > #{$_cell} ~ #{$_cell} {
+    .duc-input-group--dividers-full > #{$_cell} ~ #{$_cell} {
         border-inline-start: $_edge solid _field(border-color);
     }
 
     // A textarea's edge is the space round its text, so its line is drawn beside it.
-    .duc-input-group--divided > #{$_cell} ~ textarea.duc-input-group__control {
+    .duc-input-group--dividers-full > #{$_cell} ~ textarea.duc-input-group__control {
         border-inline-start: 0;
         margin-inline-start: $_edge;
         box-shadow: calc(-1 * $_edge) 0 0 _field(border-color);
     }
 
-    .duc-input-group--divided > #{$_cell} ~ textarea.duc-input-group__control:dir(rtl) {
+    .duc-input-group--dividers-full > #{$_cell} ~ textarea.duc-input-group__control:dir(rtl) {
         box-shadow: $_edge 0 0 _field(border-color);
     }
 
-    .duc-input-group--divided > .duc-input-group__addon {
+    .duc-input-group--dividers-full > .duc-input-group__addon {
         align-self: stretch;
     }
 
-    .duc-input-group--divided > #{$_static-addon} {
+    .duc-input-group--dividers-full > #{$_static-addon} {
         background-color: _slot(addon-container-color);
     }
 
     // An icon that is itself the addon is padded out to fill its cell.
-    .duc-input-group--divided > .duc-input-group__addon:is(svg, img) {
+    .duc-input-group--dividers-full > .duc-input-group__addon:is(svg, img) {
         box-sizing: content-box;
     }
 
@@ -573,7 +573,7 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         background-color: transparent;
     }
 
-    .duc-input-group--disabled.duc-input-group--divided > #{$_static-addon} {
+    .duc-input-group--disabled.duc-input-group--dividers-full > #{$_static-addon} {
         background-color: transparent;
     }
 

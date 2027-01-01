@@ -86,7 +86,7 @@ describe('the stylesheets of an input group and its controls', () => {
         expect(group).toMatch(
             /--label-inside > \.duc-input-group__control \{[^}]*padding-block:[^}]*line-height:/
         );
-        expect(group).toMatch(/--divided > \.duc-input-group__control,/);
+        expect(group).toMatch(/--dividers-full > \.duc-input-group__control,/);
     });
 
     it('space the row with a gap, which an element a browser extension adds cannot move', () => {
