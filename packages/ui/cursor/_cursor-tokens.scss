@@ -1,0 +1,38 @@
+@use 'sass:map';
+@use '@durusu/theming/component';
+
+/// Returns the cursor's tokens. Theme them with `cursor-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+
+    $tokens: (
+        // Opacity of the message under the title.
+        message-opacity: 0.8,
+        pointer-size: 16px,
+        // Edge around the arrow, which keeps it readable over any content.
+        pointer-outline-width: 1px,
+        pointer-outline-color: component.system-token($system, surface),
+        // Distance of the tag from the pointer's tip, across and down.
+        tag-offset: 12px,
+        tag-padding-inline: 8px,
+        tag-padding-block: 4px,
+        tag-border-radius: component.system-token($system, radius-lg),
+        tag-max-width: 16rem,
+        // Glide of a placed cursor from one point to the next.
+        move-duration: component.system-token($system, duration-150),
+        move-easing: component.system-token($system, easing-linear),
+        font: component.font(label-small, medium),
+        letter-spacing: component.system-token($system, label-small-letter-spacing)
+    );
+
+    @return map.merge($tokens, role-colors($system));
+}
+
+/// Returns one colour role's tokens. Public, since `meta.get-function` can't reach privates.
+/// @param {Map} $system The system tokens, with `primary` pointed at the role.
+@function role-colors($system) {
+    @return (
+        background-color: component.system-token($system, primary),
+        text-color: component.system-token($system, on-primary)
+    );
+}

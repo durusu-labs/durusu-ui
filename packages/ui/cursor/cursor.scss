@@ -1,0 +1,134 @@
+@use 'sass:meta';
+@use '@durusu/theming/component';
+@use '@durusu/base' as base;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './cursor-tokens';
+
+$_tokens: cursor-tokens.all-tokens();
+
+/// Returns the CSS value of a cursor token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, cursor);
+}
+
+@include component.layer {
+    // The pointer keeps its hand whatever the text direction, as a mouse pointer does,
+    // so the layout is physical: the tip is the host's top left corner.
+    .duc-cursor {
+        @include vendor.font-smoothing;
+        box-sizing: border-box;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        vertical-align: top;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    // Out of the flow, at the corner of the positioned ancestor, and moved by `translate`.
+    .duc-cursor--placed {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    // Once it is at its first point, which it does not glide to.
+    .duc-cursor--glides {
+        transition: translate _slot(move-duration) _slot(move-easing);
+
+        // Reduced motion jumps to the new point.
+        @include base.motion-reduced {
+            transition: none;
+        }
+    }
+
+    .duc-cursor__pointer {
+        flex: none;
+        display: block;
+        // Holds the pointer at the left in right-to-left text too.
+        margin-right: auto;
+        inline-size: _slot(pointer-size);
+        block-size: _slot(pointer-size);
+        color: _slot(background-color);
+    }
+
+    // The edge is drawn outside the tip, so it is not cut at the drawing's box.
+    .duc-cursor__arrow {
+        overflow: visible;
+        fill: currentColor;
+        stroke: _slot(pointer-outline-color);
+        stroke-width: calc(2 * _slot(pointer-outline-width));
+        stroke-linejoin: round;
+        // Keeps the edge its width whatever the pointer's size.
+        vector-effect: non-scaling-stroke;
+        paint-order: stroke;
+    }
+
+    // Tucked under the pointer: it starts a little before the arrow's foot.
+    .duc-cursor__tag {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        max-inline-size: _slot(tag-max-width);
+        margin-top: calc(_slot(tag-offset) - _slot(pointer-size));
+        margin-left: _slot(tag-offset);
+        margin-right: auto;
+        padding: _slot(tag-padding-block) _slot(tag-padding-inline);
+        border-radius: _slot(tag-border-radius);
+        color: _slot(text-color);
+        background-color: _slot(background-color);
+        font: _slot(font);
+        letter-spacing: _slot(letter-spacing);
+        white-space: nowrap;
+    }
+
+    .duc-cursor__title,
+    .duc-cursor__message {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .duc-cursor--untitled .duc-cursor__title {
+        display: none;
+    }
+
+    .duc-cursor__message {
+        font-weight: normal;
+        opacity: _slot(message-opacity);
+    }
+
+    // A cursor with no title and no message is the pointer alone.
+    .duc-cursor--untitled .duc-cursor__tag:not(:has(> .duc-cursor__message)) {
+        display: none;
+    }
+
+    // Forced colors drop the fills, so draw the tag's edge and paint the arrow as text.
+    @media (forced-colors: active) {
+        .duc-cursor__tag {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+
+        .duc-cursor__pointer {
+            color: CanvasText;
+        }
+
+        .duc-cursor__arrow {
+            stroke: Canvas;
+        }
+    }
+
+    @media print {
+        .duc-cursor {
+            @include vendor.prefix('print-color-adjust', exact);
+        }
+    }
+
+    // Color role modifiers. Primary is the base.
+    @include component.color-variants(
+        cursor,
+        meta.get-function('role-colors', $module: 'cursor-tokens')
+    );
+}
