@@ -17,7 +17,7 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { FocusOrigin } from '@durusu/base/a11y';
-import { optionalBooleanAttribute, devWarning } from '@durusu/base/utils';
+import { optionalBooleanAttribute, devWarning, valueOr } from '@durusu/base/utils';
 import { Button, IconButton } from '@durusu/ui/button';
 import { ButtonGroup } from '@durusu/ui/button-group';
 import { ColorWithNeutral, Size, classMap } from '@durusu/ui/common';
@@ -67,7 +67,7 @@ export class SplitButton<T = unknown> implements SplitButtonOptionHost {
     readonly size = input<Size | undefined>(undefined);
 
     /** Type of the action button. Defaults to `'button'`. */
-    readonly type = input<SplitButtonType>('button');
+    readonly type = input('button', { transform: valueOr<SplitButtonType>('button') });
 
     /** Whether the split button is disabled. */
     readonly disabled = input(false, { transform: booleanAttribute });
