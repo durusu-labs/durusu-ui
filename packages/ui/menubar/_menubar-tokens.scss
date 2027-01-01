@@ -1,0 +1,35 @@
+@use '@durusu/theming/component';
+@use '../common/styles/sizes';
+
+/// Returns the menubar's tokens. Theme them with `menubar-overrides()`.
+@function all-tokens() {
+    $system: component.system-tokens();
+    $on-surface: component.system-token($system, on-surface);
+    $disabled-opacity: component.system-token($system, opacity-disabled-content);
+
+    @return (
+        // Inset of the items from the bar's edge.
+        padding: 4px,
+        // Space between items, so the tints of neighbouring items stay apart.
+        gap: 2px,
+        border-width: 1px,
+        border-radius: component.system-token($system, radius-lg),
+        background-color: component.system-token($system, surface),
+        border-color: component.system-token($system, outline-subtle),
+        // A small control, so the bar with its inset stays close to a large one.
+        item-height: sizes.$height-small,
+        item-padding-inline: 12px,
+        // Space between an item's icon and its label.
+        item-gap: sizes.$control-gap,
+        item-border-radius: component.system-token($system, radius-md),
+        item-icon-size: 20px,
+        item-text-color: $on-surface,
+        // State layer in the item's own text colour.
+        item-overlay-color: currentColor,
+        item-disabled-text-color: component.color-with-opacity($on-surface, $disabled-opacity),
+        item-font: component.font(body-medium, medium),
+        item-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        transition-duration: component.system-token($system, duration-150),
+        transition-easing: component.system-token($system, easing-move)
+    );
+}

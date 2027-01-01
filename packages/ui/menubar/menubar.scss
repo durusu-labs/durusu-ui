@@ -1,0 +1,112 @@
+@use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/vendor-prefixes' as vendor;
+@use './menubar-tokens';
+
+$_tokens: menubar-tokens.all-tokens();
+
+/// Returns the CSS value of a menubar token.
+/// @param {String} $name Name of the token.
+@function _slot($name) {
+    @return component.slot($name, $_tokens, menubar);
+}
+
+/// Returns an item's background under a state layer of `$opacity`.
+/// @param {Number} $opacity Opacity token of the state.
+@function _tint($opacity) {
+    @return panel.row-tint(_slot(item-overlay-color), component.token($opacity));
+}
+
+@include component.layer {
+    // Items on a hairlined surface, as wide as they are. They wrap where the row has no room.
+    .duc-menubar {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: _slot(gap);
+        box-sizing: border-box;
+        max-inline-size: 100%;
+        padding: _slot(padding);
+        border: _slot(border-width) solid _slot(border-color);
+        border-radius: _slot(border-radius);
+        background-color: _slot(background-color);
+        color: _slot(item-text-color);
+        line-height: normal;
+        @include vendor.font-smoothing();
+    }
+
+    // A menu written between the items renders in an overlay, so it takes no room in the row.
+    .duc-menubar > durusu-menu {
+        display: none;
+    }
+
+    .duc-menubar__item {
+        @include vendor.interactive-reset();
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: _slot(item-gap);
+        box-sizing: border-box;
+        min-block-size: _slot(item-height);
+        margin: 0;
+        padding: 0 _slot(item-padding-inline);
+        border: 0;
+        border-radius: _slot(item-border-radius);
+        background-color: transparent;
+        color: inherit;
+        font: _slot(item-font);
+        letter-spacing: _slot(item-letter-spacing);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        outline: none;
+        transition: background-color _slot(transition-duration) _slot(transition-easing);
+        // The tint marks the keyboard position, so the ring `focusVia()` forces is sized to nothing.
+        --dub-focus-ring-width: 0px;
+
+        &:where(:hover) {
+            background-color: _tint(opacity-hover);
+        }
+
+        // The keyboard position, and the item whose menu is open.
+        &:where(:focus-visible, .dub-focus-forced, [aria-expanded='true']) {
+            background-color: _tint(opacity-hover);
+        }
+
+        &:where(:active) {
+            background-color: _tint(opacity-press);
+        }
+
+        > svg,
+        > img,
+        > .duc-icon {
+            flex: none;
+            inline-size: _slot(item-icon-size);
+            block-size: _slot(item-icon-size);
+        }
+
+        // Last, so it wins at the same weight. Disabled: no tint, disabled text colour.
+        &--disabled {
+            background-color: transparent;
+            color: _slot(item-disabled-text-color);
+            cursor: default;
+        }
+    }
+
+    // Forced colours drop the tints: the keyboard position takes an outline instead.
+    @media (forced-colors: active) {
+        .duc-menubar__item {
+            --dub-focus-ring-width: 2px;
+            --dub-focus-ring-offset: -2px;
+        }
+
+        .duc-menubar__item:where(:focus-visible, .dub-focus-forced, [aria-expanded='true']) {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+
+        .duc-menubar__item--disabled {
+            color: GrayText;
+        }
+    }
+}
