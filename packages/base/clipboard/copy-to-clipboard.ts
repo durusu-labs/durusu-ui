@@ -1,6 +1,6 @@
-import { DestroyRef, Directive, inject, input, numberAttribute, output } from '@angular/core';
+import { DestroyRef, Directive, inject, input, output } from '@angular/core';
 import { defineConfig } from '@durusu/base/config';
-import { clamp, ManagedTimeout } from '@durusu/base/utils';
+import { clamp, ManagedTimeout, valueOr, finiteNumberOr } from '@durusu/base/utils';
 import { ClipboardService } from './clipboard';
 import { PreparedCopy } from './prepared-copy';
 
@@ -45,11 +45,11 @@ export class CopyToClipboard {
     private readonly _config = injectCopyToClipboardConfig();
 
     /** Text to copy. */
-    readonly text = input('', { alias: 'durusuCopyToClipboard' });
+    readonly text = input('', { transform: valueOr(''), alias: 'durusuCopyToClipboard' });
 
     /** Number of times to try copying through the textarea, at most 50. */
     readonly copyToClipboardAttempts = input(this._config.attempts, {
-        transform: numberAttribute
+        transform: finiteNumberOr(this._config.attempts)
     });
 
     /** Emits whether the text was copied, once the copy has finished. */
