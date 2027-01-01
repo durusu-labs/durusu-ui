@@ -10,7 +10,7 @@
     "paths": {
       "@durusu/theming": ["../../dist/theming"],
       "@durusu/theming/*": ["../../dist/theming/*"],
-      "@durusu/base/*": ["../../dist/base/*"]
+      "@durusu/base/*": ["../../dist/base/types/durusu-base-*"]
     },
     "customConditions": []
   },
