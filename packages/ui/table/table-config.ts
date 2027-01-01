@@ -1,9 +1,10 @@
 import { defineConfig } from '@durusu/base/config';
+import { TableDividers } from './table-types';
 
 /** Object that can be used to configure the default options for tables. */
 export interface TableConfig {
-    /** Whether a rule parts each body row from the next. Defaults to `true`. */
-    divided: boolean;
+    /** Dividers between the body rows. Defaults to `'full'`. */
+    dividers: TableDividers;
 
     /** Whether every other body row is shaded. Defaults to `false`. */
     striped: boolean;
@@ -53,7 +54,7 @@ export interface TableLabels {
 
 /** Config definition for the table. */
 const tableConfig = defineConfig<TableConfig>('TableConfig', {
-    divided: true,
+    dividers: 'full',
     striped: false
 });
 

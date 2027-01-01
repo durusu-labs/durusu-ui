@@ -194,10 +194,10 @@ $_z-corner: 3;
 
     // This table's own rows, never a nested table's.
 
-    .duc-table--divided > .duc-table__row--body + .duc-table__row > .duc-table__cell,
-    .duc-table--divided > * > .duc-table__row--body + .duc-table__row > .duc-table__cell,
-    .duc-table--divided > .duc-table__row--detail + .duc-table__row > .duc-table__cell,
-    .duc-table--divided > * > .duc-table__row--detail + .duc-table__row > .duc-table__cell {
+    .duc-table--dividers-full > .duc-table__row--body + .duc-table__row > .duc-table__cell,
+    .duc-table--dividers-full > * > .duc-table__row--body + .duc-table__row > .duc-table__cell,
+    .duc-table--dividers-full > .duc-table__row--detail + .duc-table__row > .duc-table__cell,
+    .duc-table--dividers-full > * > .duc-table__row--detail + .duc-table__row > .duc-table__cell {
         border-block-start: $_rule;
     }
 

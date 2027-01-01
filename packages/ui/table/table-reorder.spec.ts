@@ -104,7 +104,7 @@ function press(element: HTMLElement, key: string): KeyboardEvent {
             durusuTable
             tableRowReorder
             [data]="people()"
-            [track]="byId"
+            [trackBy]="byId"
             [pinned]="pinned()"
             [rowReorderDisabled]="reorderDisabled()"
             [rowReorderCanDrag]="canDrag()"
@@ -142,7 +142,7 @@ class ReorderHost {
     readonly canDrop = signal<((index: number) => boolean) | undefined>(undefined);
     readonly pinned = signal<((row: Person, index: number) => boolean) | undefined>(undefined);
     readonly drops: RowDropEvent[] = [];
-    readonly byId = (_index: number, person: Person) => person.id;
+    readonly byId = (person: Person) => person.id;
 
     /** What a consumer does: the table reports, the data is the consumer's. */
     onDrop(event: RowDropEvent): void {

@@ -4,7 +4,7 @@ A table of rows under column headers. On a native `<table>`, screen readers move
 
 ```html
 <durusu-table-container aria-label="Products">
-  <table durusuTable [data]="products" [track]="byId">
+  <table durusuTable [data]="products" [trackBy]="byId">
     <durusu-text-column name="name" />
     <durusu-text-column name="stock" align="end" />
     <durusu-column name="price" align="end">
@@ -64,9 +64,9 @@ There are no rules between columns. Figures in end-aligned columns use tabular n
 | `data`               | `readonly T[] \| null \| undefined`       | `[]`                 | A row per item, in this order.                                                                                                                 |
 | `view`               | `TableView<T>`                            |                      | Rows filtered, sorted and paged, and their selection: the table shows its page. Wins over `data`. See [A view](#a-view).                       |
 | `columns`            | `readonly string[]`, two-way              | all                  | The columns to show, in order. Left out: every declared column, in the order they register. An unknown name throws. A column picker writes it. |
-| `track`              | `(index, row) => unknown`                 | the row              | Row identity, for `@for`: an id keeps rows, and their focus, across new data objects.                                                          |
+| `trackBy`            | `(row, index) => unknown`                 | the row              | Row identity, for `@for`: an id keeps rows, and their focus, across new data objects.                                                          |
 | `rowClass`           | `string \| string[] \| (row, index) => …` |                      | Classes for body rows.                                                                                                                         |
-| `divided`            | `boolean`                                 | config → `true`      | A rule under each row.                                                                                                                         |
+| `dividers`           | `'none' \| 'full'`                        | config → `'full'`    | The dividers between body rows.                                                                                                                |
 | `striped`            | `boolean`                                 | config → `false`     | Shades every other data row. Detail rows don't count.                                                                                          |
 | `fixedLayout`        | `boolean`                                 | `false`              | `table-layout: fixed`: widths from the first row, faster for long tables.                                                                      |
 | `stickyHeader`       | `boolean`                                 | `false`              | Every header row sticks, stacked. See [Sticky](#sticky).                                                                                       |
@@ -206,7 +206,7 @@ readonly orders = tableView<Order>({
 
 ```html
 <durusu-table-container aria-label="Orders">
-  <table durusuTable tableSort [view]="orders" [track]="byId">
+  <table durusuTable tableSort [view]="orders" [trackBy]="byId">
     <durusu-select-column [rowLabel]="label" />
     …
   </table>
@@ -342,7 +342,7 @@ A `<th>` among the rows keeps its own role, so `<th scope="row">` is a row heade
   durusuTable
   tableRowReorder
   [data]="steps()"
-  [track]="byId"
+  [trackBy]="byId"
   (rowDrop)="move($event)"
 >
   <durusu-column name="handle">
@@ -376,7 +376,7 @@ move(event: RowDropEvent): void {
 | `rowReorderCanDrop`  | `(index) => boolean`      |         | Whether a row may come to rest at a position in the new order. |
 | `(rowDrop)`          | `RowDropEvent`            |         | `{ previousIndex, currentIndex, source }`.                     |
 
-Give the table a `track`: without it a reorder rebuilds every row element, and the pointer loses what it was dragging.
+Give the table a `trackBy`: without it a reorder rebuilds every row element, and the pointer loses what it was dragging.
 
 A row with no handle cannot be dragged, which is how a heading or total row is left alone. A handle that is `disabled`, or `aria-disabled="true"`, holds its own row still.
 
@@ -406,7 +406,7 @@ In `<durusu-table>`, a stuck header or footer row sticks as a whole; stuck colum
 
 ```html
 <durusu-table-container aria-label="Events" class="events">
-  <table durusuTable virtual stickyHeader [data]="events" [track]="byId">
+  <table durusuTable virtual stickyHeader [data]="events" [trackBy]="byId">
     …
   </table>
 </durusu-table-container>
@@ -448,16 +448,16 @@ The shown columns are listed first, in order, then the hidden ones. A `hideable=
 
 ```ts
 providers: [
-  provideTableConfig({ divided: false, striped: true }),
+  provideTableConfig({ dividers: 'none', striped: true }),
   provideTextColumnConfig({ headerText: (name) => name.toUpperCase() }),
   provideTableLabels({ selectRow: "Chagua safu", sort: "Panga" }),
 ];
 ```
 
-| `TableConfig` | Default |
-| ------------- | ------- |
-| `divided`     | `true`  |
-| `striped`     | `false` |
+| `TableConfig` | Default  |
+| ------------- | -------- |
+| `dividers`    | `'full'` |
+| `striped`     | `false`  |
 
 | `TextColumnConfig` | Default               |
 | ------------------ | --------------------- |
@@ -514,7 +514,7 @@ An unknown token fails the build and lists the valid ones.
 
 Hover and the selected tint are state layers over the cell's own ground, so cells stay opaque and stuck ones cover what scrolls under them. A translucent `background-color` would show it through.
 
-The table's modifiers (`divided`, `striped`, `loading`) reach its own rows only, never a table nested in a cell. All styles sit in `@layer durusu.components`, so unlayered app CSS wins without `!important`.
+The table's modifiers (`dividers`, `striped`, `loading`) reach its own rows only, never a table nested in a cell. All styles sit in `@layer durusu.components`, so unlayered app CSS wins without `!important`.
 
 ## Accessibility
 

@@ -32,7 +32,7 @@
                 ></td>
             </tr>
         }
-        @for (view of _bodyViews(); track _track()($index, view.context.$implicit)) {
+        @for (view of _bodyViews(); track _trackBy()(view.context.$implicit, $index)) {
             @let index = view.context.index;
             <tr
                 [class]="_bodyRowClasses(view)"
@@ -143,7 +143,7 @@
             [style.height.px]="_spaceBefore()"
         ></div>
     }
-    @for (view of _bodyViews(); track _track()($index, view.context.$implicit)) {
+    @for (view of _bodyViews(); track _trackBy()(view.context.$implicit, $index)) {
         @let index = view.context.index;
         <div
             [class]="_bodyRowClasses(view)"

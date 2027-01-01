@@ -146,9 +146,9 @@ describe('the sticky header', () => {
 
 describe('the configuration', () => {
     it('gives rows their rules and stripes', () => {
-        const fixture = setup([provideTableConfig({ striped: true, divided: false })]);
+        const fixture = setup([provideTableConfig({ striped: true, dividers: 'none' })]);
         expect(table(fixture).classList).toContain('duc-table--striped');
-        expect(table(fixture).classList).not.toContain('duc-table--divided');
+        expect(table(fixture).classList).not.toContain('duc-table--dividers-full');
     });
 
     it('has one row height, with no input or class to change it', () => {

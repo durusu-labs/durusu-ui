@@ -30,7 +30,7 @@ function people(count: number): Person[] {
             durusuTable
             [data]="rows()"
             [columns]="shown()"
-            [track]="tracker()"
+            [trackBy]="tracker()"
             [rowClass]="rowClass()"
             [fixedLayout]="fixed()"
             (rendered)="renders.push($event)"
@@ -61,7 +61,7 @@ function people(count: number): Person[] {
 class Host {
     readonly rows = signal<Person[]>(people(3));
     readonly shown = signal<readonly string[]>(['name', 'age']);
-    readonly tracker = signal<((index: number, row: Person) => unknown) | undefined>(undefined);
+    readonly tracker = signal<((row: Person, index: number) => unknown) | undefined>(undefined);
     readonly rowClass = signal<
         string | readonly string[] | ((row: Person, index: number) => string) | undefined
     >(undefined);
@@ -425,7 +425,7 @@ describe('Table', () => {
         // Identity is the consumer's to define.
         it('keeps the row elements when tracking by a stable key', () => {
             build();
-            host.tracker.set((_index, person) => person.id);
+            host.tracker.set(person => person.id);
             fixture.detectChanges();
             const before = rowsOf(fixture);
 
@@ -450,7 +450,7 @@ describe('Table', () => {
 
         it('moves a row element rather than rebuilding it when the order changes', () => {
             build();
-            host.tracker.set((_index, person) => person.id);
+            host.tracker.set(person => person.id);
             fixture.detectChanges();
             const before = rowsOf(fixture);
 

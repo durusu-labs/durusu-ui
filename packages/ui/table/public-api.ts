@@ -58,3 +58,4 @@ export {
     type SortOptions,
     type SortState
 } from '@durusu/base/table';
+export { type TableDividers } from './table-types';
