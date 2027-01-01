@@ -7,6 +7,7 @@ import {
     inject,
     input
 } from '@angular/core';
+import { valueOr } from '@durusu/base/utils';
 import { ModalContainer } from './modal-container';
 import { ModalRef } from './modal-ref';
 
@@ -105,7 +106,7 @@ export abstract class ModalActions {
     private readonly _base = `${inject(ModalContainer)._block}__actions`;
 
     /** Alignment of the buttons along the row. Defaults to `'end'`. */
-    readonly align = input<'start' | 'center' | 'end'>('end');
+    readonly align = input('end', { transform: valueOr<'start' | 'center' | 'end'>('end') });
 
     /** The row's classes, with its alignment. */
     protected readonly _hostClasses = computed(() => {

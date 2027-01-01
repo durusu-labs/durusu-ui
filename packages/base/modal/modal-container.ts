@@ -12,6 +12,7 @@ import {
     Type
 } from '@angular/core';
 import { FocusTrapFactory, InteractivityChecker, moveFocus } from '@durusu/base/a11y';
+import { valueOr } from '@durusu/base/utils';
 import { injectModalData, ModalContext, ModalRef, ModalState } from './modal-ref';
 
 /** Possible roles of a modal. `alertdialog` is for urgent or destructive confirmations. */
@@ -71,7 +72,7 @@ export abstract class ModalContainer {
     /** The modal's settings. */
     readonly settings = input.required<ModalSettings>();
     /** The modal's phase, to bind the surface's state classes to. */
-    readonly phase = input<ModalState>('closed');
+    readonly phase = input('closed', { transform: valueOr<ModalState>('closed') });
 
     /** Name of the BEM block the content's slots class themselves under. */
     abstract readonly _block: string;
