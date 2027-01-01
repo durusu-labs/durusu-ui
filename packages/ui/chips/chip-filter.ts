@@ -22,7 +22,7 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { hasModifierKey, IdGenerator, isEscapeDismissal } from '@durusu/base/a11y';
+import { hasModifierKey, IdGenerator, isEscapeDismissal, isHeldPress } from '@durusu/base/a11y';
 import { ValueSelection, sameValue } from '@durusu/base/collections';
 import { ConnectedPanel, connectedFlipChain, PanelConfig, PanelRef } from '@durusu/base/overlay';
 import { Button } from '@durusu/ui/button';
@@ -391,7 +391,8 @@ export class ChipFilter<V = unknown, T = unknown> implements ControlValueAccesso
             const active = this._cursor.active();
             if (active) {
                 event.preventDefault();
-                this._optionPicked(active);
+                // Held down, it would choose and clear in turn.
+                if (!isHeldPress(event)) this._optionPicked(active);
             }
             return;
         }

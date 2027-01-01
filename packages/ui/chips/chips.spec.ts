@@ -606,6 +606,9 @@ describe('a chip listbox', () => {
         press(chip('Mexican'), ' ');
         press(chip('Thai'), 'Enter');
         expect(host.value()).toEqual(['mexican', 'thai']);
+        // Held down, it chooses once.
+        press(chip('Thai'), ' ', { repeat: true });
+        expect(host.value()).toEqual(['mexican', 'thai']);
         // All of them, in page order.
         press(chip('Thai'), 'a', { ctrlKey: true });
         expect(host.value()).toEqual(['thai', 'mexican', 'greek', 'Vegan']);
@@ -1966,6 +1969,16 @@ describe('a filter chip', () => {
         set(each => each.multiple.set(true));
         click(trigger());
         click(option('Closed'));
+        click(option('Open'));
+        const list = document.querySelector('.duc-chip-filter__list');
+        for (const repeat of [false, true]) {
+            list?.dispatchEvent(
+                new KeyboardEvent('keydown', { key: ' ', repeat, bubbles: true, cancelable: true })
+            );
+        }
+        set(() => undefined);
+        // A held Space cleared the option once, and did not choose it again.
+        expect(host.status.value).toEqual(['closed']);
         click(option('Open'));
         expect(host.status.value).toEqual(['open', 'closed']);
         expect(trigger().getAttribute('aria-expanded')).toBe('true');

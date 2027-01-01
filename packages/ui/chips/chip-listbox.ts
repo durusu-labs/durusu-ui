@@ -11,7 +11,7 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { hasModifierKey } from '@durusu/base/a11y';
+import { hasModifierKey, isHeldPress } from '@durusu/base/a11y';
 import { ValueSelection, sameValue } from '@durusu/base/collections';
 import { controlForm, ShowErrors } from '@durusu/base/forms';
 import { optionalBooleanAttribute, optionalNumberAttribute } from '@durusu/base/utils';
@@ -237,7 +237,8 @@ export class ChipListbox<V = unknown, T = unknown>
     protected override _onChipKey(chip: Chip, event: KeyboardEvent): boolean {
         if ((event.key === ' ' || event.key === 'Enter') && !hasModifierKey(event)) {
             event.preventDefault();
-            this._toggle(chip);
+            // Held down, it would choose and clear in turn.
+            if (!isHeldPress(event)) this._toggle(chip);
             return true;
         }
         const selectAll =
