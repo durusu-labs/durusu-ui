@@ -1,0 +1,31 @@
+<ng-content select="[chatComposerHeader]" />
+<div class="duc-chat-composer__row">
+    <ng-content select="[chatComposerStart]" />
+    <textarea
+        #input
+        class="duc-chat-composer__input"
+        rows="1"
+        [value]="value()"
+        [disabled]="disabled()"
+        [attr.placeholder]="placeholder() ?? null"
+        [attr.aria-label]="label() || _labels.message"
+        (input)="_onInput()"
+        (keydown)="_onKeydown($event)"
+    ></textarea>
+    <ng-content select="[chatComposerEnd]" />
+    @if (_showSendButton()) {
+        <button
+            durusuIconButton="filled"
+            size="small"
+            type="button"
+            class="duc-chat-composer__send"
+            [attr.aria-label]="_labels.send"
+            [disabled]="!_canSend()"
+            (click)="_onSendClick()"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 19V5m-6 6 6-6 6 6" />
+            </svg>
+        </button>
+    }
+</div>

@@ -1,0 +1,36 @@
+<div
+    #viewport
+    class="duc-chat-messages__viewport"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="label() || _labels.messages"
+    (scroll)="_onScroll()"
+>
+    <div
+        #content
+        class="duc-chat-messages__content"
+        role="log"
+        aria-relevant="additions"
+        [attr.aria-busy]="busy() || null"
+    >
+        <ng-content />
+    </div>
+</div>
+@if (_showScrollButton()) {
+    <!-- Kept in the page while hidden, so that it fades both ways. -->
+    <button
+        durusuIconButton="outlined"
+        color="neutral"
+        size="small"
+        type="button"
+        class="duc-chat-messages__jump"
+        [class.duc-chat-messages__jump--shown]="!atEnd()"
+        [attr.aria-label]="_labels.scrollToEnd"
+        [attr.inert]="atEnd() ? '' : null"
+        (click)="_onJumpClick()"
+    >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 5v14m-6-6 6 6 6-6" />
+        </svg>
+    </button>
+}
