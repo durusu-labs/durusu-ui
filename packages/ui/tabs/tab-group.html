@@ -1,0 +1,53 @@
+<durusu-tabs-bar
+    [active]="_selected()"
+    [items]="_tabs()"
+    listRole="tablist"
+    [listLabel]="ariaLabel()"
+    [listLabelledby]="ariaLabelledby()"
+>
+    @for (tab of _tabs(); track tab; let index = $index) {
+        <button
+            type="button"
+            tabLink
+            role="tab"
+            [id]="tab._tabId"
+            [active]="_selected() === index"
+            [disabled]="tab.disabled()"
+            [tabindex]="_tabStop() === index ? 0 : -1"
+            [attr.aria-selected]="_selected() === index"
+            [attr.aria-controls]="_isDrawn(tab) ? tab._panelId : null"
+            [attr.aria-label]="tab.ariaLabel() ?? null"
+            [attr.aria-labelledby]="tab.ariaLabel() ? null : (tab.ariaLabelledby() ?? null)"
+            (click)="_onClick(index)"
+            (keydown)="_onKeydown($event, index)"
+            (focusout)="_onFocusout($event)"
+        >
+            @if (tab._labelTemplate(); as label) {
+                <ng-container [ngTemplateOutlet]="label" />
+            } @else {
+                {{ tab.label() }}
+            }
+        </button>
+    }
+</durusu-tabs-bar>
+<div #panels class="duc-tab-group__panels">
+    @for (tab of _tabs(); track tab; let index = $index) {
+        @if (_isDrawn(tab)) {
+            <!-- Focusable, so a panel of plain text is reachable by Tab. -->
+            <div
+                class="duc-tab-group__panel"
+                role="tabpanel"
+                tabindex="0"
+                [id]="tab._panelId"
+                [attr.aria-labelledby]="tab._tabId"
+                [hidden]="_selected() !== index && _leaving() !== tab"
+                [class.duc-tab-group__panel--leaving]="_leaving() === tab"
+                [attr.inert]="_leaving() === tab ? '' : null"
+                (animationend)="_onPanelAnimationEnd($event, tab)"
+                (animationcancel)="_onPanelAnimationEnd($event, tab)"
+            >
+                <ng-container [ngTemplateOutlet]="tab._content()" />
+            </div>
+        }
+    }
+</div>

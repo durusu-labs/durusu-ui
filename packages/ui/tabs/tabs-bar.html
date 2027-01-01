@@ -1,0 +1,45 @@
+<!-- Out of the tab order: the keyboard already reaches every tab. -->
+@if (_overflowing()) {
+    <button
+        type="button"
+        durusuIconButton
+        class="duc-tabs__scroll"
+        tabindex="-1"
+        [disabled]="!_canScrollBackward()"
+        [attr.aria-label]="_labels.scrollBackward"
+        [title]="_labels.scrollBackward"
+        (click)="_scroll(-1)"
+    >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z" />
+        </svg>
+    </button>
+}
+<div
+    #list
+    class="duc-tabs__list"
+    [class.duc-tabs__list--fade-start]="_canScrollBackward()"
+    [class.duc-tabs__list--fade-end]="_canScrollForward()"
+    [attr.role]="listRole() ?? null"
+    [attr.aria-orientation]="listRole() ? _bar._orientation() : null"
+    [attr.aria-label]="listLabel() ?? null"
+    [attr.aria-labelledby]="listLabel() ? null : (listLabelledby() ?? null)"
+>
+    <ng-content />
+</div>
+@if (_overflowing()) {
+    <button
+        type="button"
+        durusuIconButton
+        class="duc-tabs__scroll"
+        tabindex="-1"
+        [disabled]="!_canScrollForward()"
+        [attr.aria-label]="_labels.scrollForward"
+        [title]="_labels.scrollForward"
+        (click)="_scroll(1)"
+    >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 6 8.6 7.4l4.6 4.6-4.6 4.6L10 18l6-6z" />
+        </svg>
+    </button>
+}
