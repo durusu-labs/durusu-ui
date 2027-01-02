@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/color';
 
 /// Returns the mini calendar's tokens. Theme them with
 /// `mini-calendar-overrides()`.
@@ -30,15 +31,20 @@
                 $on-surface,
                 component.system-token($system, opacity-disabled-content)
             ),
+        // Fill of a selected day that is disabled.
+        disabled-selected-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
         // A day at its widest; days share a narrower bar evenly.
         day-width: 3.25rem,
         day-height: 3.5rem,
-        day-border-radius: component.system-token($system, radius-lg),
+        day-border-radius: component.system-token($system, radius-md),
         // Space between a day's month and its number.
         day-gap: 0px,
         today-border-width: 1px,
         today-border-color: $primary,
-        today-text-color: $primary,
+        today-text-color: color.primary-text-color($system),
         // The state layer takes the day's text colour.
         overlay-color: currentColor,
         // Fade of the state layer.

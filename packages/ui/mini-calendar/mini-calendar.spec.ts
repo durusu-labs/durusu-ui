@@ -476,7 +476,7 @@ describe('the mini calendar stylesheet', () => {
             'var(--duc-mini-calendar-border-color, var(--durusu-sys-outline-subtle))',
             'var(--duc-mini-calendar-day-width, 3.25rem)',
             'var(--duc-mini-calendar-day-height, 3.5rem)',
-            'var(--duc-mini-calendar-day-border-radius, var(--durusu-sys-radius-lg))',
+            'var(--duc-mini-calendar-day-border-radius, var(--durusu-sys-radius-md))',
             'var(--duc-mini-calendar-text-color, var(--durusu-sys-on-surface))',
             'var(--duc-mini-calendar-month-text-color, var(--durusu-sys-on-surface-muted))',
             'var(--duc-mini-calendar-selected-background-color, var(--durusu-sys-primary))',

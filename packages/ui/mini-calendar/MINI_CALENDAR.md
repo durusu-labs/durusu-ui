@@ -50,13 +50,13 @@ The bar is as wide as its seven days. Given a width, the days share it. In a nar
 
 ### States
 
-| State        | Look                                                                                                       |
-| ------------ | ---------------------------------------------------------------------------------------------------------- |
-| Today        | A 1px primary ring, primary text.                                                                          |
-| Selected     | A primary fill, `on-primary` text.                                                                         |
-| Hover, press | A state layer at `opacity-hover`, `opacity-press`, over the day's fill.                                    |
-| Focus        | A 2px primary ring, 2px out. No state layer.                                                               |
-| Disabled     | `on-surface` at `opacity-disabled-content`. It stays reachable by the keys, and takes no focus on a click. |
+| State        | Look                                                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Today        | A 1px primary ring, primary text.                                                                                                                                  |
+| Selected     | A primary fill, `on-primary` text.                                                                                                                                 |
+| Hover, press | A state layer at `opacity-hover`, `opacity-press`, over the day's fill.                                                                                            |
+| Focus        | A 2px primary ring, 2px out. No state layer.                                                                                                                       |
+| Disabled     | `on-surface` at `opacity-disabled-content`. It stays reachable by the keys, and takes no focus on a click. Selected, it is filled at `opacity-disabled-container`. |
 
 ## Keyboard
 

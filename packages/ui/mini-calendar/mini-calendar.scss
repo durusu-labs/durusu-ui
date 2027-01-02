@@ -1,6 +1,7 @@
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
 @use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/icon';
 @use '../common/styles/state-layer';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './mini-calendar-tokens';
@@ -47,6 +48,11 @@ $_number-only-below: 12rem;
     .duc-mini-calendar__previous,
     .duc-mini-calendar__next {
         flex: none;
+        --duc-button-text-text-color: #{_slot(text-color)};
+    }
+
+    .duc-mini-calendar__nav-icon {
+        @include icon.stroked;
     }
 
     // Chevrons follow the direction.
@@ -202,8 +208,7 @@ $_number-only-below: 12rem;
     }
 
     .duc-mini-calendar__cell--selected.duc-mini-calendar__cell--disabled {
-        background-color: _slot(selected-background-color);
-        color: _slot(selected-text-color);
+        background-color: _slot(disabled-selected-background-color);
     }
 
     // The week shown, for screen readers: it names the days and is read as a page turns.

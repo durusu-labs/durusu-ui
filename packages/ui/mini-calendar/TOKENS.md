@@ -22,13 +22,14 @@ Set them with `mini-calendar-overrides()`. Each is the custom property `--duc-mi
 | `selected-text-color` | `on-primary` (system) |
 | `selected-month-text-color` | `on-primary` (system) |
 | `disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
+| `disabled-selected-background-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
 | `day-width` | `3.25rem` |
 | `day-height` | `3.5rem` |
-| `day-border-radius` | `radius-lg` (system) |
+| `day-border-radius` | `radius-md` (system) |
 | `day-gap` | `0px` |
 | `today-border-width` | `1px` |
 | `today-border-color` | `primary` (system) |
-| `today-text-color` | `primary` (system) |
+| `today-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `overlay-color` | `currentColor` |
 | `overlay-duration` | `duration-80` (system) |
 | `overlay-easing` | `easing-linear` (system) |
