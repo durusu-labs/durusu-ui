@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/color';
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/scrollbar-tokens' as scrollbar;
 
@@ -51,7 +52,7 @@
                 $primary,
                 component.system-token($system, opacity-hover)
             ),
-        preset-chosen-text-color: $primary,
+        preset-chosen-text-color: color.primary-text-color($system),
         preset-text-color: component.system-token($system, on-surface),
         // Rise of the dropdown as it fades in.
         enter-distance: 4px,

@@ -11,7 +11,7 @@ Set them with `datepicker-overrides()`. Each is the custom property `--duc-datep
 | `scrim-color` | `scrim` (system) |
 | `separator-text-color` | `on-surface-muted` (system) |
 | `placeholder-text-color` | `on-surface-muted` (system) |
-| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-xl))` |
+| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-lg))` |
 | `panel-padding` | `16px` |
 | `panel-gap` | `16px` |
 | `panel-offset` | `var(--duc-panel-offset, 2px)` |
@@ -32,7 +32,7 @@ Set them with `datepicker-overrides()`. Each is the custom property `--duc-datep
 | `times-padding` | `4px` |
 | `times-gap` | `2px` |
 | `preset-chosen-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
-| `preset-chosen-text-color` | `primary` (system) |
+| `preset-chosen-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `preset-text-color` | `on-surface` (system) |
 | `enter-distance` | `4px` |
 | `enter-duration` | `duration-150` (system) |

@@ -135,7 +135,7 @@ Each end takes `dateFormat`, and emits `dateInput` and `dateChange` for its own 
 
 ## The panel
 
-As a dropdown, the panel is a pop-up surface, as the select's is: `surface-overlay` with a 1px `outline-subtle` hairline over a subtle `elevation-2`, on `radius-xl`, with 16px padding, 4px from the field. It fades in over 150ms on `easing-enter`, rising 4px, and fades out over 80ms. It lines up with the field's end, under it, and flips above or to the start when there is no room. A click outside, Escape, focus leaving the field, or the picker being disabled closes it.
+As a dropdown, the panel is a pop-up surface, as the select's is: `surface-overlay` with a 1px `outline-subtle` hairline over a subtle `elevation-2`, on `radius-lg`, with 16px padding, 4px from the field. It fades in over 150ms on `easing-enter`, rising 4px, and fades out over 80ms. It lines up with the field's end, under it, and flips above or to the start when there is no room. A click outside, Escape, focus leaving the field, or the picker being disabled closes it.
 
 As a dialog, on a screen narrower than 37.5em (600px, or more with larger text), it is a modal centred over the `scrim`, lifted to `elevation-5`, with 44px days. Tab goes round inside the panel either way.
 

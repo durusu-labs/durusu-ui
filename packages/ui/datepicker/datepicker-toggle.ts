@@ -28,9 +28,18 @@ import { DatepickerHost, injectFieldDatepicker } from './datepicker-host';
             (click)="_toggle($event)"
         >
             <ng-content select="[datepickerToggleIcon]">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
                     <path
-                        d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zM7 12h5v5H7z"
+                        d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M8 2v4M16 2v4"
                     />
                 </svg>
             </ng-content>

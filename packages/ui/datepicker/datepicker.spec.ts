@@ -1594,7 +1594,7 @@ describe('the datepicker stylesheet', () => {
 
     it('reads the PDF’s values by the system’s names, as the select’s panel does', () => {
         for (const reference of [
-            'var(--duc-datepicker-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-xl)))',
+            'var(--duc-datepicker-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-lg)))',
             'var(--duc-datepicker-panel-padding, 16px)',
             'var(--duc-datepicker-panel-offset, var(--duc-panel-offset, 2px))',
             'var(--duc-datepicker-panel-elevation-shadow, var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2)))',

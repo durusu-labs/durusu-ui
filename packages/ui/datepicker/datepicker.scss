@@ -214,7 +214,7 @@ $_exit: _slot(exit-duration) _slot(exit-easing);
         padding: _slot(times-padding);
         padding-inline-start: _slot(panel-gap);
         // The rows sit `times-padding` inside the panel's corner.
-        --duc-panel-inner-radius: #{shape.inner-radius(
+        --duc-panel-inner-radius: #{panel.inner-radius(
                 _slot(panel-border-radius),
                 _slot(times-padding)
             )};
