@@ -1,6 +1,7 @@
 @use '@durusu/theming/component';
 @use '../common/focus-ring-tokens' as focus-ring;
 @use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/shape';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './chat-tokens';
 
@@ -22,6 +23,11 @@ $_tokens: chat-tokens.all-tokens();
         flex-direction: column;
         gap: _slot(composer-gap);
         padding: _slot(composer-padding);
+        // An attachment in the box is concentric with it.
+        --duc-chat-attachment-border-radius: #{shape.inner-radius(
+                _slot(composer-border-radius),
+                _slot(composer-padding)
+            )};
         border: _slot(composer-outline-width) solid _slot(composer-border-color);
         border-radius: _slot(composer-border-radius);
         color: _slot(composer-text-color);
@@ -37,6 +43,7 @@ $_tokens: chat-tokens.all-tokens();
     }
 
     .duc-chat-composer--disabled {
+        border-color: _slot(composer-disabled-border-color);
         cursor: default;
     }
 

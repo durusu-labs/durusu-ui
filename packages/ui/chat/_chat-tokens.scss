@@ -57,7 +57,8 @@
         attachment-border-radius: component.system-token($system, radius-xl),
         attachment-outline-width: 1px,
         attachment-media-size: 40px,
-        attachment-media-border-radius: component.system-token($system, radius-md),
+        // Concentric with the attachment's corner.
+        attachment-media-border-radius: component.system-token($system, radius-sm),
         attachment-group-gap: 8px,
         attachment-background-color: component.system-token($system, surface),
         attachment-border-color: $outline-subtle,
@@ -76,6 +77,10 @@
         composer-disabled-opacity: component.system-token($system, opacity-disabled-content),
         composer-background-color: component.system-token($system, surface),
         composer-border-color: component.system-token($system, outline),
+        composer-disabled-border-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
         composer-focus-border-color: component.system-token($system, primary),
         composer-text-color: $on-surface,
         composer-placeholder-color: $muted,

@@ -43,7 +43,7 @@ Set them with `chat-overrides()`. Each is the custom property `--duc-chat-<token
 | `attachment-border-radius` | `radius-xl` (system) |
 | `attachment-outline-width` | `1px` |
 | `attachment-media-size` | `40px` |
-| `attachment-media-border-radius` | `radius-md` (system) |
+| `attachment-media-border-radius` | `radius-sm` (system) |
 | `attachment-group-gap` | `8px` |
 | `attachment-background-color` | `surface` (system) |
 | `attachment-border-color` | `outline-subtle` (system) |
@@ -61,6 +61,7 @@ Set them with `chat-overrides()`. Each is the custom property `--duc-chat-<token
 | `composer-disabled-opacity` | `opacity-disabled-content` (system) |
 | `composer-background-color` | `surface` (system) |
 | `composer-border-color` | `outline` (system) |
+| `composer-disabled-border-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
 | `composer-focus-border-color` | `primary` (system) |
 | `composer-text-color` | `on-surface` (system) |
 | `composer-placeholder-color` | `on-surface-muted` (system) |
