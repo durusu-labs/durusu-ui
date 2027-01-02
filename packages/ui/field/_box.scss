@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/sizes';
 @use './field-geometry' as geometry;
 @use './field-tokens';
 
@@ -89,6 +90,21 @@ $_tokens: field-tokens.all-tokens();
 /// Centres an icon in the box, not on the value's line, which a label inside the box pushes down.
 @mixin centred-icon {
     translate: 0 var(--_duc-field-box-shift, 0px);
+}
+
+/// Grows a box's hit area on a touch screen, under what it holds. A click there is one on the box.
+@mixin touch {
+    position: relative;
+    isolation: isolate;
+    @include sizes.coarse-pointer {
+        &::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0;
+            inset-block: min(0px, calc((100% - #{sizes.$target-min-coarse}) / 2));
+            z-index: -1;
+        }
+    }
 }
 
 /// The width of a box a control draws round itself, which a narrower place caps.
