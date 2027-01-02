@@ -76,7 +76,7 @@ The track and the thumb are drawn as one drawing over the track's box, every sha
 
 | State          | Track                                                   | Thumb                                      |
 | -------------- | ------------------------------------------------------- | ------------------------------------------ |
-| Off            | filled `outline`, which holds 3:1 against the page      | `surface`, at the start                    |
+| Off            | `on-surface` at 14%, a light grey wash                  | `surface`, at the start                    |
 | On             | `primary`                                               | `on-primary`, at the end                   |
 | Hover          | a state layer in the thumb's colour at `opacity-hover`  | —                                          |
 | Pressed        | as hover, at `opacity-press`                            | —                                          |

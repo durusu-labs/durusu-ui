@@ -75,7 +75,7 @@ The inset, the vertical line, and a label or content at the start follow the tex
 
 ## A label
 
-`dividerLabel` on any element puts it in the line, in `label-small` and `on-surface-muted`: "or" between two ways to sign in, "Today" over a day's messages. `labelAlign` sets it in the centre, the line either side alike, or at the `start` or the `end`, flush to that edge, the line running to the other. The label is 12px from the line. A label too long for its line wraps. It keeps its own case: inside an uppercase menu header it stays as written.
+`dividerLabel` on any element puts it in the line, in `label-small` and `on-surface-muted`: "or" between two ways to sign in, "Today" over a day's messages. `labelAlign` sets it in the centre, the line either side alike, or at the `start` or the `end`, flush to that edge, the line running to the other. The label is 12px from the line. A label too long for its line wraps. It keeps its own case: inside a heading in capitals it stays as written.
 
 ## Content
 
