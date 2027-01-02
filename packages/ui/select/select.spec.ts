@@ -1111,7 +1111,7 @@ describe('the select stylesheet', () => {
             'var(--duc-select-panel-background-color, var(--duc-panel-background-color, var(--durusu-sys-surface-overlay)))',
             'var(--duc-select-panel-border-color, var(--duc-panel-border-color, var(--durusu-sys-outline-subtle)))',
             'var(--duc-select-panel-elevation-shadow, var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2)))',
-            'var(--duc-select-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-xl)))',
+            'var(--duc-select-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-lg)))',
             'var(--duc-select-panel-padding, 4px)',
             'var(--duc-select-panel-max-height, 18rem)',
             'var(--duc-select-panel-offset, var(--duc-panel-offset, 2px))',

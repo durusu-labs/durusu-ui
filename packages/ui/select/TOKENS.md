@@ -19,7 +19,7 @@ Set them with `select-overrides()`. Each is the custom property `--duc-select-<t
 | `icon-button-press-color` | `primary` (system) |
 | `chevron-open-rotation` | `180deg` |
 | `chevron-color` | `on-surface-muted` (system) |
-| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-xl))` |
+| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-lg))` |
 | `panel-elevation-shadow` | `var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2))` |
 | `panel-padding` | `4px` |
 | `panel-gap` | `2px` |

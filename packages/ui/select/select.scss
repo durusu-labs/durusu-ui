@@ -1,5 +1,6 @@
 @use 'sass:meta';
 @use '@durusu/theming/component';
+@use '../common/styles/icon';
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/vendor-prefixes' as vendor;
 @use '../field/box';
@@ -51,6 +52,7 @@ $_enter-distance: _slot(enter-distance);
 
     .duc-select--boxed {
         @include box.rest;
+        @include box.touch;
         @include box.width;
         // A field stretched beside a taller one leaves the box its height.
         flex-grow: 0;
@@ -157,7 +159,7 @@ $_enter-distance: _slot(enter-distance);
     .duc-select__chevron {
         inline-size: 100%;
         block-size: 100%;
-        fill: currentColor;
+        @include icon.stroked;
         shape-rendering: geometricPrecision;
         transition: rotate component.token(duration-150) component.token(easing-move);
 
@@ -185,7 +187,7 @@ $_enter-distance: _slot(enter-distance);
         > svg {
             inline-size: 100%;
             block-size: 100%;
-            fill: currentColor;
+            @include icon.stroked;
         }
     }
 
