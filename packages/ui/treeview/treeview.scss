@@ -2,6 +2,7 @@
 @use '@durusu/base' as base;
 @use '../common/focus-ring-tokens' as focus-ring;
 @use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/icon';
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/sizes';
 @use '../common/styles/vendor-prefixes' as vendor;
@@ -54,6 +55,10 @@ $_ease: _slot(transition-easing);
     // Sets the box's width token rather than competing with its width rule.
     .duc-treeview__filter {
         --duc-field-width: 100%;
+
+        > svg {
+            @include icon.stroked;
+        }
     }
 
     .duc-treeview__tree {
@@ -221,7 +226,7 @@ $_ease: _slot(transition-easing);
         > svg {
             inline-size: 100%;
             block-size: 100%;
-            fill: currentColor;
+            @include icon.stroked;
         }
     }
 
