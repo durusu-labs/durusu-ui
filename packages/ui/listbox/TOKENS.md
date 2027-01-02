@@ -16,7 +16,7 @@ Set them with `listbox-overrides()`. Each is the custom property `--duc-listbox-
 | `background-color` | `surface` (system) |
 | `border-color` | `outline` (system) |
 | `invalid-border-color` | `danger` (system) |
-| `disabled-border-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
+| `disabled-border-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
 | `divider-color` | `outline-subtle` (system) |
 | `status-padding-block` | `12px` |
 | `status-padding-inline` | `12px` |

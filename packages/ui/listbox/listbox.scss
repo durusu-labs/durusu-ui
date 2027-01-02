@@ -100,6 +100,7 @@ $_radius: shape.capped-radius(
 
     // With no rows, the list is still the tab stop, so it stays in the layout.
     .duc-listbox__list--empty {
+        flex: none;
         padding: 0;
     }
 
@@ -113,6 +114,12 @@ $_radius: shape.capped-radius(
             _slot(status-letter-spacing)
         );
         text-align: center;
+    }
+
+    // In a box of a fixed height, the line sits in the middle of it.
+    .duc-listbox__list--empty + .duc-listbox__status {
+        flex: 1 0 auto;
+        align-content: center;
     }
 
     @media (forced-colors: active) {

@@ -22,10 +22,10 @@
         background-color: component.system-token($system, surface),
         border-color: $outline,
         invalid-border-color: component.system-token($system, danger),
-        // Disabled: the edge in `on-surface` at the disabled text opacity.
+        // Disabled: the edge in `on-surface` at the disabled container opacity.
         disabled-border-color: component.color-with-opacity(
                 $on-surface,
-                component.system-token($system, opacity-disabled-content)
+                component.system-token($system, opacity-disabled-container)
             ),
         // Hairline under the select-all box.
         divider-color: component.system-token($system, outline-subtle),

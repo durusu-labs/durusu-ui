@@ -157,7 +157,7 @@ It is a value accessor and a field control, so it works with a signal form's `[f
 
 - **Focus.** While the keyboard is in the rows, the active row takes the option's focus layer, and the box takes a 2px `primary` ring, 2px outside it.
 - **Invalid.** A 2px `danger` edge, drawn inward, so nothing moves, and the field's message.
-- **Disabled.** The edge is `on-surface` at `opacity-disabled-content`, every row fades, there is no tab stop, and nothing can be chosen.
+- **Disabled.** The edge is `on-surface` at `opacity-disabled-container`, every row fades, there is no tab stop, and nothing can be chosen.
 
 ## Accessibility
 
