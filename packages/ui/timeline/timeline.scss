@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/icon';
 @use './timeline-tokens';
 
 $_tokens: timeline-tokens.all-tokens();
@@ -282,7 +283,7 @@ $_title-line-height: _slot(title-line-height);
     .duc-timeline-item__glyph {
         inline-size: _slot(icon-marker-glyph-size);
         block-size: _slot(icon-marker-glyph-size);
-        fill: currentColor;
+        @include icon.stroked;
         // Inherited, so set against the page's own value.
         shape-rendering: geometricPrecision;
     }
