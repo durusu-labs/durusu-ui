@@ -1087,7 +1087,7 @@ describe('the stylesheet', () => {
         for (const reference of [
             'var(--duc-slider-value-label-background-color, var(--durusu-sys-surface-inverse))',
             'var(--duc-slider-value-label-text-color, var(--durusu-sys-on-surface-inverse))',
-            'var(--duc-slider-value-label-border-radius, var(--durusu-sys-radius-sm))',
+            'var(--duc-slider-value-label-border-radius, var(--durusu-sys-radius-md))',
             'var(--duc-slider-value-label-font, var(--durusu-sys-font-weight-medium) var(--durusu-sys-label-small-font-size)/var(--durusu-sys-label-small-line-height) var(--durusu-sys-font-family))'
         ]) {
             expect(css, reference).toContain(reference);

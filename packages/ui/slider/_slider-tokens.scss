@@ -76,7 +76,7 @@
         value-label-arrow-height: 6px,
         value-label-padding-block: 8px,
         value-label-padding-inline: 12px,
-        value-label-border-radius: component.system-token($system, radius-sm),
+        value-label-border-radius: component.system-token($system, radius-md),
         value-label-background-color: component.system-token($system, surface-inverse),
         value-label-text-color: component.system-token($system, on-surface-inverse),
         // Value label sliding in from the thumb.

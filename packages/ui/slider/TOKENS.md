@@ -50,7 +50,7 @@ Set them with `slider-overrides()`. Each is the custom property `--duc-slider-<t
 | `value-label-arrow-height` | `6px` |
 | `value-label-padding-block` | `8px` |
 | `value-label-padding-inline` | `12px` |
-| `value-label-border-radius` | `radius-sm` (system) |
+| `value-label-border-radius` | `radius-md` (system) |
 | `value-label-background-color` | `surface-inverse` (system) |
 | `value-label-text-color` | `on-surface-inverse` (system) |
 | `value-label-enter-distance` | `6px` |
