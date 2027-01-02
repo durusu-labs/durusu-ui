@@ -1,15 +1,19 @@
 import { defineConfig } from '@durusu/base/config';
+import { PicklistSide } from './picklist-types';
 
 /** Object that can be used to configure the default options for the picklist. */
 export interface PicklistConfig {
     /** Whether each list has a filter field. Defaults to `false`. */
     showFilter: boolean;
 
-    /** Whether items drag between the lists and within the target. Defaults to `false`. */
+    /** Whether items drag between the lists and within a list that reorders. Defaults to `false`. */
     dragDrop: boolean;
 
-    /** Whether the target has reorder buttons and Alt+arrow keys. Defaults to `true`. */
-    reorder: boolean;
+    /**
+     * Which lists have reorder buttons and Alt+arrow keys: both, one or neither. Defaults to
+     * `true`, both.
+     */
+    reorder: boolean | PicklistSide;
 }
 
 /** Text used by the picklist, provided separately for localization. */
@@ -32,11 +36,17 @@ export interface PicklistLabels {
     /** Name of the group of reorder buttons. Defaults to `Reorder ${list}`. */
     reorder: (list: string) => string;
 
-    /** Name of the button that moves the target's selection up. Defaults to `'Move up'`. */
+    /** Name of the button that moves a list's selection up. Defaults to `'Move up'`. */
     moveUp: string;
 
-    /** Name of the button that moves the target's selection down. Defaults to `'Move down'`. */
+    /** Name of the button that moves a list's selection to its top. Defaults to `'Move to top'`. */
+    moveTop: string;
+
+    /** Name of the button that moves a list's selection down. Defaults to `'Move down'`. */
     moveDown: string;
+
+    /** Name of the button that moves a list's selection to its end. Defaults to `'Move to bottom'`. */
+    moveBottom: string;
 
     /** Name and placeholder of a list's filter field. Defaults to `Filter ${list}`. */
     filter: (list: string) => string;
@@ -50,7 +60,7 @@ export interface PicklistLabels {
     /** Announcement as items move. Defaults to `${count} items added to ${list}`. */
     moved: (count: number, list: string) => string;
 
-    /** Announcement as the target's order changes. Defaults to `${list} reordered`. */
+    /** Announcement as a list's order changes. Defaults to `${list} reordered`. */
     reordered: (list: string) => string;
 }
 
@@ -70,7 +80,9 @@ const picklistLabels = defineConfig<PicklistLabels>('PicklistLabels', {
     moveAllTo: list => `Move all to ${list}`,
     reorder: list => `Reorder ${list}`,
     moveUp: 'Move up',
+    moveTop: 'Move to top',
     moveDown: 'Move down',
+    moveBottom: 'Move to bottom',
     filter: list => `Filter ${list}`,
     empty: 'No items',
     noMatches: 'No matches',

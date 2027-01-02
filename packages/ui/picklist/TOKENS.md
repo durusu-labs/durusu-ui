@@ -8,14 +8,14 @@ Set them with `picklist-overrides()`. Each is the custom property `--duc-picklis
 | --- | --- |
 | `gap` | `12px` |
 | `controls-gap` | `8px` |
+| `controls-icon-size` | `1rem` |
+| `header-padding-block` | `12px` |
+| `header-padding-inline` | `12px` |
 | `header-gap` | `8px` |
 | `list-height` | `12rem` |
 | `heading-text-color` | `on-surface` (system) |
-| `heading-font` | `font-weight-medium label-medium-font-size/label-medium-line-height font-family` (system) |
-| `heading-letter-spacing` | `label-medium-letter-spacing` (system) |
-| `count-text-color` | `on-surface-muted` (system) |
-| `count-font` | `font-weight-normal body-medium-font-size/body-medium-line-height font-family` (system) |
-| `count-letter-spacing` | `body-medium-letter-spacing` (system) |
+| `heading-font` | `font-weight-semibold title-small-font-size/title-small-line-height font-family` (system) |
+| `heading-letter-spacing` | `title-small-letter-spacing` (system) |
 | `placeholder-opacity` | `opacity-disabled-content` (system) |
 | `drag-elevation-shadow` | `elevation-2` (system) |
 | `drag-background-color` | `surface` (system) |

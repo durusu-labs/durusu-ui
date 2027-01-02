@@ -32,18 +32,24 @@ import { InputModule } from '@durusu/ui/input';
 import { Listbox, ListboxModule } from '@durusu/ui/listbox';
 import { DURUSU_PICKLIST, PicklistSide } from './picklist-types';
 
+/** The listbox's column of rows. */
+const LIST = '.duc-listbox__list';
+
 /** Rows a drag finds, in drawn order. */
-const ROWS = '.duc-listbox__list > durusu-option';
+const ROWS = `${LIST} > durusu-option`;
 
 /** Classes of the row the drop line is drawn against, by side. */
 const DROP_BEFORE = 'duc-picklist__drop--before';
 const DROP_AFTER = 'duc-picklist__drop--after';
 
-/** Class of an empty list while a drop would land in it. */
-const DROP_EMPTY = 'duc-picklist__list--drop';
+/** The line that stands in for the rows of an empty list. */
+const STATUS = '.duc-listbox__status';
+
+/** Class of that line while a drop would land in the list. */
+const DROP_EMPTY = 'duc-picklist__drop--empty';
 
 /**
- * One of a picklist's two lists: heading, count, filter and listbox.
+ * One of a picklist's two lists: a listbox with a heading and filter.
  * @docs-private
  */
 @Component({
@@ -195,10 +201,10 @@ export class PicklistPane {
         this._marked = null;
         if (!target || !this.container) return;
         const own = this._ownsRef(dragged);
-        if (own && (this.side() === 'source' || !this._picklist._reorderOn())) return;
+        if (own && !this._picklist._reorders(this.side())) return;
         if (!this.container.items.length) {
-            this._marked = this._listboxRef().nativeElement as HTMLElement;
-            this._marked.classList.add(DROP_EMPTY);
+            this._marked = this._host.querySelector<HTMLElement>(STATUS);
+            this._marked?.classList.add(DROP_EMPTY);
             return;
         }
         const ref = this.container.items[target.index];
@@ -233,8 +239,8 @@ export class PicklistPane {
 
     private _onKeydown(event: KeyboardEvent): void {
         if (this._picklist.disabled()) return;
-        const list = this._listboxRef().nativeElement as HTMLElement;
-        if (!(event.target instanceof Node) || !list.contains(event.target)) return;
+        // The filter sits in the listbox too, and keeps its own keys.
+        if (!(event.target instanceof Element) || !event.target.closest(LIST)) return;
         const { key } = event;
         if (key === 'Enter' && !hasModifierKey(event)) {
             event.preventDefault();
@@ -247,7 +253,7 @@ export class PicklistPane {
         if (step && event.altKey && hasOnlyModifierKeys(event, ['altKey'])) {
             event.preventDefault();
             event.stopPropagation();
-            if (this.side() === 'target') this._picklist._reorder(step);
+            this._picklist._reorder(this.side(), step);
         }
     }
 
@@ -340,7 +346,7 @@ export class PicklistPane {
         ref.moved.listen(event => {
             const over = this._registry.route(ref, event.point);
             this._scroller.update(
-                over?.element.querySelector<HTMLElement>('.duc-listbox__list') ?? this._scrollable,
+                over?.element.querySelector<HTMLElement>(LIST) ?? this._scrollable,
                 event.point
             );
             over?.handleScroll();

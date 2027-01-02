@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
     booleanAttribute,
     ChangeDetectionStrategy,
@@ -32,7 +33,14 @@ import {
     PicklistTransfer
 } from './picklist-types';
 
-/** Component that moves items between a source list and a target list, and orders the target. */
+/** A reorder button: where it moves the selection, its name and the path of its icon. */
+interface ReorderStep {
+    readonly where: PicklistReorder;
+    readonly label: string;
+    readonly icon: string;
+}
+
+/** Component that moves items between a source list and a target list, and puts both in order. */
 @Component({
     selector: 'durusu-picklist',
     exportAs: 'durusuPicklist',
@@ -40,7 +48,7 @@ import {
     styleUrl: './picklist.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [PicklistPane, IconButton],
+    imports: [NgTemplateOutlet, PicklistPane, IconButton],
     providers: [{ provide: DURUSU_PICKLIST, useExisting: forwardRef(() => Picklist) }],
     host: {
         '[class]': '_hostClasses()',
@@ -105,15 +113,19 @@ export class Picklist<T = unknown> implements PicklistRef {
     /** Function that returns whether an item matches the filter. Defaults to its text, whatever its case and accents. */
     readonly filterWith = input<(item: T, query: string) => boolean>();
 
-    /** Whether items drag between the lists and within the target. Defaults to the config's. */
+    /** Whether items drag between the lists and within a list that reorders. Defaults to the config's. */
     readonly dragDrop = input<boolean | undefined, boolean | string | null | undefined>(undefined, {
         transform: optionalBooleanAttribute
     });
 
-    /** Whether the target has reorder buttons and Alt+arrow keys. Defaults to the config's. */
-    readonly reorder = input<boolean | undefined, boolean | string | null | undefined>(undefined, {
-        transform: optionalBooleanAttribute
-    });
+    /**
+     * Which lists have reorder buttons and Alt+arrow keys: both, one or neither. Defaults to
+     * the config's.
+     */
+    readonly reorder = input<
+        boolean | PicklistSide | undefined,
+        boolean | string | null | undefined
+    >(undefined, { transform: reorderAttribute });
 
     /** Whether the picklist is disabled. */
     readonly disabled = input(false, { transform: booleanAttribute });
@@ -124,7 +136,7 @@ export class Picklist<T = unknown> implements PicklistRef {
     /** Emits when items move from one list to the other. */
     readonly transferred = output<PicklistTransfer<T>>();
 
-    /** Emits when the target's order changes. */
+    /** Emits when the order of a list changes. */
     readonly reordered = output<PicklistReorderEvent<T>>();
 
     /** Emits when the selection in a list changes. */
@@ -149,9 +161,6 @@ export class Picklist<T = unknown> implements PicklistRef {
     readonly _dragOn = computed(() => this.dragDrop() ?? this._config.dragDrop);
 
     /** @docs-private */
-    readonly _reorderOn = computed(() => this.reorder() ?? this._config.reorder);
-
-    /** @docs-private */
     readonly _keyed = computed(() => this.trackBy() !== undefined);
 
     /** Whether each list's move button would move anything. */
@@ -162,9 +171,19 @@ export class Picklist<T = unknown> implements PicklistRef {
     protected readonly _sourceMovable = computed(() => this._movable('source').length);
     protected readonly _targetMovable = computed(() => this._movable('target').length);
 
-    /** Whether the target's selection can step up, or down. */
-    protected readonly _canMoveUp = computed(() => this._canReorder('up'));
-    protected readonly _canMoveDown = computed(() => this._canReorder('down'));
+    /** The reorder buttons, in the order drawn. */
+    protected readonly _steps: readonly ReorderStep[] = [
+        { where: 'up', label: this._labels.moveUp, icon: 'm6 15 6-6 6 6' },
+        { where: 'top', label: this._labels.moveTop, icon: 'm7 11 5-5 5 5M7 18l5-5 5 5' },
+        { where: 'down', label: this._labels.moveDown, icon: 'm6 9 6 6 6-6' },
+        { where: 'bottom', label: this._labels.moveBottom, icon: 'm7 6 5 5 5-5M7 13l5 5 5-5' }
+    ];
+
+    /** Steps that would change each list's order. */
+    private readonly _open = {
+        source: computed(() => this._openSteps('source')),
+        target: computed(() => this._openSteps('target'))
+    };
 
     /** Moves a list's selection to the other list. */
     moveSelected(from: PicklistSide): void {
@@ -176,9 +195,9 @@ export class Picklist<T = unknown> implements PicklistRef {
         this._move(from, this._movable(from));
     }
 
-    /** Moves the target's selection a step, or to an end. */
-    reorderSelected(where: PicklistReorder): void {
-        this._reorder(where);
+    /** Moves a list's selection a step, or to an end. */
+    reorderSelected(side: PicklistSide, where: PicklistReorder): void {
+        this._reorder(side, where);
     }
 
     /** Selects every enabled item shown in a list. */
@@ -222,17 +241,23 @@ export class Picklist<T = unknown> implements PicklistRef {
     }
 
     /** @docs-private */
-    _reorder(where: PicklistReorder): void {
-        if (this.disabled() || !this._reorderOn()) return;
-        const pane = this._targetPane();
+    _reorders(side: PicklistSide): boolean {
+        const reorder = this.reorder() ?? this._config.reorder;
+        return reorder === true || reorder === side;
+    }
+
+    /** @docs-private */
+    _reorder(side: PicklistSide, where: PicklistReorder): void {
+        if (this.disabled() || !this._reorders(side)) return;
+        const pane = this._pane(side);
         const moving = pane.selectedItems() as readonly T[];
         if (!moving.length) return;
-        const items = this._items('target');
-        const next = this._stepped(moving, where);
+        const items = this._items(side);
+        const next = this._stepped(side, moving, where);
         if (next.every((item, index) => item === items[index])) return;
         // The focused row redraws with another item, so focus follows its own.
         const focused = pane.focusedItem();
-        this._setReordered(next);
+        this._setReordered(side, next);
         if (focused !== undefined) pane.focusItem(focused);
     }
 
@@ -257,8 +282,8 @@ export class Picklist<T = unknown> implements PicklistRef {
             this._move(from, moving, before);
             return;
         }
-        if (to === 'source' || !this._reorderOn()) return;
-        const items = this._items('target');
+        if (!this._reorders(to)) return;
+        const items = this._items(to);
         const rest = items.filter(row => !set.has(row));
         const at = before === undefined ? rest.length : rest.indexOf(before);
         const next = [
@@ -267,7 +292,7 @@ export class Picklist<T = unknown> implements PicklistRef {
             ...rest.slice(at)
         ];
         if (next.every((row, position) => row === items[position])) return;
-        this._setReordered(next);
+        this._setReordered(to, next);
     }
 
     /** @docs-private */
@@ -324,10 +349,10 @@ export class Picklist<T = unknown> implements PicklistRef {
         this._announce(this._labels.moved(moving.length, this._name(to)));
     }
 
-    private _setReordered(items: readonly T[]): void {
-        this.target.set(items);
-        this.reordered.emit({ items });
-        this._announce(this._labels.reordered(this._targetName()));
+    private _setReordered(side: PicklistSide, items: readonly T[]): void {
+        this._setItems(side, items);
+        this.reordered.emit({ side, items });
+        this._announce(this._labels.reordered(this._name(side)));
     }
 
     private _movable(side: PicklistSide): readonly T[] {
@@ -337,18 +362,32 @@ export class Picklist<T = unknown> implements PicklistRef {
         );
     }
 
-    private _canReorder(where: PicklistReorder): boolean {
-        if (this.disabled()) return false;
-        const moving = this._targetPane().selectedItems() as readonly T[];
-        if (!moving.length) return false;
-        const items = this._items('target');
-        return this._stepped(moving, where).some((item, index) => item !== items[index]);
+    /** Whether a step would change a list's order. */
+    protected _canStep(side: PicklistSide, where: PicklistReorder): boolean {
+        return this._open[side]().has(where);
     }
 
-    /** The target with these items a step or an end along. Items filtered out keep their places. */
-    private _stepped(moving: readonly T[], where: PicklistReorder): readonly T[] {
-        const items = this._items('target');
-        const visible = this._targetPane().visible() as readonly T[];
+    private _openSteps(side: PicklistSide): ReadonlySet<PicklistReorder> {
+        const steps = this._steps.map(step => step.where);
+        return new Set(steps.filter(where => this._canReorder(side, where)));
+    }
+
+    private _canReorder(side: PicklistSide, where: PicklistReorder): boolean {
+        if (this.disabled()) return false;
+        const moving = this._pane(side).selectedItems() as readonly T[];
+        if (!moving.length) return false;
+        const items = this._items(side);
+        return this._stepped(side, moving, where).some((item, index) => item !== items[index]);
+    }
+
+    /** A list with these items a step or an end along. Items filtered out keep their places. */
+    private _stepped(
+        side: PicklistSide,
+        moving: readonly T[],
+        where: PicklistReorder
+    ): readonly T[] {
+        const items = this._items(side);
+        const visible = this._pane(side).visible() as readonly T[];
         const stepped = reorderItems(visible, new Set(moving), where);
         if (visible.length === items.length) return stepped;
         const shown = new Set(visible);
@@ -380,6 +419,13 @@ export class Picklist<T = unknown> implements PicklistRef {
     private _announce(message: string): void {
         void this._announcer.announce(message, 'polite');
     }
+}
+
+/** Transforms the `reorder` input: one list's name as it is, anything else as a boolean. */
+function reorderAttribute(
+    value: boolean | string | null | undefined
+): boolean | PicklistSide | undefined {
+    return value === 'source' || value === 'target' ? value : optionalBooleanAttribute(value);
 }
 
 function other(side: PicklistSide): PicklistSide {

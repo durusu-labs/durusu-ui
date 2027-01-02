@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/icon';
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/shape';
 @use '../common/styles/vendor-prefixes' as vendor;
@@ -41,33 +42,30 @@ $_option-tokens: option-tokens.all-tokens();
         display: block;
     }
 
-    // Source, move buttons, target and reorder buttons in a row.
+    // Reorder buttons, source, move buttons, target and reorder buttons in a row.
     .duc-picklist__layout {
         display: flex;
         align-items: center;
         gap: _slot(gap);
     }
 
-    // Heading over filter over box.
     .duc-picklist__pane {
         display: flex;
         flex: 1 1 0;
-        flex-direction: column;
-        align-self: stretch;
-        gap: _slot(header-gap);
         min-inline-size: 0;
     }
 
+    // Heading over filter, in the listbox's frame.
     .duc-picklist__header {
+        flex: none;
         display: flex;
-        align-items: baseline;
-        justify-content: space-between;
+        flex-direction: column;
         gap: _slot(header-gap);
-        @include vendor.font-smoothing;
+        padding: _slot(header-padding-block) _slot(header-padding-inline) _slot(header-gap);
     }
 
     .duc-picklist__heading {
-        min-inline-size: 0;
+        @include vendor.font-smoothing;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -80,41 +78,31 @@ $_option-tokens: option-tokens.all-tokens();
         );
     }
 
-    .duc-picklist__count {
-        flex: none;
-        color: _slot(count-text-color);
-        font: _slot(count-font);
-        letter-spacing: component.slot(
-            count-letter-spacing,
-            picklist-tokens.all-tokens(),
-            picklist
-        );
-        font-variant-numeric: tabular-nums;
-    }
-
     // Filter spans its list.
-    .duc-picklist__pane > .duc-picklist__filter {
+    .duc-picklist__header > .duc-picklist__filter {
         inline-size: auto;
     }
 
-    // Lists share one height, so the buttons beside them never move.
     .duc-picklist__pane > .duc-picklist__list {
-        position: relative;
-        inline-size: auto;
+        flex: 1 1 0;
         max-inline-size: none;
-        block-size: _slot(list-height);
         max-block-size: none;
     }
 
-    // Column as tall as the boxes, so buttons centre on them rather than on the panes.
+    // Rows, or the line in their place, keep one height, so the buttons beside them never move.
+    .duc-picklist__list > .duc-listbox__list:not(.duc-listbox__list--empty),
+    .duc-picklist__list > .duc-listbox__status {
+        flex: none;
+        box-sizing: border-box;
+        block-size: _slot(list-height);
+    }
+
+    // Column centred on the frames.
     .duc-picklist__controls {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        align-self: flex-end;
-        block-size: _slot(list-height);
         gap: _slot(controls-gap);
+        --duc-button-medium-icon-only-size: #{_slot(controls-icon-size)};
     }
 
     .duc-picklist--draggable .duc-picklist__list .duc-option:not(.duc-option--disabled) {
@@ -122,13 +110,14 @@ $_option-tokens: option-tokens.all-tokens();
     }
 
     // Drop line in the gap beside a row, or along the top of an empty list.
-    .duc-picklist__list .duc-option:is(.duc-picklist__drop--before, .duc-picklist__drop--after) {
+    .duc-picklist__list .duc-option:is(.duc-picklist__drop--before, .duc-picklist__drop--after),
+    .duc-picklist__drop--empty {
         position: relative;
     }
 
     .duc-picklist__drop--before::after,
     .duc-picklist__drop--after::after,
-    .duc-picklist__list--drop::after {
+    .duc-picklist__drop--empty::after {
         content: '';
         position: absolute;
         inset-inline: 0;
@@ -147,7 +136,7 @@ $_option-tokens: option-tokens.all-tokens();
         inset-block-end: calc((panel.row-gap-reference() + _slot(drop-line-width)) / -2);
     }
 
-    .duc-picklist__list--drop::after {
+    .duc-picklist__drop--empty::after {
         inset-block-start: _listbox(padding);
         inset-inline: _listbox(padding);
     }
@@ -185,6 +174,11 @@ $_option-tokens: option-tokens.all-tokens();
         }
     }
 
+    .duc-picklist__controls svg,
+    .duc-picklist__filter > svg {
+        @include icon.stroked;
+    }
+
     // Move arrows mirror in right-to-left.
     [dir='rtl'] .duc-picklist__arrow,
     .duc-picklist:dir(rtl) .duc-picklist__arrow {
@@ -201,8 +195,6 @@ $_option-tokens: option-tokens.all-tokens();
         .duc-picklist__controls {
             flex-flow: row wrap;
             justify-content: center;
-            align-self: auto;
-            block-size: auto;
         }
 
         // Arrows turn to point down when stacked.
@@ -217,7 +209,7 @@ $_option-tokens: option-tokens.all-tokens();
     @media (forced-colors: active) {
         .duc-picklist__drop--before::after,
         .duc-picklist__drop--after::after,
-        .duc-picklist__list--drop::after {
+        .duc-picklist__drop--empty::after {
             background-color: Highlight;
         }
     }

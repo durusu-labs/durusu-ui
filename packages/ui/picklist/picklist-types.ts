@@ -6,7 +6,7 @@ import { PicklistItem } from './picklist-item';
 /** One of the two lists: `'source'` to choose from, or `'target'` of those chosen. */
 export type PicklistSide = 'source' | 'target';
 
-/** Where `reorderSelected()` moves the target's selection. */
+/** Where `reorderSelected()` moves a list's selection. */
 export type PicklistReorder = 'up' | 'down' | 'top' | 'bottom';
 
 /** Event emitted by `transferred` when items move from one list to the other. */
@@ -19,9 +19,11 @@ export interface PicklistTransfer<T = unknown> {
     readonly to: PicklistSide;
 }
 
-/** Event emitted by `reordered` when the target's order changes. */
+/** Event emitted by `reordered` when the order of a list changes. */
 export interface PicklistReorderEvent<T = unknown> {
-    /** The target's items, in their new order. */
+    /** The list whose order changed. */
+    readonly side: PicklistSide;
+    /** All of its items, in their new order. */
     readonly items: readonly T[];
 }
 
@@ -55,7 +57,6 @@ export interface PicklistRef {
     readonly disabled: Signal<boolean>;
     readonly _filterOn: Signal<boolean>;
     readonly _dragOn: Signal<boolean>;
-    readonly _reorderOn: Signal<boolean>;
     readonly _template: Signal<PicklistItem | undefined>;
     readonly _labels: PicklistLabels;
     /** Whether items are compared by `trackBy` key rather than identity. */
@@ -66,8 +67,10 @@ export interface PicklistRef {
     _matches(item: unknown, query: string): boolean;
     /** Moves the selection, or these items, to the other list. */
     _transfer(from: PicklistSide, items?: readonly unknown[]): void;
-    /** Moves the target's selection a step, or to an end. */
-    _reorder(where: PicklistReorder): void;
+    /** Whether a list can be put in order. */
+    _reorders(side: PicklistSide): boolean;
+    /** Moves a list's selection a step, or to an end. */
+    _reorder(side: PicklistSide, where: PicklistReorder): void;
     /** Handles a drop over a list. */
     _dropped(from: PicklistSide, to: PicklistSide, item: unknown, index: number): void;
     /** Shows or hides each list's drop line as a drag moves. */

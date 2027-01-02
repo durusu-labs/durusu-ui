@@ -10,17 +10,18 @@
         gap: 12px,
         // Gap between buttons.
         controls-gap: 8px,
-        // Gap between a list's heading, filter and box.
+        // Icons of the buttons, a step below an icon button's own.
+        controls-icon-size: 1rem,
+        // Inset of the heading and filter from the frame, in line with the rows' boxes.
+        header-padding-block: 12px,
+        header-padding-inline: 12px,
+        // Gap between a list's heading and filter.
         header-gap: 8px,
-        // Height of each list, kept as it fills and empties.
+        // Height of the rows under each heading, kept as a list fills and empties.
         list-height: 12rem,
         heading-text-color: component.system-token($system, on-surface),
-        heading-font: component.font(label-medium, medium),
-        heading-letter-spacing: component.system-token($system, label-medium-letter-spacing),
-        // Count beside each heading.
-        count-text-color: component.system-token($system, on-surface-muted),
-        count-font: component.font(body-medium),
-        count-letter-spacing: component.system-token($system, body-medium-letter-spacing),
+        heading-font: component.font(title-small, semibold),
+        heading-letter-spacing: component.system-token($system, title-small-letter-spacing),
         // Place a dragged row left, faded like disabled content.
         placeholder-opacity: component.system-token($system, opacity-disabled-content),
         drag-elevation-shadow: component.system-token($system, elevation-2),

@@ -71,7 +71,7 @@ class Host {
     readonly target = signal<readonly Person[]>([]);
     readonly filter = signal<boolean | undefined>(undefined);
     readonly drag = signal<boolean | undefined>(undefined);
-    readonly reorder = signal<boolean | undefined>(undefined);
+    readonly reorder = signal<boolean | Side | undefined>(undefined);
     readonly disabled = signal(false);
     readonly name = (person: Person) => person.name;
     readonly id = (person: Person) => person.id;
@@ -146,12 +146,23 @@ function render<T>(component: Type<T>, providers: Provider[] = []) {
         rows(side)
             .filter(each => each.getAttribute('aria-selected') === 'true')
             .map(text);
-    const button = (label: string) =>
+    const button = (label: string, within: Element = root) =>
         required(
-            [...root.querySelectorAll<HTMLButtonElement>('button')].find(
+            [...within.querySelectorAll<HTMLButtonElement>('button')].find(
                 each => each.getAttribute('aria-label') === label
             ),
             `button "${label}"`
+        );
+    /** A reorder button of a list, as both lists' buttons share their names. */
+    const step = (side: Side, label: string) =>
+        button(
+            label,
+            required(
+                root.querySelector(
+                    `[aria-label="Reorder ${side === 'source' ? 'Available' : 'Selected'}"]`
+                ),
+                `${side} reorder buttons`
+            )
         );
     const click = (target: HTMLElement, init: MouseEventInit = {}) => {
         target.dispatchEvent(
@@ -191,6 +202,7 @@ function render<T>(component: Type<T>, providers: Provider[] = []) {
         row,
         selected,
         button,
+        step,
         click,
         press,
         set,
@@ -209,17 +221,27 @@ describe('the picklist', () => {
         }
     });
 
-    it('names each list by its heading, with its count beside it', () => {
+    it('names each list by its heading, which holds the name alone', () => {
         const { pane, listbox } = render(Host);
         const heading = required(pane('source').querySelector('.duc-picklist__heading'));
         expect(heading.textContent?.trim()).toBe('Available');
         expect(listbox('source').getAttribute('aria-labelledby')).toContain(heading.id);
-        const count = required(pane('source').querySelector('.duc-picklist__count'));
-        expect(count.textContent?.trim()).toBe('4');
-        expect(count.getAttribute('aria-hidden')).toBe('true');
+        const header = required(pane('source').querySelector('.duc-picklist__header'));
+        expect(header.textContent?.trim()).toBe('Available');
         expect(pane('target').querySelector('.duc-picklist__heading')?.textContent?.trim()).toBe(
             'Selected'
         );
+    });
+
+    it('draws the heading and filter inside the list’s frame, outside the listbox role', () => {
+        const { box, listbox, set } = render(Host);
+        set(host => host.filter.set(true));
+        for (const side of ['source', 'target'] as const) {
+            for (const part of ['.duc-picklist__heading', '.duc-picklist__filter input']) {
+                const element = required(box(side).querySelector(part), part);
+                expect(listbox(side).contains(element)).toBe(false);
+            }
+        }
     });
 
     it('takes its own list names', () => {
@@ -262,19 +284,21 @@ describe('the picklist', () => {
         expect(root.querySelector('.custom')?.textContent).toBe('ONE·source·true');
     });
 
-    it('has outlined icon buttons: four moves, and up and down beside the target', () => {
+    it('has outlined icon buttons: four moves, and four steps beside each list', () => {
         const { root } = render(Host);
         const groups = [...root.querySelectorAll('.duc-picklist__controls')];
         expect(groups.map(group => group.getAttribute('aria-label'))).toEqual([
+            'Reorder Available',
             'Move items',
             'Reorder Selected'
         ]);
-        expect(groups.map(group => group.querySelectorAll('button').length)).toEqual([4, 2]);
+        expect(groups.map(group => group.querySelectorAll('button').length)).toEqual([4, 4, 4]);
         for (const each of root.querySelectorAll('.duc-picklist__controls button')) {
             expect(each.classList).toContain('duc-button--outlined');
         }
         const layout = required(root.querySelector('.duc-picklist__layout'));
         expect([...layout.children].map(child => child.className.split(' ')[0])).toEqual([
+            'duc-picklist__controls',
             'duc-picklist__pane',
             'duc-picklist__controls',
             'duc-picklist__pane',
@@ -286,6 +310,19 @@ describe('the picklist', () => {
         const { root, set } = render(Host);
         set(host => host.reorder.set(false));
         expect(root.querySelector('.duc-picklist__controls--reorder')).toBe(null);
+    });
+
+    it('has reorder buttons beside the one list named, from the input or the config', () => {
+        const { root, set } = render(Host, [providePicklistConfig({ reorder: 'target' })]);
+        const groups = () =>
+            [...root.querySelectorAll('.duc-picklist__controls--reorder')].map(group =>
+                group.getAttribute('aria-label')
+            );
+        expect(groups()).toEqual(['Reorder Selected']);
+        set(host => host.reorder.set('source'));
+        expect(groups()).toEqual(['Reorder Available']);
+        set(host => host.reorder.set(true));
+        expect(groups()).toEqual(['Reorder Available', 'Reorder Selected']);
     });
 });
 
@@ -461,35 +498,92 @@ describe('reordering', () => {
     }
 
     it('moves the target selection with the buttons, and says so', () => {
-        const { click, row, button, names, host } = withTarget();
+        const { click, row, step, names, host } = withTarget();
         click(row('target', 'Margaret'));
-        click(button('Move up'));
+        click(step('target', 'Move up'));
         expect(names('target')).toEqual(['Ada', 'Margaret', 'Grace']);
         expect(host.reorders.slice(-1)[0]?.items.map(person => person.name)).toEqual([
             'Ada',
             'Margaret',
             'Grace'
         ]);
+        expect(host.reorders.slice(-1)[0]?.side).toBe('target');
         expect(announced.slice(-1)[0]).toBe('Selected reordered');
+    });
+
+    it('moves the source selection with its own buttons, and leaves the target alone', () => {
+        const { click, row, step, names, host } = render(Host);
+        expect(step('source', 'Move up').disabled).toBe(true);
+        click(row('source', 'Grace'));
+        expect(step('target', 'Move up').disabled).toBe(true);
+        click(step('source', 'Move up'));
+        expect(names('source')).toEqual(['Grace', 'Ada', 'Linus', 'Margaret']);
+        expect(step('source', 'Move up').disabled).toBe(true);
+        expect(step('source', 'Move down').disabled).toBe(false);
+        expect(host.source().map(person => person.name)).toEqual([
+            'Grace',
+            'Ada',
+            'Linus',
+            'Margaret'
+        ]);
+        expect(host.target()).toEqual([]);
+        expect(host.reorders.map(event => event.side)).toEqual(['source']);
+        expect(announced).toEqual(['Available reordered']);
+    });
+
+    it('moves a list’s selection to its top and bottom, disabled once it is there', () => {
+        const { click, row, step, names } = render(Host);
+        expect(step('source', 'Move to top').disabled).toBe(true);
+        click(row('source', 'Grace'));
+        click(row('source', 'Margaret'));
+        click(step('source', 'Move to top'));
+        expect(names('source')).toEqual(['Grace', 'Margaret', 'Ada', 'Linus']);
+        expect(step('source', 'Move to top').disabled).toBe(true);
+        click(step('source', 'Move to bottom'));
+        expect(names('source')).toEqual(['Ada', 'Linus', 'Grace', 'Margaret']);
+        expect(step('source', 'Move to bottom').disabled).toBe(true);
+        expect(step('source', 'Move to top').disabled).toBe(false);
+    });
+
+    it('steps the source with Alt and an arrow, and focus follows', async () => {
+        const view = render(Host);
+        view.click(view.row('source', 'Ada'));
+        view.row('source', 'Ada').focus();
+        view.press(view.row('source', 'Ada'), 'ArrowDown', { altKey: true });
+        await view.fixture.whenStable();
+        view.update();
+        expect(view.names('source')).toEqual(['Grace', 'Ada', 'Linus', 'Margaret']);
+        expect(document.activeElement).toBe(view.row('source', 'Ada'));
+    });
+
+    it('keeps the source in its order when only the target reorders', () => {
+        const view = render(Host);
+        view.set(host => host.reorder.set('target'));
+        view.click(view.row('source', 'Grace'));
+        view.row('source', 'Grace').focus();
+        view.press(view.row('source', 'Grace'), 'ArrowUp', { altKey: true });
+        view.picklist().reorderSelected('source', 'top');
+        view.update();
+        expect(view.names('source')).toEqual(['Ada', 'Grace', 'Linus', 'Margaret']);
     });
 
     it('steps with Alt and an arrow, keeps focus on the moved item, and disables what would do nothing', async () => {
         const view = withTarget();
         view.click(view.row('target', 'Ada'));
         view.row('target', 'Ada').focus();
-        expect(view.button('Move up').disabled).toBe(true);
+        expect(view.step('target', 'Move up').disabled).toBe(true);
         view.press(view.row('target', 'Ada'), 'ArrowDown', { altKey: true });
         await view.fixture.whenStable();
         view.update();
         expect(view.names('target')).toEqual(['Grace', 'Ada', 'Margaret']);
         expect(document.activeElement).toBe(view.row('target', 'Ada'));
-        expect(view.button('Move up').disabled).toBe(false);
+        expect(view.step('target', 'Move up').disabled).toBe(false);
     });
 
     it('reorders from code to an end', () => {
         const view = withTarget();
         view.click(view.row('target', 'Margaret'));
-        view.picklist().reorderSelected('top');
+        view.picklist().reorderSelected('target', 'top');
         view.update();
         expect(view.names('target')).toEqual(['Margaret', 'Ada', 'Grace']);
     });
@@ -549,9 +643,9 @@ describe('filtering', () => {
         });
         type(view, 'target', 'a');
         view.click(view.row('target', 'Alan'));
-        view.click(view.button('Move up'));
+        view.click(view.step('target', 'Move up'));
         expect(view.names('target')).toEqual(['Alan', 'Ada']);
-        expect(view.button('Move up').disabled).toBe(true);
+        expect(view.step('target', 'Move up').disabled).toBe(true);
         type(view, 'target', '');
         expect(view.names('target')).toEqual(['Alan', 'Bob', 'Ada', 'Ben']);
     });
@@ -564,6 +658,17 @@ describe('filtering', () => {
         type(view, 'source', '');
         expect(view.names('target')).toEqual(['Ada', 'Grace', 'Margaret']);
         expect(view.names('source')).toEqual(['Linus']);
+    });
+
+    it('keeps the selection in place for Enter and Alt with an arrow in the filter', () => {
+        const view = render(Host);
+        view.set(host => host.filter.set(true));
+        view.click(view.row('source', 'Grace'));
+        const input = type(view, 'source', '');
+        input.focus();
+        expect(view.press(input, 'Enter').defaultPrevented).toBe(false);
+        view.press(input, 'ArrowUp', { altKey: true });
+        expect(view.names('source')).toEqual(['Ada', 'Grace', 'Linus', 'Margaret']);
     });
 
     it('goes from the filter to the rows with the down arrow', () => {
@@ -681,6 +786,19 @@ describe('dragging', () => {
         expect(view.names('target')).toEqual(['B', 'A', 'C', 'D']);
     });
 
+    it('drops a source row at its new place, unless only the target reorders', () => {
+        const view = render(Host);
+        view.set(host => host.drag.set(true));
+        layOut(view);
+        // Into the lower half of Linus.
+        drag(view, 'Ada', 10, 55);
+        expect(view.names('source')).toEqual(['Grace', 'Linus', 'Ada', 'Margaret']);
+        view.set(host => host.reorder.set('target'));
+        layOut(view);
+        drag(view, 'Grace', 10, 55);
+        expect(view.names('source')).toEqual(['Grace', 'Linus', 'Ada', 'Margaret']);
+    });
+
     it('moves the new copy of an item that was fetched again as it was dragged', () => {
         const view = render(Host);
         view.set(host => host.drag.set(true));
@@ -727,9 +845,10 @@ describe('dragging', () => {
         layOut(view);
         start(view, 'source', 'Ada');
         movePointerTo({ clientX: 310, clientY: 10 });
-        expect(view.box('target').classList).toContain('duc-picklist__list--drop');
+        const empty = required(view.box('target').querySelector('.duc-listbox__status'));
+        expect(empty.classList).toContain('duc-picklist__drop--empty');
         releasePointer({ clientX: 310, clientY: 10 });
-        expect(view.box('target').classList).not.toContain('duc-picklist__list--drop');
+        expect(empty.classList).not.toContain('duc-picklist__drop--empty');
     });
 
     it('shows the travelling row as a copy in the picklist’s classes', () => {
@@ -797,21 +916,15 @@ describe('the picklist stylesheet', () => {
         expect(css.trimStart().startsWith('@layer durusu')).toBe(true);
     });
 
-    it('has the design system’s spacing, heading and count', () => {
+    it('has the design system’s spacing and heading', () => {
         expect(css).toContain('var(--duc-picklist-gap, 12px)');
         expect(css).toContain('var(--duc-picklist-controls-gap, 8px)');
         expect(css).toContain('var(--duc-picklist-list-height, 12rem)');
         expect(css).toContain(
-            'var(--duc-picklist-heading-font, var(--durusu-sys-font-weight-medium) var(--durusu-sys-label-medium-font-size)/var(--durusu-sys-label-medium-line-height) var(--durusu-sys-font-family))'
+            'var(--duc-picklist-heading-font, var(--durusu-sys-font-weight-semibold) var(--durusu-sys-title-small-font-size)/var(--durusu-sys-title-small-line-height) var(--durusu-sys-font-family))'
         );
         expect(css).toContain(
             'var(--duc-picklist-heading-text-color, var(--durusu-sys-on-surface))'
-        );
-        expect(css).toContain(
-            'var(--duc-picklist-count-font, var(--durusu-sys-font-weight-normal) var(--durusu-sys-body-medium-font-size)/var(--durusu-sys-body-medium-line-height) var(--durusu-sys-font-family))'
-        );
-        expect(css).toContain(
-            'var(--duc-picklist-count-text-color, var(--durusu-sys-on-surface-muted))'
         );
     });
 
@@ -830,9 +943,15 @@ describe('the picklist stylesheet', () => {
         expect(css).not.toMatch(/\.duc-picklist__list\s*\{[^}]*border:/);
     });
 
-    it('centres the buttons on the lists’ boxes, not on their headings', () => {
+    it('draws the buttons’ icons smaller than an icon button’s own', () => {
+        expect(css).toContain(
+            '--duc-button-medium-icon-only-size: var(--duc-picklist-controls-icon-size, 1rem)'
+        );
+    });
+
+    it('keeps one height for the rows and for the line of an empty list', () => {
         expect(css).toMatch(
-            /\.duc-picklist__controls \{[^}]*justify-content: center;[^}]*align-self: flex-end;[^}]*block-size: var\(--duc-picklist-list-height, 12rem\)/
+            /\.duc-picklist__list > \.duc-listbox__status \{[^}]*block-size: var\(--duc-picklist-list-height, 12rem\)/
         );
     });
 

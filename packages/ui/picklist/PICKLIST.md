@@ -1,6 +1,6 @@
 # Picklist
 
-Two lists and the buttons between them: move items from a list to choose from into a list of those chosen, then put the chosen ones in order. The columns a report shows, the people a project gives access to, the stories a sprint takes.
+Two lists and the buttons between them: move items from a list to choose from into a list of those chosen, and put either list in order. The columns a report shows, the people a project gives access to, the stories a sprint takes.
 
 Use it when both the chosen set and its order matter. When order does not matter, a multiple `durusu-select` or a `durusu-listbox` takes less room; for a few options, checkboxes do.
 
@@ -28,19 +28,19 @@ import { PicklistModule } from '@durusu/ui/picklist';
 
 ## Anatomy
 
-| Part              |                                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Source and target | Two `durusu-listbox`es, `multiple`, each `12rem` tall and as wide as its share of the row.                          |
-| Headings          | Each list's name in `label-medium`, `on-surface`, with its count at the end in `body-small`, `on-surface-muted`.    |
-| Filters           | Optional: a `durusu-field` with a `durusuInput` above each list.                                                    |
-| Move buttons      | A column of four outlined, medium `durusuIconButton="outlined"`s between the lists: move, move all, back, back all. |
-| Reorder buttons   | Optional: up and down, the same buttons, beside the target.                                                         |
-| Rows              | `durusu-option`s, with the option's box, colour and states.                                                         |
+| Part              |                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Source and target | Two `durusu-listbox`es, `multiple`, each as wide as its share of the row, with `12rem` of rows.                                      |
+| Headings          | Each list's name in semibold `title-small`, inside the list's frame.                                                                 |
+| Filters           | Optional: a `durusu-input-group` with a `durusuInput` under each heading, inside the frame.                                          |
+| Move buttons      | A column of four outlined, medium `durusuIconButton="outlined"`s between the lists, with 16px icons: move, move all, back, back all. |
+| Reorder buttons   | Optional: up, top, down and bottom, the same buttons, on the outer side of each list.                                                |
+| Rows              | `durusu-option`s, with the option's box, colour and states.                                                                          |
 
 The parts sit in a row, 12px apart, and the buttons 8px apart:
 
 ```
-source · move buttons · target · reorder buttons
+reorder buttons · source · move buttons · target · reorder buttons
 ```
 
 ## What it is built on
@@ -62,7 +62,7 @@ Each list is a multiple listbox named by its heading. Every row has a box, and a
 
 A move takes the **selected rows shown**, in list order, and leaves a disabled one behind. They arrive at the end of the other list, selected, so the next step, a reorder or a move back, needs no new selection. When focus was in the picklist, it follows them, to the first one moved. Each move is announced: "2 items added to Members".
 
-A move button is disabled while it would move nothing: move while its list has no selection, move all while its list shows no enabled row. Up and down are disabled while the step would change nothing.
+A move button is disabled while it would move nothing: move while its list has no selection, move all while its list shows no enabled row. A reorder button is disabled while it would change nothing.
 
 ## Keyboard
 
@@ -75,7 +75,7 @@ A move button is disabled while it would move nothing: move while its list has n
 | Ctrl or ⌘ with Shift and Home or End | Select to the first or last row                          |
 | Ctrl or ⌘ with A                     | Select every row shown; again, none                      |
 | Enter                                | Move the selection to the other list                     |
-| Alt with ↑ ↓                         | In the target, move the selection a step                 |
+| Alt with ↑ ↓                         | Move the selection a step within its list                |
 | ↓ in the filter                      | Into the rows                                            |
 
 A click toggles a row, as Space does. A double click moves its row across. The buttons say which way they move and to which list, by name: "Move selected to Members".
@@ -84,41 +84,41 @@ A click toggles a row, as Space does. A double click moves its row across. The b
 
 ### Inputs
 
-| Input          | Type                                  | Default                                                    |                                                                           |
-| -------------- | ------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `[(source)]`   | `readonly T[]`                        | `[]`                                                       | The items to choose from, written back as a new array on every move.      |
-| `[(target)]`   | `readonly T[]`                        | `[]`                                                       | The items chosen, in order, written back as a new array on every change.  |
-| `sourceLabel`  | `string`                              | the labels' `source`                                       | The source's heading and name.                                            |
-| `targetLabel`  | `string`                              | the labels' `target`                                       | The target's heading and name.                                            |
-| `displayWith`  | `(item: T) => string`                 | the item as text                                           | An item's text: a row without a template, the filter, typeahead.          |
-| `trackBy`      | `(item: T) => unknown`                | the item                                                   | What makes an item itself, such as an ID: a new copy keeps its selection. |
-| `itemDisabled` | `(item: T) => boolean`                | none                                                       | Items that stay where they are: shown, not selected, not moved.           |
-| `showFilter`   | `boolean`                             | config, `false`                                            | A filter field over each list.                                            |
-| `filterWith`   | `(item: T, query: string) => boolean` | its text contains the query, whatever its case and accents | Your own match: several fields, or the start of the text.                 |
-| `dragDrop`     | `boolean`                             | config, `false`                                            | Dragging between the lists, and within the target while it reorders.      |
-| `reorder`      | `boolean`                             | config, `true`                                             | Up and down buttons beside the target, and Alt with an arrow.             |
-| `disabled`     | `boolean`                             | `false`                                                    | Shows what is where; nothing moves.                                       |
-| `aria-label`   | `string`                              |                                                            | The whole picklist's name, when no heading on the page gives it one.      |
+| Input          | Type                                  | Default                                                    |                                                                                                                                 |
+| -------------- | ------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `[(source)]`   | `readonly T[]`                        | `[]`                                                       | The items to choose from, written back as a new array on every move.                                                            |
+| `[(target)]`   | `readonly T[]`                        | `[]`                                                       | The items chosen, in order, written back as a new array on every change.                                                        |
+| `sourceLabel`  | `string`                              | the labels' `source`                                       | The source's heading and name.                                                                                                  |
+| `targetLabel`  | `string`                              | the labels' `target`                                       | The target's heading and name.                                                                                                  |
+| `displayWith`  | `(item: T) => string`                 | the item as text                                           | An item's text: a row without a template, the filter, typeahead.                                                                |
+| `trackBy`      | `(item: T) => unknown`                | the item                                                   | What makes an item itself, such as an ID: a new copy keeps its selection.                                                       |
+| `itemDisabled` | `(item: T) => boolean`                | none                                                       | Items that stay where they are: shown, not selected, not moved.                                                                 |
+| `showFilter`   | `boolean`                             | config, `false`                                            | A filter field over each list.                                                                                                  |
+| `filterWith`   | `(item: T, query: string) => boolean` | its text contains the query, whatever its case and accents | Your own match: several fields, or the start of the text.                                                                       |
+| `dragDrop`     | `boolean`                             | config, `false`                                            | Dragging between the lists, and within a list that reorders.                                                                    |
+| `reorder`      | `boolean \| PicklistSide`             | config, `true`                                             | Up, top, down and bottom buttons beside a list, and Alt with an arrow: `true` for both lists, `'source'` or `'target'` for one. |
+| `disabled`     | `boolean`                             | `false`                                                    | Shows what is where; nothing moves.                                                                                             |
+| `aria-label`   | `string`                              |                                                            | The whole picklist's name, when no heading on the page gives it one.                                                            |
 
 ### Outputs
 
 | Output            | Emits                                                                                                          |
 | ----------------- | -------------------------------------------------------------------------------------------------------------- |
 | `transferred`     | `PicklistTransfer<T>`: `{ items, from, to }`, items moved across, by a button, a key, a double click or a drop |
-| `reordered`       | `PicklistReorderEvent<T>`: `{ items }`, the target in its new order                                            |
+| `reordered`       | `PicklistReorderEvent<T>`: `{ side, items }`, a list in its new order                                          |
 | `selectionChange` | `PicklistSelection<T>`: `{ side, items }`, the selection in a list                                             |
 
 ### Methods
 
-| Method                   |                                                                                     |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| `moveSelected(from)`     | Moves a list's selection to the other list.                                         |
-| `moveAll(from)`          | Moves every enabled row a list shows.                                               |
-| `reorderSelected(where)` | Moves the target's selection `'up'`, `'down'`, to the `'top'` or to the `'bottom'`. |
-| `selectAll(side)`        | Selects every enabled row a list shows.                                             |
-| `clearSelection(side?)`  | Clears one list's selection, or both.                                               |
+| Method                         |                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------- |
+| `moveSelected(from)`           | Moves a list's selection to the other list.                                     |
+| `moveAll(from)`                | Moves every enabled row a list shows.                                           |
+| `reorderSelected(side, where)` | Moves a list's selection `'up'`, `'down'`, to the `'top'` or to the `'bottom'`. |
+| `selectAll(side)`              | Selects every enabled row a list shows.                                         |
+| `clearSelection(side?)`        | Clears one list's selection, or both.                                           |
 
-`reorderItems(items, moving, where)` is exported too: the same step, for a list of your own. A step moves each item past its unselected neighbour, so a block keeps its shape. While the target is filtered, a step passes the rows shown, and those filtered out keep their places.
+`reorderItems(items, moving, where)` is exported too: the same step, for a list of your own. A step moves each item past its unselected neighbour, so a block keeps its shape. While a list is filtered, a step passes the rows shown, and those filtered out keep their places.
 
 ### The item template
 
@@ -138,13 +138,13 @@ A dragged row's copy follows the pointer at the end of the body, so style a temp
 
 ## Drag and drop
 
-With `dragDrop`, a row drags to the other list, and within the target while `reorder` is on. A selected row brings the rest of its selection; a disabled row does not drag. The rows stay where they are: a 2px `primary` line in the gap between them shows where the drop will land, or along the top of an empty list. The row that follows the pointer takes the drag state layer, `opacity-drag`, and `elevation-2`, and the place it left fades.
+With `dragDrop`, a row drags to the other list, and within its own list while `reorder` is on for that list. A selected row brings the rest of its selection; a disabled row does not drag. The rows stay where they are: a 2px `primary` line in the gap between them shows where the drop will land, or along the top of an empty list. The row that follows the pointer takes the drag state layer, `opacity-drag`, and `elevation-2`, and the place it left fades.
 
 Dragging is an enhancement: the buttons and keys do everything it does. A touch on a row still scrolls the list, so on a phone the buttons move items.
 
 ## Layout
 
-The picklist is a size container. Under `40rem` of its own width, the parts stack: source, the move buttons in a row, target, the reorder buttons in a row. The move arrows then turn to point down and up. A right-to-left page mirrors the row and the arrows.
+The picklist is a size container. Under `40rem` of its own width, the parts stack in the same order, each group of buttons in a row: the source's reorder buttons, source, the move buttons, target, its reorder buttons. The move arrows then turn to point down and up. A right-to-left page mirrors the row and the arrows.
 
 ## States
 
@@ -159,10 +159,10 @@ The picklist is a size container. Under `40rem` of its own width, the parts stac
 ## Accessibility
 
 - The host is a `group`, named by `aria-label`.
-- Each list is a `listbox` with `aria-multiselectable`, named by its heading. The count beside the heading is hidden from assistive technology, since the listbox gives the size of its rows.
+- Each list is a `listbox` with `aria-multiselectable`, named by its heading.
 - The empty line sits outside the listbox, which holds options only, and describes it.
 - Moves and reorders are announced through the live announcer.
-- Each button group is a named `group`: "Move items", "Reorder Members".
+- Each button group is a named `group`: "Reorder People", "Move items", "Reorder Members".
 
 ## Configuration
 
@@ -179,17 +179,17 @@ providers: [
 | `dragDrop`   | `false` |
 | `reorder`    | `true`  |
 
-| Label                         | Default                                                                                  |
-| ----------------------------- | ---------------------------------------------------------------------------------------- |
-| `source`, `target`            | `'Available'`, `'Selected'`                                                              |
-| `transfer`                    | `'Move items'`: the move buttons' group                                                  |
-| `moveSelectedTo`, `moveAllTo` | `` (list) => `Move selected to ${list}` ``, `` (list) => `Move all to ${list}` ``        |
-| `reorder`                     | `` (list) => `Reorder ${list}` ``: the reorder buttons' group                            |
-| `moveUp`, `moveDown`          | `'Move up'`, `'Move down'`                                                               |
-| `filter`                      | `` (list) => `Filter ${list}` ``: a filter's name and placeholder                        |
-| `empty`, `noMatches`          | `'No items'`, `'No matches'`                                                             |
-| `moved`                       | `` (count, list) => `${count} items added to ${list}` ``, with "item" for one, announced |
-| `reordered`                   | `` (list) => `${list} reordered` ``, announced                                           |
+| Label                                         | Default                                                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `source`, `target`                            | `'Available'`, `'Selected'`                                                              |
+| `transfer`                                    | `'Move items'`: the move buttons' group                                                  |
+| `moveSelectedTo`, `moveAllTo`                 | `` (list) => `Move selected to ${list}` ``, `` (list) => `Move all to ${list}` ``        |
+| `reorder`                                     | `` (list) => `Reorder ${list}` ``: the reorder buttons' group                            |
+| `moveUp`, `moveTop`, `moveDown`, `moveBottom` | `'Move up'`, `'Move to top'`, `'Move down'`, `'Move to bottom'`                          |
+| `filter`                                      | `` (list) => `Filter ${list}` ``: a filter's name and placeholder                        |
+| `empty`, `noMatches`                          | `'No items'`, `'No matches'`                                                             |
+| `moved`                                       | `` (count, list) => `${count} items added to ${list}` ``, with "item" for one, announced |
+| `reordered`                                   | `` (list) => `${list} reordered` ``, announced                                           |
 
 ## Theming
 

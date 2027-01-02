@@ -1,4 +1,6 @@
 <div class="duc-picklist__layout">
+    <ng-container [ngTemplateOutlet]="order" [ngTemplateOutletContext]="{ $implicit: 'source' }" />
+
     <durusu-picklist-pane
         #sourcePane
         side="source"
@@ -20,7 +22,7 @@
             (click)="moveSelected('source')"
         >
             <svg class="duc-picklist__arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" />
+                <path d="m9 6 6 6-6 6" />
             </svg>
         </button>
         <button
@@ -31,9 +33,7 @@
             (click)="moveAll('source')"
         >
             <svg class="duc-picklist__arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                    d="M5.59 7.41 10.18 12l-4.59 4.59L7 18l6-6-6-6zM12 6l-1.41 1.41L15.17 12l-4.58 4.59L12 18l6-6z"
-                />
+                <path d="m6 7 5 5-5 5M13 7l5 5-5 5" />
             </svg>
         </button>
         <button
@@ -44,7 +44,7 @@
             (click)="moveSelected('target')"
         >
             <svg class="duc-picklist__arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z" />
+                <path d="m15 6-6 6 6 6" />
             </svg>
         </button>
         <button
@@ -55,9 +55,7 @@
             (click)="moveAll('target')"
         >
             <svg class="duc-picklist__arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                    d="M18.41 16.59 13.82 12l4.59-4.59L17 6l-6 6 6 6zM12 18l1.41-1.41L8.83 12l4.58-4.59L12 6l-6 6z"
-                />
+                <path d="m18 7-5 5 5 5M11 7l-5 5 5 5" />
             </svg>
         </button>
     </div>
@@ -69,34 +67,30 @@
         [label]="_targetName()"
     />
 
-    @if (_reorderOn()) {
+    <ng-container [ngTemplateOutlet]="order" [ngTemplateOutletContext]="{ $implicit: 'target' }" />
+</div>
+
+<!-- Up, top, down and bottom buttons, on the outer side of each list. -->
+<ng-template #order let-side>
+    @if (_reorders(side)) {
         <div
             class="duc-picklist__controls duc-picklist__controls--reorder"
             role="group"
-            [attr.aria-label]="_labels.reorder(_targetName())"
+            [attr.aria-label]="_labels.reorder(_name(side))"
         >
-            <button
-                type="button"
-                durusuIconButton="outlined"
-                [disabled]="!_canMoveUp()"
-                [attr.aria-label]="_labels.moveUp"
-                (click)="reorderSelected('up')"
-            >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
-                </svg>
-            </button>
-            <button
-                type="button"
-                durusuIconButton="outlined"
-                [disabled]="!_canMoveDown()"
-                [attr.aria-label]="_labels.moveDown"
-                (click)="reorderSelected('down')"
-            >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
-                </svg>
-            </button>
+            @for (step of _steps; track step.where) {
+                <button
+                    type="button"
+                    durusuIconButton="outlined"
+                    [disabled]="!_canStep(side, step.where)"
+                    [attr.aria-label]="step.label"
+                    (click)="reorderSelected(side, step.where)"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path [attr.d]="step.icon" />
+                    </svg>
+                </button>
+            }
         </div>
     }
-</div>
+</ng-template>
