@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/color';
 
 /// Returns the calendar's tokens. Theme them with `calendar-overrides()`.
 @function all-tokens() {
@@ -32,6 +33,11 @@
                 $on-surface,
                 component.system-token($system, opacity-disabled-content)
             ),
+        // Fill of a selected day that is disabled.
+        disabled-selected-background-color: component.color-with-opacity(
+                $on-surface,
+                component.system-token($system, opacity-disabled-container)
+            ),
         // Space between the paging buttons and the title.
         header-gap: 4px,
         // Space under the header.
@@ -54,7 +60,7 @@
         // Weekday name over today's column, in the month that holds today.
         today-weekday-text-color: $muted,
         today-border-color: $primary,
-        today-text-color: $primary,
+        today-text-color: color.primary-text-color($system),
         event-indicator-size: 4px,
         event-indicator-inset-block-end: 4px,
         event-indicator-color: $primary,
@@ -68,7 +74,7 @@
                 $primary,
                 component.system-token($system, opacity-hover)
             ),
-        range-text-color: $primary,
+        range-text-color: color.primary-text-color($system),
         // Slide of a new month, and its distance.
         slide-duration: component.system-token($system, duration-250),
         slide-easing: component.system-token($system, easing-move),

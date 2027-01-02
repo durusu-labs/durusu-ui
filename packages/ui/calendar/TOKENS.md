@@ -20,6 +20,7 @@ Set them with `calendar-overrides()`. Each is the custom property `--duc-calenda
 | `selected-text-color` | `on-primary` (system) |
 | `preview-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
 | `disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
+| `disabled-selected-background-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
 | `header-gap` | `4px` |
 | `header-margin-block-end` | `8px` |
 | `day-size` | `2.25rem` |
@@ -35,7 +36,7 @@ Set them with `calendar-overrides()`. Each is the custom property `--duc-calenda
 | `today-border-width` | `1px` |
 | `today-weekday-text-color` | `on-surface-muted` (system) |
 | `today-border-color` | `primary` (system) |
-| `today-text-color` | `primary` (system) |
+| `today-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `event-indicator-size` | `4px` |
 | `event-indicator-inset-block-end` | `4px` |
 | `event-indicator-color` | `primary` (system) |
@@ -44,7 +45,7 @@ Set them with `calendar-overrides()`. Each is the custom property `--duc-calenda
 | `overlay-duration` | `duration-80` (system) |
 | `overlay-easing` | `easing-linear` (system) |
 | `range-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
-| `range-text-color` | `primary` (system) |
+| `range-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `slide-duration` | `duration-250` (system) |
 | `slide-easing` | `easing-move` (system) |
 | `slide-distance` | `24px` |

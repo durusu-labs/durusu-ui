@@ -60,16 +60,16 @@ The title goes from the days to the months, then to the years, then back to the 
 
 ### States
 
-| State        | Look                                                                                                                                         |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Today        | A 1px primary ring, primary text.                                                                                                            |
-| Selected     | A primary circle, `on-primary` text.                                                                                                         |
-| In a range   | A band of primary at `opacity-hover`, primary text. Its ends are selected circles, and it takes the days' rounded ends at each week's edges. |
-| Preview      | While a range waits for its end, a lighter band to the day pointed at, which ends in that day's rounded end, one tint with no state layer.   |
-| Hover, press | A state layer at `opacity-hover`, `opacity-press`, over the day's fill.                                                                      |
-| Focus        | A 2px primary ring, 2px out. No state layer.                                                                                                 |
-| Disabled     | `on-surface` at `opacity-disabled-content`. It stays reachable by the keys, and takes no focus on a click.                                   |
-| Outside      | A neighbouring month's day: `on-surface-muted`.                                                                                              |
+| State        | Look                                                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Today        | A 1px primary ring, primary text.                                                                                                                                  |
+| Selected     | A primary circle, `on-primary` text.                                                                                                                               |
+| In a range   | A band of primary at `opacity-hover`, primary text. Its ends are selected circles, and it takes the days' rounded ends at each week's edges.                       |
+| Preview      | While a range waits for its end, a lighter band to the day pointed at, which ends in that day's rounded end, one tint with no state layer.                         |
+| Hover, press | A state layer at `opacity-hover`, `opacity-press`, over the day's fill.                                                                                            |
+| Focus        | A 2px primary ring, 2px out. No state layer.                                                                                                                       |
+| Disabled     | `on-surface` at `opacity-disabled-content`. It stays reachable by the keys, and takes no focus on a click. Selected, it is filled at `opacity-disabled-container`. |
+| Outside      | A neighbouring month's day: `on-surface-muted`.                                                                                                                    |
 
 ## Days with content of their own
 

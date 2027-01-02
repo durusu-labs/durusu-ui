@@ -2,6 +2,8 @@
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
 @use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/icon';
+@use '../common/styles/sizes';
 @use '../common/styles/state-layer';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './calendar-tokens';
@@ -26,6 +28,17 @@ $_gap: calc($_column-width - $_day-size);
 
 /// Height of the days view, which the months and years grids share so the size stays put.
 $_grid-height: calc(_slot(weekday-height) + 6 * ($_day-height + $_gap));
+
+/// Gives a day or a choice the space round it on a touch screen.
+@mixin _touch {
+    @include sizes.coarse-pointer {
+        &::before {
+            content: '';
+            position: absolute;
+            inset: calc($_gap / -2);
+        }
+    }
+}
 
 @include component.layer {
     .duc-calendar {
@@ -70,6 +83,11 @@ $_grid-height: calc(_slot(weekday-height) + 6 * ($_day-height + $_gap));
     .duc-calendar__next {
         grid-column: 3;
         justify-self: end;
+    }
+
+    .duc-calendar__nav-icon,
+    .duc-calendar__period-icon {
+        @include icon.stroked;
     }
 
     .duc-calendar__period-icon {
@@ -292,6 +310,7 @@ $_grid-height: calc(_slot(weekday-height) + 6 * ($_day-height + $_gap));
             color $_overlay-transition;
 
         @include state-layer.fill(transparent, _slot(overlay-color));
+        @include _touch;
 
         &:focus-visible {
             outline: focus-ring.token(width) solid focus-ring.token(color);
@@ -336,11 +355,12 @@ $_grid-height: calc(_slot(weekday-height) + 6 * ($_day-height + $_gap));
         cursor: default;
     }
 
-    .duc-calendar__cell--selected:where(
-        .duc-calendar__cell--preview-end,
-        .duc-calendar__cell--disabled
-    ) {
+    .duc-calendar__cell--selected:where(.duc-calendar__cell--preview-end) {
         background-color: _slot(selected-background-color);
+    }
+
+    .duc-calendar__cell--selected.duc-calendar__cell--disabled {
+        background-color: _slot(disabled-selected-background-color);
     }
 
     .duc-calendar__cell--has-event::after {
@@ -411,6 +431,7 @@ $_grid-height: calc(_slot(weekday-height) + 6 * ($_day-height + $_gap));
             color $_overlay-transition;
 
         @include state-layer.fill(transparent, _slot(overlay-color));
+        @include _touch;
 
         &:focus-visible {
             outline: focus-ring.token(width) solid focus-ring.token(color);
@@ -436,7 +457,7 @@ $_grid-height: calc(_slot(weekday-height) + 6 * ($_day-height + $_gap));
     }
 
     .duc-calendar__choice--selected.duc-calendar__choice--disabled {
-        background-color: _slot(selected-background-color);
+        background-color: _slot(disabled-selected-background-color);
     }
 
     .duc-calendar__months :is(.duc-calendar__grid, .duc-calendar__month-label) {
