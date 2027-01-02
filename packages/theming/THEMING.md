@@ -340,9 +340,9 @@ scale with `theme-overrides()`, which every component on that stop follows:
 | ------ | ---- | ---- | ---- | ---- | ---- | ----- | ----- | ----- | ------ |
 | Length | 2px  | 4px  | 6px  | 8px  | 12px | 16px  | 24px  | 32px  | a pill |
 
-Buttons, toggle buttons, chips, fields and rows are `md`; checkboxes `sm`; alerts `lg`; menus,
-panels, popovers, toasts, cards, tables, dialogs and floating drawers `xl`, with a panel's rows
-inset 4px at a concentric 8px.
+Buttons, toggle buttons, chips, fields and rows are `md`; checkboxes `sm`; alerts, menus, panels
+and popovers `lg`, with a panel's rows inset 4px at `md`; toasts, cards, tables, dialogs and
+floating drawers `xl`.
 
 ### Shared parts
 
