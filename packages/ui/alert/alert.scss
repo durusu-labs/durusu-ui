@@ -1,5 +1,6 @@
 @use 'sass:meta';
 @use '@durusu/theming/component';
+@use '../common/styles/shape';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './alert-tokens';
 
@@ -207,6 +208,8 @@ $_tokens: alert-tokens.all-tokens();
         align-items: center;
         justify-content: center;
         inline-size: _slot(icon-size);
+        // The button stands 6px from the alert's edges, concentric with its corner.
+        --duc-button-border-radius: #{shape.inner-radius(_slot(border-radius), 6px)};
 
         svg {
             fill: none;
