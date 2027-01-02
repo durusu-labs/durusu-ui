@@ -1175,7 +1175,7 @@ describe('the chip stylesheets', () => {
     it('draw the suggestions and a filter chip’s list as the select’s panel', () => {
         for (const panel of [gridCss, filterCss]) {
             for (const slot of [
-                'var(--duc-chip-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-xl)))',
+                'var(--duc-chip-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-lg)))',
                 'var(--duc-chip-panel-background-color, var(--duc-panel-background-color, var(--durusu-sys-surface-overlay)))',
                 'var(--duc-chip-panel-border-color, var(--duc-panel-border-color, var(--durusu-sys-outline-subtle)))',
                 'var(--duc-chip-panel-elevation-shadow, var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2)))',

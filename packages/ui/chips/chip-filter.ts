@@ -74,7 +74,7 @@ import { ChipAppearance, ChipCompareFn, DURUSU_CHIP_CONTAINER } from './chips-ty
                 viewBox="0 0 24 24"
                 focusable="false"
             >
-                <path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+                <path d="m6 9 6 6 6-6" />
             </svg>
         </button>
 

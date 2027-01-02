@@ -42,7 +42,7 @@ Set them with `chip-overrides()`. Each is the custom property `--duc-chip-<token
 | `in-field-avatar-size` | `16px` |
 | `remove-size` | `20px` |
 | `remove-icon-size` | `14px` |
-| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-xl))` |
+| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-lg))` |
 | `panel-elevation-shadow` | `var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2))` |
 | `panel-padding` | `4px` |
 | `panel-gap` | `2px` |

@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/icon';
 @use '../common/styles/overlay-panel' as panel;
 @use './chip-panel';
 @use './chip-tokens';
@@ -18,7 +19,8 @@ $_tokens: chip-tokens.all-tokens();
         max-inline-size: 100%;
     }
 
-    .duc-chip-filter__chevron {
+    .duc-chip-filter__trigger .duc-chip-filter__chevron {
+        @include icon.stroked;
         shape-rendering: geometricPrecision;
         transition: rotate _slot(transition-duration) _slot(transition-easing);
 
