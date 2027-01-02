@@ -37,8 +37,8 @@ $sizes: (
                 component.system-token($system, on-surface),
                 component.system-token($system, opacity-disabled-content)
             ),
-        // Space between the track's edge and the segments, which the indicator keeps too.
-        track-padding: 2px,
+        // Space between the track's edge and the segments, which the indicator keeps too: a panel's.
+        track-padding: 4px,
         track-color: component.system-token($system, surface-strong),
         indicator-color: component.system-token($system, surface),
         indicator-elevation-shadow: component.system-token($system, elevation-1),

@@ -1,4 +1,6 @@
 @use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/sizes';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use '../common/focus-ring-tokens' as focus-ring;
 @use './segment-group-tokens';
@@ -15,7 +17,7 @@ $_duration: _slot(transition-duration);
 $_easing: _slot(transition-easing);
 $_padding: _slot(track-padding);
 // Corner of the indicator and the segments, which follows the track's inside its padding.
-$_inner-radius: max(0px, calc(_slot(border-radius) - $_padding));
+$_inner-radius: panel.inner-radius(_slot(border-radius), $_padding);
 
 /// Sets the dimensions of a size. The type is the same at every size.
 /// @param {String} $size Size of the group.
@@ -189,6 +191,14 @@ $_inner-radius: max(0px, calc(_slot(border-radius) - $_padding));
         margin: 0;
         opacity: 0;
         cursor: inherit;
+    }
+
+    // A finger hits a row of segments above and below it too. In a column they touch each other.
+    .duc-segment-group:not(.duc-segment-group--vertical) .duc-segment__input {
+        @include sizes.coarse-pointer {
+            inset-block: min(0px, calc((100% - #{sizes.$target-min-coarse}) / 2)) auto;
+            block-size: max(100%, sizes.$target-min-coarse);
+        }
     }
 
     .duc-segment:has(.duc-segment__input:focus-visible) {

@@ -24,7 +24,7 @@ The per-size tokens below, side by side.
 | `hover-text-color` | `on-surface` (system) |
 | `selected-text-color` | `on-surface` (system) |
 | `disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
-| `track-padding` | `2px` |
+| `track-padding` | `4px` |
 | `track-color` | `surface-strong` (system) |
 | `indicator-color` | `surface` (system) |
 | `indicator-elevation-shadow` | `elevation-1` (system) |

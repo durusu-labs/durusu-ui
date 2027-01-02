@@ -29,7 +29,7 @@ import { SegmentGroupModule } from '@durusu/ui/segment-group';
 
 ## Anatomy
 
-- **host** — `durusu-segment-group`, with `role="radiogroup"`. The track: a tinted surface with the group's corners and a small padding.
+- **host** — `durusu-segment-group`, with `role="radiogroup"`. The track: a tinted surface with the group's corners and 4px of padding.
 - **indicator** — one raised surface behind the chosen segment. It is sized from that segment, so segments may differ in width, and it is hidden from assistive technology.
 - **segment** — `durusu-segment`: a label over a native radio. It takes text, an icon, or both. A label too long for its segment is cut with an ellipsis; next to an icon, wrap the label in a `<span>` for that.
 
@@ -144,7 +144,7 @@ providers: [provideSegmentGroupConfig({ size: 'small' })];
 
 .pricing {
     @include durusu.segment-group-overrides(
-        (border-radius: durusu.token(radius-full), track-padding: 4px)
+        (border-radius: durusu.token(radius-full), track-padding: 6px)
     );
 }
 ```
