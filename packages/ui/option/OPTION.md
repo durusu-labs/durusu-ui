@@ -241,7 +241,7 @@ Options render in a body-level overlay, so theme them at `:root`, or on the pane
 
 The state layer is the panel rows' shared one, `row-tint()` in `common/styles/_overlay-panel`, so an option tints exactly as a menu item does. It is one background colour: `color-mix()` of the overlay colour, at the state's opacity, into the row's own background. Hover, the keyboard position and a press each write theirs; on a chosen row with no box they mix into `selected-background-color`, so the layer stacks on the tint and both transition together. Mixing an opaque colour this way is the same as painting it over the base, so no second layer or pseudo-element is needed.
 
-A row is 2.25rem tall, the height of a medium control, and 4rem with a description. Padding is 8px across and 6px above and below, and the corners are concentric with the panel's: `radius-xl` less its 4px padding, `radius-lg`.
+A row is 2.25rem tall, the height of a medium control, and 4rem with a description. Padding is 8px across and 6px above and below, and the corners are `radius-md`, within a `radius-lg` panel.
 
 In forced colours the keyboard position is outlined, the check drawn in `Highlight`, and a disabled row in `GrayText`.
 

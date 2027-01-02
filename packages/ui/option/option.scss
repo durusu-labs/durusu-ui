@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/icon';
 @use '../common/styles/overlay-panel' as panel;
 @use './option-tokens';
 
@@ -151,7 +152,7 @@ $_tokens: option-tokens.all-tokens();
         > svg {
             inline-size: 100%;
             block-size: 100%;
-            fill: currentColor;
+            @include icon.stroked;
         }
     }
 
@@ -176,7 +177,6 @@ $_tokens: option-tokens.all-tokens();
             option-tokens.all-tokens(),
             option
         );
-        text-transform: uppercase;
         overflow-wrap: anywhere;
         user-select: none;
     }
