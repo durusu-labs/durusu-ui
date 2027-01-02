@@ -730,11 +730,13 @@ describe('the stepper stylesheet', () => {
             ['invalid-label-text-color', 'danger'],
             ['connector-color', 'outline-subtle'],
             ['done-connector-color', 'primary'],
-            ['hover-label-text-color', 'on-surface'],
-            ['press-label-text-color', 'primary']
+            ['hover-label-text-color', 'on-surface']
         ]) {
             expect(css).toContain(`var(--duc-stepper-${token}, var(--durusu-sys-${system}))`);
         }
+        expect(css).toContain(
+            'var(--duc-stepper-press-label-text-color, light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary)))'
+        );
         expect(css).toContain('var(--durusu-sys-label-medium-font-size)/');
         expect(css).toContain('var(--durusu-sys-body-medium-font-size)/');
         expect(css).toContain(

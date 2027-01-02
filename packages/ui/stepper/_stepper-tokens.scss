@@ -1,5 +1,6 @@
 @use 'sass:string';
 @use '@durusu/theming/component';
+@use '../common/styles/color';
 @use '../common/styles/sizes';
 
 /// Returns the stepper's tokens. Theme them with `stepper-overrides()`.
@@ -25,7 +26,7 @@
         active-label-text-color: $on-surface,
         // Hover turns the label and outlined mark ink, a press primary.
         hover-label-text-color: $on-surface,
-        press-label-text-color: component.system-token($system, primary),
+        press-label-text-color: color.primary-text-color($system),
         invalid-label-text-color: $danger,
         description-text-color: $muted,
         description-font: component.font(body-medium),

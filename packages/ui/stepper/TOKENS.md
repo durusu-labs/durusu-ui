@@ -14,7 +14,7 @@ Set them with `stepper-overrides()`. Each is the custom property `--duc-stepper-
 | `label-letter-spacing` | `label-medium-letter-spacing` (system) |
 | `active-label-text-color` | `on-surface` (system) |
 | `hover-label-text-color` | `on-surface` (system) |
-| `press-label-text-color` | `primary` (system) |
+| `press-label-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `invalid-label-text-color` | `danger` (system) |
 | `description-text-color` | `on-surface-muted` (system) |
 | `description-font` | `font-weight-normal body-medium-font-size/body-medium-line-height font-family` (system) |
