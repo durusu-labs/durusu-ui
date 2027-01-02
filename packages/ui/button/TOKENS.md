@@ -74,10 +74,10 @@ The per-size tokens below, side by side.
 | `fab-large-icon-padding-inline` | `20px` |
 | `filled-background-color` | `primary` (system) |
 | `filled-text-color` | `on-primary` (system) |
-| `tonal-text-color` | `primary` (system) |
-| `raised-text-color` | `primary` (system) |
-| `outlined-text-color` | `primary` (system) |
-| `text-text-color` | `primary` (system) |
+| `tonal-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `raised-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `outlined-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `text-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `tonal-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) 10%, var(--durusu-sys-surface))` |
 | `fab-background-color` | `primary` (system) |
 | `fab-text-color` | `on-primary` (system) |

@@ -1,5 +1,6 @@
 @use 'sass:map';
 @use '@durusu/theming/component';
+@use '../common/styles/color';
 @use '../common/styles/sizes';
 
 /// Values for each size. Icon buttons are square.
@@ -204,11 +205,11 @@ $neutral-appearances: (
     @each $appearance, $roles in $appearances {
         @each $property, $role in $roles {
             @if $role {
-                $tokens: map.set(
-                    $tokens,
-                    '#{$appearance}-#{$property}-color',
-                    component.system-token($system, $role)
-                );
+                $value: component.system-token($system, $role);
+                @if $property == text and $role == primary {
+                    $value: color.primary-text-color($system);
+                }
+                $tokens: map.set($tokens, '#{$appearance}-#{$property}-color', $value);
             }
         }
     }
