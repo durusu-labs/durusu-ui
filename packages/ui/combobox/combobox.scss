@@ -1,5 +1,6 @@
 @use 'sass:meta';
 @use '@durusu/theming/component';
+@use '../common/styles/icon';
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/vendor-prefixes' as vendor;
 @use '../field/box';
@@ -181,7 +182,7 @@ $_enter-distance: _slot(enter-distance);
         > svg {
             inline-size: 100%;
             block-size: _slot(icon-size);
-            fill: currentColor;
+            @include icon.stroked;
         }
 
         &:disabled {
@@ -238,8 +239,9 @@ $_enter-distance: _slot(enter-distance);
         font-weight: _slot(match-font-weight);
     }
 
-    .duc-combobox__create-icon {
-        fill: _slot(create-icon-color);
+    .duc-combobox__create .duc-combobox__create-icon {
+        color: _slot(create-icon-color);
+        @include icon.stroked;
     }
 
     // "Add …" is an action, so no checkbox beside it in a multiple list.
