@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/sizes';
 
 /// Returns the menubar's tokens. Theme them with `menubar-overrides()`.
@@ -21,12 +22,15 @@
         item-padding-inline: 12px,
         // Space between an item's icon and its label.
         item-gap: sizes.$control-gap,
-        item-border-radius: component.system-token($system, radius-md),
+        // Concentric with the bar's corner.
+        item-border-radius:
+            panel.inner-radius-reference(component.system-token($system, radius-md)),
         item-icon-size: 20px,
         item-text-color: $on-surface,
         // State layer in the item's own text colour.
         item-overlay-color: currentColor,
         item-disabled-text-color: component.color-with-opacity($on-surface, $disabled-opacity),
+        focus-ring-offset: -2px,
         item-font: component.font(body-medium, medium),
         item-letter-spacing: component.system-token($system, body-medium-letter-spacing),
         transition-duration: component.system-token($system, duration-150),

@@ -1,5 +1,7 @@
 @use '@durusu/theming/component';
+@use '../common/focus-ring-tokens' as focus-ring;
 @use '../common/styles/overlay-panel' as panel;
+@use '../common/styles/sizes';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './menubar-tokens';
 
@@ -26,7 +28,7 @@ $_tokens: menubar-tokens.all-tokens();
         gap: _slot(gap);
         box-sizing: border-box;
         max-inline-size: 100%;
-        padding: _slot(padding);
+        @include panel.inset(_slot(padding), _slot(border-radius));
         border: _slot(border-width) solid _slot(border-color);
         border-radius: _slot(border-radius);
         background-color: _slot(background-color);
@@ -47,6 +49,7 @@ $_tokens: menubar-tokens.all-tokens();
         align-items: center;
         gap: _slot(item-gap);
         box-sizing: border-box;
+        position: relative;
         min-block-size: _slot(item-height);
         margin: 0;
         padding: 0 _slot(item-padding-inline);
@@ -59,10 +62,12 @@ $_tokens: menubar-tokens.all-tokens();
         text-decoration: none;
         white-space: nowrap;
         cursor: pointer;
+        @include sizes.touch-target($inline-size: 0px);
         outline: none;
         transition: background-color _slot(transition-duration) _slot(transition-easing);
-        // The tint marks the keyboard position, so the ring `focusVia()` forces is sized to nothing.
-        --dub-focus-ring-width: 0px;
+        // Inside the item, so that the bar's edge and the next item never cover it.
+        --dub-focus-ring-offset: #{_slot(focus-ring-offset)};
+        --dub-focus-ring-color: #{focus-ring.token(color)};
 
         &:where(:hover) {
             background-color: _tint(opacity-hover);
@@ -71,6 +76,12 @@ $_tokens: menubar-tokens.all-tokens();
         // The keyboard position, and the item whose menu is open.
         &:where(:focus-visible, .dub-focus-forced, [aria-expanded='true']) {
             background-color: _tint(opacity-hover);
+        }
+
+        // The bar stands on the page, so the keyboard position takes a ring as well as the tint.
+        &:where(:focus-visible) {
+            outline: focus-ring.token(width) solid focus-ring.token(color);
+            outline-offset: _slot(focus-ring-offset);
         }
 
         &:where(:active) {

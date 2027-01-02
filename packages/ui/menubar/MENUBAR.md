@@ -52,7 +52,7 @@ An item with `[menuTriggerFor]` opens its menu, and takes the trigger's inputs a
 
 ## Keyboard
 
-The bar is one tab stop: <kbd>Tab</kbd> reaches the item last focused, or the first one.
+The bar is one tab stop: <kbd>Tab</kbd> reaches the item last focused, or the first one. The focused item takes the state layer and the focus ring.
 
 | Key                                              | On the bar                                    | In a menu                                                        |
 | ------------------------------------------------ | --------------------------------------------- | ---------------------------------------------------------------- |

@@ -15,11 +15,12 @@ Set them with `menubar-overrides()`. Each is the custom property `--duc-menubar-
 | `item-height` | `2rem` |
 | `item-padding-inline` | `12px` |
 | `item-gap` | `8px` |
-| `item-border-radius` | `radius-md` (system) |
+| `item-border-radius` | `var(--duc-panel-inner-radius, var(--durusu-sys-radius-md))` |
 | `item-icon-size` | `20px` |
 | `item-text-color` | `on-surface` (system) |
 | `item-overlay-color` | `currentColor` |
 | `item-disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
+| `focus-ring-offset` | `-2px` |
 | `item-font` | `font-weight-medium body-medium-font-size/body-medium-line-height font-family` (system) |
 | `item-letter-spacing` | `body-medium-letter-spacing` (system) |
 | `transition-duration` | `duration-150` (system) |
