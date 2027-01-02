@@ -362,6 +362,7 @@ $_floating-inset: _slot(floating-inset);
         align-self: stretch;
         inline-size: auto;
         min-block-size: component.slot(item-height, $_tokens, sidebar);
+        @include sizes.touch-height(component.slot(item-height, $_tokens, sidebar));
         margin: 0;
         // `--_level` is set by script.
         margin-inline-start: calc(var(--_level, 0) * $_indent);
@@ -547,6 +548,7 @@ $_floating-inset: _slot(floating-inset);
         inline-size: 100%;
         // Item height, so headings and rows keep one rhythm.
         min-block-size: component.slot(item-height, $_tokens, sidebar);
+        @include sizes.touch-height(component.slot(item-height, $_tokens, sidebar));
         margin: 0;
         padding-block: _slot(item-padding-block);
         padding-inline: $_item-padding;
