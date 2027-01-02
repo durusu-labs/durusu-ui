@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/color';
 
 /// Returns the table's tokens. Theme them with `table-overrides()`.
 @function all-tokens() {
@@ -71,7 +72,7 @@
         sort-indicator-idle-opacity: $faded,
         // Hover turns a sort button's text ink, a press primary.
         sort-hover-text-color: $on-surface,
-        sort-press-text-color: component.system-token($system, primary),
+        sort-press-text-color: color.primary-text-color($system),
         sort-indicator-color: $muted,
         sort-indicator-sorted-color: $on-surface,
         // Line showing where a key-driven row move would land.

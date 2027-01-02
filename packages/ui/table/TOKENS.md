@@ -52,7 +52,7 @@ Set them with `table-overrides()`. Each is the custom property `--duc-table-<tok
 | `sort-indicator-size` | `1rem` |
 | `sort-indicator-idle-opacity` | `opacity-disabled-content` (system) |
 | `sort-hover-text-color` | `on-surface` (system) |
-| `sort-press-text-color` | `primary` (system) |
+| `sort-press-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `sort-indicator-color` | `on-surface-muted` (system) |
 | `sort-indicator-sorted-color` | `on-surface` (system) |
 | `drop-line-width` | `2px` |
