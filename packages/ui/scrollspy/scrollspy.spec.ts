@@ -733,7 +733,7 @@ describe('the scrollspy stylesheet', () => {
             'var(--duc-scrollspy-font, var(--durusu-sys-font-weight-medium) var(--durusu-sys-label-small-font-size)/var(--durusu-sys-label-small-line-height) var(--durusu-sys-font-family))',
             'var(--duc-scrollspy-link-text-color, var(--durusu-sys-on-surface-muted))',
             'var(--duc-scrollspy-hover-link-text-color, var(--durusu-sys-on-surface))',
-            'var(--duc-scrollspy-active-link-text-color, var(--durusu-sys-primary))',
+            'var(--duc-scrollspy-active-link-text-color, light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary)))',
             'var(--duc-focus-ring-color, var(--durusu-sys-primary))',
             'var(--duc-scrollspy-indicator-transition-duration, var(--durusu-sys-duration-250))',
             'var(--duc-scrollspy-indicator-transition-easing, var(--durusu-sys-easing-move))'

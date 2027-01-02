@@ -13,11 +13,11 @@ Set them with `scrollspy-overrides()`. Each is the custom property `--duc-scroll
 | `rail-background-color` | `outline-subtle` (system) |
 | `link-padding-block` | `8px` |
 | `link-padding-inline` | `16px` |
-| `link-border-radius` | `radius-sm` (system) |
+| `link-border-radius` | `radius-md` (system) |
 | `link-text-color` | `on-surface-muted` (system) |
 | `hover-link-text-color` | `on-surface` (system) |
-| `press-link-text-color` | `primary` (system) |
-| `active-link-text-color` | `primary` (system) |
+| `press-link-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `active-link-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `indicator-background-color` | `primary` (system) |
 | `indicator-transition-duration` | `duration-250` (system) |
 | `indicator-transition-easing` | `easing-move` (system) |

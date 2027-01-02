@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/color';
 
 /// Returns the scrollspy's tokens.
 /// Theme them with `scrollspy-overrides()`.
@@ -18,11 +19,11 @@
         link-padding-block: 8px,
         link-padding-inline: 16px,
         // Link corners, which the focus ring follows.
-        link-border-radius: component.system-token($system, radius-sm),
+        link-border-radius: component.system-token($system, radius-md),
         link-text-color: component.system-token($system, on-surface-muted),
         hover-link-text-color: component.system-token($system, on-surface),
-        press-link-text-color: component.system-token($system, primary),
-        active-link-text-color: $primary,
+        press-link-text-color: color.primary-text-color($system),
+        active-link-text-color: color.primary-text-color($system),
         indicator-background-color: $primary,
         indicator-transition-duration: component.system-token($system, duration-250),
         indicator-transition-easing: component.system-token($system, easing-move),
