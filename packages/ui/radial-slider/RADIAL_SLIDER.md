@@ -15,7 +15,7 @@ import { RadialSliderModule } from '@durusu/ui/radial-slider';
 
 `RadialSliderModule` brings `durusu-radial-slider`, which is standalone too. `exportAs: 'durusuRadialSlider'`.
 
-The arc sweeps 270° with the gap at the bottom: a `surface-strong` track and a `primary` fill, with round ends, from `min` (or `origin`) to the value, where the slider's thumb sits. The value is always written in the middle, with its `unit` under it; the `label` is under the dial. Each takes its size's step of the type scale: a small dial writes `title-small`, `body-small` and `label-small`, a large one `title-large`, `body-large` and `label-large`. A small dial has no room for two lines inside the thumb's path, so its unit sits in the arc's gap at the bottom, as a gauge's does; keep it short there, such as `dB` or `ms`, as a longer one is cut short. A value that only shows, and is never set, is a circular meter; for a value on a line, use the slider.
+The arc sweeps 270° with the gap at the bottom: a `surface-strong` track and a `primary` fill, with round ends, from `min` (or `origin`) to the value, where the slider's thumb sits. The value is always written in the middle, with its `unit` after it on the same line; the `label` is under the dial. Each takes its size's step of the type scale: a small dial writes `title-small`, `body-small` and `label-small`, a large one `title-large`, `body-large` and `label-large`. Text wider than the circle inside the thumb's path is scaled down to fit it, to three fifths of its size at the least; longer text is then cut short, so keep the unit to the likes of `dB` or `ms` on a small dial. The scale allows for the values at both ends of the range, so the text keeps its size as the value turns. A value that only shows, and is never set, is a circular meter; for a value on a line, use the slider.
 
 ## The radial slider
 
@@ -26,7 +26,7 @@ The arc sweeps 270° with the gap at the bottom: a `surface-strong` track and a 
 | `step`                                              | `1`                              | The values between: every `step` from `min`. An arrow key moves one step, Page Up and Page Down ten. A step that never moves is `1`, with a warning. When the range is no whole number of steps, the last step under `max` is the top, as a native range input's. |
 | `origin`                                            | `min`                            | Where the fill starts. In the middle of the range it runs either way: a pan, a gain about zero.                                                                                                                                                                   |
 | `displayWith`                                       | `null`                           | Writes the value's text, as the slider's does: a `RadialSliderDisplayFn`, `(value: number) => string`. It is given the value as shown, on its step. Unset, the number is written in the app's `LOCALE_ID`, to two decimals.                                       |
-| `unit`                                              | `null`                           | Written under the value and said after it: `"dB"`, or a `RadialSliderUnitFn` for one that changes with the value, `(pan) => pan < 0 ? 'L' : 'R'`. An empty string writes nothing.                                                                                 |
+| `unit`                                              | `null`                           | Written and said after the value, smaller: `"dB"`, or a `RadialSliderUnitFn` for one that changes with the value, `(pan) => pan < 0 ? 'L' : 'R'`. An empty string writes nothing.                                                                                 |
 | `valueText`                                         | the written value and its `unit` | Said in their place: "Centre", "20 left", "Fan speed high".                                                                                                                                                                                                       |
 | `label`                                             | none                             | Written under the radial slider, and its accessible name.                                                                                                                                                                                                         |
 | `aria-label`, `aria-labelledby`, `aria-describedby` | none                             | A name without a visible label, and a description, such as an error message.                                                                                                                                                                                      |
@@ -48,12 +48,13 @@ The arc sweeps 270° with the gap at the bottom: a `surface-strong` track and a 
 | `errorState()`    | Whether it shows as invalid. |
 | `focus(options?)` | Focuses the dial.            |
 
-| Template                              | Draws                                                                          |
-| ------------------------------------- | ------------------------------------------------------------------------------ |
-| `<ng-template radialSliderThumb>`     | The thumb, in place of the disc and its shadow: an emoji, a picture, anything. |
-| `<ng-template radialSliderThumbIcon>` | An icon on the disc, in the disc's content colour.                             |
+| Template                              | Draws                                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `<ng-template radialSliderThumb>`     | The thumb, in place of the disc and its shadow: an emoji, a picture, anything.                                      |
+| `<ng-template radialSliderIcon>`      | An icon in the middle of the dial. The value moves under the dial. See [An icon in the dial](#an-icon-in-the-dial). |
+| `<ng-template radialSliderThumbIcon>` | An icon on the disc, in the disc's content colour.                                                                  |
 
-Both are given a `RadialSliderThumbContext`: the value as `$implicit`, and whether the thumb is `pressed`. See [Custom thumb](#custom-thumb).
+The thumb's two are given a `RadialSliderThumbContext`: the value as `$implicit`, and whether the thumb is `pressed`. See [Custom thumb](#custom-thumb).
 
 ## Turning it
 
@@ -131,6 +132,18 @@ Nested providers merge over the ones above them, and a radial slider's own input
 ```
 
 `radialSliderThumb` replaces the disc and its shadow. The template is drawn centred on the thumb's place on the arc, in a box as large as the size's `thumb-size`, with that font size, so an emoji is as tall as the thumb. An emoji or a text written straight into the template is centred by what is drawn, whatever the font, and an element by its box, also when it is larger than the thumb. `radialSliderThumbIcon` keeps the disc and draws on it, in `thumb-icon-color` at `thumb-icon-size`, three fifths of the thumb unless set. When both are given, `radialSliderThumb` wins. The drawing is hidden from assistive technology, which reads the dial. A disabled radial slider fades the page's thumb to `disabled-thumb-opacity`.
+
+## An icon in the dial
+
+```html
+<durusu-radial-slider label="Volume" unit="%" [(value)]="volume">
+    <ng-template radialSliderIcon><durusu-icon name="bell" /></ng-template>
+</durusu-radial-slider>
+```
+
+`<ng-template radialSliderIcon>` draws an icon in the middle of the dial, to show what it sets. The value and its unit are then written under the dial, over the label. The template is given the value as `$implicit`, for an icon that changes with it.
+
+The icon is as large as the size's `icon-size` token: 1.25, 1.75 or 3rem, and `icon-color` colours it. It greys with the dial when disabled. It is hidden from assistive technology, so name the radial slider in words. An icon on the thumb is `radialSliderThumbIcon`, and the two go together.
 
 ## Gradients
 

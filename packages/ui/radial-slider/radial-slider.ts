@@ -22,9 +22,10 @@ import {
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IdGenerator } from '@durusu/base/a11y';
 import { numberWriter } from '@durusu/base/meter';
+import { FitText } from '@durusu/base/observers';
 import {
-    CentredGlyph,
     keyedSliderValue,
+    CentredGlyph,
     SliderBase,
     SliderPress,
     WheelStepper
@@ -43,6 +44,7 @@ import { Size, classMap, sizeAttribute } from '@durusu/ui/common';
 import { injectRadialSliderConfig } from './radial-slider-config';
 import { unnamedRadialSliderWarning } from './radial-slider-errors';
 import {
+    RadialSliderIcon,
     RadialSliderThumb,
     RadialSliderThumbContext,
     RadialSliderThumbIcon,
@@ -83,7 +85,7 @@ interface RadialSliderDrag {
 /** Component that picks a bounded number on a dial. */
 @Component({
     selector: 'durusu-radial-slider',
-    imports: [CentredGlyph, NgTemplateOutlet],
+    imports: [CentredGlyph, FitText, NgTemplateOutlet],
     exportAs: 'durusuRadialSlider',
     templateUrl: './radial-slider.html',
     styleUrl: './radial-slider.scss',
@@ -121,10 +123,13 @@ export class RadialSlider extends SliderBase<number> {
     /** Value of the radial slider, shown on the nearest step. Changes at every drag or key step. */
     readonly value = model<number>(0);
 
+    /** Icon the page draws in the middle of the dial, in place of the value. */
+    protected readonly _iconTemplate = contentChild(RadialSliderIcon);
+
     /** Function that returns the value's text. Defaults to the number, in the app's locale. */
     readonly displayWith = input<RadialSliderDisplayFn | null>(null);
 
-    /** Unit written under the value and said after it, or a function that returns it from the value. */
+    /** Unit written and said after the value, or a function that returns it from the value. */
     readonly unit = input<string | RadialSliderUnitFn | null>(null);
 
     /** Text spoken in place of the value and its unit, such as "Fan speed high". */
@@ -188,21 +193,33 @@ export class RadialSlider extends SliderBase<number> {
     );
 
     private readonly _writeNumber = numberWriter(NUMBER_FORMAT, this._locale);
-    protected readonly _writtenValue = computed(
-        () => this.displayWith()?.(this._value()) ?? this._writeNumber(this._value(), this._range())
-    );
-    /** Whether the unit sits in the arc's gap, as on a small dial. */
-    protected readonly _unitInGap = computed(() => (this.size() ?? this._config.size) === 'small');
 
-    /** Unit under the value. */
-    protected readonly _unitText = computed(() => {
+    /** Writes a value, with `displayWith` if it is set. */
+    private readonly _write = computed(
+        (): RadialSliderDisplayFn =>
+            this.displayWith() ?? (value => this._writeNumber(value, this._range()))
+    );
+
+    /** Gets the unit of a value. */
+    private readonly _unitOf = computed((): RadialSliderUnitFn => {
         const unit = this.unit();
-        return (typeof unit === 'function' ? unit(this._value()) : unit) ?? '';
+        return typeof unit === 'function' ? unit : () => unit ?? '';
     });
+    protected readonly _writtenValue = computed(() => this._write()(this._value()));
     protected readonly _ariaValueText = computed(() => {
-        const unit = this._unitText();
+        const unit = this._unitOf()(this._value());
         const written = this._writtenValue();
         return this.valueText() || (unit ? `${written} ${unit}` : written);
+    });
+    /** The value's line, then those of the range's ends, which hold its width. */
+    protected readonly _lines = computed(() => {
+        const range = this._range();
+        const write = this._write();
+        const unitOf = this._unitOf();
+        return [this._value(), range.min, range.max].map(value => ({
+            value: write(value),
+            unit: unitOf(value)
+        }));
     });
     protected readonly _labelledBy = computed(
         () =>
@@ -246,6 +263,7 @@ export class RadialSlider extends SliderBase<number> {
                 ['dragging', this._dragging()],
                 ['pointer-focus', this._pointerFocus()],
                 ['custom-thumb', !!this._thumbTemplate()],
+                ['with-icon', !!this._iconTemplate()],
                 // Parts with no length, so their round ends draw no dot.
                 ['empty', fill.to <= fill.from],
                 ['from-start', fill.from <= 0],

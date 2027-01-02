@@ -187,7 +187,7 @@ describe('RadialSlider', () => {
             expect(dial.getAttribute('aria-labelledby')).toBe('heading');
         });
 
-        it('always writes the value in the middle, and its unit under it', () => {
+        it('always writes the value in the middle, and its unit after it', () => {
             const { host, element, dial, update } = setup();
             expect(element.querySelector('.duc-radial-slider__value')?.textContent?.trim()).toBe(
                 '40'
@@ -202,15 +202,12 @@ describe('RadialSlider', () => {
             expect(
                 element.querySelector('.duc-radial-slider__text .duc-radial-slider__unit')
             ).not.toBeNull();
-            // A small dial's unit moves to the arc's gap.
+            // A small dial's unit stays on the line.
             host.size.set('small');
             update();
             expect(
                 element.querySelector('.duc-radial-slider__text .duc-radial-slider__unit')
-            ).toBeNull();
-            expect(
-                element.querySelector('.duc-radial-slider__unit--in-gap')?.textContent?.trim()
-            ).toBe('dB');
+            ).not.toBeNull();
             host.size.set(undefined);
             update();
             host.valueText.set('Loud');
@@ -237,6 +234,50 @@ describe('RadialSlider', () => {
             host.unit.set(() => '');
             update();
             expect(element.querySelector('.duc-radial-slider__unit')).toBeNull();
+        });
+
+        it('draws an icon in the dial, and writes the value under it', () => {
+            @Component({
+                imports: [RadialSliderModule],
+                template: `
+                    <durusu-radial-slider label="Light" [value]="40" [unit]="unit">
+                        @if (icon()) {
+                            <ng-template radialSliderIcon let-value
+                                ><i class="icon">{{ value }}</i></ng-template
+                            >
+                        }
+                    </durusu-radial-slider>
+                `
+            })
+            class RadialSliderIconHost {
+                readonly icon = signal(true);
+                readonly unit = '%';
+            }
+            const { root, host, fixture } = (() => {
+                const made = TestBed.createComponent(RadialSliderIconHost);
+                made.detectChanges();
+                return {
+                    fixture: made,
+                    host: made.componentInstance,
+                    root: made.nativeElement as HTMLElement
+                };
+            })();
+            const dial = present(root.querySelector('[role=slider]'), 'dial');
+            const written = () => root.querySelectorAll('.duc-radial-slider__text');
+            expect(dial.querySelector('.duc-radial-slider__icon .icon')?.textContent).toBe('40');
+            expect(written()).toHaveLength(1);
+            expect(dial.contains(present(written()[0], 'text'))).toBe(false);
+            expect(written()[0]?.getAttribute('aria-hidden')).toBe('true');
+            expect(dial.getAttribute('aria-valuetext')).toBe('40 %');
+            dial.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+            fixture.detectChanges();
+            expect(dial.querySelector('.icon')?.textContent).toBe('41');
+            // Without the icon the value is back in the dial.
+            host.icon.set(false);
+            fixture.detectChanges();
+            expect(dial.querySelector('.duc-radial-slider__icon')).toBeNull();
+            expect(written()).toHaveLength(1);
+            expect(dial.contains(present(written()[0], 'text'))).toBe(true);
         });
 
         it('hides the drawing and the written value from assistive technology', () => {

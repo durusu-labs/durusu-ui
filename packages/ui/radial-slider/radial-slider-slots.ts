@@ -72,3 +72,24 @@ export class RadialSliderTrack {
         return true;
     }
 }
+
+/** Data the icon's template is given. */
+export interface RadialSliderIconContext {
+    /** Value of the radial slider. */
+    readonly $implicit: number;
+}
+
+/** Template that draws an icon in the middle of the dial. The value is then written under the dial. */
+@Directive({ selector: 'ng-template[radialSliderIcon]' })
+export class RadialSliderIcon {
+    /** @docs-private */
+    readonly template = inject<TemplateRef<RadialSliderIconContext>>(TemplateRef);
+
+    /** Types the template's context. */
+    static ngTemplateContextGuard(
+        _directive: RadialSliderIcon,
+        _context: unknown
+    ): _context is RadialSliderIconContext {
+        return true;
+    }
+}

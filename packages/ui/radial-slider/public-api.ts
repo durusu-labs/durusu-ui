@@ -1,6 +1,8 @@
 export { RadialSlider } from './radial-slider';
 export { RadialSliderModule } from './radial-slider-module';
 export {
+    RadialSliderIcon,
+    type RadialSliderIconContext,
     RadialSliderThumb,
     type RadialSliderThumbContext,
     RadialSliderThumbIcon,

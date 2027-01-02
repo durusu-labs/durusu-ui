@@ -10,6 +10,7 @@ The per-size tokens below, side by side.
 
 | Token | Small | Medium | Large |
 | --- | --- | --- | --- |
+| `<size>-icon-size` | `1.25rem` | `1.75rem` | `3rem` |
 | `<size>-value-font` | `font-weight-semibold title-small-font-size/title-small-line-height font-family` (system) | `font-weight-semibold title-medium-font-size/title-medium-line-height font-family` (system) | `font-weight-semibold title-large-font-size/title-large-line-height font-family` (system) |
 | `<size>-value-letter-spacing` | `title-small-letter-spacing` (system) | `title-medium-letter-spacing` (system) | `title-large-letter-spacing` (system) |
 | `<size>-unit-font` | `font-weight-normal body-small-font-size/body-small-line-height font-family` (system) | `font-weight-normal body-medium-font-size/body-medium-line-height font-family` (system) | `font-weight-normal body-large-font-size/body-large-line-height font-family` (system) |
@@ -50,22 +51,26 @@ The per-size tokens below, side by side.
 | `thumb-icon-color` | `on-primary` (system) |
 | `disabled-thumb-icon-color` | `surface` (system) |
 | `disabled-thumb-opacity` | `opacity-disabled-content` (system) |
+| `icon-color` | `on-surface` (system) |
 | `label-gap` | `8px` |
 | `label-text-color` | `on-surface-muted` (system) |
 | `transition-duration` | `duration-250` (system) |
 | `transition-easing` | `easing-move` (system) |
+| `small-icon-size` | `1.25rem` |
 | `small-value-font` | `font-weight-semibold title-small-font-size/title-small-line-height font-family` (system) |
 | `small-value-letter-spacing` | `title-small-letter-spacing` (system) |
 | `small-unit-font` | `font-weight-normal body-small-font-size/body-small-line-height font-family` (system) |
 | `small-unit-letter-spacing` | `body-small-letter-spacing` (system) |
 | `small-label-font` | `font-weight-medium label-small-font-size/label-small-line-height font-family` (system) |
 | `small-label-letter-spacing` | `label-small-letter-spacing` (system) |
+| `medium-icon-size` | `1.75rem` |
 | `medium-value-font` | `font-weight-semibold title-medium-font-size/title-medium-line-height font-family` (system) |
 | `medium-value-letter-spacing` | `title-medium-letter-spacing` (system) |
 | `medium-unit-font` | `font-weight-normal body-medium-font-size/body-medium-line-height font-family` (system) |
 | `medium-unit-letter-spacing` | `body-medium-letter-spacing` (system) |
 | `medium-label-font` | `font-weight-medium label-medium-font-size/label-medium-line-height font-family` (system) |
 | `medium-label-letter-spacing` | `label-medium-letter-spacing` (system) |
+| `large-icon-size` | `3rem` |
 | `large-value-font` | `font-weight-semibold title-large-font-size/title-large-line-height font-family` (system) |
 | `large-value-letter-spacing` | `title-large-letter-spacing` (system) |
 | `large-unit-font` | `font-weight-normal body-large-font-size/body-large-line-height font-family` (system) |

@@ -186,23 +186,23 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         );
     }
 
+    .duc-radial-slider__icon {
+        font-size: _slot($size + '-icon-size');
+    }
+
+    // One line of text across the circle, clear of its edge at the line's corners.
+    .duc-radial-slider__text {
+        inline-size: calc($inside * 0.9);
+    }
+
     .duc-radial-slider__value {
-        max-inline-size: calc($inside * 0.8);
         @include _type($size + '-value');
         // After the font, which would reset it.
         font-variant-numeric: tabular-nums;
     }
 
     .duc-radial-slider__unit {
-        max-inline-size: calc($inside * 0.7);
         @include _type($size + '-unit');
-    }
-
-    // In the gap between the thumb at either end, with a little room either side.
-    .duc-radial-slider__unit--in-gap {
-        max-inline-size: calc(
-            2 * ($radius * sin((360 - $_sweep) / 2 * 1deg) - max($thumb, $stroke) / 2 - 2px)
-        );
     }
 
     // As wide as the dial or its container.
@@ -461,39 +461,80 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         box-shadow: none;
     }
 
-    // Value and unit in the middle of the circle.
+    // Room for the value and its unit, in the middle of the circle.
     .duc-radial-slider__text {
         position: absolute;
-        inset: 0;
+        inset-block: 0;
+        left: 50%;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
+        translate: -50% 0;
         pointer-events: none;
     }
 
-    // Tabular figures (set with the size's font), so digits don't shift. Long words are cut short.
+    // Scaled down where it is wider than its room.
+    .duc-radial-slider__reading {
+        display: grid;
+        grid-template-columns: minmax(0, max-content);
+
+        @include base.fit-text-line;
+    }
+
+    .duc-radial-slider__line {
+        grid-area: 1 / 1;
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 2px;
+        min-inline-size: 0;
+    }
+
+    .duc-radial-slider__line--sizer {
+        visibility: hidden;
+    }
+
+    // Tabular figures (set with the size's font), so digits don't shift.
     .duc-radial-slider__value {
+        flex: none;
+        max-inline-size: 100%;
         color: _slot(value-text-color);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+
+        @include base.fit-text-part;
     }
 
     .duc-radial-slider__unit {
         color: _slot(unit-text-color);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+
+        @include base.fit-text-part;
     }
 
-    // Centred in the arc's gap, from the left: a dial doesn't mirror.
-    .duc-radial-slider__unit--in-gap {
+    // Drawn by the page in the middle of the dial, as tall as the font size.
+    .duc-radial-slider__icon {
         position: absolute;
-        bottom: 0;
-        left: 50%;
-        translate: -50% 0;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: _slot(icon-color);
+        line-height: 1;
         pointer-events: none;
+
+        .duc-icon {
+            font-size: inherit;
+        }
+    }
+
+    // With an icon in the dial, the value is written under it, over the label.
+    .duc-radial-slider--with-icon .duc-radial-slider__text {
+        position: static;
+        inline-size: auto;
+        max-inline-size: 100%;
+        translate: none;
+    }
+
+    // Right under the value, which the gap already parts from the dial.
+    .duc-radial-slider__text + .duc-radial-slider__label {
+        margin-block-start: calc(-1 * _slot(label-gap));
     }
 
     // Under the dial, as wide as the dial or its container.
@@ -567,6 +608,7 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
             opacity: _slot(disabled-thumb-opacity);
         }
 
+        .duc-radial-slider__icon,
         .duc-radial-slider__value,
         .duc-radial-slider__unit,
         .duc-radial-slider__label {
@@ -625,6 +667,7 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
             stroke: CanvasText;
         }
 
+        .duc-radial-slider__icon,
         .duc-radial-slider__value {
             color: CanvasText;
         }
@@ -634,6 +677,7 @@ $_transition: _slot(transition-duration) _slot(transition-easing);
         }
 
         .duc-radial-slider--disabled .duc-radial-slider__dial .duc-radial-slider__fill,
+        .duc-radial-slider--disabled .duc-radial-slider__icon,
         .duc-radial-slider--disabled .duc-radial-slider__value {
             stroke: GrayText;
             color: GrayText;

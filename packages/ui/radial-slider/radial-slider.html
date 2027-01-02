@@ -75,24 +75,43 @@
                 />
             </span>
         }
-        <span class="duc-radial-slider__text">
-            <span class="duc-radial-slider__value"
-                ><bdi>{{ _writtenValue() }}</bdi></span
-            >
-            @if (!_unitInGap() && _unitText()) {
-                <span class="duc-radial-slider__unit"
-                    ><bdi>{{ _unitText() }}</bdi></span
-                >
-            }
-        </span>
-        <!-- A small dial's unit sits in the arc's gap, as a gauge's does. -->
-        @if (_unitInGap() && _unitText()) {
-            <span class="duc-radial-slider__unit duc-radial-slider__unit--in-gap"
-                ><bdi>{{ _unitText() }}</bdi></span
-            >
+        @if (_iconTemplate(); as icon) {
+            <span class="duc-radial-slider__icon">
+                <ng-container
+                    [ngTemplateOutlet]="icon.template"
+                    [ngTemplateOutletContext]="{ $implicit: _value() }"
+                />
+            </span>
+        } @else {
+            <ng-container [ngTemplateOutlet]="text" />
         }
     </div>
 </div>
+@if (_iconTemplate()) {
+    <ng-container [ngTemplateOutlet]="text" />
+}
 @if (label(); as label) {
     <span class="duc-radial-slider__label" aria-hidden="true" [id]="_labelId">{{ label }}</span>
 }
+<!-- The value and its unit on one line, in the dial or under it. The range's ends, unseen, hold the line's width, so the text keeps its size as the value turns. -->
+<ng-template #text>
+    <span class="duc-radial-slider__text" aria-hidden="true">
+        <span class="duc-radial-slider__reading" durusuFitText>
+            @for (line of _lines(); track $index) {
+                <span
+                    class="duc-radial-slider__line"
+                    [class.duc-radial-slider__line--sizer]="!$first"
+                >
+                    <span class="duc-radial-slider__value"
+                        ><bdi>{{ line.value }}</bdi></span
+                    >
+                    @if (line.unit) {
+                        <span class="duc-radial-slider__unit"
+                            ><bdi>{{ line.unit }}</bdi></span
+                        >
+                    }
+                </span>
+            }
+        </span>
+    </span>
+</ng-template>
