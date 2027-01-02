@@ -40,7 +40,7 @@
         item-padding-inline: 12px,
         item-padding-block: 6px,
         item-gap: 12px,
-        item-border-radius: component.system-token($system, radius-md),
+        item-border-radius: panel.inner-radius-reference(component.system-token($system, radius-md)),
         item-icon-size: 20px,
         item-text-color: $on-surface,
         item-icon-color: $muted,

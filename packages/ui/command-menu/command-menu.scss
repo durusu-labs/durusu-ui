@@ -109,7 +109,7 @@ $_tokens: command-menu-tokens.all-tokens();
         box-sizing: border-box;
         min-block-size: 0;
         max-block-size: _slot(list-max-height);
-        padding: _slot(padding);
+        @include panel.inset(_slot(padding), _slot(border-radius));
         overflow: auto;
         overscroll-behavior: contain;
         // A row the keys reach is not hidden under the list's edge.

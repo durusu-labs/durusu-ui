@@ -6,7 +6,7 @@ Set them with `command-menu-overrides()`. Each is the custom property `--duc-com
 
 | Token | Default |
 | --- | --- |
-| `border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-xl))` |
+| `border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-lg))` |
 | `list-max-height` | `20rem` |
 | `padding` | `4px` |
 | `gap` | `2px` |
@@ -28,7 +28,7 @@ Set them with `command-menu-overrides()`. Each is the custom property `--duc-com
 | `item-padding-inline` | `12px` |
 | `item-padding-block` | `6px` |
 | `item-gap` | `12px` |
-| `item-border-radius` | `radius-md` (system) |
+| `item-border-radius` | `var(--duc-panel-inner-radius, var(--durusu-sys-radius-md))` |
 | `item-icon-size` | `20px` |
 | `item-text-color` | `on-surface` (system) |
 | `item-icon-color` | `on-surface-muted` (system) |
