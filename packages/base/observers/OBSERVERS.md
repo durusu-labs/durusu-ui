@@ -3,7 +3,7 @@
 `@durusu/base/observers` is the entry point for watching elements change. `SharedResizeObserver` tells components when an element changes size, and `observeContent()` tells them when the text or elements inside one change. A textarea that grows with its content, a toolbar that moves items into an overflow menu, a virtual list that needs its viewport's height: each reacts to a size it can't know in advance.
 
 ```ts
-import { observeContent, SharedResizeObserver } from '@durusu/base/observers';
+import { FitText, observeContent, SharedResizeObserver } from '@durusu/base/observers';
 ```
 
 ## Watching an element
@@ -81,3 +81,22 @@ It watches the whole subtree for added and removed nodes and for edited text. At
 Changes to comments alone are ignored. Angular's `@if`, `@for` and `@switch` add, remove and edit comment nodes as they render, and none of that is content a person sees. Reacting to it would rerun a check, or replay an animation, for nothing. A batch of changes calls the function once.
 
 On the server, and anywhere `MutationObserver` is missing, it does nothing and returns a function that does nothing.
+
+## Fitting a line of text
+
+`[durusuFitText]` keeps one line of text inside its parent: a line wider than the parent is scaled down to its width, and one that fits is left as it is. It measures again when either changes size, so new text, a theme's type and a font that arrives late are all fitted.
+
+```html
+<div class="ring__inside"><span class="ring__value" durusuFitText>480 ms</span></div>
+```
+
+```scss
+@use '@durusu/base' as base;
+
+.ring__value {
+    @include base.fit-text-line;
+    @include base.fit-text-part;
+}
+```
+
+`fit-text-line` keeps the line whole and sets how far it is scaled, to three fifths of its size unless given another `$min-scale`. `fit-text-part` cuts a longer line short with an ellipsis; put it on the line, or on each part of a line that has several. On the server nothing is scaled.

@@ -1,0 +1,15 @@
+/// Lays out a `[durusuFitText]` element: one line, as wide as its text. The text is scaled down to
+/// its parent's width, to `$min-scale` at the least; past that, it is cut short by its parts.
+/// @param {Number} $min-scale Smallest share of its size the text is scaled to.
+@mixin line($min-scale: 0.6) {
+    flex: none;
+    max-inline-size: calc(100% / $min-scale);
+    white-space: nowrap;
+}
+
+/// Cuts a part of the line short where it is out of room.
+@mixin part() {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
