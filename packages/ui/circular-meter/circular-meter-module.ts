@@ -1,10 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CircularMeter } from './circular-meter';
-import { CircularMeterTrack } from './circular-meter-slots';
+import { CircularMeterIcon, CircularMeterTrack } from './circular-meter-slots';
 
 /** Module that provides the circular meter. */
 @NgModule({
-    imports: [CircularMeter, CircularMeterTrack],
-    exports: [CircularMeter, CircularMeterTrack]
+    imports: [CircularMeter, CircularMeterIcon, CircularMeterTrack],
+    exports: [CircularMeter, CircularMeterIcon, CircularMeterTrack]
 })
 export class CircularMeterModule {}

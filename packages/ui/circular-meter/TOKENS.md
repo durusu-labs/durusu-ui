@@ -12,6 +12,7 @@ The per-size tokens below, side by side.
 | --- | --- | --- | --- |
 | `<size>-size` | `4rem` | `6rem` | `9rem` |
 | `<size>-stroke-width` | `6px` | `6px` | `8px` |
+| `<size>-icon-size` | `1.5rem` | `2.25rem` | `3.5rem` |
 | `<size>-value-font` | `font-weight-semibold title-small-font-size/title-small-line-height font-family` (system) | `font-weight-semibold title-medium-font-size/title-medium-line-height font-family` (system) | `font-weight-semibold title-large-font-size/title-large-line-height font-family` (system) |
 | `<size>-value-letter-spacing` | `title-small-letter-spacing` (system) | `title-medium-letter-spacing` (system) | `title-large-letter-spacing` (system) |
 
@@ -36,15 +37,19 @@ The per-size tokens below, side by side.
 | `label-font` | `font-weight-medium label-medium-font-size/label-medium-line-height font-family` (system) |
 | `label-letter-spacing` | `label-medium-letter-spacing` (system) |
 | `value-text-color` | `on-surface` (system) |
+| `icon-color` | `on-surface` (system) |
 | `small-size` | `4rem` |
 | `small-stroke-width` | `6px` |
+| `small-icon-size` | `1.5rem` |
 | `small-value-font` | `font-weight-semibold title-small-font-size/title-small-line-height font-family` (system) |
 | `small-value-letter-spacing` | `title-small-letter-spacing` (system) |
 | `medium-size` | `6rem` |
 | `medium-stroke-width` | `6px` |
+| `medium-icon-size` | `2.25rem` |
 | `medium-value-font` | `font-weight-semibold title-medium-font-size/title-medium-line-height font-family` (system) |
 | `medium-value-letter-spacing` | `title-medium-letter-spacing` (system) |
 | `large-size` | `9rem` |
 | `large-stroke-width` | `8px` |
+| `large-icon-size` | `3.5rem` |
 | `large-value-font` | `font-weight-semibold title-large-font-size/title-large-line-height font-family` (system) |
 | `large-value-letter-spacing` | `title-large-letter-spacing` (system) |

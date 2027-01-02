@@ -1,6 +1,8 @@
 export { CircularMeter } from './circular-meter';
 export { CircularMeterModule } from './circular-meter-module';
 export {
+    CircularMeterIcon,
+    type CircularMeterIconContext,
     CircularMeterTrack,
     type CircularMeterTrackContext,
     type CircularMeterTrackState

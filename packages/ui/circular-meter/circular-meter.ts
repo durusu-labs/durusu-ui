@@ -12,17 +12,23 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { IdGenerator } from '@durusu/base/a11y';
+import { FitText } from '@durusu/base/observers';
 import { MeterBase } from '@durusu/base/meter';
 import { roundTo } from '@durusu/base/utils';
 import { Size, classMap, sizeAttribute } from '@durusu/ui/common';
 import { injectCircularMeterConfig } from './circular-meter-config';
 import { CircularMeterLabelPosition } from './circular-meter-types';
-import { CircularMeterTrack, CircularMeterTrackContext } from './circular-meter-slots';
+import {
+    CircularMeterIcon,
+    CircularMeterIconContext,
+    CircularMeterTrack,
+    CircularMeterTrackContext
+} from './circular-meter-slots';
 
 /** Component that shows a measurement within a known range as a ring, judged like the meter. */
 @Component({
     selector: 'durusu-circular-meter',
-    imports: [NgTemplateOutlet],
+    imports: [FitText, NgTemplateOutlet],
     exportAs: 'durusuCircularMeter',
     templateUrl: './circular-meter.html',
     styleUrl: './circular-meter.scss',
@@ -41,7 +47,7 @@ export class CircularMeter extends MeterBase {
     protected readonly _trackMaskId = `${this._id}-track`;
     protected readonly _fillMaskId = `${this._id}-fill`;
 
-    /** Size of the ring. A small ring writes its value and label beside it. */
+    /** Size of the ring. A small ring writes its label beside it. */
     readonly size = input<Size | undefined, Size | null | undefined>(undefined, {
         transform: sizeAttribute
     });
@@ -54,12 +60,21 @@ export class CircularMeter extends MeterBase {
 
     protected readonly _size = computed(() => this.size() ?? this._config.size);
 
-    /** Whether the value and label are written beside the ring. */
-    protected readonly _beside = computed(() => this._size() === 'small');
+    /** Icon the page draws in the middle of the ring, in place of the value. */
+    protected readonly _iconTemplate = contentChild(CircularMeterIcon);
 
-    /** Whether the label is written with the value: beside a small ring, or inside a larger one. */
-    protected readonly _labelWithValue = computed(
-        () => this._beside() || (this.labelPosition() ?? this._config.labelPosition) === 'inside'
+    /** What the icon's template is given. */
+    protected readonly _iconContext = computed<CircularMeterIconContext>(() => ({
+        $implicit: this.scale().value,
+        state: this.state()
+    }));
+
+    /** Whether the label is written inside the ring: not in a small one, nor with an icon. */
+    protected readonly _labelInside = computed(
+        () =>
+            !this._iconTemplate() &&
+            this._size() !== 'small' &&
+            (this.labelPosition() ?? this._config.labelPosition) === 'inside'
     );
 
     /** Share of the ring the fill covers, nothing until it first appears. */
@@ -88,7 +103,8 @@ export class CircularMeter extends MeterBase {
             modifiers: [
                 size,
                 state !== 'none' && state,
-                !this._beside() && this._labelWithValue() && 'label-inside'
+                this._labelInside() && 'label-inside',
+                !!this._iconTemplate() && 'with-icon'
             ]
         });
     });

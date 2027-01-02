@@ -24,24 +24,29 @@
         threshold-width: 2px,
         // Surface colour, so a cut reads on the fill and track alike.
         threshold-color: component.system-token($system, surface),
-        // Gap between the ring and its label, or the text beside a small ring.
+        // Gap between the ring and its label, under it or beside a small one.
         label-gap: 8px,
-        // Label, and the band's word under the value.
+        // Label, and the band's word after the value.
         label-text-color: component.system-token($system, on-surface-muted),
         label-font: component.font(label-medium, medium),
         label-letter-spacing: component.system-token($system, label-medium-letter-spacing),
         value-text-color: component.system-token($system, on-surface),
-        // Ring, stroke and written value of each size.
+        // An icon the page draws in the ring.
+        icon-color: component.system-token($system, on-surface),
+        // Ring, stroke, icon and written value of each size.
         small-size: 4rem,
         small-stroke-width: 6px,
+        small-icon-size: 1.5rem,
         small-value-font: component.font(title-small, semibold),
         small-value-letter-spacing: component.system-token($system, title-small-letter-spacing),
         medium-size: 6rem,
         medium-stroke-width: 6px,
+        medium-icon-size: 2.25rem,
         medium-value-font: component.font(title-medium, semibold),
         medium-value-letter-spacing: component.system-token($system, title-medium-letter-spacing),
         large-size: 9rem,
         large-stroke-width: 8px,
+        large-icon-size: 3.5rem,
         large-value-font: component.font(title-large, semibold),
         large-value-letter-spacing: component.system-token($system, title-large-letter-spacing)
     );

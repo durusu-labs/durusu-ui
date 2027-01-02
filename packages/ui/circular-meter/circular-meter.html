@@ -46,21 +46,31 @@
             <span class="duc-circular-meter__threshold" [style.--_at]="threshold.at"></span>
         }
     }
-</div>
-<!-- Value, words and label, hidden from readers, which get the name and value text. -->
-<div class="duc-circular-meter__text" aria-hidden="true">
-    <span class="duc-circular-meter__value"
-        ><bdi>{{ _writtenValue() }}</bdi></span
-    >
-    @if (_stateWord(); as word) {
-        <span class="duc-circular-meter__caption"
-            ><bdi>{{ word }}</bdi></span
-        >
+    @if (_iconTemplate(); as icon) {
+        <span class="duc-circular-meter__icon">
+            <ng-container
+                [ngTemplateOutlet]="icon.template"
+                [ngTemplateOutletContext]="_iconContext()"
+            />
+        </span>
     }
-    @if (_labelWithValue() && label(); as label) {
+</div>
+<!-- Value, words and label: in the ring, or outside it with an icon. Hidden from readers, which get the name and value text. -->
+<div class="duc-circular-meter__text" aria-hidden="true">
+    <span class="duc-circular-meter__reading" durusuFitText>
+        <span class="duc-circular-meter__value"
+            ><bdi>{{ _writtenValue() }}</bdi></span
+        >
+        @if (_stateWord(); as word) {
+            <span class="duc-circular-meter__caption"
+                ><bdi>{{ word }}</bdi></span
+            >
+        }
+    </span>
+    @if ((_labelInside() || _iconTemplate()) && label(); as label) {
         <span class="duc-circular-meter__label" [id]="_labelId">{{ label }}</span>
     }
 </div>
-@if (!_labelWithValue() && label(); as label) {
+@if (!_labelInside() && !_iconTemplate() && label(); as label) {
     <span class="duc-circular-meter__label" aria-hidden="true" [id]="_labelId">{{ label }}</span>
 }

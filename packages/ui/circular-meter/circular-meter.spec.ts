@@ -177,7 +177,7 @@ describe('CircularMeter', () => {
         );
     });
 
-    it('judges the value, fills in its band, and writes the band under the value', () => {
+    it('judges the value, fills in its band, and writes the band after the value', () => {
         const { root, update } = render(CircularMeterTestHost);
         const meter = meterOf(root);
         expect(meter.className).toBe('duc-circular-meter duc-circular-meter--medium');
@@ -240,19 +240,67 @@ describe('CircularMeter', () => {
         expect(meterOf(root).classList).toContain('duc-circular-meter--optimum');
     });
 
-    it('takes a size, and writes the value and label beside a small ring', () => {
+    it('takes a size, and writes the label beside a small ring', () => {
         const { root, update } = render(CircularMeterTestHost);
         const meter = meterOf(root);
         update(host => host.size.set('large'));
         expect(meter.className).toBe('duc-circular-meter duc-circular-meter--large');
         update(host => host.size.set('small'));
         expect(meter.className).toBe('duc-circular-meter duc-circular-meter--small');
-        const beside = present(root.querySelector('.duc-circular-meter__text'), 'text');
-        expect(beside.querySelector('.duc-circular-meter__label')?.textContent.trim()).toBe('Goal');
+        const middle = present(root.querySelector('.duc-circular-meter__text'), 'text');
+        expect(middle.querySelector('.duc-circular-meter__value')?.textContent.trim()).toBe('40');
+        expect(middle.querySelector('.duc-circular-meter__label')).toBeNull();
         expect(root.querySelectorAll('.duc-circular-meter__label').length).toBe(1);
-        // A small ring has no room inside, so the label goes beside it.
+        // A small ring has no room for the label inside, so it stays beside it.
         update(host => host.labelPosition.set('inside'));
         expect(meter.className).toBe('duc-circular-meter duc-circular-meter--small');
+    });
+
+    it('draws an icon in the ring, and writes the value with the label outside it', () => {
+        @Component({
+            selector: 'durusu-circular-meter-test-icon',
+            imports: [CircularMeterModule],
+            template: `
+                <durusu-circular-meter
+                    label="Phone"
+                    labelPosition="inside"
+                    low="20"
+                    optimum="100"
+                    [value]="value()"
+                >
+                    @if (icon()) {
+                        <ng-template circularMeterIcon let-value let-state="state"
+                            ><i class="icon">{{ value + ' ' + state }}</i></ng-template
+                        >
+                    }
+                </durusu-circular-meter>
+            `
+        })
+        class CircularMeterTestIcon {
+            readonly icon = signal(true);
+            readonly value = signal(82);
+        }
+        const { root, update } = render(CircularMeterTestIcon);
+        const meter = meterOf(root);
+        const icon = () => root.querySelector('.duc-circular-meter__ring .icon')?.textContent;
+        expect(icon()).toBe('82 optimum');
+        expect(meter.classList).toContain('duc-circular-meter--with-icon');
+        expect(meter.classList).not.toContain('duc-circular-meter--label-inside');
+        const label = present(
+            root.querySelector('.duc-circular-meter__text .duc-circular-meter__label'),
+            'label'
+        );
+        expect(meter.getAttribute('aria-labelledby')).toBe(label.id);
+        expect(meter.getAttribute('aria-valuetext')).toBe('82, good');
+        expect(text(root, 'value')).toBe('82');
+        update(host => host.value.set(12));
+        expect(icon()).toMatch(/^12 /);
+        expect(icon()).not.toContain('optimum');
+        // Without the icon the value is back in the ring, with the label as its position says.
+        update(host => host.icon.set(false));
+        expect(icon()).toBeUndefined();
+        expect(meter.classList).not.toContain('duc-circular-meter--with-icon');
+        expect(meter.classList).toContain('duc-circular-meter--label-inside');
     });
 
     it('drops a size it does not have, with a warning', () => {
