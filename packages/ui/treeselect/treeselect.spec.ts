@@ -801,7 +801,7 @@ describe('the treeselect stylesheet', () => {
             'var(--duc-treeselect-panel-background-color, var(--duc-panel-background-color, var(--durusu-sys-surface-overlay)))',
             'var(--duc-treeselect-panel-border-color, var(--duc-panel-border-color, var(--durusu-sys-outline-subtle)))',
             'var(--duc-treeselect-panel-elevation-shadow, var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2)))',
-            'var(--duc-treeselect-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-xl)))',
+            'var(--duc-treeselect-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-lg)))',
             'var(--duc-treeselect-panel-padding, 4px)',
             'var(--duc-treeselect-panel-max-height, 18rem)',
             'var(--duc-treeselect-panel-offset, var(--duc-panel-offset, 2px))',
