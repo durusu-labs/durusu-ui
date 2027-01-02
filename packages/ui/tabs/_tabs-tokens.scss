@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/color';
 @use '../common/styles/sizes';
 
 /// Returns the tabs' tokens. Theme them with `tabs-overrides()`.
@@ -21,8 +22,8 @@
         // A tab has no background, so hover and press recolour the label.
         text-color: component.system-token($system, on-surface-muted),
         hover-text-color: $on-surface,
-        press-text-color: $primary,
-        selected-text-color: $primary,
+        press-text-color: color.primary-text-color($system),
+        selected-text-color: color.primary-text-color($system),
         disabled-text-color: component.color-with-opacity(
                 $on-surface,
                 component.system-token($system, opacity-disabled-content)

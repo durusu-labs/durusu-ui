@@ -1,5 +1,7 @@
 @use '@durusu/theming/component';
 @use '../common/focus-ring-tokens' as focus-ring;
+@use '../common/styles/icon';
+@use '../common/styles/sizes';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './tabs-tokens';
 
@@ -127,6 +129,10 @@ $_height: max(_slot(height), _slot(touch-target-size));
 
     .duc-tabs__scroll {
         flex: none;
+
+        svg {
+            @include icon.stroked;
+        }
     }
 
     // Points the arrows in the reading direction.
@@ -146,6 +152,7 @@ $_height: max(_slot(height), _slot(touch-target-size));
         align-items: center;
         justify-content: center;
         block-size: $_height;
+        @include sizes.touch-height($_height);
         margin: 0;
         padding-block: 0;
         padding-inline: _slot(padding-inline);
@@ -170,6 +177,7 @@ $_height: max(_slot(height), _slot(touch-target-size));
         // A label longer than the whole place wraps.
         block-size: auto;
         min-block-size: $_height;
+        @include sizes.touch-height($_height);
         padding-block: 4px;
         border-start-end-radius: 0;
         border-end-start-radius: $_border-radius;

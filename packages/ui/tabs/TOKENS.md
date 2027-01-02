@@ -15,8 +15,8 @@ Set them with `tabs-overrides()`. Each is the custom property `--duc-tabs-<token
 | `focus-ring-offset` | `-2px` |
 | `text-color` | `on-surface-muted` (system) |
 | `hover-text-color` | `on-surface` (system) |
-| `press-text-color` | `primary` (system) |
-| `selected-text-color` | `primary` (system) |
+| `press-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `selected-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
 | `divider-width` | `1px` |
 | `divider-color` | `outline-subtle` (system) |
