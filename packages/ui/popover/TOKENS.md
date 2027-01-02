@@ -9,7 +9,7 @@ Set them with `popover-overrides()`. Each is the custom property `--duc-popover-
 | `width` | `18rem` |
 | `padding` | `16px` |
 | `gap` | `8px` |
-| `border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-xl))` |
+| `border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-lg))` |
 | `elevation-shadow` | `var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2))` |
 | `offset` | `4px` |
 | `arrow-height` | `8px` |

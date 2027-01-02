@@ -66,6 +66,16 @@ $control-steps: (
     }
 }
 
+/// Grows a row or a tab where a finger is the main pointer. For what stands against its neighbours,
+/// with no room round it for `touch-target()`. A mouse with a touch screen beside it changes nothing.
+/// @param {Length} $height The height elsewhere.
+/// @param {String} $prop The property that sets it.
+@mixin touch-height($height, $prop: min-block-size) {
+    @media (pointer: coarse) {
+        #{$prop}: max($height, $target-min-coarse);
+    }
+}
+
 /// Grows a positioned element's hit area on a touch screen without growing what is drawn.
 /// @param {Length} $inline-size Width of the hit area.
 /// @param {Length} $block-size Height of the hit area.

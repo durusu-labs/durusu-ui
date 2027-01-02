@@ -955,7 +955,7 @@ describe('the autocomplete stylesheet', () => {
             'var(--duc-autocomplete-panel-background-color, var(--duc-panel-background-color, var(--durusu-sys-surface-overlay)))',
             'var(--duc-autocomplete-panel-border-color, var(--duc-panel-border-color, var(--durusu-sys-outline-subtle)))',
             'var(--duc-autocomplete-panel-elevation-shadow, var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2)))',
-            'var(--duc-autocomplete-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-xl)))',
+            'var(--duc-autocomplete-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-lg)))',
             'var(--duc-autocomplete-panel-padding, 4px)',
             'var(--duc-autocomplete-panel-gap, 2px)',
             'var(--duc-autocomplete-panel-max-height, 18rem)',

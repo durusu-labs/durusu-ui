@@ -991,7 +991,7 @@ describe('the popover stylesheet', () => {
             'var(--duc-popover-background-color, var(--duc-panel-background-color, var(--durusu-sys-surface-overlay)))',
             'var(--duc-popover-border-color, var(--duc-panel-border-color, var(--durusu-sys-outline-subtle)))',
             'var(--duc-popover-elevation-shadow, var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2)))',
-            'var(--duc-popover-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-xl)))',
+            'var(--duc-popover-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-lg)))',
             'var(--duc-popover-padding, 16px)',
             'var(--duc-popover-gap, 8px)',
             'var(--duc-popover-width, 18rem)',

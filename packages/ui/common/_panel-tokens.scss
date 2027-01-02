@@ -6,7 +6,7 @@
     $system: component.system-tokens();
 
     @return (
-        border-radius: component.system-token($system, radius-xl),
+        border-radius: component.system-token($system, radius-lg),
         elevation-shadow: component.system-token($system, elevation-2),
         offset: 2px,
         background-color: component.system-token($system, surface-overlay),

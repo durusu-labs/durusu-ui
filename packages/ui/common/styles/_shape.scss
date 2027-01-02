@@ -1,10 +1,12 @@
 // A component has one corner at every size, chosen by its role: a mark takes `radius-sm`,
-// a part `radius-md`, a control `radius-lg`, a surface `radius-xl` and a pill `radius-full`.
+// a part `radius-md`, a control and a pop-up panel `radius-lg`, a surface `radius-xl`
+// and a pill `radius-full`.
 
 /// Returns the radius that keeps an element inset by `$inset` concentric with a `$radius` corner.
-/// It never falls below `radius-sm` inside a rounded frame.
-@function inner-radius($radius, $inset) {
-    @return max(min($radius, var(--durusu-sys-radius-sm)), calc($radius - $inset));
+/// It never falls below `$least` inside a rounded frame.
+/// @param {Length} $least The smallest corner. The rows of a panel take `radius-md`.
+@function inner-radius($radius, $inset, $least: var(--durusu-sys-radius-sm)) {
+    @return max(min($radius, $least), calc($radius - $inset));
 }
 
 /// Returns the corner of a `$height` piece centred in a field, concentric with the field's box.

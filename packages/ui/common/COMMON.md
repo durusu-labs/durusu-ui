@@ -56,6 +56,7 @@ The Sass in `common/styles` is used by relative path from inside the package. Th
 | `_sizes.scss`           | The heights, the three control steps, the gap, the hit areas and `touch-target()` |
 | `_shape.scss`           | `inner-radius()`, `field-inner-radius()` and `capped-radius()`                    |
 | `_color.scss`           | `primary-text-color()`, `primary` as text, at 4.5:1 on the page and on its tints  |
+| `_icon.scss`            | `stroked`, an icon's lines: 2px on a 24px grid with round ends                    |
 | `_layers.scss`          | `$raised` and `$above-raised`, the only `z-index` levels a host may take          |
 | `_overlay-panel.scss`   | The pop-up panel: its surface, rows, status line and `option-panel()`             |
 | `_vendor-prefixes.scss` | `prefix()`, `interactive-reset()`, `scrollbar-style()` and `font-smoothing()`     |
@@ -84,11 +85,11 @@ A control is 2rem, 2.25rem or 2.5rem tall. `sizes.control($size, $key)` returns 
 }
 ```
 
-`touch-target()` grows the hit area to 2.75rem on a touch screen without growing what is drawn.
+`touch-target()` grows the hit area to 2.75rem on a touch screen without growing what is drawn. `touch-height()` grows the row or tab itself, for what stands against its neighbours, where a finger is the main pointer.
 
 ### Corners
 
-A component has one corner at every size, chosen by its role: a mark takes `radius-sm`, a part `radius-md`, a control `radius-lg`, a surface `radius-xl` and a pill `radius-full`. Anything inset in a rounded frame takes `shape inner-radius($radius, $inset)`, which keeps the two corners concentric.
+A component has one corner at every size, chosen by its role: a mark takes `radius-sm`, a part `radius-md`, a control and a pop-up panel `radius-lg`, a surface `radius-xl` and a pill `radius-full`. Anything inset in a rounded frame takes `shape.inner-radius($radius, $inset)`, which keeps the two corners concentric, and never under `radius-sm`. The rows of a panel, the items of a menubar and a chosen segment are never under `radius-md`.
 
 ### Stacking
 

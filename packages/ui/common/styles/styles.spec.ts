@@ -248,7 +248,7 @@ describe('overlay panels', () => {
         );
         expect(surface['max-block-size']).toContain('var(--duc-test-panel-max-height)');
         expect(declarations(css, '.duc-test__list')['--duc-panel-inner-radius']).toBe(
-            'max(min(var(--duc-test-panel-border-radius), var(--durusu-sys-radius-sm)), var(--duc-test-panel-border-radius) - var(--duc-test-panel-padding))'
+            'max(min(var(--duc-test-panel-border-radius), var(--durusu-sys-radius-md)), var(--duc-test-panel-border-radius) - var(--duc-test-panel-padding))'
         );
         // Reduced motion keeps the fade and drops the rise.
         expect(css).toMatch(
@@ -272,7 +272,7 @@ describe('shared tokens', () => {
             }
         `);
         expect(declarations(css, '.a')).toEqual({
-            radius: 'var(--duc-panel-border-radius, var(--durusu-sys-radius-xl))',
+            radius: 'var(--duc-panel-border-radius, var(--durusu-sys-radius-lg))',
             offset: 'var(--duc-panel-offset, 2px)',
             ring: 'var(--duc-focus-ring-width, 2px)',
             'ring-color': 'var(--duc-focus-ring-color, var(--durusu-sys-primary))',

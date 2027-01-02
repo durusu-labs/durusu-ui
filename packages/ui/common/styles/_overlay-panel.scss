@@ -6,6 +6,7 @@
 @use '../scrollbar-tokens' as scrollbar;
 @use './vendor-prefixes' as vendor;
 @use './shape';
+@use './sizes';
 
 /// Returns a reference to the inner radius the panel publishes, or `$fallback` outside a panel.
 @function inner-radius-reference($fallback) {
@@ -44,10 +45,15 @@
     outline: none;
 }
 
+/// Returns the corner of a row `$inset` from the edge of a `$radius` panel, never under `radius-md`.
+@function inner-radius($radius, $inset) {
+    @return shape.inner-radius($radius, $inset, var(--durusu-sys-radius-md));
+}
+
 /// Sets the rows' inset and publishes their inner radius.
 @mixin inset($inset, $radius) {
     padding: $inset;
-    --duc-panel-inner-radius: #{shape.inner-radius($radius, $inset)};
+    --duc-panel-inner-radius: #{inner-radius($radius, $inset)};
 }
 
 /// Lays out the rows in a column and publishes the gap between them.
@@ -80,6 +86,7 @@
     @include vendor.prefix('tap-highlight-color', transparent);
     outline: none;
     text-align: start;
+    @include sizes.touch-height($min-height);
 }
 
 /// Returns a panel row's background in one state: a state layer painted over the row's own.

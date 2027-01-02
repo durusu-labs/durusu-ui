@@ -10,7 +10,7 @@ Set them with `autocomplete-overrides()`. Each is the custom property `--duc-aut
 | `match-text-color` | `inherit` |
 | `match-font-weight` | `font-weight-semibold` (system) |
 | `loading-spinner-color` | `on-surface-muted` (system) |
-| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-xl))` |
+| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-lg))` |
 | `panel-elevation-shadow` | `var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2))` |
 | `panel-padding` | `4px` |
 | `panel-gap` | `2px` |
