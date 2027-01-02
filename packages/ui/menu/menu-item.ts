@@ -46,7 +46,7 @@ const ROLES = {
                 aria-hidden="true"
                 focusable="false"
             >
-                <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                <path d="m5 12.5 4.5 4.5L19 7.5" />
             </svg>
         }
         @if (_submenu()) {
@@ -56,7 +56,7 @@ const ROLES = {
                 aria-hidden="true"
                 focusable="false"
             >
-                <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" />
+                <path d="m9 6 6 6-6 6" />
             </svg>
         }
     `,

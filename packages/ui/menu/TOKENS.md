@@ -9,7 +9,7 @@ Set them with `menu-overrides()`. Each is the custom property `--duc-menu-<token
 | `width` | `14rem` |
 | `min-width` | `12rem` |
 | `max-height` | `20rem` |
-| `border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-xl))` |
+| `border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-lg))` |
 | `elevation-shadow` | `var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2))` |
 | `padding` | `4px` |
 | `gap` | `2px` |

@@ -197,8 +197,8 @@ or through `menu-overrides()` from `@durusu/ui`, which fails the build on an unk
 
 Every token, with its default, is listed in [TOKENS.md](./TOKENS.md).
 
-The values are the design system's menu spec. The panel is a small overlay: `surface-overlay`, with a 1px `outline-subtle` hairline over a subtle `elevation-2`, `radius-xl` corners, 4px padding, `14rem` wide and never under `12rem` (a `fixed` menu), 2px from its trigger.
+The values are the design system's menu spec. The panel is a small overlay: `surface-overlay`, with a 1px `outline-subtle` hairline over a subtle `elevation-2`, `radius-lg` corners, 4px padding, `14rem` wide and never under `12rem` (a `fixed` menu), 2px from its trigger.
 
-An item is drawn as an option is, so a menu and a list of choices read as one family: `2.25rem` high, the height of a medium control, 8px inline padding, an 8px gap, `body-medium` on `on-surface`, and a `radius-lg` corner, concentric with the panel's. Its state layer is the item's own text colour at `opacity-hover` (hover and focus) or `opacity-press`, so a danger item's layer takes the danger colour and a dark menu's turns light. A checked item is a chosen option: primary on a primary tint at `opacity-hover`, which the layer stacks on, and a check at the end. A disabled item is `on-surface` at `opacity-disabled-content`, with no layer.
+An item is drawn as an option is, so a menu and a list of choices read as one family: `2.25rem` high, the height of a medium control, 8px inline padding, an 8px gap, `body-medium` on `on-surface`, and a `radius-md` corner, within the panel's. Its state layer is the item's own text colour at `opacity-hover` (hover and focus) or `opacity-press`, so a danger item's layer takes the danger colour and a dark menu's turns light. A checked item is a chosen option: primary on a primary tint at `opacity-hover`, which the layer stacks on, and a check at the end. A disabled item is `on-surface` at `opacity-disabled-content`, with no layer.
 
-Group labels are `label-small` in `on-surface-muted`; separators are `outline-subtle`, with the rows on either side 4px from the line, as they are from the panel's edge.
+Group labels are semibold `label-medium`, in the case they are written in, in `on-surface-muted`; separators are `outline-subtle`, with the rows on either side 4px from the line.

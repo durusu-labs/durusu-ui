@@ -1,6 +1,7 @@
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
 @use '../common/scrollbar-tokens' as scrollbar;
+@use '../common/styles/icon';
 @use '../common/styles/overlay-panel' as panel;
 @use '../common/styles/vendor-prefixes' as vendor;
 @use './menu-tokens';
@@ -264,7 +265,7 @@ $_available-width: var(--dub-overlay-available-width, 100vw);
         flex: none;
         inline-size: _slot(item-icon-size);
         block-size: _slot(item-icon-size);
-        fill: currentColor;
+        @include icon.stroked;
     }
 
     // A checked item's check, after its label.
@@ -316,7 +317,6 @@ $_available-width: var(--dub-overlay-available-width, 100vw);
         color: _slot(group-label-text-color);
         font: _slot(group-label-font);
         letter-spacing: _slot(group-label-letter-spacing);
-        text-transform: uppercase;
     }
 
     // Forced colours drop the tints: the keyboard position takes an outline instead.
