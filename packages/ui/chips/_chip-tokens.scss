@@ -145,7 +145,7 @@ $appearances: (
                         calc(component.system-token($system, opacity-hover) * 100%),
                     transparent
                 ),
-            selected-text-color: color.chosen-text-color($system),
+            selected-text-color: color.primary-text-color($system),
             // A tonal chip already uses the container pair, so selected takes the solid pair.
             tonal-selected-background-color: component.system-token($system, primary),
             tonal-selected-text-color: component.system-token($system, on-primary)

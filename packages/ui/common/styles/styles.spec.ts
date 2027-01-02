@@ -167,10 +167,10 @@ describe('sizes', () => {
         const css = compile(`
             @use '@durusu/theming/component';
             @use 'color';
-            .a { color: color.chosen-text-color(component.system-tokens()); }
+            .a { color: color.primary-text-color(component.system-tokens()); }
         `);
         expect(declarations(css, '.a')['color']).toBe(
-            'light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))'
+            'light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))'
         );
     });
 

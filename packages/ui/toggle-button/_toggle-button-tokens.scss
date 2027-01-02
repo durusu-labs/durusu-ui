@@ -58,7 +58,7 @@ $sizes: (
                 $primary calc(component.system-token($system, opacity-hover) * 100%),
                 transparent
             ),
-        selected-text-color: color.chosen-text-color($system),
+        selected-text-color: color.primary-text-color($system),
         // Edge of a selected toggle, and the divider after a selected segment.
         selected-border-color: color-mix(in oklch, $primary 50%, transparent),
         // Ring inside a selected segment, on the tint.

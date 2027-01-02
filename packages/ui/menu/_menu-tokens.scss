@@ -50,7 +50,7 @@
         item-overlay-color: currentColor,
         item-danger-text-color: component.system-token($system, danger),
         // A checked item: primary label and check on a primary tint.
-        item-checked-text-color: color.chosen-text-color($system),
+        item-checked-text-color: color.primary-text-color($system),
         item-checked-background-color: component.color-with-opacity($primary, $selected-opacity),
         // Disabled: everything in `on-surface` at the disabled text opacity, with no state layer.
         item-disabled-text-color: component.color-with-opacity($on-surface, $disabled-opacity),

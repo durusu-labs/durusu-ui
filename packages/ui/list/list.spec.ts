@@ -522,7 +522,7 @@ describe('the stylesheet', () => {
     it('washes the current row in primary, with no shadow unless a theme gives one', () => {
         // Darkened in the light scheme, so the title stays readable on the wash.
         expect(css).toContain(
-            'var(--duc-list-current-title-text-color, light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary)))'
+            'var(--duc-list-current-title-text-color, light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary)))'
         );
         expect(css).toContain('var(--duc-list-current-elevation-shadow, none)');
         expect(css).toContain(

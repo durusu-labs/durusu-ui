@@ -30,7 +30,7 @@ Set them with `menu-overrides()`. Each is the custom property `--duc-menu-<token
 | `item-hint-font` | `font-weight-normal body-medium-font-size/body-medium-line-height font-family` (system) |
 | `item-overlay-color` | `currentColor` |
 | `item-danger-text-color` | `danger` (system) |
-| `item-checked-text-color` | `light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `item-checked-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `item-checked-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
 | `item-disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
 | `item-font` | `font-weight-normal body-medium-font-size/body-medium-line-height font-family` (system) |

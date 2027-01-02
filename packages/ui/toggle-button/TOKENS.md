@@ -30,7 +30,7 @@ The per-size tokens below, side by side.
 | `text-color` | `on-surface` (system) |
 | `border-color` | `outline` (system) |
 | `selected-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
-| `selected-text-color` | `light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `selected-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `selected-border-color` | `color-mix(in oklch, var(--durusu-sys-primary) 50%, transparent)` |
 | `selected-segment-focus-ring-color` | `primary` (system) |
 | `invalid-border-color` | `danger` (system) |

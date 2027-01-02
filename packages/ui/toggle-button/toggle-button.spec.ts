@@ -826,7 +826,7 @@ describe('the toggle button stylesheet', () => {
             'var(--duc-toggle-button-border-color, var(--durusu-sys-outline))',
             'var(--duc-toggle-button-divider-color, var(--durusu-sys-outline))',
             'var(--duc-toggle-button-selected-background-color, color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent))',
-            'var(--duc-toggle-button-selected-text-color, light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary)))',
+            'var(--duc-toggle-button-selected-text-color, light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary)))',
             'var(--duc-focus-ring-color, var(--durusu-sys-primary))',
             'var(--duc-toggle-button-selected-segment-focus-ring-color, var(--durusu-sys-primary))',
             'var(--duc-toggle-button-invalid-border-color, var(--durusu-sys-danger))',

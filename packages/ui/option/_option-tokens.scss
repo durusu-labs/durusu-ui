@@ -28,7 +28,7 @@
         // State layer in the row's own text colour, so a chosen row's takes its accent.
         overlay-color: currentColor,
         // Chosen: the accent on the label, check or box, and a primary tint under the row.
-        selected-text-color: color.chosen-text-color($system),
+        selected-text-color: color.primary-text-color($system),
         selected-background-color: component.color-with-opacity($primary, $selected-opacity),
         checkmark-color: $primary,
         // Disabled: everything in `on-surface` at the disabled text opacity, with no tint or layer.

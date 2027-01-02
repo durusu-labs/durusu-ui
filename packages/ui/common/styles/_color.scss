@@ -1,12 +1,13 @@
 @use '@durusu/theming/component';
 
-/// Returns the text colour of what is chosen or current on a `primary` tint.
-/// It is `primary`, darkened in the light scheme so that it keeps 4.5:1 on its own tint.
+/// Returns `primary` as a text colour: darkened in the light scheme, so that it keeps 4.5:1 on the
+/// page and on tints of itself, which `primary` itself does not. Text never takes `primary` bare.
+/// Mixed in oklab, which keeps the hue: in oklch a red turns magenta on its way to the ink.
 /// @param {Map} $system The system tokens.
-@function chosen-text-color($system) {
+@function primary-text-color($system) {
     $primary: component.system-token($system, primary);
     @return light-dark(
-        color-mix(in oklch, $primary, component.system-token($system, on-surface) 20%),
+        color-mix(in oklab, $primary, component.system-token($system, on-surface) 20%),
         $primary
     );
 }

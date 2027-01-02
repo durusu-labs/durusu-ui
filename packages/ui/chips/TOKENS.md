@@ -68,6 +68,6 @@ Set them with `chip-overrides()`. Each is the custom property `--duc-chip-<token
 | `font` | `font-weight-medium label-small-font-size/label-small-line-height font-family` (system) |
 | `letter-spacing` | `label-small-letter-spacing` (system) |
 | `selected-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
-| `selected-text-color` | `light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `selected-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `tonal-selected-background-color` | `primary` (system) |
 | `tonal-selected-text-color` | `on-primary` (system) |

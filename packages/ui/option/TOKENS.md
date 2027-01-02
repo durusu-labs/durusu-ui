@@ -14,7 +14,7 @@ Set them with `option-overrides()`. Each is the custom property `--duc-option-<t
 | `border-radius` | `var(--duc-panel-inner-radius, var(--durusu-sys-radius-md))` |
 | `text-color` | `on-surface` (system) |
 | `overlay-color` | `currentColor` |
-| `selected-text-color` | `light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `selected-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `selected-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
 | `checkmark-color` | `primary` (system) |
 | `disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |

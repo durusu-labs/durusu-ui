@@ -33,7 +33,7 @@ Set them with `list-overrides()`. Each is the custom property `--duc-list-<token
 | `focus-ring-offset` | `-2px` |
 | `focus-ring-color` | `primary` (system) |
 | `current-background-color` | `color-mix(in oklch, var(--durusu-sys-primary) calc(var(--durusu-sys-opacity-hover) * 100%), transparent)` |
-| `current-title-text-color` | `light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
+| `current-title-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `current-elevation-shadow` | `none` |
 | `disabled-text-color` | `on-surface` (system) |
 | `disabled-content-opacity` | `opacity-disabled-content` (system) |

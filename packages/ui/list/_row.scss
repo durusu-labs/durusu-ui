@@ -63,7 +63,7 @@ $row: (
                     $primary,
                     component.system-token($system, opacity-hover)
                 ),
-            current-title-text-color: color.chosen-text-color($system),
+            current-title-text-color: color.primary-text-color($system),
             // None by default. A theme can lift the current row,
             // such as to `elevation-1`, by its shadow alone.
             current-elevation-shadow: none,

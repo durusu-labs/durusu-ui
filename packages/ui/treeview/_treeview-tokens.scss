@@ -24,7 +24,7 @@
         // State-layer colour.
         overlay-color: currentColor,
         // Selected row colours.
-        selected-text-color: color.chosen-text-color($system),
+        selected-text-color: color.primary-text-color($system),
         selected-background-color: component.color-with-opacity(
                 $primary,
                 component.system-token($system, opacity-hover)

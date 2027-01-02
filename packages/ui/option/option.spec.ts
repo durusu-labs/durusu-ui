@@ -462,7 +462,7 @@ describe('the option stylesheet', () => {
             'var(--durusu-sys-opacity-hover)',
             'var(--durusu-sys-opacity-hover)',
             'var(--durusu-sys-opacity-press)',
-            'var(--duc-option-selected-text-color, light-dark(color-mix(in oklch, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary)))',
+            'var(--duc-option-selected-text-color, light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary)))',
             'var(--duc-option-checkmark-color, var(--durusu-sys-primary))',
             'var(--duc-option-optgroup-label-text-color, var(--durusu-sys-on-surface-muted))',
             'var(--duc-option-optgroup-label-padding-block, 8px)',

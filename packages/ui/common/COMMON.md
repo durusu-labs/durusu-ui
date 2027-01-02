@@ -55,7 +55,7 @@ The Sass in `common/styles` is used by relative path from inside the package. Th
 | ----------------------- | --------------------------------------------------------------------------------- |
 | `_sizes.scss`           | The heights, the three control steps, the gap, the hit areas and `touch-target()` |
 | `_shape.scss`           | `inner-radius()`, `field-inner-radius()` and `capped-radius()`                    |
-| `_color.scss`           | `chosen-text-color()`, the text colour of what is chosen on a `primary` tint      |
+| `_color.scss`           | `primary-text-color()`, `primary` as text, at 4.5:1 on the page and on its tints  |
 | `_layers.scss`          | `$raised` and `$above-raised`, the only `z-index` levels a host may take          |
 | `_overlay-panel.scss`   | The pop-up panel: its surface, rows, status line and `option-panel()`             |
 | `_vendor-prefixes.scss` | `prefix()`, `interactive-reset()`, `scrollbar-style()` and `font-smoothing()`     |
