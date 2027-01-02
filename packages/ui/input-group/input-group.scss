@@ -297,9 +297,8 @@ $_static-addon: '.duc-input-group__addon:not(button, a, input, :has(button, a, i
         --_duc-input-group-gap: #{$_gap};
         @include box.rest;
         @include _edge;
-        position: relative;
-        // Stacks the label over the edge inside itself, so its `z-index` stays local.
-        isolation: isolate;
+        // Its stacking context also keeps the `z-index` of the label, which is over the edge, local.
+        @include box.touch;
         display: inline-flex;
         align-items: center;
         // A gap rather than margins between siblings: it passes over what is out of the row, such
