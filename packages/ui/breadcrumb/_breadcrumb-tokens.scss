@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '../common/styles/color';
 @use '../common/styles/sizes';
 
 /// Returns the breadcrumb's tokens. Theme them with `breadcrumb-overrides()`.
@@ -20,7 +21,7 @@
         text-color: $muted,
         hover-text-color: $on-surface,
         // Links and the overflow button while pressed.
-        press-text-color: component.system-token($system, primary),
+        press-text-color: color.primary-text-color($system),
         current-text-color: $on-surface,
         current-font: component.font(label-small, medium),
         current-letter-spacing: component.system-token($system, label-small-letter-spacing),

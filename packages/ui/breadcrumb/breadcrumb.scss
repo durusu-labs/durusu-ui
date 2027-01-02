@@ -1,5 +1,6 @@
 @use '@durusu/theming/component';
 @use '@durusu/base' as base;
+@use '../common/styles/icon';
 @use '../common/styles/vendor-prefixes' as vendor;
 @use '../common/styles/sizes';
 @use '../common/focus-ring-tokens' as focus-ring;
@@ -65,6 +66,10 @@ $_tokens: breadcrumb-tokens.all-tokens();
             block-size: _slot(separator-size);
             fill: currentColor;
         }
+    }
+
+    .duc-breadcrumb__separator > .duc-breadcrumb__chevron {
+        @include icon.stroked;
     }
 
     // Mirror icon separators in RTL. Text separators are mirrored by the bidi algorithm.
@@ -166,7 +171,7 @@ $_tokens: breadcrumb-tokens.all-tokens();
         svg {
             inline-size: _slot(overflow-icon-size);
             block-size: _slot(overflow-icon-size);
-            fill: currentColor;
+            @include icon.stroked;
         }
 
         &:focus-visible {

@@ -13,7 +13,7 @@ Set them with `breadcrumb-overrides()`. Each is the custom property `--duc-bread
 | `press-overlay-opacity` | `0` |
 | `text-color` | `on-surface-muted` (system) |
 | `hover-text-color` | `on-surface` (system) |
-| `press-text-color` | `primary` (system) |
+| `press-text-color` | `light-dark(color-mix(in oklab, var(--durusu-sys-primary), var(--durusu-sys-on-surface) 20%), var(--durusu-sys-primary))` |
 | `current-text-color` | `on-surface` (system) |
 | `current-font` | `font-weight-medium label-small-font-size/label-small-line-height font-family` (system) |
 | `current-letter-spacing` | `label-small-letter-spacing` (system) |
