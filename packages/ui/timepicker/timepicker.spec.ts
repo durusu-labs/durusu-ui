@@ -698,7 +698,7 @@ describe('the timepicker stylesheet', () => {
             'var(--duc-timepicker-panel-background-color, var(--duc-panel-background-color, var(--durusu-sys-surface-overlay)))',
             'var(--duc-timepicker-panel-border-color, var(--duc-panel-border-color, var(--durusu-sys-outline-subtle)))',
             'var(--duc-timepicker-panel-elevation-shadow, var(--duc-panel-elevation-shadow, var(--durusu-sys-elevation-2)))',
-            'var(--duc-timepicker-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-xl)))',
+            'var(--duc-timepicker-panel-border-radius, var(--duc-panel-border-radius, var(--durusu-sys-radius-lg)))',
             'var(--duc-timepicker-panel-padding, 4px)',
             'var(--duc-timepicker-panel-offset, var(--duc-panel-offset, 2px))',
             'var(--duc-timepicker-status-text-color, var(--durusu-sys-on-surface-muted))',

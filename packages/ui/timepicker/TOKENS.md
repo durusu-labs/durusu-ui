@@ -6,7 +6,7 @@ Set them with `timepicker-overrides()`. Each is the custom property `--duc-timep
 
 | Token | Default |
 | --- | --- |
-| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-xl))` |
+| `panel-border-radius` | `var(--duc-panel-border-radius, var(--durusu-sys-radius-lg))` |
 | `panel-padding` | `4px` |
 | `panel-gap` | `2px` |
 | `panel-max-height` | `18rem` |
