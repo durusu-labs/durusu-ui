@@ -687,8 +687,9 @@ describe('the paginator stylesheet', () => {
     });
 
     it('groups its buttons, each drawing one divider, the last the outer end', () => {
-        expect(css).toContain(
-            'border-width: var(--duc-paginator-border-width, 1px) 0 var(--duc-paginator-border-width, 1px) var(--duc-paginator-border-width, 1px);'
+        // By the writing direction, so that the far edge is drawn in a right-to-left page too.
+        expect(css).toMatch(
+            /border-width: var\(--duc-paginator-border-width, 1px\);\s*border-inline-end-width: 0;/
         );
         expect(css).not.toMatch(/margin-inline-start: calc\(-1/);
         expect(css).toMatch(

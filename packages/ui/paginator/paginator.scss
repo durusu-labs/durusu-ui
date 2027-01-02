@@ -90,7 +90,8 @@ $_tokens: paginator-tokens.all-tokens();
         margin: 0;
         border-style: solid;
         border-color: _slot(border-color);
-        border-width: _slot(border-width) 0 _slot(border-width) _slot(border-width);
+        border-width: _slot(border-width);
+        border-inline-end-width: 0;
         border-radius: 0;
     }
 
