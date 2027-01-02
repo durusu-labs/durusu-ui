@@ -96,7 +96,6 @@ $_tokens: cursor-tokens.all-tokens();
 
     .duc-cursor__message {
         font-weight: normal;
-        opacity: _slot(message-opacity);
     }
 
     // A cursor with no title and no message is the pointer alone.

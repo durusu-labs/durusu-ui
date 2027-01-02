@@ -6,7 +6,6 @@ Set them with `cursor-overrides()`. Each is the custom property `--duc-cursor-<t
 
 | Token | Default |
 | --- | --- |
-| `message-opacity` | `0.8` |
 | `pointer-size` | `16px` |
 | `pointer-outline-width` | `1px` |
 | `pointer-outline-color` | `surface` (system) |
