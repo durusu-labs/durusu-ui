@@ -162,7 +162,7 @@ durusu-toggle-group.full > [durusuToggleButton] {
 - **Selected** takes the chosen-row tint, `primary` at `opacity-hover`, with `primary` content (moved 20% toward ink in light mode, so it reads on the tint), and a `primary` 50% edge.
 - **Hover and press** lay a state layer in the content's own colour at `opacity-hover` and `opacity-press`. With the app's ripples on (`provideRippleConfig({ enabled: true })`), the press is a ripple instead, over the hover tint.
 - **Focus** is a 2px `primary` ring: 2px outside a standalone toggle. In a group it is drawn inside the group's edge, so that its neighbours never cover it.
-- **Disabled** takes the colour out: content and edge `on-surface` at `opacity-disabled-content`, a selected fill `on-surface` at `opacity-disabled-container`, no state layer.
+- **Disabled** takes the colour out: content `on-surface` at `opacity-disabled-content`, edge and selected fill `on-surface` at `opacity-disabled-container`, no state layer.
 - **Invalid** turns the group's edge 2px `danger`, without moving its segments.
 
 ## Disabled
@@ -237,7 +237,7 @@ The mixin writes onto the rule it is in, so the tokens reach the groups and togg
 
 - Shape: `border-radius` (`radius-lg`, every size), `border-width` and `divider-width` (1px)
 - Per size (`small-`, `medium-`, `large-`): `<s>-height`, `<s>-padding-inline`
-- Colour: `background-color` (`surface`), `text-color` (`on-surface`), `border-color` and `divider-color` (`outline`), `selected-background-color` (`primary` at `opacity-hover`), `selected-text-color` (`primary`), `selected-border-color` (`primary` at 50%), `invalid-border-color` (`danger`)
+- Colour: `background-color` (`surface`), `text-color` (`on-surface`), `border-color` and `divider-color` (`outline`), `selected-background-color` (`primary` at `opacity-hover`), `selected-text-color` (`primary`, darkened in light mode), `selected-border-color` (`primary` at 50%), `invalid-border-color` (`danger`)
 - Disabled: `disabled-text-color`, `disabled-border-color`, `selected-disabled-background-color`
 - State: the state layer takes the content's colour, at the system's `opacity-hover` and `opacity-press`
 - Focus ring: the shared [focus ring](../theming/THEMING.md#shared-parts) tokens; a segment's ring is inset by `segment-focus-ring-offset` (-2px), in `selected-segment-focus-ring-color` (`primary`) on a selected segment

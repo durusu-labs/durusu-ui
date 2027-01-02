@@ -33,6 +33,10 @@ $sizes: (
         $on-surface,
         component.system-token($system, opacity-disabled-content)
     );
+    $disabled-container: component.color-with-opacity(
+        $on-surface,
+        component.system-token($system, opacity-disabled-container)
+    );
 
     $tokens: (
         border-radius: component.system-token($system, radius-lg),
@@ -65,11 +69,8 @@ $sizes: (
         selected-segment-focus-ring-color: $primary,
         invalid-border-color: component.system-token($system, danger),
         disabled-text-color: $text,
-        disabled-border-color: $text,
-        selected-disabled-background-color: component.color-with-opacity(
-                $on-surface,
-                component.system-token($system, opacity-disabled-container)
-            ),
+        disabled-border-color: $disabled-container,
+        selected-disabled-background-color: $disabled-container,
         divider-width: 1px,
         divider-color: $outline,
         transition-duration: component.system-token($system, duration-150),

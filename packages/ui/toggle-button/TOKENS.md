@@ -35,7 +35,7 @@ The per-size tokens below, side by side.
 | `selected-segment-focus-ring-color` | `primary` (system) |
 | `invalid-border-color` | `danger` (system) |
 | `disabled-text-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
-| `disabled-border-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-content) * 100%), transparent)` |
+| `disabled-border-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
 | `selected-disabled-background-color` | `color-mix(in oklch, var(--durusu-sys-on-surface) calc(var(--durusu-sys-opacity-disabled-container) * 100%), transparent)` |
 | `divider-width` | `1px` |
 | `divider-color` | `outline` (system) |
