@@ -302,7 +302,39 @@ describe('CircularMeterGroup', () => {
         expect(group.classList).toContain('duc-circular-meter-group--small');
         expect(
             root.querySelector('.duc-circular-meter-group__text .duc-circular-meter-group__label')
+        ).toBeNull();
+        expect(
+            root.querySelector('.duc-circular-meter-group__text .duc-circular-meter-group__value')
         ).not.toBeNull();
+    });
+
+    it('draws an icon in the ring, and writes the total with the label outside it', () => {
+        @Component({
+            imports: [CircularMeterGroupModule],
+            template: `
+                <durusu-circular-meter-group label="Disk" [showValue]="showValue()">
+                    <ng-template circularMeterGroupIcon let-total
+                        ><i class="icon">{{ total }}</i></ng-template
+                    >
+                    <durusu-meter-item label="Photos" value="30" />
+                    <durusu-meter-item label="Apps" value="20" />
+                </durusu-circular-meter-group>
+            `
+        })
+        class CircularMeterGroupIconHost {
+            readonly showValue = signal(true);
+        }
+        const { root, update } = render(CircularMeterGroupIconHost);
+        const group = groupOf(root);
+        expect(text(root.querySelector('.duc-circular-meter-group__ring .icon'))).toBe('50');
+        expect(group.classList).toContain('duc-circular-meter-group--with-icon');
+        expect(group.classList).not.toContain('duc-circular-meter-group--label-inside');
+        const outside = '.duc-circular-meter-group__text .duc-circular-meter-group__';
+        expect(text(root.querySelector(outside + 'value'))).toBe('50');
+        expect(text(root.querySelector(outside + 'label'))).toBe('Disk');
+        update(host => host.showValue.set(false));
+        expect(root.querySelector(outside + 'value')).toBeNull();
+        expect(text(root.querySelector(outside + 'label'))).toBe('Disk');
     });
 
     it('leaves the middle empty without a total or a label there', () => {

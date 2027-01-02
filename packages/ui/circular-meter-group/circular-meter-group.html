@@ -105,21 +105,29 @@
                 ></span
             ></span>
         }
+        @if (_iconTemplate(); as icon) {
+            <span class="duc-circular-meter-group__ring-icon" aria-hidden="true">
+                <ng-container
+                    [ngTemplateOutlet]="icon.template"
+                    [ngTemplateOutletContext]="{ $implicit: total() }"
+                />
+            </span>
+        }
     </div>
-    <!-- Total and label, hidden from readers, which get the name and description. -->
+    <!-- Total and label: in the ring, or outside it with an icon. Hidden from readers, which get the name and description. -->
     @if (_hasText()) {
         <div class="duc-circular-meter-group__text" aria-hidden="true">
             @if (_showValue()) {
-                <span class="duc-circular-meter-group__value" [id]="_valueId"
+                <span class="duc-circular-meter-group__value" [id]="_valueId" durusuFitText
                     ><bdi>{{ _totalText() }}</bdi></span
                 >
             }
-            @if (_labelWithValue() && label(); as label) {
+            @if (_labelWithTotal() && label(); as label) {
                 <span class="duc-circular-meter-group__label" [id]="_labelId">{{ label }}</span>
             }
         </div>
     }
-    @if (!_labelWithValue() && label(); as label) {
+    @if (!_labelWithTotal() && label(); as label) {
         <span class="duc-circular-meter-group__label" aria-hidden="true" [id]="_labelId">{{
             label
         }}</span>

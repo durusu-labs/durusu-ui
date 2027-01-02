@@ -3,6 +3,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    contentChild,
     ElementRef,
     inject,
     input,
@@ -12,11 +13,13 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { IdGenerator } from '@durusu/base/a11y';
 import { getDirection } from '@durusu/base/bidi';
+import { FitText } from '@durusu/base/observers';
 import { Size, classMap, sizeAttribute } from '@durusu/ui/common';
 import { MeterGroupBase, MeterGroupPart } from '@durusu/ui/meter-group';
 import { CircularMeterLabelPosition } from '@durusu/ui/circular-meter';
 import { Tooltip, TooltipPosition } from '@durusu/ui/tooltip';
 import { injectCircularMeterGroupConfig } from './circular-meter-group-config';
+import { CircularMeterGroupIcon } from './circular-meter-group-slots';
 
 /** A part as the ring draws it. */
 interface CircularMeterGroupArc extends MeterGroupPart {
@@ -38,7 +41,7 @@ interface CircularMeterGroupArc extends MeterGroupPart {
     styleUrl: './circular-meter-group.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [NgTemplateOutlet, Tooltip],
+    imports: [FitText, NgTemplateOutlet, Tooltip],
     host: {
         '[class]': '_hostClasses()',
         '[style.--_taken]': '_taken()',
@@ -49,7 +52,7 @@ export class CircularMeterGroup extends MeterGroupBase {
     protected readonly _config = injectCircularMeterGroupConfig();
     protected readonly _selector = 'durusu-circular-meter-group';
 
-    /** Size of the ring. A small ring writes its total and label beside it. */
+    /** Size of the ring. A small ring writes its label beside it. */
     readonly size = input<Size | undefined, Size | null | undefined>(undefined, {
         transform: sizeAttribute
     });
@@ -65,17 +68,25 @@ export class CircularMeterGroup extends MeterGroupBase {
 
     protected readonly _size = computed(() => this.size() ?? this._config.size);
 
-    /** Whether the total and label are written beside the ring. */
-    protected readonly _beside = computed(() => this._size() === 'small');
+    /** Icon the page draws in the middle of the ring, in place of the total. */
+    protected readonly _iconTemplate = contentChild(CircularMeterGroupIcon);
 
-    /** Whether the label is written with the total: beside a small ring, or inside a larger one. */
-    protected readonly _labelWithValue = computed(
-        () => this._beside() || (this.labelPosition() ?? this._config.labelPosition) === 'inside'
+    /** Whether the label is written inside the ring: not in a small one, nor with an icon. */
+    protected readonly _labelInside = computed(
+        () =>
+            !this._iconTemplate() &&
+            this._size() !== 'small' &&
+            (this.labelPosition() ?? this._config.labelPosition) === 'inside'
     );
 
-    /** Whether anything is written in or beside the ring. */
+    /** Whether the label is written under the total: inside the ring, or outside with an icon. */
+    protected readonly _labelWithTotal = computed(
+        () => this._labelInside() || !!this._iconTemplate()
+    );
+
+    /** Whether the total, or the label with it, is written. */
     protected readonly _hasText = computed(
-        () => this._showValue() || (this._labelWithValue() && !!this.label())
+        () => this._showValue() || (this._labelWithTotal() && !!this.label())
     );
 
     /** Parts as the ring draws them, nothing until it first appears. */
@@ -123,7 +134,8 @@ export class CircularMeterGroup extends MeterGroupBase {
             modifiers: [
                 this._size(),
                 this._legend() === 'start' && 'legend-start',
-                !this._beside() && this._labelWithValue() && 'label-inside',
+                this._labelInside() && 'label-inside',
+                !!this._iconTemplate() && 'with-icon',
                 !!this._hovered() && 'hovering'
             ]
         })

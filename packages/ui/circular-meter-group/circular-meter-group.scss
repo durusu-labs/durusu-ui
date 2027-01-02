@@ -1,4 +1,5 @@
 @use '@durusu/theming/component';
+@use '@durusu/base' as base;
 @use './circular-meter-group-tokens';
 
 $_tokens: circular-meter-group-tokens.all-tokens();
@@ -78,9 +79,18 @@ $_end: 5;
         inline-size: $stroke;
     }
 
-    // Inside the band.
+    // One line of text across the band's inside, clear of it at the line's corners.
     .duc-circular-meter-group__text {
-        max-inline-size: calc(($ring - 2 * $stroke) * 0.8);
+        inline-size: calc(($ring - 2 * $stroke) * 0.9);
+    }
+
+    // With the label under it, the line sits higher, where the circle is narrower.
+    &.duc-circular-meter-group--label-inside .duc-circular-meter-group__text {
+        inline-size: calc(($ring - 2 * $stroke) * 0.8);
+    }
+
+    .duc-circular-meter-group__ring-icon {
+        font-size: _slot($size + '-ring-icon-size');
     }
 
     .duc-circular-meter-group__value {
@@ -119,9 +129,9 @@ $_end: 5;
         text-align: center;
     }
 
-    // Small: total and label beside the ring, at its inline end.
+    // Small: label beside the ring, at its inline end.
     .duc-circular-meter-group--small .duc-circular-meter-group__figure {
-        grid-template-areas: 'ring text';
+        grid-template-areas: 'ring label';
         align-items: center;
         justify-items: start;
         column-gap: _slot(label-gap);
@@ -261,7 +271,7 @@ $_end: 5;
         }
     }
 
-    // In the middle of the ring, or in its own column beside a small one.
+    // In the middle of the ring.
     .duc-circular-meter-group__text {
         display: flex;
         flex-direction: column;
@@ -269,19 +279,17 @@ $_end: 5;
         align-items: center;
         align-self: center;
         justify-content: center;
+        justify-self: center;
         min-inline-size: 0;
-
-        .duc-circular-meter-group--small & {
-            grid-area: text;
-            align-items: flex-start;
-            max-inline-size: none;
-        }
     }
 
-    // Tabular figures (set with the size's font), so digits don't shift.
+    // Scaled down where it is wider than the ring's inside. Tabular figures (set with the size's
+    // font), so digits don't shift.
     .duc-circular-meter-group__value {
         color: _slot(value-text-color);
-        white-space: nowrap;
+
+        @include base.fit-text-line;
+        @include base.fit-text-part;
     }
 
     .duc-circular-meter-group__label {
@@ -295,6 +303,21 @@ $_end: 5;
         grid-area: label;
     }
 
+    // Drawn by the page in the middle of the ring, as tall as the font size.
+    .duc-circular-meter-group__ring-icon {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: _slot(ring-icon-color);
+        line-height: 1;
+        pointer-events: none;
+
+        .duc-icon {
+            font-size: inherit;
+        }
+    }
+
     // Sizes at one class's weight, so later modifiers win.
     :where(.duc-circular-meter-group) {
         @include _size(medium);
@@ -306,6 +329,19 @@ $_end: 5;
 
     :where(.duc-circular-meter-group--large) {
         @include _size(large);
+    }
+
+    // With an icon in the ring, the total is written with the label, over it.
+    .duc-circular-meter-group--with-icon .duc-circular-meter-group__text {
+        grid-area: label;
+        inline-size: auto;
+        max-inline-size: 100%;
+    }
+
+    .duc-circular-meter-group--small.duc-circular-meter-group--with-icon
+        .duc-circular-meter-group__text {
+        align-items: flex-start;
+        justify-self: start;
     }
 
     // Entries stacked, their values aligned at the end.

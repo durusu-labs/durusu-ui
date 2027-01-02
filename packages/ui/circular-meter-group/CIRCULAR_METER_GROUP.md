@@ -37,13 +37,13 @@ the top right to left too, as a clock face does; the legend and the text mirror.
 
 ## Sizes
 
-| `size`           | Ring   | Stroke | Total                          |
-| ---------------- | ------ | ------ | ------------------------------ |
-| `small`          | `4rem` | 6px    | `title-small`, beside the ring |
-| `medium`         | `6rem` | 6px    | `title-medium`                 |
-| `large`, default | `9rem` | 8px    | `title-large`                  |
+| `size`           | Ring   | Stroke | Total          |
+| ---------------- | ------ | ------ | -------------- |
+| `small`          | `4rem` | 6px    | `title-small`  |
+| `medium`         | `6rem` | 6px    | `title-medium` |
+| `large`, default | `9rem` | 8px    | `title-large`  |
 
-The rings are the circular meter's, so the two sit together on a dashboard. A small ring has no room inside, so its total and label are written beside it, at the inline end. A group's total is often a longer figure than a circular meter's percentage, such as "338.5 GB", so its default size is `large`.
+The rings are the circular meter's, so the two sit together on a dashboard. The total is one line, scaled down where it is wider than the ring's inside. A small ring writes its label beside it, at the inline end. A group's total is often a longer figure than a circular meter's percentage, such as "338.5 GB", so its default size is `large`.
 
 ## Inputs
 
@@ -95,6 +95,20 @@ An `ng-template meterItemIcon` in an item is drawn in its legend entry in place 
     <ng-template meterItemIcon><svg viewBox="0 0 24 24" aria-hidden="true">…</svg></ng-template>
 </durusu-meter-item>
 ```
+
+## An icon in the ring
+
+```html
+<durusu-circular-meter-group label="iPhone" max="128" [format]="gigabytes">
+    <ng-template circularMeterGroupIcon><durusu-icon name="smartphone" /></ng-template>
+    <durusu-meter-item label="Photos" value="54.2" />
+    <durusu-meter-item label="Music" value="21.6" />
+</durusu-circular-meter-group>
+```
+
+`<ng-template circularMeterGroupIcon>` draws an icon in the middle of the ring, to show what is divided. The total is then written outside it, over the label: under the ring, or beside a small one. `labelPosition` has no effect, and `showValue="false"` leaves the label alone. The template is given the total as `$implicit`.
+
+The icon is as large as the size's `ring-icon-size` token: 1.5, 2.25 or 3.5rem, and `ring-icon-color` colours it. It is hidden from assistive technology, so name the group in words.
 
 ## Accessibility
 
